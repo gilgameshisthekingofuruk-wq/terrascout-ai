@@ -175,7 +175,7 @@ Real-time satellite views with tile stitching and download:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/terrachroniclesvoyager-arch/terrascout-ai.git
+git clone https://github.com/gilgameshisthekingofuruk-wq/terrascout-ai.git
 cd terrascout-ai
 
 # 2. (Optional) Create a virtual environment
