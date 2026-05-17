@@ -3,9 +3,9 @@ Report Generator for TerraScout AI.
 Generate downloadable HTML reports for any location with comprehensive environmental data.
 """
 
-import json
 import logging
 from datetime import datetime
+from html import escape as _esc
 import streamlit as st
 from streamlit.components.v1 import html as st_html
 
@@ -43,7 +43,7 @@ def _html_header(title, lat, lon):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{title}</title>
+<title>{_esc(str(title))}</title>
 <style>
   * {{ margin: 0; padding: 0; box-sizing: border-box; }}
   body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #e2e8f0; padding: 2rem; }}
@@ -165,7 +165,7 @@ def _section_biodiversity(inat_data, gbif_data):
     if kingdoms:
         html += '<table><tr><th>Kingdom</th><th>Count</th></tr>'
         for k, v in kingdoms.items():
-            html += f'<tr><td>{k}</td><td>{v}</td></tr>'
+            html += f'<tr><td>{_esc(str(k))}</td><td>{_esc(str(v))}</td></tr>'
         html += '</table>'
 
     html += '</div>'
@@ -181,9 +181,9 @@ def _section_geology(data):
         if records:
             html += '<table><tr><th>Unit</th><th>Lithology</th><th>Age</th></tr>'
             for rec in records[:10]:
-                name = rec.get("unit_name", rec.get("strat_name", "Unknown"))
-                lith = rec.get("lith", "Unknown")
-                age = f"{rec.get('b_age', '?')} - {rec.get('t_age', '?')} Ma"
+                name = _esc(str(rec.get("unit_name", rec.get("strat_name", "Unknown"))))
+                lith = _esc(str(rec.get("lith", "Unknown")))
+                age = f"{_esc(str(rec.get('b_age', '?')))} - {_esc(str(rec.get('t_age', '?')))} Ma"
                 html += f'<tr><td>{name}</td><td>{lith}</td><td>{age}</td></tr>'
             html += '</table>'
         else:
@@ -215,11 +215,26 @@ def _section_risk(risk_data):
 def _section_water(data):
     if not data:
         return ""
+    elements = data.get("elements", []) if isinstance(data, dict) else []
+    springs, wells, waterways, water_bodies = [], [], [], []
+    for el in elements:
+        tags = el.get("tags", {}) if isinstance(el, dict) else {}
+        natural = tags.get("natural", "")
+        man_made = tags.get("man_made", "")
+        waterway = tags.get("waterway", "")
+        if natural == "spring":
+            springs.append(el)
+        elif man_made == "water_well" or tags.get("amenity") == "drinking_water":
+            wells.append(el)
+        elif waterway:
+            waterways.append(el)
+        elif natural in ("water", "wetland", "lake", "pond", "reservoir"):
+            water_bodies.append(el)
     html = '<div class="section"><h2>Water Features</h2><div class="metric-grid">'
-    html += _html_metric("Springs", str(len(data.get("springs", []))))
-    html += _html_metric("Wells", str(len(data.get("wells", []))))
-    html += _html_metric("Waterways", str(len(data.get("waterways", []))))
-    html += _html_metric("Water Bodies", str(len(data.get("water_bodies", []))))
+    html += _html_metric("Springs", str(len(springs)))
+    html += _html_metric("Wells", str(len(wells)))
+    html += _html_metric("Waterways", str(len(waterways)))
+    html += _html_metric("Water Bodies", str(len(water_bodies)))
     html += '</div></div>'
     return html
 
@@ -258,7 +273,7 @@ def render_report_generator_tab():
         with sec_cols[i % 4]:
             selected[key] = st.checkbox(label, value=True, key=f"rg_sec_{key}")
 
-    if st.button("Generate Report", type="primary", use_container_width=True):
+    if st.button("Generate Report", type="primary", width='stretch'):
         html_parts = [_html_header(report_title, lat, lon)]
         progress = st.progress(0)
         total = sum(1 for v in selected.values() if v)
@@ -345,6 +360,6 @@ def render_report_generator_tab():
             file_name=f"terrascout_report_{datetime.now().strftime('%Y%m%d_%H%M')}.html",
             mime="text/html",
             type="primary",
-            use_container_width=True,
+            width='stretch',
             key="rg_download",
         )

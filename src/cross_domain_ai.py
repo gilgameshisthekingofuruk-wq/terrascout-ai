@@ -6,7 +6,6 @@ contradictions, and hidden patterns between different domains.
 
 import streamlit as st
 import requests
-import json
 import math
 from datetime import datetime
 
@@ -37,7 +36,7 @@ def _fetch_slope(lat: float, lon: float) -> dict:
     """Derive slope from 3 nearby elevation samples via Open Topo Data."""
     delta = 0.001
     url = (
-        f"https://api.opentopodata.org/v1/srtm90m?locations="
+        "https://api.opentopodata.org/v1/srtm90m?locations="
         f"{lat},{lon}|{lat+delta},{lon}|{lat},{lon+delta}"
     )
     try:
@@ -60,10 +59,10 @@ def _fetch_slope(lat: float, lon: float) -> dict:
 def _fetch_soil(lat: float, lon: float) -> dict:
     """ISRIC SoilGrids v2.0 - clay, sand, SOC, pH, CEC."""
     url = (
-        f"https://rest.isric.org/soilgrids/v2.0/properties/query"
+        "https://rest.isric.org/soilgrids/v2.0/properties/query"
         f"?lon={lon}&lat={lat}"
-        f"&property=clay&property=sand&property=soc&property=phh2o&property=cec"
-        f"&depth=0-5cm&value=mean"
+        "&property=clay&property=sand&property=soc&property=phh2o&property=cec"
+        "&depth=0-5cm&value=mean"
     )
     try:
         r = requests.get(url, timeout=10)
@@ -100,9 +99,9 @@ def _fetch_weather(lat: float, lon: float) -> dict:
     """Open-Meteo - temperature, precipitation, wind, humidity."""
     url = (
         f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-        f"&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m"
-        f"&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
-        f"&timezone=auto&forecast_days=7"
+        "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m"
+        "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
+        "&timezone=auto&forecast_days=7"
     )
     try:
         r = requests.get(url, timeout=10)
@@ -128,7 +127,7 @@ def _fetch_weather(lat: float, lon: float) -> dict:
 def _fetch_air_quality(lat: float, lon: float) -> dict:
     """Open-Meteo Air Quality - PM2.5, PM10, AQI."""
     url = (
-        f"https://air-quality-api.open-meteo.com/v1/air-quality?"
+        "https://air-quality-api.open-meteo.com/v1/air-quality?"
         f"latitude={lat}&longitude={lon}&current=pm2_5,pm10,european_aqi"
     )
     try:
@@ -173,9 +172,9 @@ def _fetch_infrastructure(lat: float, lon: float) -> dict:
 def _fetch_seismic(lat: float, lon: float) -> dict:
     """USGS Earthquake API - recent seismic activity within 200 km."""
     url = (
-        f"https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson"
+        "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson"
         f"&latitude={lat}&longitude={lon}&maxradiuskm=200&minmagnitude=2"
-        f"&limit=20&orderby=time"
+        "&limit=20&orderby=time"
     )
     try:
         r = requests.get(url, timeout=10)
@@ -227,7 +226,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"High soil organic carbon ({soc:.1f} g/kg) combined with substantial "
                 f"precipitation ({weekly_precip:.0f} mm/week) suggests this area acts as "
-                f"a natural carbon sink. Soil-climate coupling reinforces carbon storage."),
+                "a natural carbon sink. Soil-climate coupling reinforces carbon storage."),
             "recommendation": "Preserve existing land cover to maintain carbon sequestration. "
                 "Consider soil conservation programs and avoid deep tillage.",
             "domains": ["Soil", "Climate"],
@@ -243,7 +242,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"Dangerous combination: steep slope ({slope_deg:.1f} deg), clay-rich soil "
                 f"({clay:.0f}%), and heavy rainfall ({weekly_precip:.0f} mm/week). "
-                f"Clay soils become unstable when saturated on steep terrain."),
+                "Clay soils become unstable when saturated on steep terrain."),
             "recommendation": "Implement terracing or retaining structures. Monitor soil moisture. "
                 "Avoid construction on slopes >15 deg in clay-rich zones.",
             "domains": ["Terrain", "Soil", "Climate"],
@@ -259,7 +258,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"Dense building coverage ({buildings} structures) with minimal green space "
                 f"({vegetation} vegetation areas) creates urban heat island conditions, "
-                f"amplifying local temperatures by 2-5 C."),
+                "amplifying local temperatures by 2-5 C."),
             "recommendation": "Increase urban tree canopy. Install green roofs and cool pavements. "
                 "Create pocket parks to break heat-trapping surfaces.",
             "domains": ["Infrastructure", "Vegetation"],
@@ -275,7 +274,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"Low precipitation ({weekly_precip:.1f} mm/week), sandy soil ({sand:.0f}%) "
                 f"with poor water retention, and few water bodies ({water_bodies}) "
-                f"indicate significant water stress."),
+                "indicate significant water stress."),
             "recommendation": "Develop rainwater harvesting. Plant drought-resistant species. "
                 "Investigate groundwater reserves and implement water recycling.",
             "domains": ["Climate", "Soil", "Hydrology"],
@@ -291,7 +290,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"Active seismic zone ({quakes} recent earthquakes, max M{max_mag:.1f}) "
                 f"with dense building stock ({buildings} structures) elevates structural "
-                f"collapse risk significantly."),
+                "collapse risk significantly."),
             "recommendation": "Conduct seismic vulnerability assessments on critical buildings. "
                 "Enforce earthquake-resistant codes. Prepare emergency response plans.",
             "domains": ["Seismic", "Infrastructure"],
@@ -323,7 +322,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"Fertile soil (SOC={soc:.1f}, CEC={cec:.0f}, pH={ph:.1f}) but challenging "
                 f"climate (range={temp_range:.0f} C, precip={weekly_precip:.0f} mm/week). "
-                f"Good soil potential is underutilized."),
+                "Good soil potential is underutilized."),
             "recommendation": "Consider greenhouse agriculture and irrigation systems. "
                 "Select crop varieties adapted to extreme temperature ranges.",
             "domains": ["Soil", "Climate", "Agriculture"], "score": 65,
@@ -368,7 +367,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"Industrial sites ({industrial}) on sloped terrain ({slope_deg:.1f} deg) "
                 f"with downhill water bodies ({water_bodies}) creates a contamination "
-                f"pathway via surface runoff."),
+                "pathway via surface runoff."),
             "recommendation": "Install downstream monitoring stations. Require spill containment. "
                 "Create vegetative buffer strips between industry and waterways.",
             "domains": ["Infrastructure", "Terrain", "Hydrology"],
@@ -385,7 +384,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"Well-served area ({amenities} amenities, {roads} roads) exposed to "
                 f"significant hazards (quakes={quakes}, slope={slope_deg:.0f} deg). "
-                f"People accept elevated risk for urban benefits."),
+                "People accept elevated risk for urban benefits."),
             "recommendation": "Develop hazard-aware urban planning. Ensure evacuation routes. "
                 "Invest in early warning systems while maintaining service quality.",
             "domains": ["Infrastructure", "Seismic", "Terrain"], "score": 70,
@@ -401,7 +400,7 @@ def _run_correlations(elev, slope, soil, weather, air, infra, seismic):
             "description": (
                 f"Extreme temperatures (current={temp:.1f} C, range={temp_range:.0f} C) "
                 f"with limited infrastructure ({amenities} amenities, {roads} roads) "
-                f"indicates a critical adaptation gap."),
+                "indicates a critical adaptation gap."),
             "recommendation": "Prioritize climate-resilient infrastructure investments. "
                 "Establish cooling/warming centers. Improve road connectivity for emergencies.",
             "domains": ["Climate", "Infrastructure"], "score": 85,
@@ -429,21 +428,21 @@ def _find_contradictions(elev, slope, soil, weather, air, infra, seismic):
         contradictions.append({
             "title": "Altitude-Temperature Mismatch",
             "description": f"Elevation {elevation:.0f}m but temp {temp:.1f} C. Normally drops "
-                f"~6.5 C/1000m. Possible foehn effect or urban heat influence.",
+                "~6.5 C/1000m. Possible foehn effect or urban heat influence.",
             "domains": ["Terrain", "Climate"],
         })
     if vegetation > 20 and aqi > 60:
         contradictions.append({
             "title": "Green Area with Poor Air Quality",
             "description": f"Substantial vegetation ({vegetation} areas) yet AQI={aqi}. "
-                f"Nearby pollution source may overwhelm natural filtration.",
+                "Nearby pollution source may overwhelm natural filtration.",
             "domains": ["Vegetation", "Air Quality"],
         })
     if precip > 30 and humidity < 30:
         contradictions.append({
             "title": "Precipitation-Humidity Discrepancy",
             "description": f"Weekly precip {precip:.0f}mm but humidity only {humidity:.0f}%. "
-                f"Possible rapid evaporation or recent weather shift.",
+                "Possible rapid evaporation or recent weather shift.",
             "domains": ["Climate"],
         })
     if buildings > 200 and (infra.get("amenities") or 0) < 5:
@@ -605,11 +604,11 @@ def _render_correlation_heatmap(corr_data):
             font=dict(color="#e2e8f0"),
             title=dict(text="Domain Interaction Strength", font=dict(size=14)),
         )
-        st.plotly_chart(fig, use_container_width=True, key="xdom_heatmap")
+        st.plotly_chart(fig, width='stretch', key="xdom_heatmap")
     except ImportError:
         import pandas as pd
         st.dataframe(pd.DataFrame(matrix).T.style.background_gradient(cmap="RdYlGn"),
-                      use_container_width=True)
+                      width='stretch')
 
 
 def _render_domain_stats(elev, slope, soil, weather, air, infra, seismic):
@@ -672,11 +671,11 @@ def _render_summary_panel(insights, contradictions):
         if opportunities:
             for opp in opportunities:
                 st.markdown(
-                    f'<div style="background:#052e16;padding:10px 14px;border-radius:8px;'
-                    f'margin-bottom:8px;border-left:3px solid #22c55e;">'
+                    '<div style="background:#052e16;padding:10px 14px;border-radius:8px;'
+                    'margin-bottom:8px;border-left:3px solid #22c55e;">'
                     f'<strong style="color:#86efac;">{opp["title"]}</strong><br>'
                     f'<span style="color:#bbf7d0;font-size:0.85rem;">{opp["recommendation"]}</span>'
-                    f'</div>', unsafe_allow_html=True)
+                    '</div>', unsafe_allow_html=True)
         else:
             st.markdown('<div style="color:#6b7280;font-style:italic;">No opportunities detected.</div>',
                         unsafe_allow_html=True)
@@ -686,11 +685,11 @@ def _render_summary_panel(insights, contradictions):
         if risks:
             for r in risks:
                 st.markdown(
-                    f'<div style="background:#450a0a;padding:10px 14px;border-radius:8px;'
-                    f'margin-bottom:8px;border-left:3px solid #ef4444;">'
+                    '<div style="background:#450a0a;padding:10px 14px;border-radius:8px;'
+                    'margin-bottom:8px;border-left:3px solid #ef4444;">'
                     f'<strong style="color:#fca5a5;">{r["title"]}</strong><br>'
                     f'<span style="color:#fecaca;font-size:0.85rem;">{r["recommendation"]}</span>'
-                    f'</div>', unsafe_allow_html=True)
+                    '</div>', unsafe_allow_html=True)
         else:
             st.markdown('<div style="color:#6b7280;font-style:italic;">No significant risks detected.</div>',
                         unsafe_allow_html=True)

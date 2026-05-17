@@ -2,9 +2,15 @@ import os
 import shutil
 import logging
 import gc
-import torch
+try:
+    import torch
+except ImportError:
+    torch = None
 import pandas as pd
-import geopandas as gpd
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None
 try:
     from samgeo.common import tms_to_geotiff, split_raster
     from samgeo.text_sam import LangSAM
@@ -41,7 +47,8 @@ class GeoAnalyzer:
         os.makedirs(self.output_dir, exist_ok=True)
 
         # CPU optimization
-        torch.set_num_threads(max(1, os.cpu_count() or 4))
+        if torch is not None:
+            torch.set_num_threads(max(1, os.cpu_count() or 4))
     
     def set_image(self, image_path):
         """Sets a custom image path for analysis."""
@@ -60,7 +67,7 @@ class GeoAnalyzer:
     @staticmethod
     def _check_gpu():
         """Check GPU availability and VRAM. Returns (device_str, vram_gb)."""
-        if not torch.cuda.is_available():
+        if torch is None or not torch.cuda.is_available():
             return "cpu", 0.0
         try:
             vram_total = torch.cuda.get_device_properties(0).total_mem / (1024**3)
@@ -244,7 +251,7 @@ class GeoAnalyzer:
             # Enhance main prompt with style characteristics
             combined_prompt = f"{text_prompt}, {style_prompt}"
 
-        logger.info(f"Complex prompt analysis:")
+        logger.info("Complex prompt analysis:")
         logger.info(f"  Text: {text_prompt}")
         if negative_prompt:
             logger.info(f"  Negative: {negative_prompt}")
@@ -313,7 +320,6 @@ class GeoAnalyzer:
                         model_type="sam1", batch_size=20, progress_callback=None):
         """Processes tiles in batches to avoid memory issues on large areas."""
         import glob as globmod
-        import tempfile
 
         self.initialize_model(model_type=model_type)
         logger.info(f"Running BATCHED prediction for '{text_prompt}' ({model_type})")
@@ -458,11 +464,11 @@ class GeoAnalyzer:
             if crs:
                 try:
                     transformer = Transformer.from_crs(crs.to_string(), "EPSG:4326", always_xy=True)
-                except:
+                except Exception:
                     # Fallback or assume 3857
                     try:
                         transformer = Transformer.from_crs("EPSG:3857", "EPSG:4326", always_xy=True)
-                    except:
+                    except Exception:
                         pass
             
             coords_list = []
@@ -533,15 +539,13 @@ class GeoAnalyzer:
                 'type': 'FeatureCollection',
                 'features': features
             }
-            with open(vector_path, 'w') as f:
+            with open(vector_path, 'w', encoding='utf-8') as f:
                 json.dump(geojson, f)
-            
+
             return coords_df, csv_path
-            
+
         except Exception as e:
-            logger.error(f"Error processing results: {e}")
-            import traceback
-            traceback.print_exc()
+            logger.exception("Error processing results: %s", e)
             pd.DataFrame(columns=['latitude', 'longitude']).to_csv(csv_path, index=False)
             return None, csv_path
 

@@ -7,7 +7,7 @@ import json
 import requests
 import streamlit as st
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from html import escape
 
 logger = logging.getLogger(__name__)
@@ -222,9 +222,13 @@ def _build_geojson(records: list) -> dict:
 
 def render_nasa_events_tab():
     """Main render function for the NASA Earth Events tab."""
-    import folium
-    from folium.plugins import MarkerCluster
-    from streamlit_folium import st_folium
+    try:
+        import folium
+        from folium.plugins import MarkerCluster
+        from streamlit_folium import st_folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     # --- Tab Header ---
     st.markdown(
@@ -349,8 +353,8 @@ def render_nasa_events_tab():
         color = _get_category_color(cat)
         count = sum(1 for r in records if r["category"] == cat)
         legend_items.append(
-            f'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;">'
-            f'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;'
+            '<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;">'
+            '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;'
             f'background:{color};"></span>'
             f'<span style="font-size:12px;color:#8b97b0;">{escape(cat)} ({count})</span></span>'
         )
@@ -376,7 +380,7 @@ def render_nasa_events_tab():
 
     # Optional NASA GIBS MODIS True Color overlay
     if show_gibs:
-        today = datetime.utcnow()
+        today = datetime.now(timezone.utc)
         gibs_date = (today - timedelta(days=1)).strftime("%Y-%m-%d")
         gibs_url = (
             "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/"
@@ -446,7 +450,7 @@ def render_nasa_events_tab():
         ]
     )
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # --- Downloads ---
     st.markdown("#### Download")

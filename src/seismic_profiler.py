@@ -7,7 +7,7 @@ and trend analysis using USGS earthquake data and SoilGrids soil data.
 
 import math
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import html as html_module
 import requests
@@ -90,7 +90,7 @@ def fetch_detailed_earthquakes(lat, lon, radius_km=300, days=365):
     for the last *days* days.  Returns a GeoJSON dict or {}.
     """
     try:
-        end = datetime.utcnow()
+        end = datetime.now(timezone.utc)
         start = end - timedelta(days=days)
         params = {
             "format": "geojson",
@@ -117,7 +117,7 @@ def fetch_historical_earthquakes(lat, lon, radius_km=500, years=10):
     Returns a GeoJSON dict or {}.
     """
     try:
-        end = datetime.utcnow()
+        end = datetime.now(timezone.utc)
         start = end - timedelta(days=years * 365)
         params = {
             "format": "geojson",
@@ -595,6 +595,9 @@ def _build_recommendations(overall, risk_class, indices, ground_class,
 def render_seismic_profiler_tab():
     """Render the Seismic Intelligence AI tab in Streamlit."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div style="background:linear-gradient(135deg,#7f1d1d 0%,#1a1a2e 100%);'
         'border-radius:14px;padding:18px 24px;margin-bottom:18px;'
@@ -630,7 +633,7 @@ def render_seismic_profiler_tab():
 
     run = st.button(
         "Profile Seismic Risk", type="primary",
-        key="sp_run", use_container_width=True,
+        key="sp_run", width='stretch',
     )
 
     if not run:
@@ -670,16 +673,16 @@ def render_seismic_profiler_tab():
     st.markdown(
         f'<div style="background:{_SEISMIC_COLORS["card"]};border:1px solid '
         f'{_SEISMIC_COLORS["border"]};border-radius:12px;padding:18px 24px;'
-        f'margin:12px 0;text-align:center;">'
+        'margin:12px 0;text-align:center;">'
         f'<span style="color:{_SEISMIC_COLORS["muted"]};font-size:14px;">'
-        f'Overall Seismic Risk Score</span><br/>'
+        'Overall Seismic Risk Score</span><br/>'
         f'<span style="color:{risk_color};font-size:44px;font-weight:bold;">'
         f'{overall}</span>'
         f'<span style="color:{_SEISMIC_COLORS["muted"]};font-size:18px;"> / 10</span><br/>'
         f'<span style="background:{risk_color};color:#fff;padding:3px 14px;'
         f'border-radius:8px;font-size:13px;font-weight:600;">{risk_class} Risk</span>'
         f'<br/><span style="color:{_SEISMIC_COLORS["muted"]};font-size:12px;margin-top:6px;'
-        f'display:inline-block;">'
+        'display:inline-block;">'
         f'Max recorded M{data["max_magnitude"]:.1f} &bull; '
         f'{data["total_events_recent"]} events (1 yr) &bull; '
         f'{data["total_events_historical"]} events (10 yr) &bull; '
@@ -692,7 +695,7 @@ def render_seismic_profiler_tab():
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SEISMIC_COLORS["accent"]};margin-top:18px;">'
-        f'Seismic Risk Indices</h5>',
+        'Seismic Risk Indices</h5>',
         unsafe_allow_html=True,
     )
     idx_keys = list(indices.keys())
@@ -717,16 +720,16 @@ def render_seismic_profiler_tab():
         col.markdown(
             f'<div style="background:{_SEISMIC_COLORS["card"]};border:1px solid '
             f'{_SEISMIC_COLORS["border"]};border-radius:10px;padding:12px;'
-            f'text-align:center;min-height:130px;">'
+            'text-align:center;min-height:130px;">'
             f'<span style="color:{_SEISMIC_COLORS["muted"]};font-size:11px;">'
             f'{key}</span><br/>'
             f'<span style="color:{color};font-size:28px;font-weight:bold;">'
             f'{val}</span>'
             f'<span style="color:{_SEISMIC_COLORS["muted"]};font-size:12px;">/10</span><br/>'
-            f'<div style="background:#2a2a3e;border-radius:4px;height:8px;'
-            f'margin-top:6px;overflow:hidden;">'
+            '<div style="background:#2a2a3e;border-radius:4px;height:8px;'
+            'margin-top:6px;overflow:hidden;">'
             f'<div style="width:{bar_pct}%;background:{color};height:100%;'
-            f'border-radius:4px;"></div></div>'
+            'border-radius:4px;"></div></div>'
             f'<span style="color:{level_color};font-size:10px;">{level}</span></div>',
             unsafe_allow_html=True,
         )
@@ -736,7 +739,7 @@ def render_seismic_profiler_tab():
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SEISMIC_COLORS["accent2"]};margin-top:18px;">'
-        f'Magnitude Distribution (1 Year)</h5>',
+        'Magnitude Distribution (1 Year)</h5>',
         unsafe_allow_html=True,
     )
     mag_labels = list(mag_dist.keys())
@@ -763,7 +766,7 @@ def render_seismic_profiler_tab():
         margin=dict(t=20, b=50, l=50, r=20),
         showlegend=False,
     )
-    st.plotly_chart(fig_mag, use_container_width=True, key="seipro_pchart1")
+    st.plotly_chart(fig_mag, width='stretch', key="seipro_pchart1")
 
     # ================================================================
     # Depth distribution pie chart
@@ -773,7 +776,7 @@ def render_seismic_profiler_tab():
     with col_depth:
         st.markdown(
             f'<h5 style="color:{_SEISMIC_COLORS["accent2"]};margin-top:12px;">'
-            f'Depth Distribution</h5>',
+            'Depth Distribution</h5>',
             unsafe_allow_html=True,
         )
         depth_labels = list(depth_dist.keys())
@@ -799,7 +802,7 @@ def render_seismic_profiler_tab():
             height=340,
             margin=dict(t=10, b=10, l=10, r=10),
         )
-        st.plotly_chart(fig_depth, use_container_width=True, key="seipro_pchart2")
+        st.plotly_chart(fig_depth, width='stretch', key="seipro_pchart2")
 
     # ================================================================
     # Monthly trend line chart
@@ -807,7 +810,7 @@ def render_seismic_profiler_tab():
     with col_trend:
         st.markdown(
             f'<h5 style="color:{_SEISMIC_COLORS["accent2"]};margin-top:12px;">'
-            f'Monthly Event Trend (10 Years)</h5>',
+            'Monthly Event Trend (10 Years)</h5>',
             unsafe_allow_html=True,
         )
         if monthly_trend:
@@ -838,7 +841,7 @@ def render_seismic_profiler_tab():
                 margin=dict(t=10, b=60, l=50, r=20),
                 showlegend=False,
             )
-            st.plotly_chart(fig_trend, use_container_width=True, key="seipro_pchart3")
+            st.plotly_chart(fig_trend, width='stretch', key="seipro_pchart3")
         else:
             st.info("No historical trend data available.")
 
@@ -847,7 +850,7 @@ def render_seismic_profiler_tab():
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SEISMIC_COLORS["accent2"]};margin-top:18px;">'
-        f'Recent Significant Events (Top 10)</h5>',
+        'Recent Significant Events (Top 10)</h5>',
         unsafe_allow_html=True,
     )
     if recent_events:
@@ -870,8 +873,8 @@ def render_seismic_profiler_tab():
             depth_str = f'{ev["depth_km"]} km' if ev["depth_km"] is not None else "N/A"
             dist_str = f'{ev["distance_km"]} km' if ev["distance_km"] is not None else "N/A"
             rows += (
-                f'<div style="display:grid;grid-template-columns:0.8fr 2fr 1.2fr 0.8fr 0.8fr;'
-                f'gap:4px;padding:6px 12px;border-bottom:1px solid #2a1a1a;font-size:12px;">'
+                '<div style="display:grid;grid-template-columns:0.8fr 2fr 1.2fr 0.8fr 0.8fr;'
+                'gap:4px;padding:6px 12px;border-bottom:1px solid #2a1a1a;font-size:12px;">'
                 f'<span style="color:{mc};font-weight:bold;">M{mag:.1f}</span>'
                 f'<span style="color:{_SEISMIC_COLORS["text"]};white-space:nowrap;'
                 f'overflow:hidden;text-overflow:ellipsis;">{html_module.escape(str(ev["place"]))}</span>'
@@ -893,7 +896,7 @@ def render_seismic_profiler_tab():
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SEISMIC_COLORS["accent2"]};margin-top:18px;">'
-        f'Ground Stability Assessment</h5>',
+        'Ground Stability Assessment</h5>',
         unsafe_allow_html=True,
     )
 
@@ -917,25 +920,25 @@ def render_seismic_profiler_tab():
     st.markdown(
         f'<div style="background:{_SEISMIC_COLORS["card"]};border:1px solid '
         f'{_SEISMIC_COLORS["border"]};border-radius:12px;padding:16px 22px;'
-        f'margin:8px 0;">'
-        f'<div style="display:flex;justify-content:space-between;align-items:center;'
-        f'flex-wrap:wrap;gap:12px;">'
-        f'<div>'
+        'margin:8px 0;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;'
+        'flex-wrap:wrap;gap:12px;">'
+        '<div>'
         f'<span style="color:{_SEISMIC_COLORS["muted"]};font-size:12px;">'
-        f'Ground Classification</span><br/>'
+        'Ground Classification</span><br/>'
         f'<span style="color:{gc_color};font-size:24px;font-weight:bold;">'
         f'{ground_class}</span></div>'
-        f'<div>'
+        '<div>'
         f'<span style="color:{_SEISMIC_COLORS["muted"]};font-size:12px;">'
-        f'Site Amplification Factor</span><br/>'
+        'Site Amplification Factor</span><br/>'
         f'<span style="color:{_SEISMIC_COLORS["text"]};font-size:24px;font-weight:bold;">'
         f'{amp:.1f}x</span></div>'
-        f'<div>'
+        '<div>'
         f'<span style="color:{_SEISMIC_COLORS["muted"]};font-size:12px;">'
-        f'Elevation</span><br/>'
+        'Elevation</span><br/>'
         f'<span style="color:{_SEISMIC_COLORS["text"]};font-size:24px;font-weight:bold;">'
         f'{data["elevation"]:.0f} m</span></div>'
-        f'</div>'
+        '</div>'
         f'<div style="margin-top:10px;">{nearest_html}</div></div>',
         unsafe_allow_html=True,
     )
@@ -945,7 +948,7 @@ def render_seismic_profiler_tab():
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SEISMIC_COLORS["accent2"]};margin-top:18px;">'
-        f'Recommendations</h5>',
+        'Recommendations</h5>',
         unsafe_allow_html=True,
     )
     priority_colors = {
@@ -957,7 +960,7 @@ def render_seismic_profiler_tab():
         pc = priority_colors.get(rec.get("priority", "info"), "#22c55e")
         st.markdown(
             f'<div style="background:{_SEISMIC_COLORS["card"]};border-left:4px solid {pc};'
-            f'border-radius:8px;padding:12px 16px;margin-bottom:8px;">'
+            'border-radius:8px;padding:12px 16px;margin-bottom:8px;">'
             f'<span style="color:{pc};font-weight:bold;font-size:13px;">'
             f'{rec["title"]}</span><br/>'
             f'<span style="color:{_SEISMIC_COLORS["text"]};font-size:12px;">'

@@ -19,6 +19,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 import streamlit as st
 
+from src.http_client import get_json, get_text, is_error
+
 logger = logging.getLogger(__name__)
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -190,7 +192,7 @@ def _parse_date_to_utc(date_str):
         return None
     for fmt in (
         "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M:%SZ",
-        "%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S.%fZ",
+        "%Y-%m-%dT%H:%M:%S.%", "%Y-%m-%dT%H:%M:%S.%fZ",
         "%Y-%m-%dT%H:%M:%S%z",
         "%Y-%m-%d %H:%M:%S", "%Y-%m-%d",
         "%a, %d %b %Y %H:%M:%S %z",
@@ -423,13 +425,14 @@ def fetch_gdacs_global_events():
     """Fetch active disasters from GDACS API (GeoJSON)."""
     events = []
     try:
-        resp = requests.get(
+        data = get_json(
             "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH",
             headers={"Accept": "application/json"},
-            timeout=10,
+            api="gdacs",
         )
-        resp.raise_for_status()
-        data = resp.json()
+        if is_error(data):
+            logger.warning("GDACS fetch failed: %s", data.get("_error_msg"))
+            return events
         features = data.get("features", []) if isinstance(data, dict) else []
         for i, feat in enumerate(features[:100]):
             if not isinstance(feat, dict):
@@ -637,10 +640,10 @@ def fetch_global_fires(max_fires=500):
             f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{firms_key}/VIIRS_SNPP_NRT/world/1",
             timeout=20,
         )
-        # Fallback URL if primary fails
+        # Fallback URL if primary fails — switch sensor to MODIS_NRT on area/csv
         if resp.status_code != 200:
             resp = requests.get(
-                f"https://firms.modaps.eosdis.nasa.gov/api/country/csv/{firms_key}/VIIRS_SNPP_NRT/world/1",
+                f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{firms_key}/MODIS_NRT/world/1",
                 timeout=20,
             )
         resp.raise_for_status()

@@ -1211,7 +1211,7 @@ def _render_osm_search():
                     lang, title = "en", parts[0]
                 wiki_link = (f'<br/><a href="https://{escape(lang)}.wikipedia.org/wiki/'
                              f'{escape(title)}" target="_blank" '
-                             f'style="font-size:0.75rem;">Wikipedia</a>')
+                             'style="font-size:0.75rem;">Wikipedia</a>')
 
             popup = f"""
             <div style="max-width:240px; font-size:12px;">
@@ -1252,7 +1252,7 @@ def _render_osm_search():
 
         osm_df = pd.DataFrame(osm_rows)
         with st.expander(f"OSM Wreck Data ({len(osm_df)} wrecks)", expanded=False):
-            st.dataframe(osm_df, width="stretch", hide_index=True)
+            st.dataframe(osm_df, width='stretch', hide_index=True)
 
         csv_buf = io.StringIO()
         osm_df.to_csv(csv_buf, index=False)
@@ -1313,6 +1313,9 @@ def _render_mode_intro(mode: str, color: str, wrecks: list):
 # ═══════════════════════════════════════════════════════════════════════════════
 def render_shipwreck_maps_tab():
     """Main render function for the Shipwrecks & Maritime Disasters tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(
@@ -1379,12 +1382,12 @@ def render_shipwreck_maps_tab():
 
     # Legend
     st.markdown(
-        f'<div style="display:flex; align-items:center; gap:0.5rem; '
-        f'margin-bottom:0.5rem;">'
+        '<div style="display:flex; align-items:center; gap:0.5rem; '
+        'margin-bottom:0.5rem;">'
         f'<span style="font-size:1.2rem; color:{color};">&#9875;</span>'
         f'<span style="color:{_TEXT2}; font-size:0.85rem;">'
         f'{escape(mode)} &mdash; {len(wrecks)} locations mapped</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -1425,7 +1428,7 @@ def render_shipwreck_maps_tab():
     df = _wrecks_to_dataframe(wrecks)
 
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1448,15 +1451,15 @@ def render_shipwreck_maps_tab():
     st.markdown("---")
     st.markdown(
         f'<div style="color:{_MUTED}; font-size:0.75rem; line-height:1.5; '
-        f'padding:0.5rem 0;">'
-        f'<b>Data Sources:</b> Curated historical records, OpenStreetMap '
-        f'(<code>historic=wreck</code>, <code>seamark:type=wreck</code>), '
-        f'public maritime archives.<br/>'
-        f'<b>Note:</b> Coordinates are approximate for deep-ocean wrecks. '
-        f'Depths may vary by source. Some wrecks have never been located '
-        f'and positions shown are last known or estimated.<br/>'
-        f'<b>Disclaimer:</b> Many wreck sites are protected war graves. '
-        f'Diving on protected wrecks without authorization may be illegal.'
-        f'</div>',
+        'padding:0.5rem 0;">'
+        '<b>Data Sources:</b> Curated historical records, OpenStreetMap '
+        '(<code>historic=wreck</code>, <code>seamark:type=wreck</code>), '
+        'public maritime archives.<br/>'
+        '<b>Note:</b> Coordinates are approximate for deep-ocean wrecks. '
+        'Depths may vary by source. Some wrecks have never been located '
+        'and positions shown are last known or estimated.<br/>'
+        '<b>Disclaimer:</b> Many wreck sites are protected war graves. '
+        'Diving on protected wrecks without authorization may be illegal.'
+        '</div>',
         unsafe_allow_html=True,
     )

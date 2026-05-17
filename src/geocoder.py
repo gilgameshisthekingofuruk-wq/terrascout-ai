@@ -6,6 +6,8 @@ Forward, reverse, and batch geocoding via Nominatim (OpenStreetMap).
 import time
 import io
 import logging
+import html as html_module
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import requests
 import pandas as pd
@@ -210,13 +212,14 @@ def _address_card(display_name, lat=None, lon=None):
     coord_line = ""
     if lat is not None and lon is not None:
         coord_line = (
-            f'<p style="margin:0.4rem 0 0; color:#8b97b0; font-size:0.85rem;">'
+            '<p style="margin:0.4rem 0 0; color:#8b97b0; font-size:0.85rem;">'
             f'<strong style="color:{ACCENT};">Lat:</strong> {lat:.6f} &nbsp; '
             f'<strong style="color:{ACCENT};">Lon:</strong> {lon:.6f}</p>'
         )
+    safe_display_name = html_module.escape(str(display_name))
     return f"""
     <div class="glass-card" style="margin:0.75rem 0;">
-        <p style="margin:0; color:#e8ecf4; font-size:0.95rem;">{display_name}</p>
+        <p style="margin:0; color:#e8ecf4; font-size:0.95rem;">{safe_display_name}</p>
         {coord_line}
     </div>
     """
@@ -228,8 +231,10 @@ def _address_details_expander(address_dict):
         return
     with st.expander("Full Address Details"):
         for key, value in address_dict.items():
+            safe_key = html_module.escape(str(key).replace('_', ' ').title())
+            safe_value = html_module.escape(str(value))
             st.markdown(
-                f"**{key.replace('_', ' ').title()}**: {value}"
+                f"**{safe_key}**: {safe_value}"
             )
 
 
@@ -239,6 +244,9 @@ def _address_details_expander(address_dict):
 
 def render_geocoder_tab():
     """Render the complete Geocoder tab UI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown("""
     <div class="tab-header pink">
@@ -279,7 +287,7 @@ def _render_forward_mode():
         placeholder="e.g. Colosseo, Roma, Italia",
         key="geo_fwd_input",
     )
-    search_clicked = st.button("Search", key="geo_fwd_btn", width="stretch")
+    search_clicked = st.button("Search", key="geo_fwd_btn", width='stretch')
 
     if search_clicked and address_query.strip():
         with st.spinner("Searching..."):
@@ -324,7 +332,7 @@ def _render_reverse_mode():
     with col_lon:
         lon = st.number_input("Longitude", value=12.492200, format="%.6f", key="geo_rev_lon")
 
-    lookup_clicked = st.button("Lookup", key="geo_rev_btn", width="stretch")
+    lookup_clicked = st.button("Lookup", key="geo_rev_btn", width='stretch')
 
     if lookup_clicked:
         with st.spinner("Looking up address..."):
@@ -400,7 +408,7 @@ def _render_batch_mode():
             "Consider reducing the list or using a commercial geocoding API for large batches."
         )
 
-    geocode_clicked = st.button("Geocode All", key="geo_batch_btn", width="stretch")
+    geocode_clicked = st.button("Geocode All", key="geo_batch_btn", width='stretch')
 
     if geocode_clicked:
         geo_results = batch_geocode(addresses)
@@ -434,7 +442,7 @@ def _render_batch_mode():
         st.metric("Failed", int(failed))
 
     # Dataframe
-    st.dataframe(enriched, width="stretch", hide_index=True)
+    st.dataframe(enriched, width='stretch', hide_index=True)
 
     # Map with all markers
     valid = enriched.dropna(subset=["lat", "lon"])
@@ -442,7 +450,7 @@ def _render_batch_mode():
         center_lat = valid["lat"].mean()
         center_lon = valid["lon"].mean()
         m = _make_map(center=[center_lat, center_lon], zoom=5)
-        for _, row in valid.iterrows():
+        for _, row in safe_iterrows(valid):
             popup = str(row.get("display_name", row.get(address_col, "")))
             _add_marker(m, row["lat"], row["lon"], popup_text=popup)
         _render_map(m, height=500)

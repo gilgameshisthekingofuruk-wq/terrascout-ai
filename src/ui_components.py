@@ -6,7 +6,8 @@ Progressive feedback, status tracking, and user experience improvements
 import streamlit as st
 import time
 from contextlib import contextmanager
-from typing import Optional, List, Callable
+from html import escape as _esc
+from typing import Optional, List
 import traceback
 
 
@@ -44,14 +45,11 @@ def progressive_spinner(steps: List[str], title: str = "Processing"):
         # Success
         progress_bar.progress(1.0, text=f"**{title}** - Complete ✓")
         status_text.markdown("✅ **Operation completed successfully**")
-        time.sleep(0.5)  # Brief pause to show completion
     except Exception as e:
         progress_bar.empty()
         status_text.empty()
         raise
     finally:
-        # Cleanup after delay
-        time.sleep(1)
         progress_bar.empty()
         status_text.empty()
 
@@ -172,8 +170,6 @@ class ProgressiveStatus:
             else:
                 self._status_text.error(f"❌ {self.operation_name} failed after {total_time:.1f}s")
 
-        time.sleep(1)
-
         # Cleanup
         if self._progress_bar:
             self._progress_bar.empty()
@@ -203,8 +199,8 @@ def success_banner(message: str, icon: str = "✅"):
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
             display: inline-block;
             animation: iconPulse 2s infinite;
-        ">{icon}</span>
-        {message}
+        ">{_esc(str(icon))}</span>
+        {_esc(str(message))}
     </div>
     <style>
         @keyframes slideInBounce {{
@@ -241,8 +237,8 @@ def warning_banner(message: str, icon: str = "⚠️"):
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
             display: inline-block;
             animation: shake 0.5s;
-        ">{icon}</span>
-        {message}
+        ">{_esc(str(icon))}</span>
+        {_esc(str(message))}
     </div>
     <style>
         @keyframes shake {{
@@ -275,8 +271,8 @@ def error_banner(message: str, details: Optional[str] = None, icon: str = "❌")
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
             display: inline-block;
             animation: shake 0.5s;
-        ">{icon}</span>
-        {message}
+        ">{_esc(str(icon))}</span>
+        {_esc(str(message))}
     </div>
     """, unsafe_allow_html=True)
 
@@ -303,13 +299,13 @@ def info_card(title: str, content: str, icon: str = "ℹ️", color: str = "#06b
             <span style="
                 font-size: 2rem;
                 filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-            ">{icon}</span>
+            ">{_esc(str(icon))}</span>
             <strong style="
                 font-size: 1.25rem;
                 color: {color};
                 font-weight: 700;
                 letter-spacing: 0.5px;
-            ">{title}</strong>
+            ">{_esc(str(title))}</strong>
         </div>
         <div style="
             color: #e5e7eb;
@@ -317,7 +313,7 @@ def info_card(title: str, content: str, icon: str = "ℹ️", color: str = "#06b
             font-size: 1rem;
             padding-left: 3rem;
         ">
-            {content}
+            {_esc(str(content))}
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -340,7 +336,7 @@ def metric_card(label: str, value: str, delta: Optional[str] = None, icon: str =
             gap: 0.25rem;
         ">
             <span style="font-size: 1.1rem;">{delta_icon}</span>
-            {delta}
+            {_esc(str(delta))}
         </div>
         '''
 
@@ -383,7 +379,7 @@ def metric_card(label: str, value: str, delta: Optional[str] = None, icon: str =
                     letter-spacing: 0.1em;
                     font-weight: 600;
                 ">
-                    {label}
+                    {_esc(str(label))}
                 </div>
             </div>
             <div style="
@@ -395,7 +391,7 @@ def metric_card(label: str, value: str, delta: Optional[str] = None, icon: str =
                 background-clip: text;
                 letter-spacing: -1px;
             ">
-                {value}
+                {_esc(str(value))}
             </div>
             {delta_html}
         </div>
@@ -404,14 +400,15 @@ def metric_card(label: str, value: str, delta: Optional[str] = None, icon: str =
 
 
 def loading_dots(text: str = "Loading"):
-    """Display animated loading dots."""
+    """
+    Display a static loading indicator.
+
+    Note: previously used time.sleep() to animate, but that blocks Streamlit's
+    main thread on every rerun. Streamlit's built-in spinner is preferred for
+    progress feedback.
+    """
     placeholder = st.empty()
-
-    for i in range(3):
-        dots = "." * (i + 1)
-        placeholder.markdown(f"**{text}{dots}**")
-        time.sleep(0.3)
-
+    placeholder.markdown(f"**{text}…**")
     placeholder.empty()
 
 
@@ -479,7 +476,7 @@ def section_header(title: str, subtitle: Optional[str] = None, icon: str = "🔹
             margin-top: 0.5rem;
             font-weight: 400;
         ">
-            {subtitle}
+            {_esc(str(subtitle))}
         </div>
         '''
 
@@ -510,7 +507,7 @@ def section_header(title: str, subtitle: Optional[str] = None, icon: str = "🔹
                     background-clip: text;
                     letter-spacing: -0.5px;
                 ">
-                    {title}
+                    {_esc(str(title))}
                 </h2>
                 {subtitle_html}
             </div>
@@ -572,7 +569,7 @@ def stats_grid(stats: List[dict], columns: int = 3):
                 margin-bottom: 1rem;
             ">
                 <div style="font-size: 2rem; margin-bottom: 0.5rem;">
-                    {icon}
+                    {_esc(str(icon))}
                 </div>
                 <div style="
                     color: #94a3b8;
@@ -581,14 +578,14 @@ def stats_grid(stats: List[dict], columns: int = 3):
                     letter-spacing: 0.1em;
                     margin-bottom: 0.5rem;
                 ">
-                    {label}
+                    {_esc(str(label))}
                 </div>
                 <div style="
                     font-size: 1.75rem;
                     font-weight: 700;
                     color: {color};
                 ">
-                    {value}
+                    {_esc(str(value))}
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -600,7 +597,7 @@ def enhanced_progress_bar(progress: float, label: str = "", color: str = "#06b6d
 
     st.markdown(f"""
     <div style="margin: 1.5rem 0;">
-        {f'<div style="color: #e5e7eb; margin-bottom: 0.5rem; font-weight: 600;">{label}</div>' if label else ''}
+        {f'<div style="color: #e5e7eb; margin-bottom: 0.5rem; font-weight: 600;">{_esc(str(label))}</div>' if label else ''}
         <div style="
             background: #1e293b;
             border-radius: 10px;
@@ -649,7 +646,7 @@ def category_header(title: str, count: int, icon: str = "🗂️"):
     ">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
             <span style="font-size: 1.4rem; filter: drop-shadow(0 2px 8px rgba(14, 165, 233, 0.4));">{icon}</span>
-            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #fafafa; letter-spacing: -0.02em;">{title}</h3>
+            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #fafafa; letter-spacing: -0.02em;">{_esc(str(title))}</h3>
             <span style="
                 background: rgba(14, 165, 233, 0.15); color: #38bdf8;
                 padding: 0.2rem 0.6rem; border-radius: 10px;
@@ -666,7 +663,7 @@ def hero_section(title: str, subtitle: str, features: List[str] = None):
     features_html = ""
     if features:
         features_items = " ".join([
-            f'<span style="color: #38bdf8; margin: 0 0.75rem;">&#9632;</span>{feat}'
+            f'<span style="color: #38bdf8; margin: 0 0.75rem;">&#9632;</span>{_esc(str(feat))}'
             for feat in features
         ])
         features_html = f"""
@@ -689,8 +686,8 @@ def hero_section(title: str, subtitle: str, features: List[str] = None):
             background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             background-clip: text; letter-spacing: -0.03em;
-        ">{title}</h1>
-        <p style="margin: 0; font-size: 1.125rem; color: #cbd5e1; line-height: 1.6; max-width: 800px; margin: 0 auto;">{subtitle}</p>
+        ">{_esc(str(title))}</h1>
+        <p style="margin: 0; font-size: 1.125rem; color: #cbd5e1; line-height: 1.6; max-width: 800px; margin: 0 auto;">{_esc(str(subtitle))}</p>
         {features_html}
     </div>
     """, unsafe_allow_html=True)

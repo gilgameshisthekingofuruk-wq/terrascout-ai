@@ -202,7 +202,7 @@ def create_3d_globe(
                 margin=dict(l=0, r=0, t=0, b=0),
                 geo=dict(
                     bgcolor="rgba(5,5,16,1)",
-                    landcolor="#0d1117",
+                    landcolor="#0d1118",
                     oceancolor="#050510",
                     showocean=True,
                     showland=True,

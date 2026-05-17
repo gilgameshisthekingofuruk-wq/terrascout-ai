@@ -8,7 +8,6 @@ infrastructure from OpenStreetMap.
 import io
 import math
 import streamlit as st
-import json
 import pandas as pd
 try:
     import folium
@@ -161,6 +160,9 @@ def _extract_landuse_features(data: dict) -> list:
 
 def render_landuse_explorer_tab():
     """Main render function for the Land Use Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -203,7 +205,7 @@ def render_landuse_explorer_tab():
         key="lu_cats",
     )
 
-    if st.button("Analyze Land Use", key="lu_search", width="stretch"):
+    if st.button("Analyze Land Use", key="lu_search", width='stretch'):
         dlat = lu_radius / 111.0
         dlon = lu_radius / (111.0 * max(0.01, abs(math.cos(math.radians(lu_lat)))))
         st.session_state.lu_params = {
@@ -404,7 +406,7 @@ def render_landuse_explorer_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} zones)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)

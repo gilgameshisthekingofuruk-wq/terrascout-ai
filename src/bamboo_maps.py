@@ -237,6 +237,9 @@ def _build_map(features: list, center: list, zoom: int, accent: str):
 # =====================================================================
 def render_bamboo_maps_tab():
     """Render the World Bamboo & Sustainable Materials Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     header_html = (
         '<div class="tab-header emerald">'
@@ -275,7 +278,7 @@ def render_bamboo_maps_tab():
         p = PRESETS[preset]
         lat, lon, radius = p["lat"], p["lon"], p["radius"]
 
-    if st.button("Explore", key="bamboo_go", type="primary", width="stretch"):
+    if st.button("Explore", key="bamboo_go", type="primary", width='stretch'):
         st.session_state.bamboo_params = {
             "lat": lat, "lon": lon, "radius": radius, "mode": mode,
         }
@@ -333,7 +336,7 @@ def render_bamboo_maps_tab():
     } for f in features]
     df = pd.DataFrame(rows)
     with st.expander(f"Full Data Table ({len(df)} features)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # Download
     buf = io.StringIO()

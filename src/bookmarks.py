@@ -47,7 +47,7 @@ def render_bookmarks_sidebar():
             bk_lon = st.number_input("Longitude", -180.0, 180.0, 12.5, step=0.01, key="bk_lon", format="%.4f")
         bk_notes = st.text_input("Notes (optional)", key="bk_notes", placeholder="e.g. Good fishing spot")
         
-        if st.button("Save Bookmark", key="bk_save", use_container_width=True):
+        if st.button("Save Bookmark", key="bk_save", width='stretch'):
             if bk_name.strip():
                 new_bk = {
                     "name": bk_name.strip(),
@@ -80,7 +80,7 @@ def render_bookmarks_sidebar():
         col1, col2 = st.sidebar.columns([4, 1])
         with col1:
             label = f"**{bk['name']}** ({bk['lat']:.2f}, {bk['lon']:.2f})"
-            if st.button(label, key=f"bk_go_{i}", use_container_width=True):
+            if st.button(label, key=f"bk_go_{i}", width='stretch'):
                 set_location(bk["lat"], bk["lon"], source="bookmark")
                 st.session_state.current_page = "command_center"
                 st.toast(f"Navigated to {bk['name']}")

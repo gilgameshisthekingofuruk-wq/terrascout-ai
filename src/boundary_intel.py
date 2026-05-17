@@ -103,7 +103,7 @@ def _fetch_reverse_geocode(lat: float, lon: float) -> dict | None:
 def _fetch_admin_boundaries(lat: float, lon: float) -> list[dict]:
     """All admin boundary relations containing the point (Overpass is_in)."""
     q = (f'[out:json][timeout:25];is_in({lat},{lon})->.a;'
-         f'relation(pivot.a)["admin_level"];out tags;')
+         'relation(pivot.a)["admin_level"];out tags;')
     try:
         data = query_overpass(q, timeout=30)
         return data.get("elements", []) if data else []
@@ -115,7 +115,7 @@ def _fetch_admin_boundaries(lat: float, lon: float) -> list[dict]:
 @st.cache_data(ttl=900)
 def _fetch_nearby_settlements(lat: float, lon: float, radius: int = 50000) -> list[dict]:
     """Cities, towns and villages within *radius* metres (Overpass)."""
-    q = (f'[out:json][timeout:25];'
+    q = ('[out:json][timeout:25];'
          f'node["place"~"city|town|village"](around:{radius},{lat},{lon});out body;')
     try:
         data = query_overpass(q, timeout=30)
@@ -128,8 +128,8 @@ def _fetch_nearby_settlements(lat: float, lon: float, radius: int = 50000) -> li
 @st.cache_data(ttl=900)
 def _fetch_border_ways(lat: float, lon: float, radius: int = 100000) -> list[dict]:
     """International border ways (admin_level=2) near the point (Overpass)."""
-    q = (f'[out:json][timeout:25];'
-         f'way["admin_level"="2"]["boundary"="administrative"]'
+    q = ('[out:json][timeout:25];'
+         'way["admin_level"="2"]["boundary"="administrative"]'
          f'(around:{radius},{lat},{lon});out geom;')
     try:
         data = query_overpass(q, timeout=30)
@@ -297,7 +297,7 @@ def _render_admin(elements: list[dict]):
         st.info("No admin levels found for this point.")
         return
     st.markdown(f"**{len(rows)} administrative boundaries** contain this point:")
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True,
+    st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True,
                  column_config={
                      "Level": st.column_config.TextColumn("Level", width="small"),
                      "Type": st.column_config.TextColumn("Classification", width="medium"),
@@ -324,7 +324,7 @@ def _render_settlements(settlements: list[dict]):
     tbl = [{k: s[k] for k in ("Name", "Type", "Distance (km)", "Population")}
            for s in settlements[:40]]
     if tbl:
-        st.dataframe(pd.DataFrame(tbl), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(tbl), width='stretch', hide_index=True)
 
 
 def _render_border(min_dist, border_lines):

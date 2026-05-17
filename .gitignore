@@ -15,10 +15,24 @@ build/
 # --- Environment ---
 .env
 .env.*
+!.env.example
 *.env
 venv/
 .venv/
 env/
+
+# --- Streamlit secrets / runtime ---
+.streamlit/secrets.toml
+.streamlit/cache/
+
+# --- Test / cache directories ---
+.pytest_cache/
+.cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
 
 # --- IDE ---
 .vscode/
@@ -66,3 +80,13 @@ module_test_results.txt
 app_module_ids.txt
 streamlit_output.log
 app_log.txt
+
+# --- Internal audit / forensic docs ---
+FORENSIC_MAPPING_*.md
+
+# --- Agent / assistant tooling ---
+.ralphy/
+.agent/
+prompt.txt
+_gen_nv.py
+_nv_part1.b64

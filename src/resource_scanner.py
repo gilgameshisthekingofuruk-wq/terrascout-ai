@@ -14,7 +14,6 @@ try:
     HAS_PLOTLY = True
 except ImportError:
     HAS_PLOTLY = False
-import requests
 
 from src.deep_zone_analysis import (
     fetch_elevation_grid,
@@ -328,6 +327,9 @@ def _scan_resources(lat, lon):
 
 def render_resource_scanner_tab():
     """Main render function for Resource Scanner."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("""
     <div class="tab-header cyan">
         <h4>Natural Resource Scanner</h4>
@@ -350,7 +352,7 @@ def render_resource_scanner_tab():
                               p.get("lon", 12.4964) if p else 12.4964, step=0.01,
                               key="rscan_lon", format="%.4f")
 
-    if st.button("Scan Resources", type="primary", use_container_width=True):
+    if st.button("Scan Resources", type="primary", width='stretch'):
         with st.spinner("Scanning natural resources (6 categories)..."):
             results = _scan_resources(lat, lon)
         st.session_state["rscan_results"] = results
@@ -395,7 +397,7 @@ def render_resource_scanner_tab():
                 },
             ))
             fig.update_layout(height=180, margin=dict(t=35, b=5, l=20, r=20))
-            st.plotly_chart(fig, use_container_width=True, key="ressca_pchart1")
+            st.plotly_chart(fig, width='stretch', key="ressca_pchart1")
 
     # Radar chart
     st.markdown("### Resource Profile")
@@ -417,7 +419,7 @@ def render_resource_scanner_tab():
         polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
         height=400, margin=dict(t=30, b=30),
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="ressca_pchart2")
+    st.plotly_chart(fig_radar, width='stretch', key="ressca_pchart2")
 
     # Detailed findings
     st.markdown("### Detailed Findings")

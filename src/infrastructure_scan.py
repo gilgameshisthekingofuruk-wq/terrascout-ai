@@ -276,16 +276,16 @@ def _render_overall_header(score: float):
     """Display the big overall infrastructure completeness score."""
     label, color = _get_rating(score)
     st.markdown(
-        f"<div style='text-align:center; padding:24px 16px; "
+        "<div style='text-align:center; padding:24px 16px; "
         f"background:linear-gradient(135deg, {color}18, {color}08); "
         f"border:2px solid {color}44; border-radius:16px; margin-bottom:20px;'>"
         f"<div style='font-size:3.2rem; font-weight:800; color:{color};'>"
         f"{score:.0f}%</div>"
         f"<div style='font-size:1.15rem; font-weight:600; color:{color}; "
-        f"margin-top:4px;'>Overall Infrastructure Completeness</div>"
-        f"<div style='font-size:0.9rem; color:#6b7280; margin-top:6px;'>"
+        "margin-top:4px;'>Overall Infrastructure Completeness</div>"
+        "<div style='font-size:0.9rem; color:#6b7280; margin-top:6px;'>"
         f"Rating: <b>{label}</b> &mdash; across {len(CATEGORIES)} categories</div>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -304,19 +304,19 @@ def _render_category_cards(cat_scores, cat_counts, cat_found, cat_missing):
             st.markdown(
                 f"<div style='border:1px solid {cat['color']}44; border-radius:12px; "
                 f"padding:14px 16px; margin-bottom:12px; background:{cat['color']}08;'>"
-                f"<div style='display:flex; justify-content:space-between; "
-                f"align-items:center; margin-bottom:6px;'>"
-                f"<span style='font-size:1.05rem; font-weight:600;'>"
+                "<div style='display:flex; justify-content:space-between; "
+                "align-items:center; margin-bottom:6px;'>"
+                "<span style='font-size:1.05rem; font-weight:600;'>"
                 f"{cat['icon']} {cat['label']}</span>"
                 f"<span style='font-size:1.25rem; font-weight:700; color:{bar_color};'>"
                 f"{score}%</span></div>"
-                f"<div style='background:#e5e7eb; border-radius:6px; height:8px; "
-                f"margin-bottom:8px;'>"
+                "<div style='background:#e5e7eb; border-radius:6px; height:8px; "
+                "margin-bottom:8px;'>"
                 f"<div style='background:{cat['color']}; width:{min(score, 100)}%; "
-                f"height:100%; border-radius:6px;'></div></div>"
-                f"<div style='font-size:0.78rem; color:#6b7280;'>"
+                "height:100%; border-radius:6px;'></div></div>"
+                "<div style='font-size:0.78rem; color:#6b7280;'>"
                 f"{total_count} feature(s) within {cat['radius'] / 1000:.0f} km</div>"
-                f"</div>",
+                "</div>",
                 unsafe_allow_html=True,
             )
             with st.expander(f"Details: {cat['label']}", expanded=False):
@@ -351,7 +351,7 @@ def _render_ranking_chart(cat_scores: dict):
         yaxis_title="", height=420,
         margin=dict(l=180, r=50, t=50, b=40),
     )
-    st.plotly_chart(fig, use_container_width=True, key="infsca_pchart1")
+    st.plotly_chart(fig, width='stretch', key="infsca_pchart1")
 
 
 def _render_map(lat: float, lon: float, all_elements: dict):
@@ -476,7 +476,7 @@ def _render_radar_chart(cat_scores: dict):
         showlegend=False, height=440,
         margin=dict(t=40, b=40, l=90, r=90), title="Infrastructure Radar",
     )
-    st.plotly_chart(fig, use_container_width=True, key="infsca_pchart2")
+    st.plotly_chart(fig, width='stretch', key="infsca_pchart2")
 
 
 def _render_strengths_weaknesses(cat_scores: dict):
@@ -539,7 +539,7 @@ def _render_density_chart(cat_counts: dict):
         height=380, margin=dict(l=40, r=30, t=50, b=100),
         xaxis=dict(tickangle=-40),
     )
-    st.plotly_chart(fig, use_container_width=True, key="infsca_pchart3")
+    st.plotly_chart(fig, width='stretch', key="infsca_pchart3")
 
 
 def _render_recommendations(cat_scores: dict):
@@ -563,6 +563,9 @@ def _render_recommendations(cat_scores: dict):
 
 def render_infrastructure_scan_tab():
     """Render the Infrastructure Completeness Scan module."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## \U0001f3d7\ufe0f Infrastructure Completeness Scan")
     st.caption("What's here, what's missing & infrastructure gaps analysis")
 

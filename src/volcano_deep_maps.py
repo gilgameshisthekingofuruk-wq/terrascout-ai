@@ -355,19 +355,19 @@ def _build_volcano_map(data: list, mode: str) -> folium.Map:
             if val is not None and val != "":
                 label = key.replace("_", " ").title()
                 detail_lines.append(
-                    f'<span style="color:#8b97b0;font-size:0.8rem;">'
+                    '<span style="color:#8b97b0;font-size:0.8rem;">'
                     f'{html_module.escape(str(label))}: {html_module.escape(str(val))}'
-                    f'</span>'
+                    '</span>'
                 )
         details_html = "<br>".join(detail_lines)
 
         popup_html = (
-            f'<div style="background:#1a2235;color:#e8ecf4;padding:10px;'
-            f'border-radius:8px;min-width:180px;max-width:280px;">'
+            '<div style="background:#1a2235;color:#e8ecf4;padding:10px;'
+            'border-radius:8px;min-width:180px;max-width:280px;">'
             f'<b style="color:{color};font-size:0.95rem;">{name}</b><br>'
             f'{details_html}'
             f'<br><span style="color:#5a6580;font-size:0.75rem;">{desc}</span>'
-            f'</div>'
+            '</div>'
         )
 
         folium.Marker(
@@ -407,6 +407,9 @@ def _build_dataframe(data: list, mode: str) -> pd.DataFrame:
 
 def render_volcano_deep_maps_tab():
     """Main render function for the Deep Volcanology Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -602,9 +605,9 @@ def render_volcano_deep_maps_tab():
 
     # Color legend
     st.markdown(
-        f'<div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.75rem;">'
+        '<div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.75rem;">'
         f'<span style="color:{color}; font-size:0.8rem;">&#9679; {html_module.escape(mode)}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -676,7 +679,7 @@ def render_volcano_deep_maps_tab():
 
     if not df.empty:
         with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-            st.dataframe(df, width="stretch", hide_index=True)
+            st.dataframe(df, width='stretch', hide_index=True)
 
         csv_buf = io.StringIO()
         df.to_csv(csv_buf, index=False)

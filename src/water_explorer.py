@@ -5,8 +5,8 @@ reservoirs, springs, waterfalls, wetlands, and more from OpenStreetMap.
 """
 
 import io
+from html import escape as _esc
 import streamlit as st
-import json
 import pandas as pd
 try:
     import folium
@@ -205,6 +205,9 @@ def _extract_water_features(data: dict) -> list:
 
 def render_water_explorer_tab():
     """Main render function for the Water & Hydrology Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -248,7 +251,7 @@ def render_water_explorer_tab():
         key="water_cats",
     )
 
-    if st.button("Explore Water Features", key="water_search", width="stretch"):
+    if st.button("Explore Water Features", key="water_search", width='stretch'):
         import math
         dlat = w_radius / 111.0
         dlon = w_radius / (111.0 * max(0.01, abs(math.cos(math.radians(w_lat)))))
@@ -332,8 +335,8 @@ def render_water_explorer_tab():
     for f in features:
         popup_html = f"""
         <div style="max-width:200px;">
-            <strong>{f['name']}</strong><br/>
-            <span style="font-size:0.85rem;">{f['category']}</span>
+            <strong>{_esc(str(f['name']))}</strong><br/>
+            <span style="font-size:0.85rem;">{_esc(str(f['category']))}</span>
         </div>
         """
 
@@ -386,8 +389,8 @@ def render_water_explorer_tab():
                 <div style="width:10px; height:40px; border-radius:5px; background:{f['color']};
                             margin-right:0.75rem; flex-shrink:0;"></div>
                 <div>
-                    <div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">{f['name']}</div>
-                    <div style="color:#8b97b0; font-size:0.75rem;">{f['category']}</div>
+                    <div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">{_esc(str(f['name']))}</div>
+                    <div style="color:#8b97b0; font-size:0.75rem;">{_esc(str(f['category']))}</div>
                     <div style="color:#5a6580; font-size:0.7rem;">{f['lat']:.4f}, {f['lon']:.4f}</div>
                 </div>
             </div>
@@ -440,7 +443,7 @@ def render_water_explorer_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} features)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)

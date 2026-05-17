@@ -18,6 +18,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -511,7 +512,7 @@ def _render_music_genres():
 
     # Map
     m = _base_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['genre'])}</b><br>"
             f"Origin: {escape(row['origin_city'])}, {escape(row['country'])}<br>"
@@ -529,7 +530,7 @@ def _render_music_genres():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["genre", "origin_city", "country", "decade"]], width="stretch")
+    st.dataframe(df[["genre", "origin_city", "country", "decade"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "music_genres.csv", "text/csv")
 
 
@@ -555,7 +556,7 @@ def _render_concert_venues():
     # Map
     m = _base_map()
     mc = MarkerCluster(name="Venues").add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['venue'])}</b><br>"
             f"{escape(row['city'])}, {escape(row['country'])}<br>"
@@ -570,7 +571,7 @@ def _render_concert_venues():
         ).add_to(mc)
     _show_map(m)
 
-    st.dataframe(df[["venue", "city", "country", "capacity", "opened"]], width="stretch")
+    st.dataframe(df[["venue", "city", "country", "capacity", "opened"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "concert_venues.csv", "text/csv")
 
 
@@ -598,7 +599,7 @@ def _render_film_locations():
 
     # Map
     m = _base_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['film'])}</b><br>"
             f"Location: {escape(row['location'])}<br>"
@@ -613,7 +614,7 @@ def _render_film_locations():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["film", "location", "country", "year"]], width="stretch")
+    st.dataframe(df[["film", "location", "country", "year"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "film_locations.csv", "text/csv")
 
 
@@ -627,7 +628,7 @@ def _render_art_movements():
 
     # Map
     m = _base_map(center=[45, 10], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['movement'])}</b><br>"
             f"City: {escape(row['city'])}, {escape(row['country'])}<br>"
@@ -646,7 +647,7 @@ def _render_art_movements():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["movement", "city", "country", "period", "artists"]], width="stretch")
+    st.dataframe(df[["movement", "city", "country", "period", "artists"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "art_movements.csv", "text/csv")
 
 
@@ -682,7 +683,7 @@ def _render_world_festivals():
     # Map
     m = _base_map()
     mc = MarkerCluster(name="Festivals").add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['festival'])}</b><br>"
             f"{escape(row['city'])}, {escape(row['country'])}<br>"
@@ -698,7 +699,7 @@ def _render_world_festivals():
         ).add_to(mc)
     _show_map(m)
 
-    st.dataframe(df[["festival", "city", "country", "month", "type"]], width="stretch")
+    st.dataframe(df[["festival", "city", "country", "month", "type"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "world_festivals.csv", "text/csv")
 
 
@@ -722,7 +723,7 @@ def _render_top_museums():
 
     # Map
     m = _base_map(center=[35, 10], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['museum'])}</b><br>"
             f"{escape(row['city'])}, {escape(row['country'])}<br>"
@@ -744,7 +745,7 @@ def _render_top_museums():
 
     st.dataframe(
         df[["museum", "city", "country", "visitors_m", "founded", "highlight"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "top_museums.csv", "text/csv")
 
@@ -777,7 +778,7 @@ def _render_unesco_intangible():
 
     # Map
     m = _base_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = domain_colors.get(row["domain"], "#3b82f6")
         popup_html = (
             f"<b>{escape(row['heritage'])}</b><br>"
@@ -799,7 +800,7 @@ def _render_unesco_intangible():
 
     st.dataframe(
         df[["heritage", "country", "domain", "year_inscribed"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "unesco_intangible.csv", "text/csv")
 
@@ -824,7 +825,7 @@ def _render_cuisine_capitals():
 
     # Map
     m = _base_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         stars = row["michelin_stars"]
         radius = max(6, min(18, stars / 15))
         popup_html = (
@@ -847,7 +848,7 @@ def _render_cuisine_capitals():
 
     st.dataframe(
         df[["city", "country", "michelin_stars", "signature_dish", "cuisine_style"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "cuisine_capitals.csv", "text/csv")
 
@@ -885,7 +886,7 @@ def _render_nobel_laureates():
     # Map
     m = _base_map()
     mc = MarkerCluster(name="Nobel Laureates").add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = field_colors.get(row["field"], "gray")
         popup_html = (
             f"<b>{escape(row['name'])}</b><br>"
@@ -906,7 +907,7 @@ def _render_nobel_laureates():
 
     st.dataframe(
         df[["name", "field", "year", "birthplace", "country"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "nobel_laureates.csv", "text/csv")
 
@@ -931,7 +932,7 @@ def _render_famous_authors():
 
     # Map
     m = _base_map(center=[30, 10], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['author'])}</b><br>"
             f"Birthplace: {escape(row['birthplace'])}, {escape(row['country'])}<br>"
@@ -949,7 +950,7 @@ def _render_famous_authors():
 
     st.dataframe(
         df[["author", "birthplace", "country", "era", "genre", "notable_work"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "famous_authors.csv", "text/csv")
 
@@ -973,6 +974,9 @@ MAP_OPTIONS = {
 
 def render_music_culture_maps_tab():
     """Main entry point for the Music & Culture Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink">'
         "<h4>Music &amp; Culture</h4>"

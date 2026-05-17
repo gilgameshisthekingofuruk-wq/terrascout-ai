@@ -1032,7 +1032,7 @@ def _fetch_wikipedia_summary(name: str) -> str:
     try:
         safe_title = name.replace(" ", "_")
         url = (
-            f"https://en.wikipedia.org/api/rest_v1/page/summary/"
+            "https://en.wikipedia.org/api/rest_v1/page/summary/"
             f"{requests.utils.quote(safe_title)}"
         )
         resp = requests.get(url, timeout=6, headers={
@@ -1086,12 +1086,12 @@ def _build_map(data: list[dict], color: str, mode: str) -> folium.Map:
                 )
                 val_safe = html_module.escape(str(val))
                 detail_lines += (
-                    f"<tr>"
-                    f"<td style='color:#94a3b8;padding:2px 8px 2px 0;"
+                    "<tr>"
+                    "<td style='color:#94a3b8;padding:2px 8px 2px 0;"
                     f"font-size:11px;white-space:nowrap;'>{key_label}</td>"
-                    f"<td style='color:#e2e8f0;padding:2px 0;"
+                    "<td style='color:#e2e8f0;padding:2px 0;"
                     f"font-size:11px;'>{val_safe}</td>"
-                    f"</tr>"
+                    "</tr>"
                 )
 
         popup_html = f"""
@@ -1252,6 +1252,9 @@ def _apply_filters(data: list[dict], search_text: str,
 
 def render_library_maps_tab():
     """Render the Libraries & Archives Maps tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Tab header ----
     st.markdown(
@@ -1331,10 +1334,10 @@ def render_library_maps_tab():
     desc = MODE_DESCRIPTIONS.get(selected_mode, "")
     if desc:
         st.markdown(
-            f"<div style='background:rgba(30,41,59,0.6);"
+            "<div style='background:rgba(30,41,59,0.6);"
             f"border-left:3px solid {color};"
-            f"padding:10px 14px;border-radius:4px;margin:8px 0 12px 0;"
-            f"color:#cbd5e1;font-size:13px;line-height:1.6;'>"
+            "padding:10px 14px;border-radius:4px;margin:8px 0 12px 0;"
+            "color:#cbd5e1;font-size:13px;line-height:1.6;'>"
             f"{icon} {html_module.escape(desc)}</div>",
             unsafe_allow_html=True,
         )
@@ -1350,12 +1353,12 @@ def render_library_maps_tab():
         st.markdown(f"**Country Breakdown** ({icon})")
         country_df = _country_breakdown(data)
         if not country_df.empty:
-            st.dataframe(country_df, use_container_width=True, hide_index=True)
+            st.dataframe(country_df, width='stretch', hide_index=True)
     with bc2:
         st.markdown(f"**Continent Breakdown** ({icon})")
         continent_df = _continent_breakdown(data)
         if not continent_df.empty:
-            st.dataframe(continent_df, use_container_width=True,
+            st.dataframe(continent_df, width='stretch',
                          hide_index=True)
 
     # ---- Wikipedia quick lookup ----
@@ -1372,9 +1375,9 @@ def render_library_maps_tab():
         with st.spinner("Fetching summary..."):
             summary = _fetch_wikipedia_summary(selected_location)
         st.markdown(
-            f"<div style='background:rgba(30,41,59,0.5);"
-            f"border:1px solid #334155;border-radius:6px;"
-            f"padding:12px;color:#e2e8f0;font-size:13px;'>"
+            "<div style='background:rgba(30,41,59,0.5);"
+            "border:1px solid #334155;border-radius:6px;"
+            "padding:12px;color:#e2e8f0;font-size:13px;'>"
             f"<strong>{html_module.escape(selected_location)}</strong>"
             f"<br><br>{html_module.escape(summary)}</div>",
             unsafe_allow_html=True,
@@ -1387,7 +1390,7 @@ def render_library_maps_tab():
     )
     df = _build_dataframe(data)
     if not df.empty:
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
         # ---- CSV download ----
         csv_bytes = df.to_csv(index=False).encode("utf-8")

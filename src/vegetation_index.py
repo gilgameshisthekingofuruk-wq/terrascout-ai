@@ -138,8 +138,8 @@ def _fetch_soil_data(lat: float, lon: float) -> dict:
 def _fetch_climate(lat: float, lon: float) -> dict:
     """Fetch 30-day climate data from Open-Meteo."""
     url = (f"{OPEN_METEO_URL}?latitude={lat}&longitude={lon}"
-           f"&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
-           f"&past_days=30&timezone=auto")
+           "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
+           "&past_days=30&timezone=auto")
     try:
         r = requests.get(url, timeout=10)
         r.raise_for_status()
@@ -538,6 +538,9 @@ def _generate_recommendations(result: dict) -> list:
 # ---------------------------------------------------------------------------
 def render_vegetation_index_tab():
     """Render the Vegetation & Biomass Index tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## 🌿 Vegetation & Biomass Index")
     st.caption("Vegetation density, health & biomass estimation using free satellite-proxy APIs")
     st.markdown(
@@ -558,7 +561,7 @@ def render_vegetation_index_tab():
     with col_btn:
         st.markdown("<br>", unsafe_allow_html=True)
         run = st.button("Analyse Vegetation", key="vegidx_run",
-                        type="primary", use_container_width=True)
+                        type="primary", width='stretch')
     if not run:
         st.info("Enter coordinates and click **Analyse Vegetation** to begin.")
         return
@@ -575,8 +578,8 @@ def render_vegetation_index_tab():
 
     # --- NDVI gauge ---
     st.markdown("---")
-    st.plotly_chart(_build_ndvi_gauge(ndvi, ndvi_label, ndvi_color, key="vegind_pchart1"),
-                    use_container_width=True, key="vegidx_gauge_chart")
+    st.plotly_chart(_build_ndvi_gauge(ndvi, ndvi_label, ndvi_color),
+                    width='stretch', key="vegidx_gauge_chart")
 
     # NDVI class legend
     legend_parts = []
@@ -590,8 +593,8 @@ def render_vegetation_index_tab():
 
     # Overall score header
     st.markdown(
-        f'<div style="text-align:center;margin:10px 0 20px 0;">'
-        f'<span style="color:#8b97b0;font-size:14px;">Overall Vegetation Score: </span>'
+        '<div style="text-align:center;margin:10px 0 20px 0;">'
+        '<span style="color:#8b97b0;font-size:14px;">Overall Vegetation Score: </span>'
         f'<span style="color:{ndvi_color};font-size:22px;font-weight:700;">'
         f'{overall}/10</span></div>', unsafe_allow_html=True)
 
@@ -611,26 +614,26 @@ def render_vegetation_index_tab():
                 f"{k.replace('_', ' ').title()}: {v}" for k, v in detail_items.items())
             st.markdown(
                 f'<div style="background:rgba(26,26,46,0.6);border:1px solid {meta["color"]}33;'
-                f'border-radius:12px;padding:16px;margin:6px 0;">'
+                'border-radius:12px;padding:16px;margin:6px 0;">'
                 f'<div style="font-size:13px;color:#8b97b0;">{meta["icon"]} {dim}</div>'
                 f'<div style="font-size:28px;font-weight:700;color:{meta["color"]};">'
                 f'{score}/10</div>'
-                f'<div style="background:rgba(255,255,255,0.08);border-radius:6px;'
-                f'height:8px;margin:8px 0;">'
+                '<div style="background:rgba(255,255,255,0.08);border-radius:6px;'
+                'height:8px;margin:8px 0;">'
                 f'<div style="width:{pct}%;background:{meta["color"]};height:100%;'
-                f'border-radius:6px;transition:width 0.5s;"></div></div>'
+                'border-radius:6px;transition:width 0.5s;"></div></div>'
                 f'<div style="font-size:10px;color:#5a6580;margin-top:4px;">{meta["desc"]}</div>'
                 f'<div style="font-size:10px;color:#6b7a94;margin-top:6px;">{detail_str}</div>'
-                f'</div>', unsafe_allow_html=True)
+                '</div>', unsafe_allow_html=True)
 
     # --- Radar chart ---
     st.markdown("### Vegetation Radar")
-    st.plotly_chart(_build_radar(scores, key="vegind_pchart2"), use_container_width=True,
+    st.plotly_chart(_build_radar(scores), width='stretch',
                     key="vegidx_radar_chart")
 
     # --- Bar chart ---
     st.markdown("### Dimension Comparison")
-    st.plotly_chart(_build_bar(scores, key="vegind_pchart3"), use_container_width=True,
+    st.plotly_chart(_build_bar(scores), width='stretch',
                     key="vegidx_bar_chart")
 
     # --- Folium map ---
@@ -651,8 +654,8 @@ def render_vegetation_index_tab():
     st.markdown("### Vegetation Insights")
     for ins in _generate_insights(result):
         st.markdown(
-            f'<div style="background:rgba(34,197,94,0.07);border-left:4px solid #22c55e;'
-            f'border-radius:0 10px 10px 0;padding:12px 18px;margin:8px 0;">'
+            '<div style="background:rgba(34,197,94,0.07);border-left:4px solid #22c55e;'
+            'border-radius:0 10px 10px 0;padding:12px 18px;margin:8px 0;">'
             f'<span style="color:#c8d6e5;font-size:13px;">{ins}</span></div>',
             unsafe_allow_html=True)
 
@@ -660,8 +663,8 @@ def render_vegetation_index_tab():
     st.markdown("### Recommendations")
     for rec in _generate_recommendations(result):
         st.markdown(
-            f'<div style="background:rgba(59,130,246,0.07);border-left:4px solid #3b82f6;'
-            f'border-radius:0 10px 10px 0;padding:10px 16px;margin:6px 0;">'
+            '<div style="background:rgba(59,130,246,0.07);border-left:4px solid #3b82f6;'
+            'border-radius:0 10px 10px 0;padding:10px 16px;margin:6px 0;">'
             f'<span style="color:#a3b8d0;font-size:12px;">{rec}</span></div>',
             unsafe_allow_html=True)
 

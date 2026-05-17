@@ -124,6 +124,9 @@ OVERVIEW_CITIES = [
 
 def render_air_quality_tab():
     """Main render function for the Air Quality tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -165,7 +168,7 @@ def render_air_quality_tab():
     if city_name != "Custom" and city_name in city_coords:
         aq_lat, aq_lon = city_coords[city_name]
 
-    if st.button("Get Air Quality", key="aq_search", width="stretch"):
+    if st.button("Get Air Quality", key="aq_search", width='stretch'):
         st.session_state.aq_params = {"lat": aq_lat, "lon": aq_lon}
 
     if "aq_params" not in st.session_state:
@@ -366,10 +369,10 @@ def render_air_quality_tab():
         df_export.to_csv(csv_buf, index=False)
 
         with st.expander(f"Hourly Data Table ({len(times_h)} hours)", expanded=False):
-            st.dataframe(df_export, width="stretch", hide_index=True)
+            st.dataframe(df_export, width='stretch', hide_index=True)
 
         st.download_button(
-            f"Download Air Quality Data (CSV)",
+            "Download Air Quality Data (CSV)",
             data=csv_buf.getvalue(),
             file_name="air_quality.csv",
             mime="text/csv",

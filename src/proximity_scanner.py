@@ -9,7 +9,7 @@ import html as html_module
 import json
 import logging
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 import pandas as pd
 try:
     import plotly.graph_objects as go
@@ -368,14 +368,14 @@ def _elevation_line_chart(elevation):
 # ═══════════════════════════════════════════════════════════════════════════════
 def _metric_card(label, value, color="#06b6d4"):
     sl, sv = html_module.escape(str(label)), html_module.escape(str(value))
-    return (f'<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
-            f'border-radius:10px;padding:12px 14px;text-align:center;backdrop-filter:blur(16px);">'
+    return ('<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
+            'border-radius:10px;padding:12px 14px;text-align:center;backdrop-filter:blur(16px);">'
             f'<div style="color:{color};font-size:20px;font-weight:bold;line-height:1.2;">{sv}</div>'
             f'<div style="color:#8b97b0;font-size:11px;margin-top:2px;">{sl}</div></div>')
 
 def _badge_html(text, color="#06b6d4"):
     return (f'<span style="background:{color};color:#0a0e1a;padding:3px 10px;'
-            f'border-radius:12px;font-size:11px;font-weight:bold;">'
+            'border-radius:12px;font-size:11px;font-weight:bold;">'
             f'{html_module.escape(str(text))}</span>')
 
 def _table_html(title, rows):
@@ -383,8 +383,8 @@ def _table_html(title, rows):
     trs = "".join(f'<tr><td style="color:#8b97b0;padding:4px 0;">{html_module.escape(str(l))}</td>'
                   f'<td style="text-align:right;">{html_module.escape(str(v))}</td></tr>'
                   for l, v in rows)
-    return (f'<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
-            f'border-radius:12px;padding:16px;backdrop-filter:blur(16px);">'
+    return ('<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
+            'border-radius:12px;padding:16px;backdrop-filter:blur(16px);">'
             f'<h5 style="color:#e8ecf4;margin:0 0 10px 0;">{html_module.escape(str(title))}</h5>'
             f'<table style="width:100%;color:#e8ecf4;font-size:13px;">{trs}</table></div>')
 
@@ -393,6 +393,9 @@ def _table_html(title, rows):
 # ═══════════════════════════════════════════════════════════════════════════════
 def render_proximity_scanner_tab():
     """Render the Proximity Scanner AI tab UI."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div class="tab-header violet"><h4>Proximity Scanner AI</h4>'
         '<p>Comprehensive radar sweep of ALL discoverable data near a point &mdash; '
@@ -413,7 +416,7 @@ def render_proximity_scanner_tab():
         lon = st.number_input("Longitude", value=default_lon, format="%.5f",
                               min_value=-180.0, max_value=180.0, key="prox_lon")
     run_scan = st.button("Run Proximity Scan", type="primary", key="prox_run",
-                         use_container_width=True)
+                         width='stretch')
     if not run_scan:
         st.info("Set coordinates and click **Run Proximity Scan** to perform a "
                 "full radar sweep of everything near this point.")
@@ -466,18 +469,18 @@ def render_proximity_scanner_tab():
     char = summary.get("characterization", "Unknown")
     cc = {"Urban": "#ef4444", "Suburban": "#f59e0b", "Rural": "#10b981", "Wilderness": "#06b6d4"}
     st.markdown(
-        f'<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;border-radius:14px;'
-        f'padding:20px 24px;backdrop-filter:blur(16px);margin-bottom:16px;">'
-        f'<h3 style="color:#e8ecf4;margin:0 0 8px 0;">Proximity Scan Complete</h3>'
-        f'<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">'
-        f'<span style="color:#8b97b0;font-size:13px;">Total features: '
+        '<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;border-radius:14px;'
+        'padding:20px 24px;backdrop-filter:blur(16px);margin-bottom:16px;">'
+        '<h3 style="color:#e8ecf4;margin:0 0 8px 0;">Proximity Scan Complete</h3>'
+        '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">'
+        '<span style="color:#8b97b0;font-size:13px;">Total features: '
         f'<b style="color:#e8ecf4;">{summary.get("total_features",0)}</b></span>'
-        f'<span style="color:#8b97b0;font-size:13px;">Density: '
+        '<span style="color:#8b97b0;font-size:13px;">Density: '
         f'<b style="color:#e8ecf4;">{summary.get("feature_density_per_km2",0)}/km&sup2;</b></span>'
-        f'<span style="color:#8b97b0;font-size:13px;">Coords: '
+        '<span style="color:#8b97b0;font-size:13px;">Coords: '
         f'<b style="color:#e8ecf4;">{lat:.4f}, {lon:.4f}</b></span>'
         f'{_badge_html(char, cc.get(char,"#8b97b0"))}</div>'
-        f'<div style="color:#5a6580;font-size:12px;margin-top:6px;">'
+        '<div style="color:#5a6580;font-size:12px;margin-top:6px;">'
         f'Notable: {html_module.escape(str(summary.get("most_notable","N/A")))}</div></div>',
         unsafe_allow_html=True)
 
@@ -506,7 +509,7 @@ def render_proximity_scanner_tab():
     st.markdown("### Terrain & Weather")
     tw1, tw2 = st.columns([1.3, 1])
     with tw1:
-        st.plotly_chart(_elevation_line_chart(raw["terrain"]), use_container_width=True, key="prosca_pchart1")
+        st.plotly_chart(_elevation_line_chart(raw["terrain"]), width='stretch', key="prosca_pchart1")
         te = st.columns(4)
         te[0].metric("Center", f"{terrain.get('center_elevation',0):.0f} m")
         te[1].metric("Min", f"{terrain.get('min_elevation',0):.0f} m")
@@ -534,7 +537,7 @@ def render_proximity_scanner_tab():
             bd = {k: v for k, v in bldg.items() if k != "total" and (v or 0) > 0}
             if bd:
                 st.plotly_chart(_pie_chart(list(bd.keys()), list(bd.values()),
-                    f"Building Types (Total: {bldg.get('total',0)})"), use_container_width=True, key="prosca_pchart2")
+                    f"Building Types (Total: {bldg.get('total',0)})"), width='stretch', key="prosca_pchart2")
             else:
                 st.info("No buildings found in the scan radius.")
         with bc2:
@@ -549,14 +552,14 @@ def render_proximity_scanner_tab():
         rd = {k: v for k, v in infrastructure.get("roads", {}).items() if (v or 0) > 0}
         if rd:
             st.plotly_chart(_bar_chart(list(rd.keys()), list(rd.values()),
-                "Roads by Classification", "#8b5cf6"), use_container_width=True, key="prosca_pchart3")
+                "Roads by Classification", "#8b5cf6"), width='stretch', key="prosca_pchart3")
         else:
             st.info("No road segments found in the scan radius.")
     with st.expander("Services Inventory"):
         sv = {k: v for k, v in infrastructure.get("services", {}).items() if (v or 0) > 0}
         if sv:
             st.dataframe(pd.DataFrame([{"Service": k.replace("_", " ").title(), "Count": v}
-                for k, v in sv.items()]), use_container_width=True, hide_index=True)
+                for k, v in sv.items()]), width='stretch', hide_index=True)
         else:
             st.info("No services (hospitals, schools, shops, etc.) found.")
     with st.expander("Utilities & Transport"):
@@ -578,7 +581,7 @@ def render_proximity_scanner_tab():
         if kc:
             st.plotly_chart(_pie_chart(list(kc.keys()), list(kc.values()),
                 f"Species by Kingdom ({nature.get('species_count',0)} total)"),
-                use_container_width=True, key="prosca_pchart4")
+                width='stretch', key="prosca_pchart4")
         else:
             st.info("No biodiversity observations found near this point.")
     with ne2:
@@ -589,7 +592,7 @@ def render_proximity_scanner_tab():
                         for s in top_sp if isinstance(s, (list, tuple)) and len(s) >= 3]
             if sp_rows:
                 st.markdown("**Top 10 Species**")
-                st.dataframe(pd.DataFrame(sp_rows), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(sp_rows), width='stretch', hide_index=True)
         pa_list = nature.get("protected_areas", [])
         if pa_list:
             st.markdown("**Protected Areas**")
@@ -607,7 +610,7 @@ def render_proximity_scanner_tab():
         if wc:
             st.plotly_chart(_pie_chart(list(wc.keys()), list(wc.values()),
                 f"Water Features by Type ({water_cats.get('total',0)} total)"),
-                use_container_width=True, key="prosca_pchart5")
+                width='stretch', key="prosca_pchart5")
         else:
             st.info("No water features found in the scan radius.")
     with ws2:
@@ -626,7 +629,7 @@ def render_proximity_scanner_tab():
             if soc_v > 30 and n_v > 2:   fert, fc = "High", "#10b981"
             elif soc_v > 15 or n_v > 1:  fert, fc = "Moderate", "#f59e0b"
             else:                          fert, fc = "Low", "#ef4444"
-            st.markdown(f'<div style="text-align:center;margin-top:8px;">'
+            st.markdown('<div style="text-align:center;margin-top:8px;">'
                         f'Fertility Indicator: {_badge_html(fert, fc)}</div>',
                         unsafe_allow_html=True)
 
@@ -652,7 +655,7 @@ def render_proximity_scanner_tab():
         aqi_val = air_quality.get("aqi", 0) or 0
         aqi_clr = "#10b981" if aqi_val < 50 else ("#f59e0b" if aqi_val < 100 else "#ef4444")
         st.plotly_chart(_gauge_chart(float(aqi_val), 150.0, "European AQI", "AQI", aqi_clr),
-                        use_container_width=True, key="prosca_pchart6")
+                        width='stretch', key="prosca_pchart6")
         aq_cols = st.columns(3)
         for idx, (nm, key, u) in enumerate([
             ("PM2.5", "pm2_5", "ug/m3"), ("PM10", "pm10", "ug/m3"),
@@ -670,9 +673,9 @@ def render_proximity_scanner_tab():
     gc = html_module.escape(str(geo.get("color", "#2a3550")))
     st.markdown(
         f'<div style="background:rgba(15,23,42,0.75);border-left:5px solid {gc};'
-        f'border:1px solid #2a3550;border-radius:0 12px 12px 0;padding:16px 20px;'
-        f'backdrop-filter:blur(16px);">'
-        f'<table style="width:100%;color:#e8ecf4;font-size:13px;">'
+        'border:1px solid #2a3550;border-radius:0 12px 12px 0;padding:16px 20px;'
+        'backdrop-filter:blur(16px);">'
+        '<table style="width:100%;color:#e8ecf4;font-size:13px;">'
         + "".join(f'<tr><td style="color:#8b97b0;padding:4px 0;">{html_module.escape(str(lb))}</td>'
                   f'<td style="text-align:right;{" font-weight:bold;" if i == 0 else ""}">'
                   f'{html_module.escape(str(vl))}</td></tr>'
@@ -695,7 +698,7 @@ def render_proximity_scanner_tab():
         bf = {k.replace("_", " ").title(): v for k, v in bd.items() if (v or 0) > 0}
         if bf:
             st.plotly_chart(_bar_chart(list(bf.keys()), list(bf.values()),
-                "Feature Counts by Category", "#06b6d4"), use_container_width=True, key="prosca_pchart7")
+                "Feature Counts by Category", "#06b6d4"), width='stretch', key="prosca_pchart7")
         else:
             st.info("No features detected in any category.")
     with fd2:
@@ -709,7 +712,7 @@ def render_proximity_scanner_tab():
     # ══════════════════════════════════════════════════════════════════════════
     st.markdown("---")
     report = {
-        "scan_timestamp": datetime.utcnow().isoformat(),
+        "scan_timestamp": datetime.now(timezone.utc).isoformat(),
         "coordinates": {"latitude": lat, "longitude": lon},
         "terrain": terrain, "weather_now": weather_now, "soil_profile": soil_profile,
         "water_features": water_cats, "infrastructure": infrastructure,
@@ -729,4 +732,4 @@ def render_proximity_scanner_tab():
         label="Download Proximity Scan Report (JSON)",
         data=json.dumps(report, indent=2, ensure_ascii=False, default=str),
         file_name=f"proximity_scan_{lat:.4f}_{lon:.4f}.json",
-        mime="application/json", use_container_width=True)
+        mime="application/json", width='stretch')

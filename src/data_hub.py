@@ -19,7 +19,6 @@ from src.unified_intelligence import (
     _compute_overall_score,
     _classify_score,
     compute_data_confidence,
-    INTELLIGENCE_DOMAINS,
 )
 from src.enhanced_data_sources import fetch_all_enhanced_sources
 from src.geopolitical_engine import fetch_complete_geopolitical_profile
@@ -52,8 +51,21 @@ def get_hub_data(lat, lon):
 
     Returns a dict with keys:
         raw_data, scores, details, insights, swot, recommendations,
-        overall_score, overall_label, overall_color, lat, lon
+        overall_score, overall_label, overall_color, lat, lon, confidence
+
+    Validates lat/lon are finite floats in valid ranges; returns None on
+    invalid input rather than poisoning the cache with NaN keys.
     """
+    import math
+    try:
+        lat = float(lat); lon = float(lon)
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(lat) and math.isfinite(lon)):
+        return None
+    if not (-90.0 <= lat <= 90.0) or not (-180.0 <= lon <= 180.0):
+        return None
+
     hub = st.session_state.get(_HUB_KEY)
 
     # Check if cached data matches current coordinates and is fresh
@@ -129,7 +141,13 @@ def get_hub_data(lat, lon):
         raw_data["uv_pollen"] = apex.get("uv_pollen", {})
     except Exception as exc:
         logger.warning("Apex data sources (Phase 4) failed: %s", exc)
-        for k in ("climate_projections", "volcanoes", "climate_normals", "soil_moisture", "uv_pollen"):
+        for k in (
+            "climate_projections",
+            "volcanoes",
+            "climate_normals",
+            "soil_moisture",
+            "uv_pollen",
+        ):
             raw_data.setdefault(k, {})
 
     scores, details = compute_domain_scores(lat, lon, raw_data)

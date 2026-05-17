@@ -7,7 +7,6 @@ and historic roads of the ancient world.
 No API keys required -- all data is curated/embedded.
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
@@ -394,6 +393,9 @@ def _build_map(data, field_keys, center=None, zoom=3):
 
 def render_ancient_maps_tab():
     """Render the Ancient World Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header amber">'
@@ -442,7 +444,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Established": d["est"],
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "oldest_cities.csv", "text/csv", key="dl_oldest_cities")
 
@@ -465,7 +467,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "ancient_libraries.csv", "text/csv", key="dl_libraries")
 
@@ -489,7 +491,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "ancient_ports.csv", "text/csv", key="dl_ports")
 
@@ -512,7 +514,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Built": d["built"],
             "Status": d["status"], "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "seven_wonders.csv", "text/csv", key="dl_wonders")
 
@@ -535,7 +537,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "ancient_observatories.csv", "text/csv", key="dl_observatories")
 
@@ -559,7 +561,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "ancient_water_systems.csv", "text/csv", key="dl_water")
 
@@ -583,7 +585,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Mineral": d["mineral"], "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "ancient_mines.csv", "text/csv", key="dl_mines")
 
@@ -607,7 +609,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "cave_art_sites.csv", "text/csv", key="dl_cave_art")
 
@@ -631,7 +633,7 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Sport": d["sport"], "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "ancient_games.csv", "text/csv", key="dl_games")
 
@@ -654,6 +656,6 @@ def render_ancient_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "ancient_roads.csv", "text/csv", key="dl_roads")

@@ -199,6 +199,9 @@ def compute_ecosystem_health(lat: float, lon: float) -> dict:
 
 def render_ecosystem_health_tab():
     """Render the Ecosystem Health Index AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Ecosystem Health Index AI")
     st.caption("Unified ecosystem health assessment across 6 dimensions")
 
@@ -217,7 +220,7 @@ def render_ecosystem_health_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="eh_lon", format="%.4f")
 
-    if st.button("Assess Ecosystem Health", type="primary", use_container_width=True):
+    if st.button("Assess Ecosystem Health", type="primary", width='stretch'):
         with st.spinner("Assessing ecosystem health across 6 dimensions..."):
             result = compute_ecosystem_health(lat, lon)
 
@@ -271,7 +274,7 @@ def render_ecosystem_health_tab():
             height=400,
             margin=dict(t=30, b=30, l=70, r=70),
         )
-        st.plotly_chart(fig, use_container_width=True, key="ecohea_pchart1")
+        st.plotly_chart(fig, width='stretch', key="ecohea_pchart1")
 
         # ── Component cards ──
         cols = st.columns(3)
@@ -313,4 +316,4 @@ def render_ecosystem_health_tab():
                 hole=0.4,
             )])
             fig2.update_layout(height=300, margin=dict(t=20, b=20))
-            st.plotly_chart(fig2, use_container_width=True, key="ecohea_pchart2")
+            st.plotly_chart(fig2, width='stretch', key="ecohea_pchart2")

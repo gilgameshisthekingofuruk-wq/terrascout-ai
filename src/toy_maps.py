@@ -16,7 +16,6 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import pandas as pd
-import requests
 import html as html_module
 
 
@@ -84,7 +83,7 @@ def _popup(title, color, fields):
         f"<b>{k}:</b> {_esc(v)}<br>" for k, v in fields
     )
     return (
-        f"<div style='font-family:sans-serif;min-width:210px;'>"
+        "<div style='font-family:sans-serif;min-width:210px;'>"
         f"<b style='color:{color};font-size:13px;'>{_esc(title)}</b><br>"
         f"{body}</div>"
     )
@@ -350,7 +349,7 @@ def _render_lego_world():
 
     st.dataframe(
         df[["name", "city", "country", "type", "year", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df), "lego_world.csv", "text/csv", key="dl_lego",
@@ -586,7 +585,7 @@ def _render_toy_museums():
 
     st.dataframe(
         df[["museum", "city", "country", "founded", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df), "toy_museums.csv", "text/csv", key="toym_dl_museums",
@@ -835,7 +834,7 @@ def _render_toy_factories():
 
     st.dataframe(
         df[["name", "city", "country", "brand", "founded", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df), "toy_factories.csv", "text/csv", key="dl_factories",
@@ -1094,7 +1093,7 @@ def _render_doll_puppet():
 
     st.dataframe(
         df[["name", "city", "country", "tradition", "era", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df),
@@ -1303,7 +1302,7 @@ def _render_model_trains():
 
     st.dataframe(
         df[["name", "city", "country", "type", "year", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df), "model_trains.csv", "text/csv", key="dl_trains",
@@ -1512,7 +1511,7 @@ def _render_teddy_bears():
 
     st.dataframe(
         df[["name", "city", "country", "type", "year", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df), "teddy_bears.csv", "text/csv", key="dl_teddy",
@@ -1711,7 +1710,7 @@ def _render_video_games():
 
     st.dataframe(
         df[["name", "city", "country", "brand", "founded", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df),
@@ -1961,7 +1960,7 @@ def _render_comic_figures():
 
     st.dataframe(
         df[["name", "city", "country", "brand", "year", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df),
@@ -2191,7 +2190,7 @@ def _render_traditional_crafts():
 
     st.dataframe(
         df[["toy", "country", "region", "era", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df),
@@ -2441,7 +2440,7 @@ def _render_theme_park_shops():
 
     st.dataframe(
         df[["name", "city", "country", "type", "year", "notes"]],
-        use_container_width=True,
+        width='stretch',
     )
     st.download_button(
         "Download CSV", _csv(df),
@@ -2471,6 +2470,9 @@ _MAP_MODES = {
 # =====================================================================
 def render_toy_maps_tab():
     """Main entry point for the Toys & Collectibles Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header amber">'
         '<h4>\U0001f9f8 Toys & Collectibles Maps</h4>'

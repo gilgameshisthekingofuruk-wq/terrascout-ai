@@ -563,7 +563,7 @@ def _make_chart(labels: list, values: list, colors: list,
 def _show_download(df: pd.DataFrame, filename: str, key: str):
     """Show dataframe and CSV download button."""
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
@@ -609,7 +609,7 @@ def _render_largest_mines():
             if osm_feats:
                 st.success(f"Found {len(osm_feats)} mining features from OSM")
                 osm_df = pd.DataFrame(osm_feats)
-                st.dataframe(osm_df, width="stretch", hide_index=True)
+                st.dataframe(osm_df, width='stretch', hide_index=True)
             else:
                 st.warning("No mining features found in this area via OSM.")
 
@@ -629,9 +629,9 @@ def _render_largest_mines():
 
     def popup_fn(d):
         return (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
-            f'<span style="font-size:0.8rem;color:#666;">'
+            '<span style="font-size:0.8rem;color:#666;">'
             f'{escape(d["country"])} | {escape(d["resource"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Type: {escape(d["type"])}<br/>'
             f'Production: {d["production_mt"]:,.0f} Mt/yr<br/>'
@@ -675,7 +675,7 @@ def _render_gold_deposits():
 
     def popup_fn(d):
         return (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Production: {d["production_kg"]:,} kg/yr<br/>'
@@ -718,7 +718,7 @@ def _render_rare_earth():
 
     def popup_fn(d):
         return (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Element: {escape(d["element"])}<br/>'
@@ -785,7 +785,7 @@ def _render_oil_gas():
 
     def popup_fn(d):
         return (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])} | '
             f'{escape(d["type"])}</span><br/>'
@@ -828,7 +828,7 @@ def _render_diamond_mines():
 
     def popup_fn(d):
         return (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])} | '
             f'{escape(d["type"])}</span><br/>'
@@ -885,7 +885,7 @@ def _render_coal_regions():
     def popup_fn(d):
         status = "Active" if d["production_mt"] > 0 else "Closed/Historic"
         return (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])} | '
             f'{escape(d["type"])} | {status}</span><br/>'
@@ -930,7 +930,7 @@ def _render_uranium():
     def popup_fn(d):
         status = "Active" if d["production_t"] > 0 else "Closed/Undeveloped"
         return (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])} | '
             f'{status}</span><br/>'
@@ -988,7 +988,7 @@ def _render_lithium():
 
     def popup_fn(d):
         return (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])} | '
             f'{escape(d["type"])}</span><br/>'
@@ -1040,7 +1040,7 @@ def _render_deep_sea():
 
     def popup_fn(d):
         return (
-            f'<div style="max-width:260px;font-family:sans-serif;">'
+            '<div style="max-width:260px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Resource: {escape(d["resource"])}<br/>'
@@ -1091,7 +1091,7 @@ def _render_historical():
 
     def popup_fn(d):
         return (
-            f'<div style="max-width:260px;font-family:sans-serif;">'
+            '<div style="max-width:260px;font-family:sans-serif;">'
             f'<b>{escape(d["name"])}</b><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(d["country"])} | '
             f'Est. {escape(d["era"])}</span><br/>'
@@ -1108,18 +1108,18 @@ def _render_historical():
     st.markdown("##### Notable Historic Sites")
     for d in data[:12]:
         st.markdown(
-            f'<div style="display:flex;align-items:center;margin-bottom:0.5rem;">'
-            f'<div style="width:8px;height:45px;border-radius:4px;'
+            '<div style="display:flex;align-items:center;margin-bottom:0.5rem;">'
+            '<div style="width:8px;height:45px;border-radius:4px;'
             f'background:{RESOURCE_COLORS["historical"]};margin-right:0.75rem;'
-            f'flex-shrink:0;"></div>'
-            f'<div>'
-            f'<div style="color:#e8ecf4;font-weight:600;font-size:0.85rem;">'
+            'flex-shrink:0;"></div>'
+            '<div>'
+            '<div style="color:#e8ecf4;font-weight:600;font-size:0.85rem;">'
             f'{escape(d["name"])}'
             f'<span style="color:#8b97b0;font-weight:400;"> ({escape(d["era"])})</span></div>'
-            f'<div style="color:#8b97b0;font-size:0.75rem;">'
+            '<div style="color:#8b97b0;font-size:0.75rem;">'
             f'{escape(d["country"])} | {escape(d["resource"])}</div>'
             f'<div style="color:#5a6580;font-size:0.7rem;">{escape(d["note"])}</div>'
-            f'</div></div>',
+            '</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -1149,6 +1149,9 @@ _MODE_RENDERERS = {
 # ═══════════════════════════════════════════════════════════════
 def render_mining_maps_tab():
     """Main render function for the Mining & Natural Resources tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(

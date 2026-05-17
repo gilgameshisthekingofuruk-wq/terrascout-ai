@@ -71,7 +71,7 @@ def _popup_html(title, lines, color="#06b6d4"):
     )
     return (
         f"<div style='background:#111827;border:1px solid {color};border-radius:8px;"
-        f"padding:8px 10px;min-width:200px;font-family:Inter,sans-serif;'>"
+        "padding:8px 10px;min-width:200px;font-family:Inter,sans-serif;'>"
         f"<b style='color:{color};font-size:13px;'>{safe_title}</b>"
         f"<table style='margin-top:4px;'>{body}</table></div>"
     )
@@ -764,6 +764,9 @@ def _stats_auction(df):
 
 def render_museum_maps_tab():
     """Render the Museums & Galleries Maps tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header violet">'
@@ -816,7 +819,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]).sort_values("visitors_m", ascending=False),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -854,7 +857,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]).sort_values("visitors_m", ascending=False),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -893,7 +896,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]).sort_values("visitors_m", ascending=False),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -932,7 +935,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]).sort_values("visitors_m", ascending=False),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -983,7 +986,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1035,7 +1038,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1069,7 +1072,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             df.drop(columns=["lat", "lon"]).sort_values("institutions", ascending=False),
-            use_container_width=True,
+            width='stretch',
         )
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1109,7 +1112,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]).sort_values("area_ha", ascending=False),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1153,7 +1156,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1204,7 +1207,7 @@ def render_museum_maps_tab():
 
         st.dataframe(
             filtered.drop(columns=["lat", "lon"]).sort_values("founded"),
-            use_container_width=True,
+            width='stretch',
         )
         csv = filtered.to_csv(index=False).encode("utf-8")
         st.download_button(

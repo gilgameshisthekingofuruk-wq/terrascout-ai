@@ -5,8 +5,6 @@ construction, and remediation. Free APIs: SoilGrids v2.0, Open-Meteo, Open-Eleva
 """
 import streamlit as st
 import requests
-import json
-import math
 import pandas as pd
 try:
     import plotly.graph_objects as go
@@ -16,7 +14,6 @@ except ImportError:
     HAS_PLOTLY = False
 try:
     import folium
-    from streamlit_folium import st_folium
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -458,6 +455,12 @@ def _build_location_map(lat, lon, texture_class, fertility, drainage_label):
 
 def render_soil_health_ai_tab():
     """Single entry point for the Soil Health & Fertility AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("## Soil Health & Fertility AI")
     st.caption(
         "Comprehensive soil analysis with fertility scoring, drainage classification, "
@@ -486,7 +489,7 @@ def render_soil_health_ai_tab():
                               min_value=-180.0, max_value=180.0, key="soilh_lon")
 
     analyse_btn = st.button("Analyse Soil Health", key="soilh_analyse",
-                            type="primary", use_container_width=True)
+                            type="primary", width='stretch')
     if analyse_btn:
         st.session_state["soilh_run"] = {"lat": lat, "lon": lon}
     if "soilh_run" not in st.session_state:
@@ -544,11 +547,11 @@ def render_soil_health_ai_tab():
     with col_badge:
         st.markdown(
             f'<div style="background:{tex_color}; padding:18px 24px; '
-            f'border-radius:12px; text-align:center;">'
-            f'<span style="font-size:28px; font-weight:700; color:white;">'
+            'border-radius:12px; text-align:center;">'
+            '<span style="font-size:28px; font-weight:700; color:white;">'
             f'{texture_class}</span><br>'
-            f'<span style="color:rgba(255,255,255,0.8); font-size:13px;">'
-            f'USDA Classification</span></div>',
+            '<span style="color:rgba(255,255,255,0.8); font-size:13px;">'
+            'USDA Classification</span></div>',
             unsafe_allow_html=True,
         )
     with col_vals:
@@ -558,8 +561,8 @@ def render_soil_health_ai_tab():
         mc3.metric("Silt", f"{silt_pct:.1f}%" if silt_pct is not None else "N/A")
 
     if clay_pct is not None and sand_pct is not None and silt_pct is not None:
-        st.plotly_chart(_build_ternary_plot(clay_pct, sand_pct, silt_pct, texture_class, key="sha_pchart1"),
-                        use_container_width=True, key="soilh_ternary")
+        st.plotly_chart(_build_ternary_plot(clay_pct, sand_pct, silt_pct, texture_class),
+                        width='stretch', key="soilh_ternary")
 
     # -- Section 2: Fertility Index --
     st.markdown("---")
@@ -577,10 +580,10 @@ def render_soil_health_ai_tab():
                 fert_color, fert_label = "#e74c3c", "Low Fertility"
             st.markdown(
                 f'<div style="background:{fert_color}; padding:20px; '
-                f'border-radius:12px; text-align:center;">'
-                f'<span style="font-size:42px; font-weight:800; color:white;">'
+                'border-radius:12px; text-align:center;">'
+                '<span style="font-size:42px; font-weight:800; color:white;">'
                 f'{fertility}</span><br>'
-                f'<span style="color:rgba(255,255,255,0.85); font-size:14px;">'
+                '<span style="color:rgba(255,255,255,0.85); font-size:14px;">'
                 f'{fert_label} (0-100)</span></div>',
                 unsafe_allow_html=True,
             )
@@ -594,7 +597,7 @@ def render_soil_health_ai_tab():
     with col_radar:
         radar_fig = _build_fertility_radar(soc, cec, nitrogen, ph, clay_pct)
         if radar_fig:
-            st.plotly_chart(radar_fig, use_container_width=True, key="soilh_radar")
+            st.plotly_chart(radar_fig, width='stretch', key="soilh_radar")
 
     # -- Section 3: Depth Profile --
     st.markdown("---")
@@ -602,7 +605,7 @@ def render_soil_health_ai_tab():
     st.caption("Properties across four depth layers: 0-5cm, 5-15cm, 15-30cm, 30-60cm")
     depth_fig = _build_depth_profile_chart(all_depths)
     if depth_fig:
-        st.plotly_chart(depth_fig, use_container_width=True, key="soilh_depth")
+        st.plotly_chart(depth_fig, width='stretch', key="soilh_depth")
 
     with st.expander("Raw Depth Data Table", expanded=False):
         props_div = {"clay": 10, "sand": 10, "silt": 10, "soc": 10,
@@ -619,7 +622,7 @@ def render_soil_health_ai_tab():
             table_rows.append(row)
         if table_rows:
             st.dataframe(pd.DataFrame(table_rows).set_index("Property"),
-                         use_container_width=True, key="soilh_depth_table")
+                         width='stretch', key="soilh_depth_table")
 
     # -- Section 4: pH + Drainage --
     st.markdown("---")
@@ -628,7 +631,7 @@ def render_soil_health_ai_tab():
         st.markdown("### 4a. pH Analysis")
         ph_fig = _build_ph_gauge(ph)
         if ph_fig:
-            st.plotly_chart(ph_fig, use_container_width=True, key="soilh_ph_gauge")
+            st.plotly_chart(ph_fig, width='stretch', key="soilh_ph_gauge")
             if ph is not None:
                 if ph < 5.5:
                     st.warning(f"Strongly acidic (pH {ph:.1f}). Liming recommended.")
@@ -651,8 +654,8 @@ def render_soil_health_ai_tab():
         drainage_label, drain_color = _drainage_class(clay_pct, sand_pct, elevation, slope_est)
         st.markdown(
             f'<div style="background:{drain_color}; padding:20px; '
-            f'border-radius:12px; text-align:center; margin-top:10px;">'
-            f'<span style="font-size:22px; font-weight:700; color:white;">'
+            'border-radius:12px; text-align:center; margin-top:10px;">'
+            '<span style="font-size:22px; font-weight:700; color:white;">'
             f'{drainage_label}</span></div>',
             unsafe_allow_html=True,
         )
@@ -687,10 +690,10 @@ def render_soil_health_ai_tab():
             cp_colors = {"High": "#2ecc71", "Moderate": "#f39c12", "Low": "#e74c3c"}
             st.markdown(
                 f'<div style="background:{cp_colors.get(carbon_label, "#95a5a6")}; '
-                f'padding:20px; border-radius:12px; text-align:center;">'
-                f'<span style="font-size:28px; font-weight:700; color:white;">'
+                'padding:20px; border-radius:12px; text-align:center;">'
+                '<span style="font-size:28px; font-weight:700; color:white;">'
                 f'{carbon_label}</span><br>'
-                f'<span style="color:rgba(255,255,255,0.85); font-size:13px;">'
+                '<span style="color:rgba(255,255,255,0.85); font-size:13px;">'
                 f'Score: {carbon_potential}</span></div>',
                 unsafe_allow_html=True,
             )
@@ -734,12 +737,12 @@ def render_soil_health_ai_tab():
             sev_color = {"high": "#e74c3c", "medium": "#e67e22", "low": "#f1c40f"}
             st.markdown(
                 f'<div style="border-left: 4px solid {sev_color.get(severity, "#95a5a6")}; '
-                f'padding: 10px 16px; margin: 8px 0; '
-                f'background: rgba(255,255,255,0.04); border-radius: 0 8px 8px 0;">'
+                'padding: 10px 16px; margin: 8px 0; '
+                'background: rgba(255,255,255,0.04); border-radius: 0 8px 8px 0;">'
                 f'<strong style="color:{sev_color.get(severity, "#fff")};">'
                 f'{issue_name}</strong> &mdash; {detail}<br>'
                 f'<span style="color:rgba(255,255,255,0.7);">Recommendation: {action}</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
     else:
@@ -841,9 +844,9 @@ def render_soil_health_ai_tab():
         target = col_s1 if i % 2 == 0 else col_s2
         with target:
             st.markdown(
-                f'<div style="display:flex; justify-content:space-between; '
-                f'padding:6px 12px; margin:3px 0; '
-                f'background:rgba(255,255,255,0.04); border-radius:6px;">'
+                '<div style="display:flex; justify-content:space-between; '
+                'padding:6px 12px; margin:3px 0; '
+                'background:rgba(255,255,255,0.04); border-radius:6px;">'
                 f'<span style="color:rgba(255,255,255,0.6);">{label}</span>'
                 f'<span style="font-weight:600;">{value}</span></div>',
                 unsafe_allow_html=True,

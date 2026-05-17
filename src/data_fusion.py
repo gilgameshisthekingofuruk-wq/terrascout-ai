@@ -29,8 +29,6 @@ from src.deep_zone_analysis import (
     fetch_biodiversity,
     fetch_gbif_occurrences,
     compute_risk_assessment,
-    compute_species_breakdown,
-    compute_landuse_breakdown,
 )
 
 logger = logging.getLogger(__name__)
@@ -237,7 +235,6 @@ def fuse_all_data(lat: float, lon: float) -> dict:
 
     # Compute risk assessment
     try:
-        _eq = earthquakes.get("features", []) if 'earthquakes' in results and results.get("earthquakes", {}).get("available") else {}
         risk = compute_risk_assessment(
             {"features": eq.get("features", [])} if 'eq' in locals() else {},
             water if 'water' in locals() else {},
@@ -263,6 +260,9 @@ def fuse_all_data(lat: float, lon: float) -> dict:
 
 def render_data_fusion_tab():
     """Render the Data Fusion Dashboard AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Data Fusion Dashboard AI")
     st.caption("Unified multi-source data aggregation with quality scoring")
 
@@ -281,7 +281,7 @@ def render_data_fusion_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="df_lon", format="%.4f")
 
-    if st.button("Fuse All Data Sources", type="primary", use_container_width=True):
+    if st.button("Fuse All Data Sources", type="primary", width='stretch'):
         with st.spinner("Fetching from 10 data sources simultaneously..."):
             result = fuse_all_data(lat, lon)
 
@@ -338,7 +338,7 @@ def render_data_fusion_tab():
             margin=dict(t=10, b=20, l=180),
             xaxis=dict(range=[0, 100], title="Quality %"),
         )
-        st.plotly_chart(fig, use_container_width=True, key="datfus_pchart1")
+        st.plotly_chart(fig, width='stretch', key="datfus_pchart1")
 
         # ── Data source cards ──
         st.markdown("### Fused Data Summary")
@@ -402,6 +402,6 @@ def render_data_fusion_tab():
                     margin=dict(t=10, b=20, l=120),
                     xaxis=dict(range=[0, 10], title="Risk Score"),
                 )
-                st.plotly_chart(fig2, use_container_width=True, key="datfus_pchart2")
+                st.plotly_chart(fig2, width='stretch', key="datfus_pchart2")
 
         st.caption(f"Report generated: {result['timestamp']}")

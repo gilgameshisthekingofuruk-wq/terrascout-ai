@@ -90,7 +90,7 @@ def _dim_card(name, score, detail, color):
         f'<div style="background:{_CARD};border-radius:10px;padding:14px 12px;'
         f'border:1px solid {color}44;margin-bottom:8px;min-height:130px;">'
         f'<div style="font-size:12px;color:{color};font-weight:600;'
-        f'text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">'
+        'text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">'
         f'{escape(name)}</div>'
         f'<div style="font-size:28px;font-weight:800;color:{sc};">{score:.1f}</div>'
         f'<div style="font-size:11px;color:{_TEXT_SEC};margin-top:4px;'
@@ -101,9 +101,9 @@ def _security_badge(score):
     label, color = _security_level(score)
     return (
         f'<div style="display:inline-block;background:{color}22;border:2px solid {color};'
-        f'border-radius:12px;padding:12px 28px;text-align:center;">'
+        'border-radius:12px;padding:12px 28px;text-align:center;">'
         f'<div style="font-size:13px;color:{color};font-weight:600;'
-        f'letter-spacing:1px;">SECURITY LEVEL</div>'
+        'letter-spacing:1px;">SECURITY LEVEL</div>'
         f'<div style="font-size:36px;font-weight:900;color:{color};'
         f'margin:4px 0;">{label}</div>'
         f'<div style="font-size:22px;font-weight:700;color:{_TEXT};">'
@@ -491,13 +491,16 @@ def _build_security_map(lat, lon, raw_data):
 # =============================================================================
 def render_security_assessment_tab():
     """Render the Physical Security & Safety Assessment tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{_SURFACE},{_CARD});">'
         f'<h2 style="color:{_TEXT};margin:0;padding:18px 0 4px 0;">'
-        f'&#128737; Physical Security Assessment</h2>'
+        '&#128737; Physical Security Assessment</h2>'
         f'<p style="color:{_TEXT_SEC};font-size:14px;margin:0 0 14px 0;">'
-        f'Area security analysis: surveillance, lighting, emergency services, '
-        f'access control, terrain visibility &amp; community density</p></div>',
+        'Area security analysis: surveillance, lighting, emergency services, '
+        'access control, terrain visibility &amp; community density</p></div>',
         unsafe_allow_html=True)
 
     # --- Inputs ---------------------------------------------------------------
@@ -524,7 +527,7 @@ def render_security_assessment_tab():
     if preset != "Custom" and preset in presets:
         lat, lon = presets[preset]
 
-    if not bc.button("Assess Security", key="secass_btn", use_container_width=True):
+    if not bc.button("Assess Security", key="secass_btn", width='stretch'):
         st.info("Configure coordinates and click **Assess Security** to begin.")
         return
 
@@ -545,28 +548,28 @@ def render_security_assessment_tab():
     st.markdown("<br>", unsafe_allow_html=True)
     badge_col, radar_col = st.columns([1, 2])
     with badge_col:
-        st.markdown(f'<div style="text-align:center;padding:20px 0;">'
+        st.markdown('<div style="text-align:center;padding:20px 0;">'
                     f'{_security_badge(overall)}</div>', unsafe_allow_html=True)
         wt_html = (f'<div style="background:{_CARD};border-radius:10px;padding:14px;'
                    f'border:1px solid {_BORDER};margin-top:16px;">'
                    f'<div style="font-size:12px;color:{_TEXT_SEC};font-weight:600;'
-                   f'text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'
-                   f'Weight Distribution</div>')
+                   'text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'
+                   'Weight Distribution</div>')
         for dim in DIMENSION_ORDER:
             meta = DIMENSION_META[dim]
             sv = scores[dim]
-            wt_html += (f'<div style="display:flex;justify-content:space-between;'
-                        f'align-items:center;margin-bottom:6px;">'
+            wt_html += ('<div style="display:flex;justify-content:space-between;'
+                        'align-items:center;margin-bottom:6px;">'
                         f'<span style="font-size:11px;color:{meta["color"]};">{dim}</span>'
                         f'<span style="font-size:11px;color:{_security_level(sv)[1]};'
                         f'font-weight:700;">{sv:.1f} ({int(meta["weight"]*100)}%)</span></div>')
         st.markdown(wt_html + "</div>", unsafe_allow_html=True)
     with radar_col:
-        st.plotly_chart(_build_radar_chart(scores, key="secass_pchart1"), use_container_width=True, key="secass_radar")
+        st.plotly_chart(_build_radar_chart(scores), width='stretch', key="secass_radar")
 
     # --- Dimension Cards ------------------------------------------------------
     st.markdown(f'<div style="font-size:16px;font-weight:700;color:{_TEXT};'
-                f'margin:24px 0 12px 0;">Dimension Scores</div>', unsafe_allow_html=True)
+                'margin:24px 0 12px 0;">Dimension Scores</div>', unsafe_allow_html=True)
     r1 = st.columns(3)
     r2 = st.columns(3)
     for idx, dim in enumerate(DIMENSION_ORDER):
@@ -581,7 +584,7 @@ def render_security_assessment_tab():
 
     # --- Infrastructure Counts ------------------------------------------------
     st.markdown(f'<div style="font-size:16px;font-weight:700;color:{_TEXT};'
-                f'margin:24px 0 12px 0;">Infrastructure Counts</div>', unsafe_allow_html=True)
+                'margin:24px 0 12px 0;">Infrastructure Counts</div>', unsafe_allow_html=True)
     sc = raw_counts.get("surveillance", {})
     lc = raw_counts.get("lighting", {})
     ec = raw_counts.get("emergency", {})
@@ -599,7 +602,7 @@ def render_security_assessment_tab():
 
     # --- Bar Chart ------------------------------------------------------------
     st.markdown(f'<div style="font-size:16px;font-weight:700;color:{_TEXT};'
-                f'margin:24px 0 12px 0;">Score Comparison</div>', unsafe_allow_html=True)
+                'margin:24px 0 12px 0;">Score Comparison</div>', unsafe_allow_html=True)
     bar_fig = go.Figure()
     for dim in DIMENSION_ORDER:
         bar_fig.add_trace(go.Bar(
@@ -616,11 +619,11 @@ def render_security_assessment_tab():
         yaxis=dict(range=[0, 11], title="Score (0-10)", gridcolor=_BORDER,
                    tickfont=dict(size=10, color=_TEXT_SEC)),
         margin=dict(l=50, r=20, t=30, b=90), height=350)
-    st.plotly_chart(bar_fig, use_container_width=True, key="secass_bar")
+    st.plotly_chart(bar_fig, width='stretch', key="secass_bar")
 
     # --- Folium Map -----------------------------------------------------------
     st.markdown(f'<div style="font-size:16px;font-weight:700;color:{_TEXT};'
-                f'margin:24px 0 12px 0;">Security Infrastructure Map</div>',
+                'margin:24px 0 12px 0;">Security Infrastructure Map</div>',
                 unsafe_allow_html=True)
     sec_map = _build_security_map(lat, lon, raw_data)
     if sec_map is not None:
@@ -645,14 +648,14 @@ def render_security_assessment_tab():
         f'<div style="background:{_CARD};border-radius:10px;padding:14px;'
         f'border:1px solid {_BORDER};margin-top:12px;">'
         f'<div style="font-size:12px;color:{_TEXT_SEC};font-weight:600;'
-        f'text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'
-        f'Map Legend</div>'
+        'text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'
+        'Map Legend</div>'
         f'<div style="display:flex;flex-wrap:wrap;gap:12px;">{legend_spans}</div></div>',
         unsafe_allow_html=True)
 
     # --- Interpretation Guide -------------------------------------------------
     st.markdown(f'<div style="font-size:16px;font-weight:700;color:{_TEXT};'
-                f'margin:24px 0 12px 0;">Interpretation Guide</div>', unsafe_allow_html=True)
+                'margin:24px 0 12px 0;">Interpretation Guide</div>', unsafe_allow_html=True)
     levels = [("HIGH", _CLR_HIGH, "8.0 - 10.0", "Well-secured area with strong infrastructure"),
               ("MEDIUM", _CLR_MEDIUM, "5.0 - 7.9", "Adequate security, some gaps identified"),
               ("LOW", _CLR_LOW, "2.0 - 4.9", "Limited security infrastructure present"),
@@ -660,7 +663,7 @@ def render_security_assessment_tab():
     level_cards = ""
     for lbl, clr, rng, desc in levels:
         level_cards += (
-            f'<div style="text-align:center;padding:10px;border-radius:8px;'
+            '<div style="text-align:center;padding:10px;border-radius:8px;'
             f'background:{clr}15;border:1px solid {clr}44;">'
             f'<div style="font-size:20px;font-weight:800;color:{clr};">{lbl}</div>'
             f'<div style="font-size:11px;color:{_TEXT_SEC};">{rng}</div>'
@@ -668,18 +671,18 @@ def render_security_assessment_tab():
     st.markdown(
         f'<div style="background:{_CARD};border-radius:10px;padding:16px;'
         f'border:1px solid {_BORDER};">'
-        f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">'
+        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">'
         f'{level_cards}</div>'
         f'<div style="margin-top:14px;padding:10px;background:{_SURFACE};'
         f'border-radius:8px;border:1px solid {_BORDER};">'
         f'<div style="font-size:11px;color:{_TEXT_SEC};font-weight:600;'
-        f'margin-bottom:4px;">Methodology</div>'
+        'margin-bottom:4px;">Methodology</div>'
         f'<div style="font-size:10px;color:{_TEXT_SEC};line-height:1.5;">'
-        f'Scores are computed from OpenStreetMap infrastructure data (Overpass API) '
-        f'and terrain elevation data (Open Topo Data). Each dimension is scored 0-10 '
-        f'and weighted to produce the overall Security Index. Surveillance and Emergency '
-        f'Services carry the highest weight (20% each). Results depend on OSM data '
-        f'completeness for the area.</div></div></div>', unsafe_allow_html=True)
+        'Scores are computed from OpenStreetMap infrastructure data (Overpass API) '
+        'and terrain elevation data (Open Topo Data). Each dimension is scored 0-10 '
+        'and weighted to produce the overall Security Index. Surveillance and Emergency '
+        'Services carry the highest weight (20% each). Results depend on OSM data '
+        'completeness for the area.</div></div></div>', unsafe_allow_html=True)
 
     # --- Raw Data Expander ----------------------------------------------------
     with st.expander("Raw API Response Data", expanded=False):

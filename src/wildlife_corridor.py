@@ -27,7 +27,6 @@ except ImportError:
 from src.deep_zone_analysis import (
     ANALYSIS_PRESETS,
     fetch_water_features,
-    fetch_landuse_infrastructure,
     fetch_biodiversity,
     fetch_gbif_occurrences,
     compute_species_breakdown,
@@ -691,6 +690,9 @@ def _score_color(score: float) -> str:
 def render_wildlife_corridor_tab():
     """Render the Wildlife Corridor AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ----------------------------------------------------------------
     st.markdown(
         '<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
@@ -740,7 +742,7 @@ def render_wildlife_corridor_tab():
         "\U0001F43E Analyze Wildlife Corridor",
         type="primary",
         key="wcorr_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run:
@@ -768,17 +770,17 @@ def render_wildlife_corridor_tab():
     # CORRIDOR INTEGRITY HEADER
     # ==========================================================================
     st.markdown(
-        f'<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
+        '<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
         f"border:2px solid {d6['rating_color']};border-radius:14px;"
-        f'padding:22px 28px;text-align:center;margin-bottom:18px;">'
+        'padding:22px 28px;text-align:center;margin-bottom:18px;">'
         f'<span style="font-size:48px;">\U0001F43E</span><br/>'
         f'<h2 style="color:{d6["rating_color"]};margin:8px 0 4px 0;">'
         f'Corridor Integrity: {d6["rating"]}</h2>'
-        f'<span style="color:#e8ecf4;font-size:26px;font-weight:bold;">'
+        '<span style="color:#e8ecf4;font-size:26px;font-weight:bold;">'
         f'{d6["score"]:.0f}/100</span><br/>'
-        f'<span style="color:#8b97b0;font-size:13px;">'
+        '<span style="color:#8b97b0;font-size:13px;">'
         f"Wildlife corridor assessment for {lat:.4f}, {lon:.4f}</span>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -824,7 +826,7 @@ def render_wildlife_corridor_tab():
         margin=dict(l=70, r=70, t=30, b=30),
         height=440,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="wilcor_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="wilcor_pchart1")
 
     # ==========================================================================
     # DIMENSION SCORE CARDS (3 cols x 2 rows)
@@ -845,21 +847,21 @@ def render_wildlife_corridor_tab():
             bar_color = _score_color(sc)
 
             card_html = (
-                f'<div style="background:rgba(26,26,46,0.85);'
-                f"border:1px solid #2a3550;border-radius:10px;padding:14px;"
-                f'text-align:center;min-height:160px;margin-bottom:8px;">'
+                '<div style="background:rgba(26,26,46,0.85);'
+                "border:1px solid #2a3550;border-radius:10px;padding:14px;"
+                'text-align:center;min-height:160px;margin-bottom:8px;">'
                 f'<span style="font-size:28px;">{meta["icon"]}</span><br/>'
                 f'<span style="color:{meta["color"]};font-weight:bold;'
                 f'font-size:13px;">{meta["name"]}</span><br/>'
-                f'<span style="color:#e8ecf4;font-size:22px;font-weight:bold;">'
+                '<span style="color:#e8ecf4;font-size:22px;font-weight:bold;">'
                 f"{sc:.0f}/100</span><br/>"
-                f'<div style="background:#1a2235;border-radius:6px;height:8px;'
-                f'margin:8px 4px 0 4px;overflow:hidden;">'
+                '<div style="background:#1a2235;border-radius:6px;height:8px;'
+                'margin:8px 4px 0 4px;overflow:hidden;">'
                 f'<div style="width:{bar_pct:.0f}%;background:{bar_color};'
-                f'height:100%;border-radius:6px;"></div></div>'
-                f'<p style="color:#8b97b0;font-size:11px;margin:6px 0 0 0;">'
+                'height:100%;border-radius:6px;"></div></div>'
+                '<p style="color:#8b97b0;font-size:11px;margin:6px 0 0 0;">'
                 f"{meta['description']}</p>"
-                f"</div>"
+                "</div>"
             )
             with cols[ci]:
                 st.markdown(card_html, unsafe_allow_html=True)
@@ -903,7 +905,7 @@ def render_wildlife_corridor_tab():
         margin=dict(l=160, r=30, t=20, b=40),
         height=320,
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="wilcor_pchart2")
+    st.plotly_chart(fig_bar, width='stretch', key="wilcor_pchart2")
 
     # ==========================================================================
     # DIMENSION 1: HABITAT PATCHES DETAIL
@@ -937,7 +939,7 @@ def render_wildlife_corridor_tab():
         )
         _dark_layout(fig_patch, height=300, showlegend=False,
                      margin=dict(l=10, r=10, t=10, b=10))
-        st.plotly_chart(fig_patch, use_container_width=True, key="wilcor_pchart3")
+        st.plotly_chart(fig_patch, width='stretch', key="wilcor_pchart3")
     else:
         st.warning("No habitat patches detected in the search radius.")
 
@@ -985,7 +987,7 @@ def render_wildlife_corridor_tab():
         ),
     )
     _dark_layout(fig_barrier, height=300)
-    st.plotly_chart(fig_barrier, use_container_width=True, key="wilcor_pchart4")
+    st.plotly_chart(fig_barrier, width='stretch', key="wilcor_pchart4")
 
     # ==========================================================================
     # DIMENSION 3: WATER CONNECTIVITY DETAIL
@@ -1027,7 +1029,7 @@ def render_wildlife_corridor_tab():
         )
         _dark_layout(fig_water, height=300, showlegend=False,
                      margin=dict(l=10, r=10, t=10, b=10))
-        st.plotly_chart(fig_water, use_container_width=True, key="wilcor_pchart5")
+        st.plotly_chart(fig_water, width='stretch', key="wilcor_pchart5")
     else:
         st.warning("No water features detected in the search radius.")
 
@@ -1075,7 +1077,7 @@ def render_wildlife_corridor_tab():
             )
             _dark_layout(fig_kingdom, height=300, showlegend=False,
                          margin=dict(l=10, r=10, t=10, b=10))
-            st.plotly_chart(fig_kingdom, use_container_width=True, key="wilcor_pchart6")
+            st.plotly_chart(fig_kingdom, width='stretch', key="wilcor_pchart6")
 
         with bio_c2:
             top_sp = d4.get("top_species") or []
@@ -1093,11 +1095,11 @@ def render_wildlife_corridor_tab():
                     safe_display_name = html_module.escape(str(display_name))
                     obs_count = (count or 0)
                     st.markdown(
-                        f'<div style="display:flex;justify-content:space-between;'
-                        f'padding:3px 0;border-bottom:1px solid #1a2235;">'
-                        f'<span style="color:#e8ecf4;font-size:12px;">'
+                        '<div style="display:flex;justify-content:space-between;'
+                        'padding:3px 0;border-bottom:1px solid #1a2235;">'
+                        '<span style="color:#e8ecf4;font-size:12px;">'
                         f"{safe_display_name}</span>"
-                        f'<span style="color:#8b97b0;font-size:11px;'
+                        '<span style="color:#8b97b0;font-size:11px;'
                         f'font-style:italic;">{obs_count} obs</span></div>',
                         unsafe_allow_html=True,
                     )
@@ -1148,7 +1150,7 @@ def render_wildlife_corridor_tab():
         )
     )
     _dark_layout(fig_gauge, height=280, margin=dict(l=30, r=30, t=50, b=20))
-    st.plotly_chart(fig_gauge, use_container_width=True, key="wilcor_pchart7")
+    st.plotly_chart(fig_gauge, width='stretch', key="wilcor_pchart7")
 
     # ==========================================================================
     # DIMENSION 6: CORRIDOR INTEGRITY DETAIL
@@ -1190,7 +1192,7 @@ def render_wildlife_corridor_tab():
         )
     )
     _dark_layout(fig_integrity, height=300, margin=dict(l=30, r=30, t=50, b=20))
-    st.plotly_chart(fig_integrity, use_container_width=True, key="wilcor_pchart8")
+    st.plotly_chart(fig_integrity, width='stretch', key="wilcor_pchart8")
 
     # ==========================================================================
     # RECOMMENDATIONS
@@ -1201,10 +1203,10 @@ def render_wildlife_corridor_tab():
     for i, rec in enumerate(recs):
         rec_color = "#10b981" if d6.get("score", 0) >= 60 else "#f59e0b"
         st.markdown(
-            f'<div style="background:rgba(26,26,46,0.7);border-left:3px solid '
+            '<div style="background:rgba(26,26,46,0.7);border-left:3px solid '
             f"{rec_color};border-radius:0 8px 8px 0;padding:10px 14px;"
-            f'margin-bottom:8px;">'
-            f'<span style="color:#e8ecf4;font-size:13px;">'
+            'margin-bottom:8px;">'
+            '<span style="color:#e8ecf4;font-size:13px;">'
             f"{i + 1}. {rec}</span></div>",
             unsafe_allow_html=True,
         )
@@ -1221,38 +1223,38 @@ def render_wildlife_corridor_tab():
         sc_color = _score_color(sc)
         bar_pct = min(sc, 100)
         table_rows += (
-            f"<tr>"
+            "<tr>"
             f'<td style="padding:8px;color:{meta["color"]};font-weight:bold;'
             f'font-size:13px;">{meta["icon"]} {meta["name"]}</td>'
-            f'<td style="padding:8px;text-align:center;">'
+            '<td style="padding:8px;text-align:center;">'
             f'<span style="color:{sc_color};font-weight:bold;font-size:15px;">'
             f"{sc:.0f}</span></td>"
-            f'<td style="padding:8px;width:40%;">'
-            f'<div style="background:#1a2235;border-radius:6px;height:10px;'
-            f'overflow:hidden;">'
+            '<td style="padding:8px;width:40%;">'
+            '<div style="background:#1a2235;border-radius:6px;height:10px;'
+            'overflow:hidden;">'
             f'<div style="width:{bar_pct:.0f}%;background:{sc_color};'
-            f'height:100%;border-radius:6px;"></div></div></td>'
-            f'<td style="padding:8px;color:#8b97b0;font-size:12px;">'
+            'height:100%;border-radius:6px;"></div></div></td>'
+            '<td style="padding:8px;color:#8b97b0;font-size:12px;">'
             f"{meta['description']}</td>"
-            f"</tr>"
+            "</tr>"
         )
 
     st.markdown(
-        f'<div style="overflow-x:auto;">'
-        f'<table style="width:100%;border-collapse:collapse;'
-        f'background:rgba(26,26,46,0.7);border-radius:10px;overflow:hidden;">'
-        f"<thead><tr>"
-        f'<th style="padding:10px;text-align:left;color:#8b97b0;'
-        f'border-bottom:1px solid #2a3550;font-size:12px;">Dimension</th>'
-        f'<th style="padding:10px;text-align:center;color:#8b97b0;'
-        f'border-bottom:1px solid #2a3550;font-size:12px;">Score</th>'
-        f'<th style="padding:10px;text-align:left;color:#8b97b0;'
-        f'border-bottom:1px solid #2a3550;font-size:12px;">Progress</th>'
-        f'<th style="padding:10px;text-align:left;color:#8b97b0;'
-        f'border-bottom:1px solid #2a3550;font-size:12px;">Description</th>'
-        f"</tr></thead>"
+        '<div style="overflow-x:auto;">'
+        '<table style="width:100%;border-collapse:collapse;'
+        'background:rgba(26,26,46,0.7);border-radius:10px;overflow:hidden;">'
+        "<thead><tr>"
+        '<th style="padding:10px;text-align:left;color:#8b97b0;'
+        'border-bottom:1px solid #2a3550;font-size:12px;">Dimension</th>'
+        '<th style="padding:10px;text-align:center;color:#8b97b0;'
+        'border-bottom:1px solid #2a3550;font-size:12px;">Score</th>'
+        '<th style="padding:10px;text-align:left;color:#8b97b0;'
+        'border-bottom:1px solid #2a3550;font-size:12px;">Progress</th>'
+        '<th style="padding:10px;text-align:left;color:#8b97b0;'
+        'border-bottom:1px solid #2a3550;font-size:12px;">Description</th>'
+        "</tr></thead>"
         f"<tbody>{table_rows}</tbody>"
-        f"</table></div>",
+        "</table></div>",
         unsafe_allow_html=True,
     )
 

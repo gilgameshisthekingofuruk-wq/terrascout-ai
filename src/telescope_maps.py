@@ -335,12 +335,12 @@ def _build_map(sites: list, color: str, zoom: int = 2) -> folium.Map:
         safe_desc = html_module.escape(site["desc"])
 
         popup_html = (
-            f'<div style="min-width:200px;max-width:280px;font-family:sans-serif;">'
+            '<div style="min-width:200px;max-width:280px;font-family:sans-serif;">'
             f'<strong style="color:{color};font-size:0.95rem;">{safe_name}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#333;">{safe_desc}</span><br/>'
-            f'<span style="font-size:0.72rem;color:#666;">'
+            '<span style="font-size:0.72rem;color:#666;">'
             f'{site["lat"]:.4f}, {site["lon"]:.4f}</span>'
-            f'</div>'
+            '</div>'
         )
 
         folium.CircleMarker(
@@ -363,6 +363,9 @@ def _build_map(sites: list, color: str, zoom: int = 2) -> folium.Map:
 # ═══════════════════════════════════════════
 def render_telescope_maps_tab():
     """Main render function for the Telescope & Observatory Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -424,9 +427,9 @@ def render_telescope_maps_tab():
 
     # Color legend
     st.markdown(
-        f'<div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.5rem;">'
+        '<div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.5rem;">'
         f'<span style="color:{color};font-size:0.85rem;">&#9679; {html_module.escape(mode)}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -473,7 +476,7 @@ def render_telescope_maps_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -497,10 +500,13 @@ def render_telescope_maps_tab():
         key="telescope_wiki_select",
     )
 
-    if st.button("Fetch Wikipedia Summary", key="telescope_wiki_btn", width="stretch"):
+    if st.button("Fetch Wikipedia Summary", key="telescope_wiki_btn", width='stretch'):
         with st.spinner(f"Looking up {selected_site}..."):
             summary = _fetch_wiki_summary(selected_site)
         if summary:
+            from urllib.parse import quote as _url_quote
+            safe_wiki_path = _url_quote(str(selected_site).replace(' ', '_'), safe='')
+            safe_wiki_url = html_module.escape(f"https://en.wikipedia.org/wiki/{safe_wiki_path}")
             st.markdown(f"""
             <div class="bio-card" style="padding:1rem;">
                 <div style="color:#e8ecf4;font-weight:700;margin-bottom:0.5rem;">
@@ -510,7 +516,7 @@ def render_telescope_maps_tab():
                     {html_module.escape(summary)}
                 </div>
                 <div style="margin-top:0.5rem;">
-                    <a href="https://en.wikipedia.org/wiki/{selected_site.replace(' ', '_')}"
+                    <a href="{safe_wiki_url}"
                        target="_blank" style="color:#06b6d4;font-size:0.8rem;">
                        Read full article on Wikipedia
                     </a>

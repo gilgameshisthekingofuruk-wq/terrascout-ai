@@ -420,7 +420,7 @@ def _build_map(df: pd.DataFrame, value_col: str, cmap_name: str,
             display_val = f"{val:,.2f}"
 
         popup_html = (
-            f"<div style='font-family:sans-serif;min-width:160px;'>"
+            "<div style='font-family:sans-serif;min-width:160px;'>"
             f"<b style='font-size:13px;'>{escape(str(name))}</b><br>"
             f"<span style='color:#06b6d4;'>{escape(label)}</span>: "
             f"<b>{escape(display_val)}</b> {escape(unit)}<br>"
@@ -503,16 +503,16 @@ def _render_cost_of_living(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - GDP per Capita (USD)",
                                  color="#10b981", xlabel="USD"),
-                 use_container_width=True)
+                 width='stretch')
         st.image(_dark_bottom_bar_chart(df, "country", "value",
                                         "Bottom 20 - GDP per Capita (USD)"),
-                 use_container_width=True)
+                 width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value", "population"]].copy()
         show_df.columns = ["Country", "Code", "Region", "GDP/Capita (USD)", "Population"]
         show_df = show_df.sort_values("GDP/Capita (USD)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
 
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "cost_of_living.csv", "text/csv")
@@ -539,18 +539,18 @@ def _render_internet_penetration(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - Internet Penetration (%)",
                                  color="#06b6d4", xlabel="%"),
-                 use_container_width=True)
+                 width='stretch')
         if "region" in df.columns:
             st.image(_regional_averages_chart(df, "value",
                                               "Regional Average Internet Penetration",
                                               color="#06b6d4"),
-                     use_container_width=True)
+                     width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Internet Users (%)"]
         show_df = show_df.sort_values("Internet Users (%)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "internet_penetration.csv", "text/csv")
 
@@ -591,13 +591,13 @@ def _render_education_literacy(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df_lit, "country", "literacy",
                                  "Top 20 - Literacy Rate (%)",
                                  color="#10b981", xlabel="%"),
-                 use_container_width=True)
+                 width='stretch')
         if df_lit["edu_spending"].notna().sum() > 5:
             spend_df = df_lit.dropna(subset=["edu_spending"])
             st.image(_dark_bar_chart(spend_df, "country", "edu_spending",
                                      "Top 20 - Education Spending (% GDP)",
                                      color="#8b5cf6", xlabel="% GDP"),
-                     use_container_width=True)
+                     width='stretch')
 
     with st.expander("Data Table", expanded=False):
         cols = ["country", "cca2", "region", "literacy"]
@@ -608,7 +608,7 @@ def _render_education_literacy(countries_df: pd.DataFrame):
         show_df = df_lit[cols].copy()
         show_df.columns = names
         show_df = show_df.sort_values("Literacy (%)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "education_literacy.csv", "text/csv")
 
@@ -634,18 +634,18 @@ def _render_life_expectancy(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - Life Expectancy (years)",
                                  color="#10b981", xlabel="years"),
-                 use_container_width=True)
+                 width='stretch')
         if "region" in df.columns:
             st.image(_regional_averages_chart(df, "value",
                                               "Regional Average Life Expectancy",
                                               color="#06b6d4"),
-                     use_container_width=True)
+                     width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Life Expectancy (years)"]
         show_df = show_df.sort_values("Life Expectancy (years)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "life_expectancy.csv", "text/csv")
 
@@ -675,17 +675,17 @@ def _render_population_density(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "density",
                                  "Top 20 - Most Dense Countries",
                                  color="#f59e0b", xlabel="people/km\u00b2"),
-                 use_container_width=True)
+                 width='stretch')
         st.image(_dark_bottom_bar_chart(df, "country", "density",
                                         "Bottom 20 - Least Dense Countries",
                                         color="#3b82f6"),
-                 use_container_width=True)
+                 width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "population", "area_km2", "density"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Population", "Area (km\u00b2)", "Density (ppl/km\u00b2)"]
         show_df = show_df.sort_values("Density (ppl/km\u00b2)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "population_density.csv", "text/csv")
 
@@ -711,18 +711,18 @@ def _render_urbanization(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - Most Urbanized (%)",
                                  color="#ec4899", xlabel="%"),
-                 use_container_width=True)
+                 width='stretch')
         if "region" in df.columns:
             st.image(_regional_averages_chart(df, "value",
                                               "Regional Average Urbanization",
                                               color="#ec4899"),
-                     use_container_width=True)
+                     width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Urban Population (%)"]
         show_df = show_df.sort_values("Urban Population (%)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "urbanization.csv", "text/csv")
 
@@ -748,18 +748,18 @@ def _render_co2_emissions(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - CO2 Emitters (metric tons/capita)",
                                  color="#ef4444", xlabel="metric tons"),
-                 use_container_width=True)
+                 width='stretch')
         if "region" in df.columns:
             st.image(_regional_averages_chart(df, "value",
                                               "Regional Average CO2 per Capita",
                                               color="#f97316"),
-                     use_container_width=True)
+                     width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "CO2 (metric tons/capita)"]
         show_df = show_df.sort_values("CO2 (metric tons/capita)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "co2_emissions.csv", "text/csv")
 
@@ -785,7 +785,7 @@ def _render_renewable_energy(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - Renewable Energy Share (%)",
                                  color="#10b981", xlabel="%"),
-                 use_container_width=True)
+                 width='stretch')
         # Pie chart: global split (average renewable vs non-renewable)
         avg_ren = df["value"].mean()
         avg_non = 100 - avg_ren
@@ -794,13 +794,13 @@ def _render_renewable_energy(countries_df: pd.DataFrame):
             [avg_ren, avg_non],
             "Global Average Energy Mix",
             colors=["#10b981", "#ef4444"]
-        ), use_container_width=True)
+        ), width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Renewable Energy (%)"]
         show_df = show_df.sort_values("Renewable Energy (%)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "renewable_energy.csv", "text/csv")
 
@@ -826,18 +826,18 @@ def _render_military_spending(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - Military Spending (% GDP)",
                                  color="#dc2626", xlabel="% of GDP"),
-                 use_container_width=True)
+                 width='stretch')
         if "region" in df.columns:
             st.image(_regional_averages_chart(df, "value",
                                               "Regional Average Military Spending",
                                               color="#dc2626"),
-                     use_container_width=True)
+                     width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Military Spending (% GDP)"]
         show_df = show_df.sort_values("Military Spending (% GDP)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "military_spending.csv", "text/csv")
 
@@ -863,7 +863,7 @@ def _render_tourism_arrivals(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - Tourism Destinations (arrivals)",
                                  color="#3b82f6", xlabel="arrivals"),
-                 use_container_width=True)
+                 width='stretch')
         if "region" in df.columns:
             # Regional total tourism
             regional = df.groupby("region")["value"].sum().sort_values(ascending=True)
@@ -882,13 +882,13 @@ def _render_tourism_arrivals(countries_df: pd.DataFrame):
                         facecolor="#0a0e1a", edgecolor="none")
             plt.close(fig)
             buf.seek(0)
-            st.image(buf, use_container_width=True)
+            st.image(buf, width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Tourism Arrivals"]
         show_df = show_df.sort_values("Tourism Arrivals", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "tourism_arrivals.csv", "text/csv")
 
@@ -915,18 +915,18 @@ def _render_inequality(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - Most Unequal (Gini)",
                                  color="#ef4444", xlabel="Gini Index"),
-                 use_container_width=True)
+                 width='stretch')
         if "region" in df.columns:
             st.image(_regional_averages_chart(df, "value",
                                               "Regional Average Gini Index",
                                               color="#f59e0b"),
-                     use_container_width=True)
+                     width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Gini Index"]
         show_df = show_df.sort_values("Gini Index", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "gini_inequality.csv", "text/csv")
 
@@ -968,9 +968,9 @@ def _render_healthcare_spending(countries_df: pd.DataFrame):
             radius = _marker_radius(val, vmin, vmax, 4, 18)
 
             popup_html = (
-                f"<div style='font-family:sans-serif;min-width:160px;'>"
+                "<div style='font-family:sans-serif;min-width:160px;'>"
                 f"<b style='font-size:13px;'>{escape(str(name))}</b><br>"
-                f"<span style='color:#06b6d4;'>Health Spending</span>: "
+                "<span style='color:#06b6d4;'>Health Spending</span>: "
                 f"<b>{val:.2f}</b> % GDP<br>"
             )
             region = row.get("region", "")
@@ -996,9 +996,9 @@ def _render_healthcare_spending(countries_df: pd.DataFrame):
                     location=[lat, lng],
                     icon=folium.DivIcon(
                         html=(
-                            f"<div style='font-size:16px;color:#e8ecf4;"
-                            f"text-shadow:0 0 4px #000;font-weight:bold;'>"
-                            f"&#10010;</div>"
+                            "<div style='font-size:16px;color:#e8ecf4;"
+                            "text-shadow:0 0 4px #000;font-weight:bold;'>"
+                            "&#10010;</div>"
                         ),
                         icon_size=(20, 20),
                         icon_anchor=(10, 10),
@@ -1012,18 +1012,18 @@ def _render_healthcare_spending(countries_df: pd.DataFrame):
         st.image(_dark_bar_chart(df, "country", "value",
                                  "Top 20 - Healthcare Spending (% GDP)",
                                  color="#8b5cf6", xlabel="% of GDP"),
-                 use_container_width=True)
+                 width='stretch')
         if "region" in df.columns:
             st.image(_regional_averages_chart(df, "value",
                                               "Regional Average Healthcare Spending",
                                               color="#8b5cf6"),
-                     use_container_width=True)
+                     width='stretch')
 
     with st.expander("Data Table", expanded=False):
         show_df = df[["country", "cca2", "region", "value"]].copy()
         show_df.columns = ["Country", "Code", "Region", "Health Spending (% GDP)"]
         show_df = show_df.sort_values("Health Spending (% GDP)", ascending=False).reset_index(drop=True)
-        st.dataframe(show_df, width="stretch")
+        st.dataframe(show_df, width='stretch')
         csv = show_df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "healthcare_spending.csv", "text/csv")
 
@@ -1054,6 +1054,9 @@ _MAP_RENDERERS = {
 
 def render_world_data_maps_tab():
     """Main entry point: renders the World Data Maps tab content."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header (glassmorphism theme)
     st.markdown(

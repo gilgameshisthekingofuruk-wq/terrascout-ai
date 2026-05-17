@@ -5,7 +5,6 @@ terrain morphology, and land use data using real-time pollutant readings
 from the Open-Meteo Air Quality API combined with geospatial analysis.
 """
 
-import math
 import logging
 
 import requests
@@ -321,6 +320,9 @@ def compute_air_quality_intelligence(lat: float, lon: float) -> dict:
 
 def render_air_quality_ai_tab() -> None:
     """Render the Air Quality Intelligence AI tab in Streamlit."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         "<h2 style='color:#06b6d4;'>Air Quality Intelligence AI</h2>"
         "<p style='color:#8b97b0;'>Real-time pollutant analysis combined with "
@@ -352,7 +354,7 @@ def render_air_quality_ai_tab() -> None:
 
     run = st.button(
         "Analyze Air Quality", type="primary",
-        key="aqi_run", use_container_width=True,
+        key="aqi_run", width='stretch',
     )
 
     if not run:
@@ -380,7 +382,7 @@ def render_air_quality_ai_tab() -> None:
 
     # -- AQI header ------------------------------------------------------------
     st.markdown(
-        f"<div style='background:#1a1a2e;padding:20px;border-radius:12px;"
+        "<div style='background:#1a1a2e;padding:20px;border-radius:12px;"
         f"border-left:5px solid {aqi_color};margin-bottom:16px;'>"
         f"<h1 style='color:{aqi_color};margin:0;'>{overall} / 100</h1>"
         f"<h3 style='color:{aqi_color};margin:4px 0 8px 0;'>"
@@ -391,7 +393,7 @@ def render_air_quality_ai_tab() -> None:
            if api_ok else
            '<p style=\"color:#f59e0b;font-size:0.8em;margin-top:6px;\">'
            'API unavailable - using estimated fallback values</p>'}"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -421,16 +423,16 @@ def render_air_quality_ai_tab() -> None:
             else:
                 level_text = "Concern"
             st.markdown(
-                f"<div style='background:#1a1a2e;padding:14px;border-radius:10px;"
-                f"margin-bottom:10px;'>"
-                f"<p style='color:#8b97b0;margin:0 0 4px 0;font-size:0.85em;'>"
+                "<div style='background:#1a1a2e;padding:14px;border-radius:10px;"
+                "margin-bottom:10px;'>"
+                "<p style='color:#8b97b0;margin:0 0 4px 0;font-size:0.85em;'>"
                 f"{label}</p>"
                 f"<h3 style='color:{bar_color};margin:0;'>{score}</h3>"
-                f"<div style='background:#2a2a3e;border-radius:6px;height:8px;"
-                f"margin-top:6px;'>"
+                "<div style='background:#2a2a3e;border-radius:6px;height:8px;"
+                "margin-top:6px;'>"
                 f"<div style='background:{bar_color};width:{score}%;"
-                f"height:8px;border-radius:6px;'></div></div>"
-                f"<p style='color:#8b97b0;margin:4px 0 0 0;font-size:0.75em;'>"
+                "height:8px;border-radius:6px;'></div></div>"
+                "<p style='color:#8b97b0;margin:4px 0 0 0;font-size:0.75em;'>"
                 f"{level_text}</p></div>",
                 unsafe_allow_html=True,
             )
@@ -468,7 +470,7 @@ def render_air_quality_ai_tab() -> None:
         height=420,
         margin=dict(t=30, b=30, l=60, r=60),
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="aqa_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="aqa_pchart1")
 
     # -- Emission Sources vs Natural Filters comparison ------------------------
     st.markdown("### Emission Sources vs Natural Filters")
@@ -481,16 +483,16 @@ def render_air_quality_ai_tab() -> None:
             unsafe_allow_html=True,
         )
         st.markdown(
-            f"<p style='color:#ccc;margin:2px 0;'>Industrial sites: "
+            "<p style='color:#ccc;margin:2px 0;'>Industrial sites: "
             f"<b>{emissions['industrial_count']}</b> "
             f"(est. {emissions['Industrial']} units)</p>"
-            f"<p style='color:#ccc;margin:2px 0;'>Major roads: "
+            "<p style='color:#ccc;margin:2px 0;'>Major roads: "
             f"<b>{emissions['major_road_count']}</b> "
             f"(est. {emissions['Traffic']} units)</p>"
-            f"<p style='color:#ccc;margin:2px 0;'>Buildings (density proxy): "
+            "<p style='color:#ccc;margin:2px 0;'>Buildings (density proxy): "
             f"<b>{emissions['building_count']}</b> "
             f"(est. {emissions['Population Density']} units)</p>"
-            f"</div>",
+            "</div>",
             unsafe_allow_html=True,
         )
 
@@ -502,27 +504,27 @@ def render_air_quality_ai_tab() -> None:
         )
         valley_txt = "Yes" if filters["Valley Inversion Risk"] else "No"
         st.markdown(
-            f"<p style='color:#ccc;margin:2px 0;'>Forest/Park areas: "
+            "<p style='color:#ccc;margin:2px 0;'>Forest/Park areas: "
             f"<b>{filters['Forest/Park Areas']}</b> "
             f"(score {filters['Green Coverage Score']})</p>"
-            f"<p style='color:#ccc;margin:2px 0;'>Elevation: "
+            "<p style='color:#ccc;margin:2px 0;'>Elevation: "
             f"<b>{filters['Elevation (m)']} m</b> "
             f"(range {filters['Elevation Range (m)']} m)</p>"
-            f"<p style='color:#ccc;margin:2px 0;'>Wind speed: "
+            "<p style='color:#ccc;margin:2px 0;'>Wind speed: "
             f"<b>{filters['Wind Speed (km/h)']} km/h</b></p>"
-            f"<p style='color:#ccc;margin:2px 0;'>Valley inversion risk: "
+            "<p style='color:#ccc;margin:2px 0;'>Valley inversion risk: "
             f"<b>{valley_txt}</b></p>"
-            f"</div>",
+            "</div>",
             unsafe_allow_html=True,
         )
 
     # -- Health advice section -------------------------------------------------
     st.markdown("### Health Guidance")
     st.markdown(
-        f"<div style='background:#1a1a2e;padding:16px;border-radius:10px;"
+        "<div style='background:#1a1a2e;padding:16px;border-radius:10px;"
         f"border-left:4px solid {aqi_color};'>"
         f"<p style='color:#ccc;margin:0;font-size:1.05em;'>{advice}</p>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -530,8 +532,8 @@ def render_air_quality_ai_tab() -> None:
     st.markdown("### Recommendations")
     for rec in recs:
         st.markdown(
-            f"<div style='background:#1a1a2e;padding:12px 16px;"
-            f"border-radius:8px;margin-bottom:8px;border-left:3px solid #06b6d4;'>"
+            "<div style='background:#1a1a2e;padding:12px 16px;"
+            "border-radius:8px;margin-bottom:8px;border-left:3px solid #06b6d4;'>"
             f"<p style='color:#ccc;margin:0;'>{rec}</p></div>",
             unsafe_allow_html=True,
         )

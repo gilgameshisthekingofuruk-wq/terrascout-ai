@@ -8,7 +8,6 @@ matches each of 8 canonical habitat profiles.
 
 import html as html_module
 import logging
-import math
 
 import streamlit as st
 try:
@@ -491,9 +490,9 @@ def _build_recommendations(best_key, best_score, scores, env, bio):
         second_name = HABITAT_TYPES[second_key]["name"]
         if second_score > 50:
             recs.append(
-                f"The location also shows moderate suitability for "
+                "The location also shows moderate suitability for "
                 f"**{second_name}** ({second_score:.0f}/100), suggesting "
-                f"transitional or ecotone characteristics."
+                "transitional or ecotone characteristics."
             )
 
     return recs
@@ -506,6 +505,9 @@ def _build_recommendations(best_key, best_score, scores, env, bio):
 def render_habitat_analyzer_tab():
     """Render the Habitat Suitability AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # ── Header ────────────────────────────────────────────────────────────────
     st.markdown(
         '<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
@@ -554,7 +556,7 @@ def render_habitat_analyzer_tab():
         "\U0001F50D Analyze Habitat",
         type="primary",
         key="hab_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run:
@@ -580,17 +582,17 @@ def render_habitat_analyzer_tab():
     # BEST HABITAT HEADER
     # ══════════════════════════════════════════════════════════════════════════
     st.markdown(
-        f'<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
+        '<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
         f"border:2px solid {best['color']};border-radius:14px;"
-        f'padding:22px 28px;text-align:center;margin-bottom:18px;">'
+        'padding:22px 28px;text-align:center;margin-bottom:18px;">'
         f'<span style="font-size:48px;">{best["icon"]}</span><br/>'
         f'<h2 style="color:{best["color"]};margin:8px 0 4px 0;">'
         f'{best["name"]}</h2>'
-        f'<span style="color:#e8ecf4;font-size:22px;font-weight:bold;">'
+        '<span style="color:#e8ecf4;font-size:22px;font-weight:bold;">'
         f'{best["score"]:.0f}/100 Suitability</span><br/>'
-        f'<span style="color:#8b97b0;font-size:13px;">'
+        '<span style="color:#8b97b0;font-size:13px;">'
         f"Best matching habitat for {lat:.4f}, {lon:.4f}</span>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -636,7 +638,7 @@ def render_habitat_analyzer_tab():
         margin=dict(l=60, r=60, t=30, b=30),
         height=420,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="habana_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="habana_pchart1")
 
     # ══════════════════════════════════════════════════════════════════════════
     # HABITAT CARDS (4 cols x 2 rows)
@@ -678,18 +680,18 @@ def render_habitat_analyzer_tab():
 
             card_html = (
                 f'<div style="background:rgba(26,26,46,0.85);{border_style}'
-                f"border-radius:10px;padding:14px;text-align:center;"
-                f'min-height:170px;margin-bottom:8px;">'
+                "border-radius:10px;padding:14px;text-align:center;"
+                'min-height:170px;margin-bottom:8px;">'
                 f'<span style="font-size:28px;">{hcfg["icon"]}</span><br/>'
                 f'<span style="color:{hcfg["color"]};font-weight:bold;'
                 f'font-size:13px;">{hcfg["name"]}</span>{badge}<br/>'
-                f'<span style="color:#e8ecf4;font-size:22px;font-weight:bold;">'
+                '<span style="color:#e8ecf4;font-size:22px;font-weight:bold;">'
                 f"{sc:.0f}%</span><br/>"
-                f'<div style="background:#1a2235;border-radius:6px;height:8px;'
-                f'margin:8px 4px 0 4px;overflow:hidden;">'
+                '<div style="background:#1a2235;border-radius:6px;height:8px;'
+                'margin:8px 4px 0 4px;overflow:hidden;">'
                 f'<div style="width:{bar_pct:.0f}%;background:{bar_color};'
-                f'height:100%;border-radius:6px;"></div></div>'
-                f"</div>"
+                'height:100%;border-radius:6px;"></div></div>'
+                "</div>"
             )
             with cols[ci]:
                 st.markdown(card_html, unsafe_allow_html=True)
@@ -733,7 +735,7 @@ def render_habitat_analyzer_tab():
         margin=dict(l=140, r=30, t=20, b=40),
         height=340,
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="habana_pchart2")
+    st.plotly_chart(fig_bar, width='stretch', key="habana_pchart2")
 
     # ══════════════════════════════════════════════════════════════════════════
     # ENVIRONMENTAL CONDITIONS
@@ -831,7 +833,7 @@ def render_habitat_analyzer_tab():
                 margin=dict(l=10, r=10, t=10, b=10),
                 height=300,
             )
-            st.plotly_chart(fig_kingdom, use_container_width=True, key="habana_pchart3")
+            st.plotly_chart(fig_kingdom, width='stretch', key="habana_pchart3")
 
         with bio_c2:
             top_sp = bio.get("top_species", [])
@@ -845,11 +847,11 @@ def render_habitat_analyzer_tab():
                 for sci_name, count, common_name in top_sp[:12]:
                     safe_common_name = html_module.escape(str(common_name))
                     st.markdown(
-                        f'<div style="display:flex;justify-content:space-between;'
-                        f'padding:3px 0;border-bottom:1px solid #1a2235;">'
-                        f'<span style="color:#e8ecf4;font-size:12px;">'
+                        '<div style="display:flex;justify-content:space-between;'
+                        'padding:3px 0;border-bottom:1px solid #1a2235;">'
+                        '<span style="color:#e8ecf4;font-size:12px;">'
                         f"{safe_common_name}</span>"
-                        f'<span style="color:#8b97b0;font-size:11px;'
+                        '<span style="color:#8b97b0;font-size:11px;'
                         f'font-style:italic;">{count} obs</span></div>',
                         unsafe_allow_html=True,
                     )
@@ -867,10 +869,10 @@ def render_habitat_analyzer_tab():
     for i, rec in enumerate(recs):
         icon = "\U00002705" if i == 0 else "\U000027A1\uFE0F"
         st.markdown(
-            f'<div style="background:rgba(26,26,46,0.7);border:1px solid #2a3550;'
-            f"border-radius:8px;padding:10px 14px;margin-bottom:8px;"
+            '<div style="background:rgba(26,26,46,0.7);border:1px solid #2a3550;'
+            "border-radius:8px;padding:10px 14px;margin-bottom:8px;"
             f'border-left:3px solid {best["color"]};">'
-            f'<span style="color:#e8ecf4;font-size:13px;">'
+            '<span style="color:#e8ecf4;font-size:13px;">'
             f"{icon} {rec}</span></div>",
             unsafe_allow_html=True,
         )

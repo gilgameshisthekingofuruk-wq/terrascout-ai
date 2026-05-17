@@ -498,18 +498,18 @@ def _build_popup(entry: dict, fields: list, labels: list) -> str:
     for field, label in zip(fields, labels):
         val = html_module.escape(str(entry.get(field, "N/A")))
         rows += (
-            f'<tr>'
+            '<tr>'
             f'<td style="padding:3px 8px;font-weight:600;color:{_ACCENT};'
             f'vertical-align:top;white-space:nowrap;">{label}</td>'
             f'<td style="padding:3px 8px;color:{_TEXT};">{val}</td>'
-            f'</tr>'
+            '</tr>'
         )
     return (
-        f'<div style="font-family:Inter,sans-serif;min-width:260px;max-width:340px;'
+        '<div style="font-family:Inter,sans-serif;min-width:260px;max-width:340px;'
         f'background:{_SURFACE};border:1px solid #2a3550;border-radius:8px;padding:10px;">'
         f'<h4 style="margin:0 0 8px;color:{_ACCENT};font-size:14px;">{name}</h4>'
         f'<table style="border-collapse:collapse;font-size:12px;">{rows}</table>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -559,6 +559,9 @@ def _get_country_stats(data: list) -> dict:
 
 def render_ancient_weapons_maps_tab():
     """Render the Ancient Weapons & Armor Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Header ----
     st.markdown(
@@ -648,7 +651,7 @@ def render_ancient_weapons_maps_tab():
         f'<div style="background:{_SURFACE};border:1px solid #2a3550;border-radius:8px;'
         f'padding:14px 18px;margin:8px 0 12px;color:{_TEXT};font-size:14px;line-height:1.5;">'
         f'{_DESCRIPTIONS.get(mode, "")}'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -671,7 +674,7 @@ def render_ancient_weapons_maps_tab():
         df_records.append(row)
 
     df = pd.DataFrame(df_records)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
 
     # ---- CSV Download ----
     csv_buffer = io.StringIO()
@@ -695,7 +698,7 @@ def render_ancient_weapons_maps_tab():
         )
         .rename(columns={0: key_label, 1: "Count"})
     )
-    st.dataframe(breakdown_df, use_container_width=True)
+    st.dataframe(breakdown_df, width='stretch')
 
     # ---- Footer ----
     st.markdown("---")

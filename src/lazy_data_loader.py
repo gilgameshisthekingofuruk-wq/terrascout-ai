@@ -5,8 +5,7 @@ Smart caching and progressive loading for optimal performance
 
 import streamlit as st
 from typing import Dict, List, Callable, Optional, Any
-from datetime import datetime, timedelta
-import time
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 import functools
 

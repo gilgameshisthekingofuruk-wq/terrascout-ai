@@ -7,7 +7,6 @@ Uses: Open Topo Data (elevation), Overpass API (infrastructure), Open-Meteo (wea
 
 import html as html_module
 import json
-import math
 import logging
 
 import streamlit as st
@@ -508,6 +507,9 @@ def _mode_factors(mk, f, t):
 
 def render_terrain_mobility_tab():
     """Main entry point for the Terrain Mobility & Movement Analysis tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## \U0001F681 Terrain Mobility & Movement Analysis")
     st.caption("Multi-mode terrain traversability for foot, vehicle, "
                "tracked & aerial movement within a 3 km radius.")
@@ -553,10 +555,10 @@ def render_terrain_mobility_tab():
         cl, cr = st.columns(2)
         with cl:
             st.markdown("#### Mobility Radar")
-            st.plotly_chart(_radar_chart(scores, key="termob_pchart1"), use_container_width=True, key="tmob_radar")
+            st.plotly_chart(_radar_chart(scores, key="termob_pchart1"), width='stretch', key="tmob_radar")
         with cr:
             st.markdown("#### Mode Ranking")
-            st.plotly_chart(_bar_chart(scores, key="termob_pchart2"), use_container_width=True, key="tmob_bar")
+            st.plotly_chart(_bar_chart(scores, key="termob_pchart2"), width='stretch', key="tmob_bar")
 
         # Legend
         st.markdown("#### Classification Scale")

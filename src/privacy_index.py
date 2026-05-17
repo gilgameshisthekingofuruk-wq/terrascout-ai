@@ -17,7 +17,6 @@ import streamlit as st
 
 from src.deep_zone_analysis import (
     ANALYSIS_PRESETS,
-    fetch_landuse_infrastructure,
 )
 
 logger = logging.getLogger(__name__)
@@ -489,7 +488,7 @@ def _render_radar_chart(scores):
         showlegend=False,
         font=dict(color="#e2e8f0"),
     )
-    st.plotly_chart(fig, use_container_width=True, key="priind_pchart1")
+    st.plotly_chart(fig, width='stretch', key="priind_pchart1")
 
 
 def _render_dimension_cards(scores, counts, terrain_var, bortle):
@@ -668,7 +667,7 @@ def _render_bar_chart(scores):
         margin=dict(t=20, b=40, l=150, r=30),
         font=dict(color="#e2e8f0"),
     )
-    st.plotly_chart(fig, use_container_width=True, key="priind_pchart2")
+    st.plotly_chart(fig, width='stretch', key="priind_pchart2")
 
 
 # ==============================================================================
@@ -677,6 +676,9 @@ def _render_bar_chart(scores):
 
 def render_privacy_index_tab():
     """Main render function for Privacy & Isolation Index AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("""
     <div class="tab-header cyan">
         <h4>Privacy &amp; Isolation Index</h4>
@@ -710,7 +712,7 @@ def render_privacy_index_tab():
                 step=0.01, key="priv_lon", format="%.4f",
             )
 
-    if st.button("Analyse Privacy Index", type="primary", use_container_width=True):
+    if st.button("Analyse Privacy Index", type="primary", width='stretch'):
         progress = st.progress(0, text="Initialising privacy analysis...")
 
         progress.progress(10, text="Fetching infrastructure & surveillance data...")

@@ -262,6 +262,10 @@ def compute_coastal_analysis(lat: float, lon: float) -> dict:
     erosion += min(20.0, (coastal_indicator + water_body_count) / 5.0 * 20.0)
     erosion += min(15.0, slope_deg / 10.0 * 15.0)
     erosion += max(0.0, min(15.0, (40.0 - clay_pct) / 40.0 * 15.0))
+    # Silt (highly erodible particle size) increases erosion;
+    # SOC (binds aggregates) buffers it.
+    erosion += min(10.0, silt_pct / 50.0 * 10.0)
+    erosion -= min(10.0, soc / 20.0 * 10.0)
     erosion_risk = _clamp(erosion)
 
     # 3. Sea Level Rise Exposure
@@ -637,6 +641,9 @@ def _build_comparison_bars(indices: dict) -> go.Figure:
 def render_coastal_analysis_tab():
     """Render the Coastal Intelligence AI tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ---------------------------------------------------------------
     st.markdown(
         f"""
@@ -681,8 +688,8 @@ def render_coastal_analysis_tab():
     run_btn = st.button(
         "Analyze Coastal Risk",
         type="primary",
-        key="ca_run",
-        use_container_width=True,
+        key="coast_run",
+        width='stretch',
     )
 
     if not run_btn:
@@ -826,12 +833,12 @@ def render_coastal_analysis_tab():
     # -- Radar chart ----------------------------------------------------------
     st.markdown("<div style='margin-top:20px;'></div>", unsafe_allow_html=True)
     radar_fig = _build_radar_chart(indices)
-    st.plotly_chart(radar_fig, use_container_width=True, key="ca_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="ca_radar")
 
     # -- Elevation profile chart ----------------------------------------------
     st.markdown("<div style='margin-top:16px;'></div>", unsafe_allow_html=True)
     elev_fig = _build_elevation_profile(elev_profile)
-    st.plotly_chart(elev_fig, use_container_width=True, key="ca_elev")
+    st.plotly_chart(elev_fig, width='stretch', key="ca_elev")
 
     # -- Elevation metrics ----------------------------------------------------
     e1, e2, e3, e4 = st.columns(4)
@@ -879,7 +886,7 @@ def render_coastal_analysis_tab():
     # -- Risk comparison horizontal bars --------------------------------------
     st.markdown("<div style='margin-top:16px;'></div>", unsafe_allow_html=True)
     bar_fig = _build_comparison_bars(indices)
-    st.plotly_chart(bar_fig, use_container_width=True, key="ca_bars")
+    st.plotly_chart(bar_fig, width='stretch', key="ca_bars")
 
     # -- Recommendations ------------------------------------------------------
     st.markdown(

@@ -7,6 +7,9 @@ except ImportError:
 from streamlit.components.v1 import html as st_html
 
 def render_open_buildings_explorer_tab():
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("""
     <div class="tab-header cyan">
         <h4>🛖 AI Building Footprints Explorer</h4>
@@ -16,13 +19,14 @@ def render_open_buildings_explorer_tab():
 
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
-        lat = st.number_input("Latitude", value=-3.1190, format="%.4f")
+        lat = st.number_input("Latitude", value=-3.1190, format="%.4f", key="obe_lat")
     with col2:
-        lon = st.number_input("Longitude", value=-60.0217, format="%.4f")
+        lon = st.number_input("Longitude", value=-60.0217, format="%.4f", key="obe_lon")
     with col3:
         layer_choice = st.selectbox(
             "AI Building Database",
-            ["Google Open Buildings V3", "Microsoft Building Footprints", "Both (Overlay)"]
+            ["Google Open Buildings V3", "Microsoft Building Footprints", "Both (Overlay)"],
+            key="obe_layer_choice"
         )
 
     st.markdown("---")

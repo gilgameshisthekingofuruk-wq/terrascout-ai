@@ -462,7 +462,7 @@ def _stats_row(metrics: dict):
 def _table_and_download(df: pd.DataFrame, label: str, filename: str, key: str):
     """Show an expandable table and a CSV download button."""
     with st.expander(f"Full Data Table ({len(df)} {label})", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
@@ -568,11 +568,11 @@ def _render_holy_cities():
     for c in HOLY_CITIES:
         color = RELIGION_COLORS.get(c["religion"], "#8b97b0")
         popup_html = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(c['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem;color:#666;'>{escape(c['religion'])}</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(c['significance'][:150])}</span>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[c["lat"], c["lon"]],
@@ -709,7 +709,7 @@ def _render_buddhist_temples():
             bt_lon = st.number_input("Longitude", value=100.49, format="%.4f", key="bt_lon")
         with c3:
             bt_radius = st.slider("Radius (km)", 1, 50, 10, key="bt_radius")
-        if st.button("Search OSM", key="bt_osm_search", width="stretch"):
+        if st.button("Search OSM", key="bt_osm_search", width='stretch'):
             st.session_state["bt_osm"] = _overpass_buddhist_temples(bt_lat, bt_lon, bt_radius)
 
     osm_temples = st.session_state.get("bt_osm", [])
@@ -718,11 +718,11 @@ def _render_buddhist_temples():
     m = _base_map(center=(20.0, 100.0), zoom=3)
     for t in BUDDHIST_TEMPLES:
         popup_html = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(t['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem;color:#666;'>{escape(t['country'])}</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(t['note'][:150])}</span>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[t["lat"], t["lon"]],
@@ -800,12 +800,12 @@ def _render_islamic_mosques():
     m = _base_map(center=(30.0, 45.0), zoom=3)
     for mosque in ISLAMIC_MOSQUES:
         popup_html = (
-            f"<div style='max-width:240px;'>"
+            "<div style='max-width:240px;'>"
             f"<strong>{escape(mosque['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem;color:#666;'>{escape(mosque['country'])} &middot; Built {mosque['year']}</span><br/>"
             f"<span style='font-size:0.75rem;'>Capacity: {mosque['capacity']:,}</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(mosque['note'][:150])}</span>"
-            f"</div>"
+            "</div>"
         )
         # Size by capacity
         radius = max(5, min(12, 5 + int(mosque["capacity"] / 500000)))
@@ -884,11 +884,11 @@ def _render_christian_cathedrals():
         primary_style = c["style"].split("/")[0].strip()
         color = STYLE_COLORS.get(primary_style, "#8b97b0")
         popup_html = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(c['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem;color:#666;'>{escape(c['country'])} &middot; {c['year']}</span><br/>"
             f"<span style='font-size:0.75rem;'>Style: {escape(c['style'])}</span>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[c["lat"], c["lon"]],
@@ -947,11 +947,11 @@ def _render_hindu_temples():
 
     for t in HINDU_TEMPLES:
         popup_html = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(t['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem;color:#666;'>{escape(t['country'])}</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(t['note'][:150])}</span>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[t["lat"], t["lon"]],
@@ -1010,11 +1010,11 @@ def _render_sacred_mountains():
     for mt in SACRED_MOUNTAINS:
         color = RELIGION_COLORS.get(mt["religion"], "#8b97b0")
         popup_html = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(mt['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem;color:#666;'>{escape(mt['religion'])} &middot; {mt['elevation_m']:,}m</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(mt['note'][:150])}</span>"
-            f"</div>"
+            "</div>"
         )
         # Scale marker by elevation
         radius = max(5, min(12, 5 + int(mt["elevation_m"] / 1500)))
@@ -1075,7 +1075,7 @@ def _render_monasteries():
             mn_lon = st.number_input("Longitude", value=22.0, format="%.4f", key="mn_lon")
         with c3:
             mn_radius = st.slider("Radius (km)", 1, 50, 20, key="mn_radius")
-        if st.button("Search OSM", key="mn_osm_search", width="stretch"):
+        if st.button("Search OSM", key="mn_osm_search", width='stretch'):
             st.session_state["mn_osm"] = _overpass_monasteries(mn_lat, mn_lon, mn_radius)
 
     osm_monasteries = st.session_state.get("mn_osm", [])
@@ -1084,11 +1084,11 @@ def _render_monasteries():
     for mon in MONASTERIES:
         color = RELIGION_COLORS.get(mon["religion"], "#8b97b0")
         popup_html = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(mon['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem;color:#666;'>{escape(mon['country'])} &middot; {escape(mon['religion'])}</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(mon['note'][:150])}</span>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[mon["lat"], mon["lon"]],
@@ -1256,11 +1256,11 @@ def _render_ancient_religious_sites():
             color = "#06b6d4"
 
         popup_html = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(site['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem;color:#666;'>{escape(site['country'])} &middot; ~{site['age_years']:,} years old</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(site['note'][:150])}</span>"
-            f"</div>"
+            "</div>"
         )
         radius = max(5, min(12, 5 + int(site["age_years"] / 2000)))
         folium.CircleMarker(
@@ -1334,6 +1334,9 @@ _RENDERERS = {
 # ═══════════════════════════════════════════════════════════════════════════════
 def render_pilgrimage_maps_tab():
     """Main render function for the Pilgrimage & Sacred Sites tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab header ──
     st.markdown("""
@@ -1354,7 +1357,7 @@ def render_pilgrimage_maps_tab():
     st.markdown("---")
 
     # ── Generate button ──
-    if st.button(f"Generate {map_type} Map", key="pilgrimage_generate", width="stretch"):
+    if st.button(f"Generate {map_type} Map", key="pilgrimage_generate", width='stretch'):
         st.session_state["pilgrimage_active"] = map_type
 
     active = st.session_state.get("pilgrimage_active")

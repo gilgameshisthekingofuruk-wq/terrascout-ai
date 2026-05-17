@@ -91,7 +91,7 @@ def _popup_html(title: str, fields: dict, max_width: int = 260) -> str:
 def _table_and_download(df: pd.DataFrame, label: str, filename: str, key: str):
     """Show an expandable dataframe table and a CSV download button."""
     with st.expander(f"Full Data Table ({len(df)} {label})", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
@@ -893,6 +893,9 @@ _MODE_RENDERERS = {
 
 def render_silk_road_maps_tab():
     """Render the Silk Road & Ancient Trade Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header amber">'
         '<h4>Silk Road & Ancient Trade Explorer</h4>'

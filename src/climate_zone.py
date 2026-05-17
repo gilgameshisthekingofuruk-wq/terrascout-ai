@@ -7,9 +7,7 @@ No API keys required.
 
 import streamlit as st
 import requests
-import json
 import math
-from datetime import datetime, date
 
 try:
     import folium
@@ -20,7 +18,6 @@ except Exception:
 
 try:
     import plotly.graph_objects as go
-    import plotly.express as px
     HAS_PLOTLY = True
 except Exception:
     HAS_PLOTLY = False
@@ -167,9 +164,9 @@ def fetch_daily_climate_data(lat: float, lon: float) -> dict:
     try:
         url = (
             f"{OPEN_METEO_ARCHIVE}?latitude={lat}&longitude={lon}"
-            f"&start_date=2023-01-01&end_date=2023-12-31"
-            f"&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum"
-            f"&timezone=auto"
+            "&start_date=2023-01-01&end_date=2023-12-31"
+            "&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum"
+            "&timezone=auto"
         )
         resp = requests.get(url, timeout=10)
         resp.raise_for_status()
@@ -224,9 +221,9 @@ def fetch_multi_year_climate(lat: float, lon: float) -> dict:
     try:
         url = (
             f"{OPEN_METEO_ARCHIVE}?latitude={lat}&longitude={lon}"
-            f"&start_date=2020-01-01&end_date=2023-12-31"
-            f"&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum"
-            f"&timezone=auto"
+            "&start_date=2020-01-01&end_date=2023-12-31"
+            "&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum"
+            "&timezone=auto"
         )
         resp = requests.get(url, timeout=10)
         resp.raise_for_status()
@@ -291,9 +288,9 @@ def fetch_current_weather(lat: float, lon: float) -> dict:
     try:
         url = (
             f"{OPEN_METEO_FORECAST}?latitude={lat}&longitude={lon}"
-            f"&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
-            f"&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
-            f"&forecast_days=14&timezone=auto"
+            "&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+            "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
+            "&forecast_days=14&timezone=auto"
         )
         resp = requests.get(url, timeout=10)
         resp.raise_for_status()
@@ -686,7 +683,7 @@ def _render_temperature_section(temp_mean, temp_max, temp_min):
         height=420,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    st.plotly_chart(fig, use_container_width=True, key="clz_temp_profile_chart")
+    st.plotly_chart(fig, width='stretch', key="clz_temp_profile_chart")
 
     # Seasonal amplitude metrics
     amplitude = max(temps_mean) - min(temps_mean)
@@ -742,7 +739,7 @@ def _render_precipitation_section(precip, temp_mean):
         template="plotly_dark",
         height=420,
     )
-    st.plotly_chart(fig, use_container_width=True, key="clz_precip_profile_chart")
+    st.plotly_chart(fig, width='stretch', key="clz_precip_profile_chart")
 
     # Wet/dry season identification
     wettest_idx = precs.index(max(precs))
@@ -944,7 +941,7 @@ def _render_comparison_section(koppen_code, indicators):
             height=400,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         )
-        st.plotly_chart(fig, use_container_width=True, key="clz_comparison_chart")
+        st.plotly_chart(fig, width='stretch', key="clz_comparison_chart")
 
 
 def _render_comfort_section(temp_mean):
@@ -1005,7 +1002,7 @@ def _render_comfort_section(temp_mean):
             height=450,
             showlegend=False,
         )
-        st.plotly_chart(fig, use_container_width=True, key="clz_comfort_chart")
+        st.plotly_chart(fig, width='stretch', key="clz_comfort_chart")
 
     # Summary metrics
     best_month_idx = comfort_scores.index(max(comfort_scores))
@@ -1113,7 +1110,7 @@ def _render_current_conditions(weather_data):
                 height=300,
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             )
-            st.plotly_chart(fig, use_container_width=True, key="clz_forecast_chart")
+            st.plotly_chart(fig, width='stretch', key="clz_forecast_chart")
 
 
 # ======================================================================
@@ -1122,6 +1119,9 @@ def _render_current_conditions(weather_data):
 
 def render_climate_zone_tab():
     """Main entry point for the Climate Zone Classifier module."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library required. Install with: pip install folium")
+        return
     st.title("Climate Zone Classifier")
     st.markdown(
         "Classify any location into its **Koppen climate zone** and explore "

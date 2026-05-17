@@ -5,11 +5,12 @@ Uses: Open Topo Data, Overpass, Open-Meteo, SoilGrids.
 """
 
 import logging
-import math
 
 import requests
+
 try:
     import plotly.graph_objects as go
+
     HAS_PLOTLY = True
 except ImportError:
     HAS_PLOTLY = False
@@ -43,6 +44,7 @@ KOCOA_COMPONENTS = {
 # ---------------------------------------------------------------------------
 # Data fetching helpers
 # ---------------------------------------------------------------------------
+
 
 @st.cache_data(ttl=1800)
 def fetch_elevation_grid_military(lat, lon, size=0.02, steps=5):
@@ -99,6 +101,7 @@ out center;"""
 # Scoring helpers
 # ---------------------------------------------------------------------------
 
+
 def _safe_mean(values):
     """Return mean of numeric list filtering None, or 0."""
     clean = [v for v in values if v is not None]
@@ -138,6 +141,7 @@ def _extract_soil_property(soil_data, prop_name):
 # ---------------------------------------------------------------------------
 # Dimension scoring
 # ---------------------------------------------------------------------------
+
 
 def _score_observation(elev_data, mil_data):
     """Score observation & fields of fire (0-100).
@@ -236,9 +240,7 @@ def _score_obstacles(mil_data, water_data, elev_data):
     wetland_score = min(20, wetland_count * 5)
 
     # Dense urban (many buildings = obstacle to maneuver)
-    building_count = sum(
-        1 for el in mil_elements if el.get("tags", {}).get("building")
-    )
+    building_count = sum(1 for el in mil_elements if el.get("tags", {}).get("building"))
     urban_score = min(20, building_count * 0.5)
 
     return _clamp(round(slope_score + water_score + wetland_score + urban_score))
@@ -360,6 +362,7 @@ def _score_trafficability(soil_data, elev_data, weather_data):
 # Master analysis
 # ---------------------------------------------------------------------------
 
+
 @st.cache_data(ttl=1800)
 def run_kocoa_analysis(lat, lon):
     """Execute full KOCOA analysis, return dict with scores & metadata."""
@@ -380,9 +383,7 @@ def run_kocoa_analysis(lat, lon):
     }
 
     # Weighted overall tactical value
-    overall = sum(
-        scores[k] * KOCOA_COMPONENTS[k]["weight"] for k in scores
-    )
+    overall = sum(scores[k] * KOCOA_COMPONENTS[k]["weight"] for k in scores)
 
     # Classification
     if overall >= 75:
@@ -427,9 +428,7 @@ def _build_tactical_summary(scores, elev_data, mil_data, water_data):
                 "High ground offers tactical advantage."
             )
         if center > _safe_mean(valid) + 20:
-            findings.append(
-                "Position on elevated ground with commanding observation."
-            )
+            findings.append("Position on elevated ground with commanding observation.")
 
     # Natural obstacles
     water_els = water_data.get("elements", [])
@@ -441,12 +440,8 @@ def _build_tactical_summary(scores, elev_data, mil_data, water_data):
 
     # Approach routes
     mil_els = mil_data.get("elements", [])
-    road_count = sum(
-        1 for el in mil_els if el.get("tags", {}).get("highway")
-    )
-    bridge_count = sum(
-        1 for el in mil_els if el.get("tags", {}).get("bridge") == "yes"
-    )
+    road_count = sum(1 for el in mil_els if el.get("tags", {}).get("highway"))
+    bridge_count = sum(1 for el in mil_els if el.get("tags", {}).get("bridge") == "yes")
     if road_count > 20:
         findings.append(
             f"Dense road network ({road_count} segments) -- "
@@ -488,6 +483,7 @@ def _build_tactical_summary(scores, elev_data, mil_data, water_data):
 # Elevation profile helper
 # ---------------------------------------------------------------------------
 
+
 def _build_elevation_profile(elev_data):
     """Build a mini elevation profile figure from the N-S profile."""
     ns = elev_data.get("ns_profile", [])
@@ -509,16 +505,18 @@ def _build_elevation_profile(elev_data):
         return None
 
     fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=dists,
-        y=elevs,
-        mode="lines+markers",
-        fill="tozeroy",
-        line=dict(color="#3b82f6", width=2),
-        marker=dict(size=6, color="#60a5fa"),
-        fillcolor="rgba(59,130,246,0.15)",
-        name="Elevation",
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=dists,
+            y=elevs,
+            mode="lines+markers",
+            fill="tozeroy",
+            line=dict(color="#3b82f6", width=2),
+            marker=dict(size=6, color="#60a5fa"),
+            fillcolor="rgba(59,130,246,0.15)",
+            name="Elevation",
+        )
+    )
 
     max_elev = max(elevs)
     min_elev = min(elevs)
@@ -526,15 +524,19 @@ def _build_elevation_profile(elev_data):
     min_idx = elevs.index(min_elev)
 
     fig.add_annotation(
-        x=dists[max_idx], y=max_elev,
+        x=dists[max_idx],
+        y=max_elev,
         text=f"HIGH {max_elev:.0f}m",
-        showarrow=True, arrowhead=2,
+        showarrow=True,
+        arrowhead=2,
         font=dict(color="#ef4444", size=11),
     )
     fig.add_annotation(
-        x=dists[min_idx], y=min_elev,
+        x=dists[min_idx],
+        y=min_elev,
         text=f"LOW {min_elev:.0f}m",
-        showarrow=True, arrowhead=2,
+        showarrow=True,
+        arrowhead=2,
         font=dict(color="#22c55e", size=11),
     )
 
@@ -565,8 +567,12 @@ def _build_elevation_profile(elev_data):
 # UI rendering
 # ---------------------------------------------------------------------------
 
+
 def render_military_terrain_tab():
     """Render the Military Terrain Analysis AI tab (single entry point)."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Military Terrain Analysis AI")
     st.caption(
         "KOCOA-style terrain assessment: Observation, Cover, Obstacles, "
@@ -584,19 +590,27 @@ def render_military_terrain_tab():
         cc1, cc2 = st.columns(2)
         with cc1:
             lat = st.number_input(
-                "Lat", -90.0, 90.0,
+                "Lat",
+                -90.0,
+                90.0,
                 p.get("lat", 41.90) if p else 41.90,
-                step=0.01, key="mt_lat", format="%.4f",
+                step=0.01,
+                key="mt_lat",
+                format="%.4f",
             )
         with cc2:
             lon = st.number_input(
-                "Lon", -180.0, 180.0,
+                "Lon",
+                -180.0,
+                180.0,
                 p.get("lon", 12.50) if p else 12.50,
-                step=0.01, key="mt_lon", format="%.4f",
+                step=0.01,
+                key="mt_lon",
+                format="%.4f",
             )
 
     if not st.button(
-        "Run Terrain Assessment", type="primary", use_container_width=True
+        "Run Terrain Assessment", type="primary", width='stretch'
     ):
         return
 
@@ -619,7 +633,8 @@ def render_military_terrain_tab():
     cls_color = cls_color_map.get(classification, "#888")
 
     # ── Header card ────────────────────────────────────────────────────────
-    st.markdown(f"""
+    st.markdown(
+        f"""
     <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);
                 border:1px solid #333;border-radius:12px;padding:20px;margin:10px 0;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -641,7 +656,9 @@ def render_military_terrain_tab():
             </div>
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # ── Radar chart ────────────────────────────────────────────────────────
     st.markdown("### KOCOA Radar Profile")
@@ -654,21 +671,25 @@ def render_military_terrain_tab():
     values_closed = values + [values[0]]
 
     fig_radar = go.Figure()
-    fig_radar.add_trace(go.Scatterpolar(
-        r=values_closed,
-        theta=categories_closed,
-        fill="toself",
-        fillcolor="rgba(59,130,246,0.18)",
-        line=dict(color="#3b82f6", width=2),
-        marker=dict(size=7, color=colors + [colors[0]]),
-        name="KOCOA",
-    ))
+    fig_radar.add_trace(
+        go.Scatterpolar(
+            r=values_closed,
+            theta=categories_closed,
+            fill="toself",
+            fillcolor="rgba(59,130,246,0.18)",
+            line=dict(color="#3b82f6", width=2),
+            marker=dict(size=7, color=colors + [colors[0]]),
+            name="KOCOA",
+        )
+    )
     fig_radar.update_layout(
         polar=dict(
             bgcolor="#1a1a2e",
             radialaxis=dict(
-                visible=True, range=[0, 100],
-                gridcolor="#333", color="#888",
+                visible=True,
+                range=[0, 100],
+                gridcolor="#333",
+                color="#888",
             ),
             angularaxis=dict(color="#ccc"),
         ),
@@ -678,7 +699,7 @@ def render_military_terrain_tab():
         margin=dict(t=40, b=40, l=60, r=60),
         showlegend=False,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="milter_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="milter_pchart1")
 
     # ── 6 metric cards (3x2) ──────────────────────────────────────────────
     st.markdown("### Dimension Scores")
@@ -698,7 +719,8 @@ def render_military_terrain_tab():
             else:
                 grade = "LOW"
 
-            col.markdown(f"""
+            col.markdown(
+                f"""
             <div style="background:#1a1a2e;border:1px solid #333;
                         border-radius:10px;padding:16px;margin-bottom:8px;">
                 <div style="display:flex;justify-content:space-between;
@@ -717,13 +739,15 @@ def render_military_terrain_tab():
                 <div style="color:#888;font-size:11px;margin-top:4px;
                             text-align:right;">{grade}</div>
             </div>
-            """, unsafe_allow_html=True)
+            """,
+                unsafe_allow_html=True,
+            )
 
     # ── Elevation profile ──────────────────────────────────────────────────
     st.markdown("### Elevation Profile")
     profile_fig = _build_elevation_profile(elev_data)
     if profile_fig is not None:
-        st.plotly_chart(profile_fig, use_container_width=True, key="milter_pchart2")
+        st.plotly_chart(profile_fig, width='stretch', key="milter_pchart2")
     else:
         st.info("Elevation profile data not available for this location.")
 
@@ -732,7 +756,8 @@ def render_military_terrain_tab():
     summary_items = "".join(
         f'<li style="color:#ccc;margin-bottom:6px;">{f}</li>' for f in findings
     )
-    st.markdown(f"""
+    st.markdown(
+        f"""
     <div style="background:#1a1a2e;border:1px solid #333;border-radius:10px;
                 padding:18px;margin:8px 0;">
         <div style="color:#f59e0b;font-size:13px;font-weight:600;
@@ -740,4 +765,6 @@ def render_military_terrain_tab():
             Key Findings</div>
         <ul style="padding-left:20px;margin:0;">{summary_items}</ul>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )

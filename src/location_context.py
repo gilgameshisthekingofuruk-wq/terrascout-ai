@@ -23,14 +23,29 @@ def init_location_context():
 
 
 def set_location(lat, lon, source="manual"):
-    """Set the shared location, reverse-geocode, and invalidate data hub cache."""
-    geo = reverse_geocode(lat, lon)
+    """Set the shared location, reverse-geocode, and invalidate data hub cache.
+
+    Rejects NaN/inf and out-of-range coordinates (lat ∉ [-90,90], lon ∉ [-180,180]).
+    Returns False on rejection (location not changed); True on success.
+    """
+    import math
+    try:
+        lat_f = float(lat)
+        lon_f = float(lon)
+    except (TypeError, ValueError):
+        return False
+    if not (math.isfinite(lat_f) and math.isfinite(lon_f)):
+        return False
+    if not (-90.0 <= lat_f <= 90.0) or not (-180.0 <= lon_f <= 180.0):
+        return False
+
+    geo = reverse_geocode(lat_f, lon_f)
     display_name = geo.get("display_name", "") if geo else ""
     address = geo.get("address", {}) if geo else {}
 
     st.session_state[_LOC_KEY] = {
-        "lat": float(lat),
-        "lon": float(lon),
+        "lat": lat_f,
+        "lon": lon_f,
         "display_name": display_name,
         "address": address,
         "source": source,
@@ -38,6 +53,7 @@ def set_location(lat, lon, source="manual"):
 
     # Invalidate data hub when location changes
     invalidate_data_hub()
+    return True
 
 
 def get_location():
@@ -132,13 +148,13 @@ def render_location_selector(key_prefix="loc"):
     bc1, bc2 = st.columns(2)
     with bc1:
         if st.button("Set Location", key=f"{key_prefix}_set_btn",
-                      type="primary", use_container_width=True):
+                      type="primary", width='stretch'):
             set_location(lat, lon, source="manual")
             changed = True
 
     with bc2:
         if search_query and st.button(
-            "Search", key=f"{key_prefix}_search_btn", use_container_width=True
+            "Search", key=f"{key_prefix}_search_btn", width='stretch'
         ):
             results = forward_geocode(search_query.strip())
             if results:

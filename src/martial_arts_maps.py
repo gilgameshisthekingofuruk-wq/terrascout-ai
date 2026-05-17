@@ -15,8 +15,8 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import pandas as pd
-import requests
 import html as html_module
+from src._safe_row import safe_iterrows  # noqa: E402
 
 # ======================================================================
 # HISTORICAL CONTEXT PER MODE
@@ -644,13 +644,13 @@ def _build_popup(name: str, description: str, country: str, loc_type: str) -> st
     safe_country = html_module.escape(str(country))
     safe_type = html_module.escape(str(loc_type).replace("_", " ").title())
     return (
-        f'<div style="min-width:220px;max-width:320px;font-family:sans-serif;">'
+        '<div style="min-width:220px;max-width:320px;font-family:sans-serif;">'
         f'<b style="font-size:13px;color:#06b6d4;">{safe_name}</b><br>'
         f'<span style="font-size:11px;color:#f59e0b;">{safe_type}</span>'
         f' &middot; <span style="font-size:11px;color:#8b97b0;">{safe_country}</span><br>'
-        f'<hr style="margin:4px 0;border-color:#2a3550;">'
+        '<hr style="margin:4px 0;border-color:#2a3550;">'
         f'<span style="font-size:11px;color:#e8ecf4;">{safe_desc}</span>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -714,7 +714,7 @@ def _build_folium_map(mode: str, df: pd.DataFrame) -> folium.Map:
         tiles="CartoDB dark_matter",
     )
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _get_color(mode, row.get("type", "default"))
         popup_html = _build_popup(
             row.get("name", "Unknown"),
@@ -746,8 +746,8 @@ def _build_legend_html(mode: str) -> str:
             continue
         label = html_module.escape(key.replace("_", " ").title())
         items.append(
-            f'<span style="display:inline-flex;align-items:center;margin-right:14px;">'
-            f'<span style="display:inline-block;width:12px;height:12px;border-radius:50%;'
+            '<span style="display:inline-flex;align-items:center;margin-right:14px;">'
+            '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;'
             f'background:{color};margin-right:5px;"></span>'
             f'<span style="font-size:12px;color:#8b97b0;">{label}</span></span>'
         )
@@ -854,16 +854,16 @@ def _build_country_bar_html(country_df: pd.DataFrame, mode: str) -> str:
             break
     max_count = country_df["Count"].max()
     bars = []
-    for _, row in country_df.head(10).iterrows():
+    for _, row in safe_iterrows(country_df.head(10)):
         pct = row["Count"] / max_count * 100
         safe_country = html_module.escape(str(row["Country"]))
         bars.append(
-            f'<div style="display:flex;align-items:center;margin:3px 0;">'
+            '<div style="display:flex;align-items:center;margin:3px 0;">'
             f'<span style="min-width:120px;font-size:12px;color:#8b97b0;">{safe_country}</span>'
-            f'<div style="flex:1;background:#1a2235;border-radius:4px;height:16px;overflow:hidden;">'
+            '<div style="flex:1;background:#1a2235;border-radius:4px;height:16px;overflow:hidden;">'
             f'<div style="width:{pct:.0f}%;background:{bar_color};height:100%;border-radius:4px;'
-            f'transition:width 0.3s;"></div></div>'
-            f'<span style="min-width:40px;text-align:right;font-size:12px;color:#e8ecf4;'
+            'transition:width 0.3s;"></div></div>'
+            '<span style="min-width:40px;text-align:right;font-size:12px;color:#e8ecf4;'
             f'margin-left:8px;">{row["Count"]}</span></div>'
         )
     return "\n".join(bars)
@@ -876,18 +876,18 @@ def _build_type_bar_html(type_df: pd.DataFrame, mode: str) -> str:
     palette = MODE_COLORS.get(mode, {})
     max_count = type_df["Count"].max()
     bars = []
-    for _, row in type_df.iterrows():
+    for _, row in safe_iterrows(type_df):
         pct = row["Count"] / max_count * 100
         safe_type = html_module.escape(str(row["Type"]))
         type_key = str(row["Type"]).lower().replace(" ", "_")
         bar_color = palette.get(type_key, "#06b6d4")
         bars.append(
-            f'<div style="display:flex;align-items:center;margin:3px 0;">'
+            '<div style="display:flex;align-items:center;margin:3px 0;">'
             f'<span style="min-width:120px;font-size:12px;color:#8b97b0;">{safe_type}</span>'
-            f'<div style="flex:1;background:#1a2235;border-radius:4px;height:16px;overflow:hidden;">'
+            '<div style="flex:1;background:#1a2235;border-radius:4px;height:16px;overflow:hidden;">'
             f'<div style="width:{pct:.0f}%;background:{bar_color};height:100%;border-radius:4px;'
-            f'transition:width 0.3s;"></div></div>'
-            f'<span style="min-width:40px;text-align:right;font-size:12px;color:#e8ecf4;'
+            'transition:width 0.3s;"></div></div>'
+            '<span style="min-width:40px;text-align:right;font-size:12px;color:#e8ecf4;'
             f'margin-left:8px;">{row["Count"]}</span></div>'
         )
     return "\n".join(bars)
@@ -898,6 +898,9 @@ def _build_type_bar_html(type_df: pd.DataFrame, mode: str) -> str:
 # ======================================================================
 def render_martial_arts_maps_tab():
     """Render the Martial Arts & Combat Sports Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # -- Tab header --
     st.markdown(
@@ -921,11 +924,11 @@ def render_martial_arts_maps_tab():
     icon = MODE_ICONS.get(mode, "\U0001f94b")
     desc = MODE_DESCRIPTIONS.get(mode, "")
     st.markdown(
-        f'<div style="padding:8px 14px;margin-bottom:10px;border-radius:8px;'
-        f'background:rgba(15,23,42,0.65);border:1px solid #2a3550;">'
+        '<div style="padding:8px 14px;margin-bottom:10px;border-radius:8px;'
+        'background:rgba(15,23,42,0.65);border:1px solid #2a3550;">'
         f'<span style="font-size:20px;">{icon}</span> '
         f'<span style="color:#e8ecf4;font-size:14px;">{html_module.escape(desc)}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -934,9 +937,9 @@ def render_martial_arts_maps_tab():
     if history_text:
         with st.expander("Historical Context", expanded=False):
             st.markdown(
-                f'<div style="padding:10px 14px;background:rgba(15,23,42,0.45);'
-                f'border-radius:8px;border:1px solid #2a3550;">'
-                f'<p style="color:#e8ecf4;font-size:13px;line-height:1.6;">'
+                '<div style="padding:10px 14px;background:rgba(15,23,42,0.45);'
+                'border-radius:8px;border:1px solid #2a3550;">'
+                '<p style="color:#e8ecf4;font-size:13px;line-height:1.6;">'
                 f'{html_module.escape(history_text)}</p></div>',
                 unsafe_allow_html=True,
             )
@@ -957,9 +960,9 @@ def render_martial_arts_maps_tab():
     legend_html = _build_legend_html(mode)
     if legend_html:
         st.markdown(
-            f'<div style="padding:8px 14px;margin:6px 0 10px 0;border-radius:8px;'
-            f'background:rgba(15,23,42,0.5);border:1px solid #2a3550;">'
-            f'<span style="font-size:12px;color:#5a6580;margin-right:8px;">Legend:</span>'
+            '<div style="padding:8px 14px;margin:6px 0 10px 0;border-radius:8px;'
+            'background:rgba(15,23,42,0.5);border:1px solid #2a3550;">'
+            '<span style="font-size:12px;color:#5a6580;margin-right:8px;">Legend:</span>'
             f'{legend_html}</div>',
             unsafe_allow_html=True,
         )
@@ -1007,10 +1010,10 @@ def render_martial_arts_maps_tab():
     show_df = display_df.copy()
     show_df.columns = [c.replace("_", " ").title() for c in show_df.columns]
 
-    st.dataframe(show_df, use_container_width=True, hide_index=True)
+    st.dataframe(show_df, width='stretch', hide_index=True)
 
     st.markdown(
-        f'<div style="color:#5a6580;font-size:12px;margin-top:4px;">'
+        '<div style="color:#5a6580;font-size:12px;margin-top:4px;">'
         f'Showing {len(display_df)} of {len(df)} locations</div>',
         unsafe_allow_html=True,
     )
@@ -1043,8 +1046,8 @@ def render_martial_arts_maps_tab():
         country_bar_html = _build_country_bar_html(country_dist, mode)
         if country_bar_html:
             st.markdown(
-                f'<div style="padding:10px;background:rgba(15,23,42,0.5);'
-                f'border-radius:8px;border:1px solid #2a3550;">'
+                '<div style="padding:10px;background:rgba(15,23,42,0.5);'
+                'border-radius:8px;border:1px solid #2a3550;">'
                 f'{country_bar_html}</div>',
                 unsafe_allow_html=True,
             )
@@ -1059,8 +1062,8 @@ def render_martial_arts_maps_tab():
         type_bar_html = _build_type_bar_html(type_dist, mode)
         if type_bar_html:
             st.markdown(
-                f'<div style="padding:10px;background:rgba(15,23,42,0.5);'
-                f'border-radius:8px;border:1px solid #2a3550;">'
+                '<div style="padding:10px;background:rgba(15,23,42,0.5);'
+                'border-radius:8px;border:1px solid #2a3550;">'
                 f'{type_bar_html}</div>',
                 unsafe_allow_html=True,
             )
@@ -1075,29 +1078,29 @@ def render_martial_arts_maps_tab():
     with geo_col1:
         st.metric("Latitude Range", f"{geo_spread['lat_range']}\u00b0")
         st.markdown(
-            f'<div style="font-size:12px;color:#8b97b0;padding:4px 0;">'
-            f'<b style="color:#10b981;">Northernmost:</b> '
+            '<div style="font-size:12px;color:#8b97b0;padding:4px 0;">'
+            '<b style="color:#10b981;">Northernmost:</b> '
             f'{html_module.escape(str(geo_spread["northernmost"]))}<br>'
-            f'<b style="color:#06b6d4;">Southernmost:</b> '
+            '<b style="color:#06b6d4;">Southernmost:</b> '
             f'{html_module.escape(str(geo_spread["southernmost"]))}'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
     with geo_col2:
         st.metric("Longitude Range", f"{geo_spread['lon_range']}\u00b0")
         st.markdown(
-            f'<div style="font-size:12px;color:#8b97b0;padding:4px 0;">'
-            f'<b style="color:#f59e0b;">Easternmost:</b> '
+            '<div style="font-size:12px;color:#8b97b0;padding:4px 0;">'
+            '<b style="color:#f59e0b;">Easternmost:</b> '
             f'{html_module.escape(str(geo_spread["easternmost"]))}<br>'
-            f'<b style="color:#8b5cf6;">Westernmost:</b> '
+            '<b style="color:#8b5cf6;">Westernmost:</b> '
             f'{html_module.escape(str(geo_spread["westernmost"]))}'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
     st.markdown(
-        f'<div style="font-size:12px;color:#5a6580;padding:4px 0;">'
+        '<div style="font-size:12px;color:#5a6580;padding:4px 0;">'
         f'Geographic center: {geo_spread["center_lat"]}\u00b0N, '
         f'{geo_spread["center_lon"]}\u00b0E</div>',
         unsafe_allow_html=True,
@@ -1108,7 +1111,7 @@ def render_martial_arts_maps_tab():
     st.subheader("\U0001f30d All Modes Overview")
 
     cross_mode_df = _compute_cross_mode_summary()
-    st.dataframe(cross_mode_df, use_container_width=True, hide_index=True)
+    st.dataframe(cross_mode_df, width='stretch', hide_index=True)
 
     total_all = cross_mode_df["Locations"].sum()
     total_countries_all = _get_all_locations_df()["country"].nunique()
@@ -1124,7 +1127,7 @@ def render_martial_arts_maps_tab():
     st.markdown("---")
     st.subheader(f"{icon} Location Details")
 
-    for _, row in display_df.iterrows():
+    for _, row in safe_iterrows(display_df):
         safe_name = html_module.escape(str(row.get("name", "Unknown")))
         safe_desc = html_module.escape(str(row.get("description", "")))
         safe_country = html_module.escape(str(row.get("country", "")))
@@ -1147,7 +1150,7 @@ def render_martial_arts_maps_tab():
                 )
             with detail_cols[1]:
                 st.markdown(
-                    f'<div style="color:#5a6580;font-size:12px;">'
+                    '<div style="color:#5a6580;font-size:12px;">'
                     f'Lat: {row["lat"]:.4f}<br>Lon: {row["lon"]:.4f}</div>',
                     unsafe_allow_html=True,
                 )
@@ -1180,7 +1183,7 @@ def render_martial_arts_maps_tab():
             st.info(f"No locations found matching '{html_module.escape(search_query)}'.")
         else:
             st.markdown(
-                f'<div style="color:#10b981;font-size:13px;margin-bottom:8px;">'
+                '<div style="color:#10b981;font-size:13px;margin-bottom:8px;">'
                 f'Found {len(search_results)} location(s) matching '
                 f'"{html_module.escape(search_query)}"</div>',
                 unsafe_allow_html=True,
@@ -1189,7 +1192,7 @@ def render_martial_arts_maps_tab():
             search_show.columns = [
                 c.replace("_", " ").title() for c in search_show.columns
             ]
-            st.dataframe(search_show, use_container_width=True, hide_index=True)
+            st.dataframe(search_show, width='stretch', hide_index=True)
 
             # Build a mini-map for search results
             if len(search_results) > 0:
@@ -1226,11 +1229,11 @@ def render_martial_arts_maps_tab():
         if global_results.empty:
             st.info(
                 f"No locations found matching '{html_module.escape(global_query)}' "
-                f"in any mode."
+                "in any mode."
             )
         else:
             st.markdown(
-                f'<div style="color:#06b6d4;font-size:13px;margin-bottom:8px;">'
+                '<div style="color:#06b6d4;font-size:13px;margin-bottom:8px;">'
                 f'Found {len(global_results)} location(s) across '
                 f'{global_results["mode"].nunique()} mode(s) matching '
                 f'"{html_module.escape(global_query)}"</div>',
@@ -1242,7 +1245,7 @@ def render_martial_arts_maps_tab():
             global_show.columns = [
                 c.replace("_", " ").title() for c in global_show.columns
             ]
-            st.dataframe(global_show, use_container_width=True, hide_index=True)
+            st.dataframe(global_show, width='stretch', hide_index=True)
 
             # CSV download for global search results
             global_csv = io.StringIO()

@@ -5,8 +5,6 @@ Uses: Macrostrat, SoilGrids, Open Topo Data, USGS.
 """
 
 import logging
-import math
-from datetime import datetime
 
 try:
     import plotly.graph_objects as go
@@ -778,52 +776,52 @@ def _render_metric_card(key, score, details):
     if key == "geological":
         rocks = ", ".join(details.get("rock_types", ["Unknown"])[:3])
         detail_lines = (
-            f"<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
+            "<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
             f"Formations: {details.get('formations_found', 0)}<br>"
             f"Rock types: {rocks}<br>"
             f"Favorable indicators: {details.get('favorable_indicators', 0)}"
-            f"</div>"
+            "</div>"
         )
     elif key == "tectonic":
         detail_lines = (
-            f"<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
+            "<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
             f"Earthquakes (1yr): {details.get('earthquake_count', 0)}<br>"
             f"Max magnitude: {details.get('max_magnitude', 0)}<br>"
             f"Significant (M4+): {details.get('significant_events', 0)}"
-            f"</div>"
+            "</div>"
         )
     elif key == "geochemistry":
         detail_lines = (
-            f"<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
+            "<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
             f"Clay: {details.get('clay', 0)}% &bull; Sand: {details.get('sand', 0)}%<br>"
             f"pH: {details.get('ph', 0)} &bull; OC: {details.get('organic_carbon', 0)} g/kg<br>"
             f"CEC: {details.get('cec', 0)} cmol/kg"
-            f"</div>"
+            "</div>"
         )
     elif key == "terrain":
         detail_lines = (
-            f"<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
+            "<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
             f"Elevation: {details.get('center_elevation', 0)} m<br>"
             f"Relief: {details.get('relief', 0)} m<br>"
             f"Roughness: {details.get('roughness', 0)}"
-            f"</div>"
+            "</div>"
         )
     elif key == "formation_age":
         detail_lines = (
-            f"<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
+            "<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
             f"Oldest: {details.get('oldest_age_ma', 0)} Ma<br>"
             f"Era: {details.get('era', 'Unknown')}<br>"
             f"Range: {details.get('age_range_ma', 0)} Ma"
-            f"</div>"
+            "</div>"
         )
     elif key == "deposit_prob":
         top = details.get("top_mineral", "Unknown")
         top_name = MINERAL_DISPLAY_NAMES.get(top, top)
         detail_lines = (
-            f"<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
+            "<div style='color:#a0a0c0;font-size:0.82rem;margin-top:6px;'>"
             f"Top mineral: {top_name}<br>"
             f"Probability: {details.get('top_probability', 0)}%"
-            f"</div>"
+            "</div>"
         )
 
     pct = min(100, max(0, score))
@@ -875,12 +873,12 @@ def _render_rock_type_table(details):
     rows_html = ""
     for row in sorted(matched, key=lambda x: x["Favorable Score"], reverse=True):
         rows_html += (
-            f"<tr style='border-bottom:1px solid #2a2a3e;'>"
-            f"<td style='padding:8px 12px;color:#f59e0b;font-weight:600;'>"
+            "<tr style='border-bottom:1px solid #2a2a3e;'>"
+            "<td style='padding:8px 12px;color:#f59e0b;font-weight:600;'>"
             f"{row['Rock Type']}</td>"
-            f"<td style='padding:8px 12px;color:#e0e0e0;text-align:center;'>"
+            "<td style='padding:8px 12px;color:#e0e0e0;text-align:center;'>"
             f"{row['Favorable Score']}</td>"
-            f"<td style='padding:8px 12px;color:#a0a0c0;'>"
+            "<td style='padding:8px 12px;color:#a0a0c0;'>"
             f"{row['Associated Minerals']}</td></tr>"
         )
 
@@ -913,6 +911,9 @@ def _render_rock_type_table(details):
 def render_mineral_prospecting_tab():
     """Render the Mineral Prospecting AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Tab header --
     st.markdown(
         '<div class="tab-header violet">'
@@ -949,7 +950,7 @@ def render_mineral_prospecting_tab():
         "Run Mineral Prospecting Analysis",
         type="primary",
         key="mp_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -981,7 +982,7 @@ def render_mineral_prospecting_tab():
     # -- Radar chart --
     st.subheader("Prospecting Dimensions")
     radar_fig = _build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="mp_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="mp_radar")
 
     # -- 6 metric cards in 3x2 grid --
     st.subheader("Detailed Scores")
@@ -1004,7 +1005,7 @@ def render_mineral_prospecting_tab():
     probabilities = dep_details.get("probabilities", {})
     if probabilities:
         prob_fig = _build_mineral_probability_chart(probabilities)
-        st.plotly_chart(prob_fig, use_container_width=True, key="mp_prob_chart")
+        st.plotly_chart(prob_fig, width='stretch', key="mp_prob_chart")
     else:
         st.info("No mineral probability data available.")
 
@@ -1018,22 +1019,22 @@ def render_mineral_prospecting_tab():
     if ages:
         timeline_fig = _build_geological_timeline(ages, formation_names)
         if timeline_fig is not None:
-            st.plotly_chart(timeline_fig, use_container_width=True, key="mp_timeline")
+            st.plotly_chart(timeline_fig, width='stretch', key="mp_timeline")
         else:
             st.info("No geological age data available for timeline.")
 
         st.markdown(
-            f"<div style='background:#1a1a2e;border-radius:8px;padding:12px 16px;"
-            f"border:1px solid #2a2a3e;margin-bottom:16px;'>"
-            f"<span style='color:#8b5cf6;font-weight:600;'>Era:</span> "
+            "<div style='background:#1a1a2e;border-radius:8px;padding:12px 16px;"
+            "border:1px solid #2a2a3e;margin-bottom:16px;'>"
+            "<span style='color:#8b5cf6;font-weight:600;'>Era:</span> "
             f"<span style='color:#e0e0e0;'>{age_details.get('era', 'Unknown')}</span>"
-            f" &bull; "
-            f"<span style='color:#8b5cf6;font-weight:600;'>Oldest Formation:</span> "
+            " &bull; "
+            "<span style='color:#8b5cf6;font-weight:600;'>Oldest Formation:</span> "
             f"<span style='color:#e0e0e0;'>{age_details.get('oldest_age_ma', 0)} Ma</span>"
-            f" &bull; "
-            f"<span style='color:#8b5cf6;font-weight:600;'>Age Range:</span> "
+            " &bull; "
+            "<span style='color:#8b5cf6;font-weight:600;'>Age Range:</span> "
             f"<span style='color:#e0e0e0;'>{age_details.get('age_range_ma', 0)} Ma</span>"
-            f"</div>",
+            "</div>",
             unsafe_allow_html=True,
         )
     else:
@@ -1050,16 +1051,16 @@ def render_mineral_prospecting_tab():
             f"<span style='display:inline-block;background:{MINERAL_COLORS.get(m, '#555')}22;"
             f"color:{MINERAL_COLORS.get(m, '#ccc')};border:1px solid "
             f"{MINERAL_COLORS.get(m, '#555')}44;border-radius:16px;"
-            f"padding:4px 14px;margin:3px;font-size:0.85rem;'>"
+            "padding:4px 14px;margin:3px;font-size:0.85rem;'>"
             f"{MINERAL_DISPLAY_NAMES.get(m, m)}</span>"
             for m in found_minerals
         )
         st.markdown(
-            f"<div style='background:#1a1a2e;border-radius:10px;padding:16px;"
-            f"border:1px solid #2a2a3e;margin-top:12px;'>"
-            f"<div style='color:#f59e0b;font-weight:600;margin-bottom:8px;'>"
-            f"Minerals Indicated by Geology</div>"
+            "<div style='background:#1a1a2e;border-radius:10px;padding:16px;"
+            "border:1px solid #2a2a3e;margin-top:12px;'>"
+            "<div style='color:#f59e0b;font-weight:600;margin-bottom:8px;'>"
+            "Minerals Indicated by Geology</div>"
             f"<div>{mineral_tags}</div>"
-            f"</div>",
+            "</div>",
             unsafe_allow_html=True,
         )

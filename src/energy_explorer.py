@@ -310,6 +310,9 @@ def _bbox_from_center(lat: float, lon: float, radius_km: float):
 
 def render_energy_explorer_tab():
     """Main render function for the Energy & Infrastructure Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -363,7 +366,7 @@ def render_energy_explorer_tab():
 def _render_power_infrastructure(lat: float, lon: float, radius_km: int):
     """Search and display power plants, wind turbines, solar farms, substations."""
 
-    if st.button("Search Power Infrastructure", key="energy_infra_btn", width="stretch"):
+    if st.button("Search Power Infrastructure", key="energy_infra_btn", width='stretch'):
         south, west, north, east = _bbox_from_center(lat, lon, radius_km)
         st.session_state.energy_infra_params = {
             "lat": lat, "lon": lon, "radius": radius_km,
@@ -408,7 +411,7 @@ def _render_power_infrastructure(lat: float, lon: float, radius_km: int):
         for c in cat_counts.keys() if c in INFRA_TYPES
     ])
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin:0.5rem 0;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin:0.5rem 0;">'
         f'{legend_items}</div>',
         unsafe_allow_html=True,
     )
@@ -434,7 +437,7 @@ def _render_power_infrastructure(lat: float, lon: float, radius_km: int):
         safe_output = html.escape(str(f["output"])) if f["output"] else ""
         output_line = f"<br/>Output: {safe_output}" if safe_output else ""
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{safe_name}</strong><br/>'
             f'<span style="font-size:0.85rem;">{safe_cat}</span>'
             f'{output_line}</div>'
@@ -483,15 +486,15 @@ def _render_power_infrastructure(lat: float, lon: float, radius_km: int):
                 safe = html.escape(f["name"])
                 safe_out = html.escape(str(f["output"])) if f["output"] else ""
                 st.markdown(
-                    f'<div style="display:flex; align-items:center; margin-bottom:0.4rem;">'
-                    f'<div style="width:10px; height:36px; border-radius:5px; '
+                    '<div style="display:flex; align-items:center; margin-bottom:0.4rem;">'
+                    '<div style="width:10px; height:36px; border-radius:5px; '
                     f'background:{f["color"]}; margin-right:0.7rem; flex-shrink:0;"></div>'
-                    f'<div>'
+                    '<div>'
                     f'<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">{safe}</div>'
-                    f'<div style="color:#8b97b0; font-size:0.75rem;">'
+                    '<div style="color:#8b97b0; font-size:0.75rem;">'
                     f'{html.escape(f["category"])}'
                     f'{" | " + safe_out if safe_out else ""}</div>'
-                    f'</div></div>',
+                    '</div></div>',
                     unsafe_allow_html=True,
                 )
         else:
@@ -512,7 +515,7 @@ def _render_power_infrastructure(lat: float, lon: float, radius_km: int):
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} features)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     col_csv, col_geo = st.columns(2)
     with col_csv:
@@ -558,7 +561,7 @@ def _render_power_infrastructure(lat: float, lon: float, radius_km: int):
 def _render_renewable_potential(lat: float, lon: float):
     """Fetch and display solar radiation and wind speed data."""
 
-    if st.button("Assess Renewable Potential", key="energy_renew_btn", width="stretch"):
+    if st.button("Assess Renewable Potential", key="energy_renew_btn", width='stretch'):
         st.session_state.energy_renew_params = {"lat": lat, "lon": lon}
 
     if "energy_renew_params" not in st.session_state:
@@ -723,7 +726,7 @@ def _render_renewable_potential(lat: float, lon: float):
     })
 
     with st.expander(f"Raw Data ({len(df_renew)} hourly records)", expanded=False):
-        st.dataframe(df_renew, width="stretch", hide_index=True)
+        st.dataframe(df_renew, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df_renew.to_csv(csv_buf, index=False)
@@ -743,7 +746,7 @@ def _render_renewable_potential(lat: float, lon: float):
 def _render_energy_grid(lat: float, lon: float, radius_km: int):
     """Search and display transmission lines, pipelines, and power towers."""
 
-    if st.button("Search Energy Grid", key="energy_grid_btn", width="stretch"):
+    if st.button("Search Energy Grid", key="energy_grid_btn", width='stretch'):
         south, west, north, east = _bbox_from_center(lat, lon, radius_km)
         st.session_state.energy_grid_params = {
             "lat": lat, "lon": lon, "radius": radius_km,
@@ -788,7 +791,7 @@ def _render_energy_grid(lat: float, lon: float, radius_km: int):
         for c in cat_counts.keys() if c in GRID_TYPES
     ])
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin:0.5rem 0;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin:0.5rem 0;">'
         f'{legend_items}</div>',
         unsafe_allow_html=True,
     )
@@ -814,7 +817,7 @@ def _render_energy_grid(lat: float, lon: float, radius_km: int):
         safe_voltage = html.escape(str(f["voltage"])) if f["voltage"] else ""
         voltage_line = f"<br/>Voltage: {safe_voltage}" if safe_voltage else ""
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{safe_name}</strong><br/>'
             f'<span style="font-size:0.85rem;">{safe_cat}</span>'
             f'{voltage_line}</div>'
@@ -886,12 +889,12 @@ def _render_energy_grid(lat: float, lon: float, radius_km: int):
             for v, cnt in sorted(voltages.items(), key=lambda x: -x[1])[:15]:
                 safe_v = html.escape(str(v))
                 st.markdown(
-                    f'<div style="display:flex; justify-content:space-between; '
-                    f'padding:0.25rem 0; border-bottom:1px solid #2a3550;">'
-                    f'<span style="color:#e8ecf4; font-size:0.85rem;">'
+                    '<div style="display:flex; justify-content:space-between; '
+                    'padding:0.25rem 0; border-bottom:1px solid #2a3550;">'
+                    '<span style="color:#e8ecf4; font-size:0.85rem;">'
                     f'{safe_v} V</span>'
                     f'<span style="color:#f59e0b; font-weight:600;">{cnt}</span>'
-                    f'</div>',
+                    '</div>',
                     unsafe_allow_html=True,
                 )
         else:
@@ -912,7 +915,7 @@ def _render_energy_grid(lat: float, lon: float, radius_km: int):
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} features)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     col_csv, col_geo = st.columns(2)
     with col_csv:

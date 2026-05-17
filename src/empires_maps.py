@@ -17,6 +17,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -155,7 +156,7 @@ def _render_roman_empire():
         folium.PolyLine(rd["coords"], color=ACCENT_AMBER, weight=3,
                         dash_array="8 4",
                         popup=f"<b>{escape(rd['name'])}</b><br>{escape(rd['from'])} to {escape(rd['to'])}<br>{rd['length_km']} km, built {rd['built']}").add_to(m)
-    for _, r in df.iterrows():
+    for _, r in safe_iterrows(df):
         color = ACCENT_RED if r["type"] in ("Capital", "Capital (East)") else ACCENT_CYAN
         folium.CircleMarker(
             [r["lat"], r["lon"]], radius=8 if "Capital" in r["type"] else 5,
@@ -170,7 +171,7 @@ def _render_roman_empire():
     ax.set_xlabel("Estimated Population")
     ax.set_title("Roman Empire — Major Cities by Population")
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x/1000:.0f}k"))
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
     # Roads chart
     df_roads = pd.DataFrame(roads)
@@ -178,12 +179,12 @@ def _render_roman_empire():
     ax2.barh(df_roads["name"], df_roads["length_km"], color=ACCENT_AMBER)
     ax2.set_xlabel("Length (km)")
     ax2.set_title("Roman Roads — Length in Kilometers")
-    st.image(_fig_to_bytes(fig2), use_container_width=True)
+    st.image(_fig_to_bytes(fig2), width='stretch')
 
     st.subheader("Cities")
-    st.dataframe(df[["name", "type", "province", "pop_est", "lat", "lon", "notes"]], width="stretch")
+    st.dataframe(df[["name", "type", "province", "pop_est", "lat", "lon", "notes"]], width='stretch')
     st.subheader("Roads")
-    st.dataframe(df_roads[["name", "from", "to", "length_km", "built"]], width="stretch")
+    st.dataframe(df_roads[["name", "from", "to", "length_km", "built"]], width='stretch')
     st.download_button("Download Roman Cities CSV", _df_to_csv(df), "roman_empire_cities.csv", "text/csv")
 
 
@@ -224,7 +225,7 @@ def _render_greek_city_states():
     c4.metric("Civilizations", "Minoan, Mycenaean, Classical")
 
     m = _base_map([38.0, 24.0], 6)
-    for i, r in df.iterrows():
+    for i, r in safe_iterrows(df):
         color = ACCENT_AMBER if r["type"] == "Sanctuary" else _color_for(i)
         radius = 9 if r["name"] in ("Athens", "Sparta") else 6
         folium.CircleMarker(
@@ -241,9 +242,9 @@ def _render_greek_city_states():
     ax.set_xlabel("Estimated Population at Peak")
     ax.set_title("Greek City-States — Population Estimates")
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x/1000:.0f}k"))
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df[["name", "type", "region", "gov", "pop_est", "peak_year", "notes"]], width="stretch")
+    st.dataframe(df[["name", "type", "region", "gov", "pop_est", "peak_year", "notes"]], width='stretch')
     st.download_button("Download Greek City-States CSV", _df_to_csv(df), "greek_city_states.csv", "text/csv")
 
 
@@ -301,7 +302,7 @@ def _render_egyptian_dynasties():
             [28.0, 30.9], [26.2, 32.7], [25.7, 32.6], [24.1, 32.9], [22.3, 31.6]]
     folium.PolyLine(nile, color="#3b82f6", weight=3, opacity=0.6,
                     popup="Nile River").add_to(m)
-    for _, r in df.iterrows():
+    for _, r in safe_iterrows(df):
         color = ACCENT_AMBER if "Pyramid" in r["type"] or "Necropolis" in r["type"] else (ACCENT_RED if r["type"] == "Capital" else ACCENT_CYAN)
         icon_char = "\u25b2" if "Pyramid" in r["type"] else "\u2605" if r["type"] == "Capital" else "\u25cf"
         folium.CircleMarker(
@@ -313,7 +314,7 @@ def _render_egyptian_dynasties():
 
     fig, ax = _dark_fig(figsize=(12, 5))
     colors = [_color_for(i) for i in range(len(df_tl))]
-    for i, row in df_tl.iterrows():
+    for i, row in safe_iterrows(df_tl):
         ax.barh(row["dynasty"], row["end"] - row["start"], left=row["start"],
                 color=colors[i], edgecolor="#2a3550", linewidth=0.5)
         ax.text(row["start"] + (row["end"] - row["start"]) / 2, i,
@@ -321,7 +322,7 @@ def _render_egyptian_dynasties():
     ax.set_xlabel("Year (negative = BC)")
     ax.set_title("Egyptian Kingdoms & Periods Timeline")
     ax.invert_yaxis()
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
     # Site type distribution pie chart
     fig2, ax2 = _dark_fig(figsize=(6, 4))
@@ -334,12 +335,12 @@ def _render_egyptian_dynasties():
     for at in autotexts:
         at.set_color(TEXT_PRIMARY)
     ax2.set_title("Egyptian Sites by Type")
-    st.image(_fig_to_bytes(fig2), use_container_width=True)
+    st.image(_fig_to_bytes(fig2), width='stretch')
 
     st.subheader("Sites")
-    st.dataframe(df[["name", "type", "dynasty", "period", "lat", "lon", "notes"]], width="stretch")
+    st.dataframe(df[["name", "type", "dynasty", "period", "lat", "lon", "notes"]], width='stretch')
     st.subheader("Dynasty Timeline")
-    st.dataframe(df_tl[["dynasty", "start", "end", "capital"]], width="stretch")
+    st.dataframe(df_tl[["dynasty", "start", "end", "capital"]], width='stretch')
     st.download_button("Download Egyptian Sites CSV", _df_to_csv(df), "egyptian_sites.csv", "text/csv")
 
 
@@ -394,7 +395,7 @@ def _render_mongol_empire():
                       [36.21, 58.80], [33.32, 44.37], [50.45, 30.52], [50.06, 19.95]]
     folium.PolyLine(campaign_route, color=ACCENT_AMBER, weight=2, dash_array="6 4",
                     popup="Mongol Campaign Routes (simplified)").add_to(m)
-    for _, r in df.iterrows():
+    for _, r in safe_iterrows(df):
         color = ACCENT_RED if r["type"] == "Capital" else (ACCENT_AMBER if r["type"] == "Conquered" else ACCENT_VIOLET)
         folium.CircleMarker(
             [r["lat"], r["lon"]], radius=8 if r["type"] == "Capital" else 6,
@@ -409,9 +410,9 @@ def _render_mongol_empire():
     ax.barh(sorted_df["name"], sorted_df["year"], color=colors)
     ax.set_xlabel("Year")
     ax.set_title("Mongol Empire — Cities by Year of Event")
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df[["name", "type", "role", "year", "lat", "lon", "notes"]], width="stretch")
+    st.dataframe(df[["name", "type", "role", "year", "lat", "lon", "notes"]], width='stretch')
     st.download_button("Download Mongol Empire CSV", _df_to_csv(df), "mongol_empire.csv", "text/csv")
 
 
@@ -464,7 +465,7 @@ def _render_ottoman_empire():
     folium.Polygon(locations=extent, color=ACCENT_EMERALD, fill=True,
                    fill_color=ACCENT_EMERALD, fill_opacity=0.08, weight=1,
                    popup="Ottoman Empire peak extent ~1683").add_to(m)
-    for _, r in df.iterrows():
+    for _, r in safe_iterrows(df):
         color = ACCENT_RED if "Capital" in r["type"] else (ACCENT_AMBER if r["type"] == "Holy City" else ACCENT_CYAN)
         folium.CircleMarker(
             [r["lat"], r["lon"]], radius=8 if "Capital" in r["type"] else 6,
@@ -479,9 +480,9 @@ def _render_ottoman_empire():
     ax.barh(sorted_df["name"], sorted_df["year"], color=colors)
     ax.set_xlabel("Year of Conquest/Foundation")
     ax.set_title("Ottoman Empire — Expansion Timeline")
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df[["name", "type", "year", "pop_est", "lat", "lon", "notes"]], width="stretch")
+    st.dataframe(df[["name", "type", "year", "pop_est", "lat", "lon", "notes"]], width='stretch')
     st.download_button("Download Ottoman Empire CSV", _df_to_csv(df), "ottoman_empire.csv", "text/csv")
 
 
@@ -531,14 +532,14 @@ def _render_british_empire():
     c4.metric("Key Battles", len(battles))
 
     m = _base_map([20, 20], 2)
-    for _, r in df_col.iterrows():
+    for _, r in safe_iterrows(df_col):
         color = ACCENT_RED if r["type"] == "Imperial Capital" else ACCENT_CYAN
         folium.CircleMarker(
             [r["lat"], r["lon"]], radius=7,
             color=color, fill=True, fill_color=color, fill_opacity=0.8,
             popup=f"<b>{escape(r['name'])}</b><br>{escape(r['type'])} — {escape(r['region'])}<br>Acquired: {r['year_acq'] if r['year_acq'] else 'N/A'}<br>{escape(r['notes'])}",
         ).add_to(m)
-    for _, r in df_bat.iterrows():
+    for _, r in safe_iterrows(df_bat):
         color = ACCENT_EMERALD if r["result"] == "Victory" else ACCENT_RED
         folium.CircleMarker(
             [r["lat"], r["lon"]], radius=8,
@@ -560,9 +561,9 @@ def _render_british_empire():
     ax.barh(valid["name"], valid["year_acq"], color=ACCENT_CYAN)
     ax.set_xlabel("Year Acquired")
     ax.set_title("British Empire — Territorial Acquisitions")
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df_col[["name", "type", "region", "year_acq", "year_lost", "notes"]], width="stretch")
+    st.dataframe(df_col[["name", "type", "region", "year_acq", "year_lost", "notes"]], width='stretch')
     st.download_button("Download British Empire CSV", _df_to_csv(df_col), "british_empire.csv", "text/csv")
 
 
@@ -606,7 +607,7 @@ def _render_chinese_dynasties():
     m = _base_map([35.0, 110.0], 4)
     folium.PolyLine(great_wall, color=ACCENT_AMBER, weight=4,
                     popup="Great Wall of China (simplified route)").add_to(m)
-    for i, r in df.iterrows():
+    for i, r in safe_iterrows(df):
         color = ACCENT_RED if r["dynasty"] in ("Ming / Qing", "Han / Tang") else _color_for(i)
         folium.CircleMarker(
             [r["lat"], r["lon"]], radius=8,
@@ -622,9 +623,9 @@ def _render_chinese_dynasties():
     ax.set_xlabel("Estimated Population at Peak")
     ax.set_title("Chinese Dynastic Capitals — Population")
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x/1000:.0f}k"))
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df[["name", "dynasty", "period", "pop_est", "lat", "lon", "notes"]], width="stretch")
+    st.dataframe(df[["name", "dynasty", "period", "pop_est", "lat", "lon", "notes"]], width='stretch')
     st.download_button("Download Chinese Dynasties CSV", _df_to_csv(df), "chinese_dynasties.csv", "text/csv")
 
 
@@ -678,7 +679,7 @@ def _render_persian_empire():
     folium.Polygon(locations=achaemenid_extent, color=ACCENT_VIOLET, fill=True,
                    fill_color=ACCENT_VIOLET, fill_opacity=0.07, weight=1,
                    popup="Achaemenid Empire max extent ~500 BC").add_to(m)
-    for _, r in df.iterrows():
+    for _, r in safe_iterrows(df):
         is_cap = "Capital" in r["type"]
         color = ACCENT_RED if is_cap else ACCENT_CYAN
         folium.CircleMarker(
@@ -694,9 +695,9 @@ def _render_persian_empire():
     ax.barh(sorted_df["name"], sorted_df["year"], color=colors)
     ax.set_xlabel("Year (negative = BC)")
     ax.set_title("Persian Sites — Chronological Order")
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df[["name", "type", "empire", "year", "lat", "lon", "notes"]], width="stretch")
+    st.dataframe(df[["name", "type", "empire", "year", "lat", "lon", "notes"]], width='stretch')
     st.download_button("Download Persian Empire CSV", _df_to_csv(df), "persian_empire.csv", "text/csv")
 
 
@@ -754,7 +755,7 @@ def _render_famous_battles():
 
     m = _base_map([35, 15], 2)
     cluster = MarkerCluster(name="Battles").add_to(m)
-    for _, r in df.iterrows():
+    for _, r in safe_iterrows(df):
         color = ACCENT_EMERALD if "victory" in r["result"].lower() and ("Greek" in r["combatants"].split(" vs ")[0] or "Allied" in r["combatants"] or "Union" in r["combatants"] or "Soviet" in r["combatants"] or "British" in r["combatants"] or "American" in r["combatants"]) else ACCENT_RED
         folium.CircleMarker(
             [r["lat"], r["lon"]], radius=7,
@@ -770,9 +771,9 @@ def _render_famous_battles():
     ax.set_xlabel("Year (negative = BC)")
     ax.set_title("Famous Battles — Chronological Timeline")
     ax.tick_params(axis="y", labelsize=7)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df[["name", "year", "combatants", "result", "casualties", "notes"]], width="stretch")
+    st.dataframe(df[["name", "year", "combatants", "result", "casualties", "notes"]], width='stretch')
     st.download_button("Download Famous Battles CSV", _df_to_csv(df), "famous_battles.csv", "text/csv")
 
 
@@ -827,7 +828,7 @@ def _render_fallen_capitals():
 
     m = _base_map([20, 20], 2)
     cluster = MarkerCluster(name="Fallen Capitals").add_to(m)
-    for i, r in df.iterrows():
+    for i, r in safe_iterrows(df):
         color = _color_for(i)
         folium.CircleMarker(
             [r["lat"], r["lon"]], radius=7,
@@ -843,9 +844,9 @@ def _render_fallen_capitals():
     ax.set_xlabel("Year of Fall (negative = BC)")
     ax.set_title("Fallen Capitals — Chronological Order")
     ax.tick_params(axis="y", labelsize=7)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df[["name", "empire", "fell", "cause", "modern", "notes"]], width="stretch")
+    st.dataframe(df[["name", "empire", "fell", "cause", "modern", "notes"]], width='stretch')
     st.download_button("Download Fallen Capitals CSV", _df_to_csv(df), "fallen_capitals.csv", "text/csv")
 
 
@@ -884,6 +885,9 @@ MODE_DESCRIPTIONS = {
 
 def render_empires_maps_tab():
     """Main entry point for the Ancient Empires & Kingdoms tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header violet">'
         '<h4>\U0001F451 Ancient Empires & Kingdoms</h4>'

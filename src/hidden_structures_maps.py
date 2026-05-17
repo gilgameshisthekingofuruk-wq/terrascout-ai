@@ -148,10 +148,13 @@ def _build_map(features: list, zoom: int = 2):
 
 def render_hidden_structures_maps_tab():
     """Render the Global Hidden Structures tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
-        f'<div class="tab-header pink"><h4>🏚️ Global Hidden Structures</h4>'
-        f'<p>A worldwide map of the most remote, isolated, and mysterious structures — '
-        f'from lost ancient cities to extreme outposts in the Amazon, Congo, and Antarctica.</p></div>',
+        '<div class="tab-header pink"><h4>🏚️ Global Hidden Structures</h4>'
+        '<p>A worldwide map of the most remote, isolated, and mysterious structures — '
+        'from lost ancient cities to extreme outposts in the Amazon, Congo, and Antarctica.</p></div>',
         unsafe_allow_html=True,
     )
 
@@ -192,11 +195,11 @@ def render_hidden_structures_maps_tab():
         st.markdown(
             f'<div style="display:flex;align-items:center;margin:6px 0;background:{_CARD};border:1px solid {color};border-radius:8px;padding:8px;">'
             f'<span style="color:{color};font-weight:bold;font-size:1.2em;min-width:30px;text-align:center;">{i+1}</span>'
-            f'<div style="margin-left:10px;">'
+            '<div style="margin-left:10px;">'
             f'<div style="color:{_TEXT};font-weight:600;">{html_module.escape(f["name"])} <span style="font-size:0.8em;color:{_TEXT2};">({html_module.escape(f["country"])})</span></div>'
             f'<div style="color:#fca5a5;font-size:0.85em;">Isolation: {f["iso_km"]} km</div>'
             f'<div style="color:{_TEXT2};font-size:0.8em; margin-top:2px;">{html_module.escape(f["desc"])}</div>'
-            f'</div></div>',
+            '</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -204,7 +207,7 @@ def render_hidden_structures_maps_tab():
     rows = [{"Name": f["name"], "Country": f["country"], "Category": f["cat"], "Isolation (km)": f["iso_km"], "Latitude": f["lat"], "Longitude": f["lon"], "Description": f["desc"]} for f in features]
     df = pd.DataFrame(rows)
     with st.expander(f"Full Data Table ({len(df)} structures)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = df.to_csv(index=False).encode('utf-8')
     st.download_button(

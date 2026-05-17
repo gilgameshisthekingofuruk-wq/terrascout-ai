@@ -9,7 +9,7 @@ try:
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
-from typing import Optional, List, Tuple, Dict, Any
+from typing import Optional, List, Tuple, Dict
 import branca.colormap as cm
 
 

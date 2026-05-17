@@ -15,6 +15,7 @@ try:
     import plotly.graph_objects as go
     HAS_PLOTLY = True
 except ImportError:
+    go = None
     HAS_PLOTLY = False
 
 try:
@@ -36,9 +37,7 @@ from src.location_context import (
 from src.data_hub import get_hub_data
 from src.unified_intelligence import (
     INTELLIGENCE_DOMAINS,
-    _classify_score,
     _compute_overall_score,
-    compute_advanced_analytics,
 )
 
 logger = logging.getLogger(__name__)
@@ -147,7 +146,7 @@ def _wind_arrow_icon(speed, direction, color):
         icon_anchor=(20, 25),
         html=(
             f'<div style="text-align:center;color:{color};font-family:monospace;'
-            f'font-size:10px;line-height:1;">'
+            'font-size:10px;line-height:1;">'
             f'<div style="font-size:22px;transform:rotate({arrow_deg}deg);">'
             f'\u2191</div>'
             f'{speed:.0f} m/s</div>'
@@ -1063,6 +1062,8 @@ def _get_recommended_modules(scores, max_count=8):
 
 def _build_polar_area(scores):
     """Build a Barpolar chart - polar area with sectors per domain."""
+    if go is None:
+        return None
     domain_keys = list(INTELLIGENCE_DOMAINS.keys())
     names = [INTELLIGENCE_DOMAINS[k]["name"] for k in domain_keys]
     vals = [scores.get(k, 0) for k in domain_keys]
@@ -1107,6 +1108,8 @@ def _build_polar_area(scores):
 
 def _build_sunburst(scores, details):
     """Sunburst: center=Overall, ring1=domains, ring2=sub-factors."""
+    if go is None:
+        return None
     overall = _compute_overall_score(scores)
 
     ids = ["Overall"]
@@ -1214,6 +1217,8 @@ def _build_sunburst(scores, details):
 
 def _build_risk_gauge(scores):
     """Upgraded risk gauge with 5 zones and ops-center colors."""
+    if go is None:
+        return None
     hazard_score = scores.get("hazard_safety", 50)
 
     if hazard_score >= 80:
@@ -1267,6 +1272,8 @@ def _build_risk_gauge(scores):
 
 def _build_treemap(scores):
     """Treemap: each domain = rectangle, area proportional to score."""
+    if go is None:
+        return None
     domain_keys = list(INTELLIGENCE_DOMAINS.keys())
     names = [INTELLIGENCE_DOMAINS[k]["name"] for k in domain_keys]
     vals = [max(scores.get(k, 0), 1) for k in domain_keys]
@@ -1299,6 +1306,8 @@ def _build_treemap(scores):
 
 def _build_risk_waterfall(details, scores):
     """Waterfall chart with ops-center colors showing risk factor breakdown."""
+    if go is None:
+        return None
     base = 100
     eq_count = details.get("eq_count", 0)
     eq_penalty = 0
@@ -1353,6 +1362,8 @@ def _build_risk_waterfall(details, scores):
 
 def _build_network_graph(scores, insights):
     """Network graph: nodes=domains positioned in circle, edges=cross-correlations."""
+    if go is None:
+        return None
     domain_keys = list(INTELLIGENCE_DOMAINS.keys())
     n = len(domain_keys)
 
@@ -1449,6 +1460,9 @@ def _build_network_graph(scores, insights):
 
 def render_command_center():
     """Render the Command Center home page with ops-center style."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     init_location_context()
 
     # ================================================================
@@ -1518,7 +1532,7 @@ def render_command_center():
         badge_class = "ops-badge-red"
 
     st.markdown(
-        f'<div style="text-align:center;margin:1rem 0;">'
+        '<div style="text-align:center;margin:1rem 0;">'
         f'<h2 style="color:{OPS_TEXT};margin:0 0 4px;font-family:JetBrains Mono,monospace;">'
         f'{safe_name}</h2>'
         f'<p style="color:{OPS_CYAN};margin:0 0 12px;font-family:JetBrains Mono,monospace;'
@@ -1526,14 +1540,53 @@ def render_command_center():
         f'<div class="ops-badge ops-badge-lg {badge_class}" '
         f'style="margin:0 auto;">{overall:.0f}</div>'
         f'<p style="color:{overall_color};font-weight:600;margin:6px 0 0;'
-        f'font-family:JetBrains Mono,monospace;font-size:0.85rem;">'
+        'font-family:JetBrains Mono,monospace;font-size:0.85rem;">'
         f'{html_module.escape(overall_label)}</p>'
         f'<p style="color:{OPS_TEXT_DIM};font-size:0.75rem;margin:4px 0 0;'
-        f'font-family:JetBrains Mono,monospace;">'
+        'font-family:JetBrains Mono,monospace;">'
         f'DATA CONFIDENCE: {int(confidence * 100)}%</p>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
+
+    # ================================================================
+    # FOUNDRY QUICK ACTIONS — Palantir-style dispatch shortcuts
+    # ================================================================
+    st.markdown(
+        '<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
+        'color:#5ee0ff;text-transform:uppercase;letter-spacing:0.16em;'
+        'margin:18px 0 6px;padding-bottom:4px;'
+        'border-bottom:1px solid rgba(94,224,255,0.18);">'
+        '▍ Foundry Quick Actions</div>',
+        unsafe_allow_html=True,
+    )
+    qa1, qa2, qa3, qa4, qa5, qa6 = st.columns(6)
+    _qa_buttons = [
+        ("📍 Zone Dossier", "zone_dossier",
+         "Aggregated Palantir-style dossier from a map click", qa1),
+        ("🤖 Browser-Use", "browser_use_agent",
+         "Autonomous web research agent + chat", qa2),
+        ("💬 Realtime Chat", "global_intel_chat",
+         "Live global intelligence Q&A (USGS/NASA/GDELT/NOAA)", qa3),
+        ("⛶ Tile Segmenter", "tile_segmenter",
+         "Split bbox → micro-tiles → multimodal VLM per tile", qa4),
+        ("⚙ Auto Analyzer", "auto_analyzer",
+         "Run N analytical modules in parallel and synthesise", qa5),
+        ("⚛ Pipeline (ALL)", "foundry_pipeline",
+         "Cascading run of every Foundry stage → unified HTML+JSON report", qa6),
+    ]
+    for label, page_id, blurb, col in _qa_buttons:
+        with col:
+            if st.button(label, key=f"cc_qa_{page_id}",
+                         width='stretch'):
+                st.session_state.current_page = page_id
+                st.rerun()
+            st.markdown(
+                '<div style="font-family:JetBrains Mono,monospace;'
+                'font-size:0.6rem;color:#5d6776;letter-spacing:0.04em;'
+                f'margin:-4px 0 14px;line-height:1.45;">{blurb}</div>',
+                unsafe_allow_html=True,
+            )
 
     # ================================================================
     # QUICK INTELLIGENCE PANEL — Strategic conclusions at a glance
@@ -1546,7 +1599,7 @@ def render_command_center():
         from src.fusion_engine import (
             dempster_shafer_fusion, risk_propagation_cascade,
             composite_vulnerability_index, anomaly_severity_ranking,
-            temporal_trend_synthesis, topsis_scenario_ranking,
+            temporal_trend_synthesis,
         )
 
         analytics = compute_advanced_analytics(scores, details, hub.get("raw_data", {}))
@@ -1558,9 +1611,16 @@ def render_command_center():
         bbn = bayesian_belief_network(scores, details, analytics)
         threats = compute_threat_assessment(hub.get("raw_data", {}), details, scores)
 
+        # Inject hub confidence into raw_data so strategic_synthesis sees real value
+        _raw = dict(hub.get("raw_data", {}))
+        _conf_raw = hub.get("confidence", 0.5)
+        _raw["confidence"] = (
+            float(_conf_raw.get("overall", 0.5)) if isinstance(_conf_raw, dict)
+            else float(_conf_raw or 0)
+        )
         strategic = compute_strategic_assessment(
             scores, details, analytics, ds, cascade, cvi,
-            anomalies, trends, [], bbn, hub.get("raw_data", {}),
+            anomalies, trends, [], bbn, _raw,
         )
 
         grade = strategic.get("strategic_grade", "N/A")
@@ -1591,33 +1651,33 @@ def render_command_center():
         qi1.markdown(
             f'<div style="text-align:center;padding:12px;border:1px solid {gc}33;'
             f'border-radius:8px;background:{gc}08;">'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
             f'color:{OPS_TEXT_DIM};letter-spacing:1px;">STRATEGIC GRADE</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:2rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:2rem;'
             f'font-weight:900;color:{gc};">{grade}</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{gc};">{s_score:.0f}/100</div></div>',
             unsafe_allow_html=True,
         )
         qi2.markdown(
             f'<div style="text-align:center;padding:12px;border:1px solid {tc}33;'
             f'border-radius:8px;background:{tc}08;">'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
             f'color:{OPS_TEXT_DIM};letter-spacing:1px;">THREAT LEVEL</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:1.4rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:1.4rem;'
             f'font-weight:700;color:{tc};">{t_level}</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
             f'color:{OPS_TEXT_DIM};">{threats.get("combined_threats", 0)} sources</div></div>',
             unsafe_allow_html=True,
         )
         qi3.markdown(
             f'<div style="text-align:center;padding:12px;border:1px solid {qc}33;'
             f'border-radius:8px;background:{qc}08;">'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
             f'color:{OPS_TEXT_DIM};letter-spacing:1px;">CLASSIFICATION</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:1rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:1rem;'
             f'font-weight:700;color:{qc};">{quad}</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
             f'color:{OPS_TEXT_DIM};">opp-risk quadrant</div></div>',
             unsafe_allow_html=True,
         )
@@ -1631,12 +1691,12 @@ def render_command_center():
             qi4.markdown(
                 f'<div style="text-align:center;padding:12px;border:1px solid {uc}33;'
                 f'border-radius:8px;background:{uc}08;">'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{OPS_TEXT_DIM};letter-spacing:1px;">PRIORITY #1</div>'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
                 f'font-weight:600;color:{uc};margin-top:4px;">'
                 f'{top_action.get("urgency", "")}</div>'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{OPS_TEXT};margin-top:2px;">'
                 f'{html_module.escape(top_action.get("action", "")[:60])}...</div></div>',
                 unsafe_allow_html=True,
@@ -1645,7 +1705,7 @@ def render_command_center():
             qi4.markdown(
                 f'<div style="text-align:center;padding:12px;border:1px solid {OPS_GREEN}33;'
                 f'border-radius:8px;background:{OPS_GREEN}08;">'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{OPS_TEXT_DIM};">NO URGENT ACTIONS</div></div>',
                 unsafe_allow_html=True,
             )
@@ -1661,9 +1721,9 @@ def render_command_center():
                 st.markdown(
                     f'<div style="padding:6px 12px;border-left:3px solid {ic};margin:3px 0;'
                     f'background:{ic}06;border-radius:0 4px 4px 0;">'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
                     f'font-weight:700;color:{ic};">{html_module.escape(ins.get("title", ""))}</span> '
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
                     f'color:{OPS_TEXT};">— {html_module.escape(ins.get("text", "")[:120])}</span></div>',
                     unsafe_allow_html=True,
                 )
@@ -1691,7 +1751,7 @@ def render_command_center():
                 f'<div style="text-align:center;padding:8px;border:1px solid {OPS_PURPLE}33;'
                 f'border-radius:6px;background:{OPS_PURPLE}08;">'
                 f'<div style="font-size:0.55rem;color:{OPS_TEXT_DIM};letter-spacing:1px;">'
-                f'COUNTRY</div>'
+                'COUNTRY</div>'
                 f'<div style="font-size:0.85rem;font-weight:700;color:{OPS_PURPLE};">'
                 f'{html_module.escape(country.get("country_name", "N/A"))}</div></div>',
                 unsafe_allow_html=True,
@@ -1700,7 +1760,7 @@ def render_command_center():
                 f'<div style="text-align:center;padding:8px;border:1px solid {OPS_CYAN}33;'
                 f'border-radius:6px;background:{OPS_CYAN}08;">'
                 f'<div style="font-size:0.55rem;color:{OPS_TEXT_DIM};letter-spacing:1px;">'
-                f'REGION</div>'
+                'REGION</div>'
                 f'<div style="font-size:0.75rem;font-weight:600;color:{OPS_CYAN};">'
                 f'{html_module.escape(country.get("subregion", country.get("region", "N/A")))}</div></div>',
                 unsafe_allow_html=True,
@@ -1711,7 +1771,7 @@ def render_command_center():
                 f'<div style="text-align:center;padding:8px;border:1px solid {OPS_GREEN}33;'
                 f'border-radius:6px;background:{OPS_GREEN}08;">'
                 f'<div style="font-size:0.55rem;color:{OPS_TEXT_DIM};letter-spacing:1px;">'
-                f'POPULATION</div>'
+                'POPULATION</div>'
                 f'<div style="font-size:0.85rem;font-weight:700;color:{OPS_GREEN};">'
                 f'{pop_str}</div></div>',
                 unsafe_allow_html=True,
@@ -1723,7 +1783,7 @@ def render_command_center():
                 f'<div style="text-align:center;padding:8px;border:1px solid {OPS_AMBER}33;'
                 f'border-radius:6px;background:{OPS_AMBER}08;">'
                 f'<div style="font-size:0.55rem;color:{OPS_TEXT_DIM};letter-spacing:1px;">'
-                f'GDP/CAPITA</div>'
+                'GDP/CAPITA</div>'
                 f'<div style="font-size:0.85rem;font-weight:700;color:{OPS_AMBER};">'
                 f'{gdp_str}</div></div>',
                 unsafe_allow_html=True,
@@ -1735,7 +1795,7 @@ def render_command_center():
                 f'<div style="text-align:center;padding:8px;border:1px solid {gs_color}33;'
                 f'border-radius:6px;background:{gs_color}08;">'
                 f'<div style="font-size:0.55rem;color:{OPS_TEXT_DIM};letter-spacing:1px;">'
-                f'GEO STABILITY</div>'
+                'GEO STABILITY</div>'
                 f'<div style="font-size:1rem;font-weight:900;color:{gs_color};">'
                 f'{html_module.escape(geo_grade)}</div>'
                 f'<div style="font-size:0.55rem;color:{gs_color};">{geo_score:.0f}/100</div></div>',
@@ -1771,7 +1831,7 @@ def render_command_center():
         for idx, (preset_name, preset_layers) in enumerate(_LAYER_PRESETS.items()):
             with preset_cols[idx]:
                 if st.button(preset_name, key=f"cc_preset_{preset_name}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state["cc_map_layers_v2"] = list(preset_layers)
                     st.rerun()
 
@@ -1789,7 +1849,7 @@ def render_command_center():
                 with cols[ci]:
                     st.markdown(
                         f'<div style="color:{OPS_CYAN};font-size:0.72rem;'
-                        f'font-weight:700;font-family:JetBrains Mono,monospace;'
+                        'font-weight:700;font-family:JetBrains Mono,monospace;'
                         f'margin-bottom:2px;">{cat_name.upper()}</div>',
                         unsafe_allow_html=True,
                     )
@@ -1817,18 +1877,18 @@ def render_command_center():
         radar_ok = "LIVE" if rainviewer.get("success") else "N/A"
         marine_ok = "OK" if marine_data.get("current") else "N/A"
         st.markdown(
-            f'<div class="ops-data-strip">'
+            '<div class="ops-data-strip">'
             f'<span class="ops-strip-item" style="color:{OPS_CYAN};font-weight:700;">'
             f'LAYERS: {n_total}</span>'
             f'<span class="ops-strip-item">Tiles: {n_tiles}</span>'
             f'<span class="ops-strip-item">Data: {n_data}</span>'
-            f'<span class="ops-strip-item">'
+            '<span class="ops-strip-item">'
             f'RADAR: <span style="color:{OPS_GREEN if radar_ok == "LIVE" else OPS_RED};">'
             f'{radar_ok}</span></span>'
-            f'<span class="ops-strip-item">'
+            '<span class="ops-strip-item">'
             f'MARINE: <span style="color:{OPS_GREEN if marine_ok == "OK" else OPS_TEXT_DIM};">'
             f'{marine_ok}</span></span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1858,12 +1918,12 @@ def render_command_center():
     with col_polar:
         st.plotly_chart(
             _build_polar_area(scores),
-            key="cc_polar", use_container_width=True,
+            key="cc_polar", width='stretch',
         )
     with col_sun:
         st.plotly_chart(
             _build_sunburst(scores, details),
-            key="cc_sunburst", use_container_width=True,
+            key="cc_sunburst", width='stretch',
         )
 
     # ================================================================
@@ -1889,10 +1949,10 @@ def render_command_center():
     for col, label, value in _metrics:
         with col:
             st.markdown(
-                f'<div class="ops-metric">'
+                '<div class="ops-metric">'
                 f'<div class="ops-metric-value">{value}</div>'
                 f'<div class="ops-metric-label">{label}</div>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -1912,12 +1972,12 @@ def render_command_center():
     with ch1:
         st.plotly_chart(
             _build_risk_gauge(scores),
-            key="cc_gauge", use_container_width=True,
+            key="cc_gauge", width='stretch',
         )
     with ch2:
         st.plotly_chart(
             _build_risk_waterfall(details, scores),
-            key="cc_waterfall", use_container_width=True,
+            key="cc_waterfall", width='stretch',
         )
 
     # Treemap + Network side by side
@@ -1933,12 +1993,12 @@ def render_command_center():
     with ch3:
         st.plotly_chart(
             _build_treemap(scores),
-            key="cc_treemap", use_container_width=True,
+            key="cc_treemap", width='stretch',
         )
     with ch4:
         st.plotly_chart(
             _build_network_graph(scores, insights),
-            key="cc_network", use_container_width=True,
+            key="cc_network", width='stretch',
         )
 
     # ================================================================
@@ -1966,8 +2026,8 @@ def render_command_center():
         color, type_label = type_styles.get(itype, (OPS_TEXT_DIM, "INFO"))
         st.markdown(
             f'<div style="background:{OPS_BG};border-left:3px solid {color};'
-            f'border-radius:0 8px 8px 0;padding:10px 14px;margin:6px 0;'
-            f'font-family:JetBrains Mono,monospace;">'
+            'border-radius:0 8px 8px 0;padding:10px 14px;margin:6px 0;'
+            'font-family:JetBrains Mono,monospace;">'
             f'<span style="color:{color};font-weight:bold;font-size:0.8rem;">'
             f'{html_module.escape(type_label)}: '
             f'{html_module.escape(insight.get("title", ""))}</span>'
@@ -1993,12 +2053,12 @@ def render_command_center():
             cc = conf_colors.get(conf, OPS_TEXT_DIM)
             st.markdown(
                 f'<div style="background:{OPS_BG};border:1px solid {OPS_GRID};'
-                f'border-radius:8px;padding:10px 14px;margin:6px 0;'
-                f'font-family:JetBrains Mono,monospace;">'
+                'border-radius:8px;padding:10px 14px;margin:6px 0;'
+                'font-family:JetBrains Mono,monospace;">'
                 f'<span style="color:{OPS_TEXT};font-weight:bold;font-size:0.8rem;">'
                 f'{html_module.escape(rec.get("action", ""))}</span>'
                 f'<span style="color:{cc};font-size:0.7rem;margin-left:8px;'
-                f'background:rgba(0,0,0,0.3);padding:2px 8px;border-radius:6px;">'
+                'background:rgba(0,0,0,0.3);padding:2px 8px;border-radius:6px;">'
                 f'{html_module.escape(conf)}</span><br/>'
                 f'<span style="color:{OPS_TEXT_DIM};font-size:0.72rem;">'
                 f'{html_module.escape(rec.get("rationale", ""))}</span></div>',
@@ -2051,19 +2111,19 @@ def render_command_center():
         dot_color = OPS_GREEN if is_ok else OPS_RED
         status = "OK" if is_ok else "N/A"
         api_html_items.append(
-            f'<span class="ops-strip-item">'
+            '<span class="ops-strip-item">'
             f'<span style="width:6px;height:6px;border-radius:50%;background:{dot_color};'
-            f'display:inline-block;margin-right:4px;"></span>'
+            'display:inline-block;margin-right:4px;"></span>'
             f'<span style="color:{OPS_TEXT_DIM};font-size:0.65rem;">{api_name}</span>'
             f'<span style="color:{dot_color};font-size:0.65rem;font-weight:600;margin-left:4px;">'
             f'{status}</span>'
-            f'</span>'
+            '</span>'
         )
 
     st.markdown(
-        f'<div class="ops-data-strip" style="flex-wrap:wrap;">'
+        '<div class="ops-data-strip" style="flex-wrap:wrap;">'
         f'{"".join(api_html_items)}'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -2115,8 +2175,8 @@ def render_command_center():
                              "HL": "High Outlier", "LH": "Low Outlier",
                              "uniform": "Uniform", "no_data": "No Data"}
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">TERRAIN ANALYSIS</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">TERRAIN ANALYSIS</span>'
                 f'<b style="color:{OPS_CYAN};">Roughness (TRI):</b> '
                 f'<span style="color:{tri_c};">{tri:.1f}m ({tri_label})</span><br>'
                 f'<b style="color:{OPS_CYAN};">Position (TPI):</b> '
@@ -2126,7 +2186,7 @@ def render_command_center():
                 f'{cluster_names.get(cluster, cluster)}<br>'
                 f'<b style="color:{OPS_CYAN};">Slope CV:</b> '
                 f'{adv.get("slope_variability", 0):.3f}'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2146,15 +2206,15 @@ def render_command_center():
             else:
                 pe_label, pe_c = "Low", OPS_RED
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">BIODIVERSITY METRICS</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">BIODIVERSITY METRICS</span>'
                 f'<b style="color:{OPS_CYAN};">Shannon H\':</b> {sh:.4f}<br>'
                 f'<b style="color:{OPS_CYAN};">Pielou Evenness:</b> '
                 f'<span style="color:{pe_c};">{pe:.4f} ({pe_label})</span><br>'
                 f'<b style="color:{OPS_CYAN};">Simpson D:</b> {si:.4f}<br>'
                 f'<b style="color:{OPS_CYAN};">Berger-Parker:</b> {bp:.4f}<br>'
                 f'<b style="color:{OPS_CYAN};">KL Divergence:</b> {kl:.4f} nats'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2171,8 +2231,8 @@ def render_command_center():
             else:
                 sq_c = OPS_RED
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">SOIL & CAPACITY</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">SOIL & CAPACITY</span>'
                 f'<b style="color:{OPS_CYAN};">Soil Quality (Geom. Mean):</b> '
                 f'<span style="color:{sq_c};">{sqi:.4f}</span><br>'
                 f'<b style="color:{OPS_CYAN};">Carrying Capacity:</b> {cap:.3f}<br>'
@@ -2183,7 +2243,7 @@ def render_command_center():
                     f'  {k}: {v:.3f}</span><br>'
                     for k, v in cap_factors.items()
                 )
-                + f'</div>',
+                + '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2203,8 +2263,8 @@ def render_command_center():
             }
             il, ic = interp_labels.get(gr_interp, ("Unknown", OPS_TEXT_DIM))
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">SEISMIC ANALYSIS</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">SEISMIC ANALYSIS</span>'
                 f'<b style="color:{OPS_CYAN};">Gutenberg-Richter b:</b> {b_val:.2f}<br>'
                 f'<b style="color:{OPS_CYAN};">Regime:</b> '
                 f'<span style="color:{ic};">{il}</span><br>'
@@ -2212,7 +2272,7 @@ def render_command_center():
                 f'<b style="color:{OPS_CYAN};">Formula:</b> '
                 f'<span style="font-size:0.7rem;">log₁₀(N) = {gr.get("a", 0):.2f} - '
                 f'{b_val:.2f}·M</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2227,13 +2287,13 @@ def render_command_center():
             wm = month_names[wettest] if 0 < wettest <= 12 else "?"
             dm = month_names[driest] if 0 < driest <= 12 else "?"
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">PRECIPITATION PATTERN</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">PRECIPITATION PATTERN</span>'
                 f'<b style="color:{OPS_CYAN};">Seasonality Index:</b> {si_val:.3f}<br>'
                 f'<b style="color:{OPS_CYAN};">Pattern:</b> {si_interp}<br>'
                 f'<b style="color:{OPS_CYAN};">Wettest:</b> {wm} | '
                 f'<b style="color:{OPS_CYAN};">Driest:</b> {dm}'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2251,8 +2311,8 @@ def render_command_center():
             else:
                 anom_label, anom_c = "Anomalous", OPS_RED
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">SCORE DISTRIBUTION</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">SCORE DISTRIBUTION</span>'
                 f'<b style="color:{OPS_CYAN};">Gini (inequality):</b> {gini:.4f}<br>'
                 f'<b style="color:{OPS_CYAN};">Score Spread:</b> {spread:.1f}<br>'
                 f'<b style="color:{OPS_CYAN};">Coeff. of Variation:</b> {cv:.4f}<br>'
@@ -2260,7 +2320,7 @@ def render_command_center():
                 f'<span style="color:{anom_c};">{anom:.3f} ({anom_label})</span><br>'
                 f'<b style="color:{OPS_CYAN};">Land Use Entropy:</b> '
                 f'{lu_ent:.3f} ({lu_cats} categories)'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2284,26 +2344,26 @@ def render_command_center():
                 d_name = INTELLIGENCE_DOMAINS[d_key]["name"]
                 d_color = _DOMAIN_OPS_COLORS.get(d_key, OPS_CYAN)
                 mc_html += (
-                    f'<span class="ops-strip-item">'
+                    '<span class="ops-strip-item">'
                     f'<span style="color:{d_color};font-weight:600;font-size:0.7rem;">'
                     f'{d_name[:12]}</span>'
                     f'<span style="color:{OPS_TEXT};font-size:0.75rem;font-weight:700;">'
                     f' {mean_v:.0f}</span>'
                     f'<span style="color:{OPS_TEXT_DIM};font-size:0.6rem;">'
                     f' [{ci5:.0f}-{ci95:.0f}]</span>'
-                    f'</span>'
+                    '</span>'
                 )
             mc_overall = mc.get("overall", {})
             mc_html += (
                 f'<span class="ops-strip-item" style="border-left:2px solid {OPS_CYAN};">'
                 f'<span style="color:{OPS_CYAN};font-weight:700;font-size:0.75rem;">'
-                f'OVERALL</span>'
+                'OVERALL</span>'
                 f'<span style="color:{OPS_TEXT};font-size:0.85rem;font-weight:700;">'
                 f' {mc_overall.get("mean", 0):.1f}</span>'
                 f'<span style="color:{OPS_TEXT_DIM};font-size:0.65rem;">'
                 f' [{mc_overall.get("ci_5", 0):.1f}-{mc_overall.get("ci_95", 0):.1f}] '
-                f'90% CI</span>'
-                f'</span>'
+                '90% CI</span>'
+                '</span>'
             )
             mc_html += '</div>'
             st.markdown(mc_html, unsafe_allow_html=True)
@@ -2335,8 +2395,8 @@ def render_command_center():
             else:
                 se_label = "Periodic (regular features)"
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">SPECTRAL & FRACTAL</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">SPECTRAL & FRACTAL</span>'
                 f'<b style="color:{OPS_CYAN};">Fractal Dimension:</b> '
                 f'{fd:.4f} ({fd_label})<br>'
                 f'<b style="color:{OPS_CYAN};">Spectral Entropy:</b> '
@@ -2345,7 +2405,7 @@ def render_command_center():
                 f'{dp:.1f} samples<br>'
                 f'<span style="font-size:0.65rem;color:{OPS_TEXT_DIM};">'
                 f'DFT: X_k = \u03a3 x_n\u00b7e^(-2\u03c0ikn/N)</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
         with tc2:
@@ -2361,14 +2421,14 @@ def render_command_center():
                 dr_label, dr_c = "Coarse-scale dominated", OPS_CYAN
             energy_str = " | ".join(f"L{i + 1}: {e:.4f}" for i, e in enumerate(energies[:4]))
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">HAAR WAVELET</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">HAAR WAVELET</span>'
                 f'<b style="color:{OPS_CYAN};">Levels:</b> {n_levels}<br>'
                 f'<b style="color:{OPS_CYAN};">Detail Ratio:</b> '
                 f'<span style="color:{dr_c};">{dr:.4f} ({dr_label})</span><br>'
                 f'<b style="color:{OPS_CYAN};">Energy/Level:</b><br>'
                 f'<span style="font-size:0.7rem;">{energy_str}</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
         with tc3:
@@ -2378,8 +2438,8 @@ def render_command_center():
             sv_range = sv.get("range_est", 0)
             gamma_str = " | ".join(f"\u03b3={g}" for g in sv.get("gamma", [])[:4])
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">SEMIVARIOGRAM</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">SEMIVARIOGRAM</span>'
                 f'<b style="color:{OPS_CYAN};">Nugget:</b> {nugget:.2f}<br>'
                 f'<b style="color:{OPS_CYAN};">Sill:</b> {sill:.2f}<br>'
                 f'<b style="color:{OPS_CYAN};">Range:</b> {sv_range:.1f}<br>'
@@ -2387,7 +2447,7 @@ def render_command_center():
                 f'<span style="font-size:0.7rem;">{gamma_str}</span><br>'
                 f'<span style="font-size:0.65rem;color:{OPS_TEXT_DIM};">'
                 f'\u03b3(h) = (1/2N)\u03a3(Z(xi)-Z(xi+h))\u00b2</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2418,15 +2478,15 @@ def render_command_center():
                 row_str = " ".join(f"{p:.2f}" for p in row[:3])
                 mx_str += f"  {state_labels[i]:>5}: [{row_str}]<br>"
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">MARKOV CHAIN (Precip)</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">MARKOV CHAIN (Precip)</span>'
                 f'<b style="color:{OPS_CYAN};">Stationary Dist:</b><br>'
                 f'<span style="font-size:0.75rem;">{stat_str}</span><br>'
                 f'<b style="color:{OPS_CYAN};">Entropy Rate:</b> {ent_rate:.4f}<br>'
                 f'<b style="color:{OPS_CYAN};">Mixing Time:</b> {mix_t:.1f} steps<br>'
                 f'<b style="color:{OPS_CYAN};">P(i\u2192j):</b><br>'
                 f'<span style="font-size:0.65rem;font-family:monospace;">{mx_str}</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
         with td2:
@@ -2442,8 +2502,8 @@ def render_command_center():
             bt_skew = bt.get("skewness", 0)
             bt_conc = bt.get("concentration", 2)
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">DISTRIBUTION FITTING</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">DISTRIBUTION FITTING</span>'
                 f'<b style="color:{OPS_CYAN};">Seismic Weibull k:</b> {wb_k:.3f}<br>'
                 f'<b style="color:{OPS_CYAN};">Weibull \u03bb:</b> {wb_lam:.3f}<br>'
                 f'<b style="color:{OPS_CYAN};">Hazard:</b> {wb_interp}<br>'
@@ -2454,7 +2514,7 @@ def render_command_center():
                 f'<b style="color:{OPS_CYAN};">Mode:</b> {bt_mode:.1f} | '
                 f'<b style="color:{OPS_CYAN};">Skew:</b> {bt_skew:.3f}<br>'
                 f'<b style="color:{OPS_CYAN};">Concentration:</b> {bt_conc:.1f}'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
         with td3:
@@ -2474,8 +2534,8 @@ def render_command_center():
                     return "N/A"
                 return max(d, key=d.get)
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">FUZZY INFERENCE</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">FUZZY INFERENCE</span>'
                 f'<b style="color:{OPS_CYAN};">Fuzzy Score:</b> '
                 f'<span style="color:{fz_c};font-size:1.1rem;font-weight:700;">'
                 f'{fz_score:.1f}</span><br>'
@@ -2486,8 +2546,8 @@ def render_command_center():
                 f'<b style="color:{OPS_CYAN};">Precip class:</b> '
                 f'{_dom(fz.get("precipitation", {}))}<br>'
                 f'<span style="font-size:0.6rem;color:{OPS_TEXT_DIM};">'
-                f'6 Mamdani rules, centroid defuzz.</span>'
-                f'</div>',
+                '6 Mamdani rules, centroid defuzz.</span>'
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2508,8 +2568,8 @@ def render_command_center():
             avg_cl = gc.get("avg_clustering", 0)
             net_d = gc.get("network_density", 0)
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">GRAPH CENTRALITY</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">GRAPH CENTRALITY</span>'
                 f'<b style="color:{OPS_CYAN};">Most Central:</b> '
                 f'<span style="color:{OPS_GREEN};">{most_c}</span><br>'
                 f'<b style="color:{OPS_CYAN};">Most Isolated:</b> '
@@ -2517,8 +2577,8 @@ def render_command_center():
                 f'<b style="color:{OPS_CYAN};">Avg Clustering:</b> {avg_cl:.4f}<br>'
                 f'<b style="color:{OPS_CYAN};">Network Density:</b> {net_d:.4f}<br>'
                 f'<span style="font-size:0.65rem;color:{OPS_TEXT_DIM};">'
-                f'C_i = 2T_i/(k_i(k_i-1)), D = 2E/(V(V-1))</span>'
-                f'</div>',
+                'C_i = 2T_i/(k_i(k_i-1)), D = 2E/(V(V-1))</span>'
+                '</div>',
                 unsafe_allow_html=True,
             )
         with te2:
@@ -2531,22 +2591,22 @@ def render_command_center():
             ks_p = ks.get("p_value", 1)
             ks_reject = ks.get("reject_h0", False)
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">ENTROPY FAMILY</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">ENTROPY FAMILY</span>'
                 f'<b style="color:{OPS_CYAN};">Shannon H\u2032:</b> {sh:.4f}<br>'
                 f'<b style="color:{OPS_CYAN};">R\u00e9nyi H\u2080:</b> {r0:.4f} '
-                f'<span style="font-size:0.6rem;">(richness)</span><br>'
+                '<span style="font-size:0.6rem;">(richness)</span><br>'
                 f'<b style="color:{OPS_CYAN};">R\u00e9nyi H\u2082:</b> {r2:.4f} '
-                f'<span style="font-size:0.6rem;">(collision)</span><br>'
+                '<span style="font-size:0.6rem;">(collision)</span><br>'
                 f'<b style="color:{OPS_CYAN};">Tsallis S\u2082:</b> {ts2:.4f}<br>'
                 f'<span style="border-top:1px solid {OPS_GRID};display:block;margin:4px 0;"></span>'
                 f'<b style="color:{OPS_CYAN};">Seismic K-S test:</b> '
                 f'D={ks_d:.4f}, p={ks_p:.4f}<br>'
-                f'<span style="font-size:0.7rem;color:'
+                '<span style="font-size:0.7rem;color:'
                 f'{OPS_RED if ks_reject else OPS_GREEN};">'
                 f'{"Reject exponential" if ks_reject else "Consistent with exponential"}'
-                f'</span>'
-                f'</div>',
+                '</span>'
+                '</div>',
                 unsafe_allow_html=True,
             )
         with te3:
@@ -2561,11 +2621,11 @@ def render_command_center():
             ek_tau = ek.get("tau", 0)
             ek_str = ek.get("strength", "N/A")
             st.markdown(
-                f'<div class="ops-terminal">'
-                f'<span class="ops-term-label">POWER LAWS & DEPENDENCY</span>'
+                '<div class="ops-terminal">'
+                '<span class="ops-term-label">POWER LAWS & DEPENDENCY</span>'
                 f'<b style="color:{OPS_CYAN};">Land Use Zipf \u03b1:</b> {lu_alpha:.3f} '
                 f'(R\u00b2={lu_r2:.3f})<br>'
-                f'<span style="font-size:0.7rem;color:'
+                '<span style="font-size:0.7rem;color:'
                 f'{OPS_GREEN if lu_is_z else OPS_TEXT_DIM};">'
                 f'{"Zipfian distribution" if lu_is_z else "Non-Zipfian"}</span><br>'
                 f'<b style="color:{OPS_CYAN};">Species Zipf \u03b1:</b> {sp_alpha:.3f} '
@@ -2573,7 +2633,7 @@ def render_command_center():
                 f'<span style="border-top:1px solid {OPS_GRID};display:block;margin:4px 0;"></span>'
                 f'<b style="color:{OPS_CYAN};">Kendall \u03c4:</b> {ek_tau:.4f}<br>'
                 f'<b style="color:{OPS_CYAN};">Correlation:</b> {ek_str}'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2602,16 +2662,16 @@ def render_command_center():
             continue
         with rec_cols[idx % 4]:
             st.markdown(
-                f'<div class="recommended-card">'
+                '<div class="recommended-card">'
                 f'<div class="mod-icon">{mod.get("icon", "")}</div>'
                 f'<div class="mod-name">{html_module.escape(mod.get("name", mid))}</div>'
                 f'<div class="mod-desc">{html_module.escape(mod.get("desc", "")[:80])}</div>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
             if st.button(
-                f"Open", key=f"cc_rec_{mid}",
-                use_container_width=True,
+                "Open", key=f"cc_rec_{mid}",
+                width='stretch',
             ):
                 st.session_state.current_page = mid
                 st.rerun()
@@ -2632,7 +2692,7 @@ def render_command_center():
     if st.button(
         f"Browse All {_total} Modules",
         key="cc_browse_all",
-        use_container_width=True,
+        width='stretch',
     ):
         st.session_state.current_page = "catalog"
         st.rerun()
@@ -2671,12 +2731,12 @@ def _render_category_links():
             color = _cat_ops_colors.get(cat.get("color", ""), OPS_CYAN)
             st.markdown(
                 f'<div style="background:{OPS_BG};border:1px solid {color}33;'
-                f'border-radius:8px;padding:0.7rem;text-align:center;'
+                'border-radius:8px;padding:0.7rem;text-align:center;'
                 f'border-top:2px solid {color};font-family:JetBrains Mono,monospace;">'
                 f'<div style="color:{OPS_TEXT};font-weight:600;font-size:0.78rem;">'
                 f'{html_module.escape(cat["category"])}</div>'
                 f'<div style="color:{color};font-size:0.7rem;font-weight:600;">'
                 f'{count} modules</div>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )

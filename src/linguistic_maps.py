@@ -19,6 +19,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -532,8 +533,8 @@ def _popup(title, rows):
         f"<i>{escape(str(k))}:</i> {escape(str(v))}" for k, v in rows
     )
     return (
-        f"<div style='font-family:sans-serif;font-size:12px;min-width:180px;"
-        f"color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px;'>"
+        "<div style='font-family:sans-serif;font-size:12px;min-width:180px;"
+        "color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px;'>"
         f"{hdr}<hr style='border-color:#2a3550;margin:4px 0;'>{body}</div>"
     )
 
@@ -618,14 +619,14 @@ def _render_language_families():
             [FAMILY_COLORS.get(f, ACCENT_COLOR) for f in chart_fams],
             horizontal=True,
         )
-        st.image(buf, use_container_width=False, width=800)
+        st.image(buf, width=800)
 
     df = pd.DataFrame(LANGUAGE_FAMILIES)
     df = df[df["family"].isin(sel)].sort_values(
         "speakers", ascending=False
     ).reset_index(drop=True)
     df.columns = ["Family", "Language", "Lat", "Lon", "Speakers (M)", "Region"]
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     csv = io.BytesIO()
     df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
@@ -699,14 +700,14 @@ def _render_most_spoken():
                 facecolor=fig.get_facecolor(), edgecolor="none")
     plt.close(fig)
     buf.seek(0)
-    st.image(buf, use_container_width=False, width=900)
+    st.image(buf, width=900)
 
     df = pd.DataFrame(TOP_LANGUAGES)
     df.columns = ["Rank", "Language", "Native (M)", "Total (M)",
                   "Lat", "Lon", "Countries"]
     st.dataframe(
         df[["Rank", "Language", "Native (M)", "Total (M)", "Countries"]],
-        width="stretch", hide_index=True,
+        width='stretch', hide_index=True,
     )
     csv = io.BytesIO(); df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
@@ -765,7 +766,7 @@ def _render_endangered():
     buf = _pie_chart(list(sc.keys()), list(sc.values()),
                      "Endangered Languages by Status",
                      [ENDANGERMENT_COLORS.get(s, ACCENT_COLOR) for s in sc])
-    st.image(buf, use_container_width=False, width=600)
+    st.image(buf, width=600)
 
     df = pd.DataFrame(ENDANGERED_LANGUAGES)
     df = df[df["status"].isin(filt)].sort_values("speakers").reset_index(
@@ -773,7 +774,7 @@ def _render_endangered():
     df.columns = ["Language", "Status", "Speakers", "Lat", "Lon",
                   "Country", "Family"]
     st.dataframe(df[["Language", "Status", "Speakers", "Country", "Family"]],
-                 width="stretch", hide_index=True)
+                 width='stretch', hide_index=True)
     csv = io.BytesIO(); df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
                        "endangered_languages.csv", "text/csv")
@@ -825,7 +826,7 @@ def _render_writing_systems():
          for ws in WRITING_SYSTEMS],
         horizontal=True,
     )
-    st.image(buf, use_container_width=False, width=800)
+    st.image(buf, width=800)
 
     st.markdown("#### Script Examples")
     cols = st.columns(4)
@@ -833,8 +834,8 @@ def _render_writing_systems():
         with cols[i % 4]:
             st.markdown(
                 f"<div style='background:{SURFACE_COLOR};padding:8px;"
-                f"border-radius:6px;border:1px solid #2a3550;"
-                f"margin-bottom:8px;text-align:center;'>"
+                "border-radius:6px;border:1px solid #2a3550;"
+                "margin-bottom:8px;text-align:center;'>"
                 f"<div style='font-size:18px;color:{TEXT_COLOR};'>"
                 f"{escape(ws['example'])}</div>"
                 f"<div style='font-size:11px;color:{SECONDARY_COLOR};'>"
@@ -847,7 +848,7 @@ def _render_writing_systems():
                   "Example"]
     df = df.sort_values("World Pop %", ascending=False).reset_index(drop=True)
     st.dataframe(df[["Script", "Countries", "World Pop %", "Example"]],
-                 width="stretch", hide_index=True)
+                 width='stretch', hide_index=True)
     csv = io.BytesIO(); df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
                        "writing_systems.csv", "text/csv")
@@ -894,7 +895,7 @@ def _render_language_isolates():
     df.columns = ["Language", "Speakers", "Lat", "Lon", "Country", "Notes"]
     df = df.sort_values("Speakers", ascending=False).reset_index(drop=True)
     st.dataframe(df[["Language", "Speakers", "Country", "Notes"]],
-                 width="stretch", hide_index=True)
+                 width='stretch', hide_index=True)
     csv = io.BytesIO(); df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
                        "language_isolates.csv", "text/csv")
@@ -951,14 +952,14 @@ def _render_sign_languages():
     buf = _pie_chart(list(fc.keys()), list(fc.values()),
                      "Sign Languages by Family",
                      [SIGN_FAMILY_COLORS.get(f, ACCENT_COLOR) for f in fc])
-    st.image(buf, use_container_width=False, width=600)
+    st.image(buf, width=600)
 
     df = pd.DataFrame(SIGN_LANGUAGES)
     df = df[df["family"].isin(filt)]
     df.columns = ["Name", "Family", "Lat", "Lon", "Country", "Users"]
     df = df.sort_values("Users", ascending=False).reset_index(drop=True)
     st.dataframe(df[["Name", "Family", "Country", "Users"]],
-                 width="stretch", hide_index=True)
+                 width='stretch', hide_index=True)
     csv = io.BytesIO(); df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
                        "sign_languages.csv", "text/csv")
@@ -1017,7 +1018,7 @@ def _render_official_languages():
 
     m = folium.Map(location=[20, 0], zoom_start=2,
                    tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         clr = lcm.get(row["primary_lang"], "#64748b")
         r = max(4, min(14, (row["population"] ** 0.18) * 0.9))
         folium.CircleMarker(
@@ -1037,7 +1038,7 @@ def _render_official_languages():
     components.html(m._repr_html_(), height=500)
     st.markdown(
         _legend_html([(l, lcm[l]) for l in top_langs]) +
-        f" | <span style='color:#64748b'>\u25cf</span> Others",
+        " | <span style='color:#64748b'>\u25cf</span> Others",
         unsafe_allow_html=True,
     )
 
@@ -1049,7 +1050,7 @@ def _render_official_languages():
         [lcm.get(l, ACCENT_COLOR) for l in tlc.index],
         horizontal=True,
     )
-    st.image(buf, use_container_width=False, width=800)
+    st.image(buf, width=800)
 
     disp = df[["country", "primary_lang", "all_languages",
                "num_official", "population"]]
@@ -1057,7 +1058,7 @@ def _render_official_languages():
         drop=True)
     disp.columns = ["Country", "Primary Language",
                     "All Official Languages", "# Official", "Population"]
-    st.dataframe(disp, width="stretch", hide_index=True)
+    st.dataframe(disp, width='stretch', hide_index=True)
     csv = io.BytesIO(); disp.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
                        "official_languages.csv", "text/csv")
@@ -1116,7 +1117,7 @@ def _render_creoles():
     buf = _pie_chart(list(bc.keys()), list(bc.values()),
                      "Creoles by Lexifier Base Language",
                      [CREOLE_BASE_COLORS.get(b, ACCENT_COLOR) for b in bc])
-    st.image(buf, use_container_width=False, width=600)
+    st.image(buf, width=600)
 
     top15 = sorted(CREOLE_LANGUAGES,
                    key=lambda x: x["speakers"], reverse=True)[:15]
@@ -1128,7 +1129,7 @@ def _render_creoles():
         [CREOLE_BASE_COLORS.get(c["base"], ACCENT_COLOR) for c in top15],
         horizontal=True,
     )
-    st.image(buf2, use_container_width=False, width=800)
+    st.image(buf2, width=800)
 
     df = pd.DataFrame(CREOLE_LANGUAGES)
     df = df[df["base"].isin(filt)].sort_values(
@@ -1137,7 +1138,7 @@ def _render_creoles():
     df.columns = ["Language", "Base", "Speakers", "Lat", "Lon",
                   "Country", "Notes"]
     st.dataframe(df[["Language", "Base", "Speakers", "Country", "Notes"]],
-                 width="stretch", hide_index=True)
+                 width='stretch', hide_index=True)
     csv = io.BytesIO(); df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
                        "creole_languages.csv", "text/csv")
@@ -1200,7 +1201,7 @@ def _render_ancient_languages():
         "Languages", "Era",
         [ERA_COLORS[e] for e in chart_e],
     )
-    st.image(buf, use_container_width=False, width=700)
+    st.image(buf, width=700)
 
     st.markdown("#### Language Timeline")
     sorted_al = sorted(ANCIENT_LANGUAGES, key=lambda x: x["years"])
@@ -1209,8 +1210,8 @@ def _render_ancient_languages():
             continue
         clr = ERA_COLORS.get(al["era"], ACCENT_COLOR)
         st.markdown(
-            f"<div style='display:flex;align-items:center;"
-            f"margin-bottom:4px;'>"
+            "<div style='display:flex;align-items:center;"
+            "margin-bottom:4px;'>"
             f"<span style='color:{clr};font-size:14px;"
             f"margin-right:8px;'>\u25cf</span>"
             f"<span style='color:{TEXT_COLOR};font-weight:bold;"
@@ -1228,7 +1229,7 @@ def _render_ancient_languages():
                   "Region", "Notes"]
     st.dataframe(
         df[["Language", "Era", "Period", "Region", "Notes"]],
-        width="stretch", hide_index=True,
+        width='stretch', hide_index=True,
     )
     csv = io.BytesIO(); df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
@@ -1309,7 +1310,7 @@ def _render_diversity_index():
         [_div_color(d["index"]) for d in top20],
         horizontal=True,
     )
-    st.image(buf, use_container_width=False, width=800)
+    st.image(buf, width=800)
 
     by_idx = sorted(DIVERSITY_INDEX, key=lambda x: x["index"],
                     reverse=True)[:20]
@@ -1321,7 +1322,7 @@ def _render_diversity_index():
         [_div_color(d["index"]) for d in by_idx],
         horizontal=True,
     )
-    st.image(buf2, use_container_width=False, width=800)
+    st.image(buf2, width=800)
 
     df = pd.DataFrame(DIVERSITY_INDEX)
     df = df.sort_values("languages", ascending=False).reset_index(drop=True)
@@ -1333,7 +1334,7 @@ def _render_diversity_index():
     st.dataframe(
         df[["Country", "Living Languages", "Diversity Index",
             "Population", "Langs / Million Pop"]],
-        width="stretch", hide_index=True,
+        width='stretch', hide_index=True,
     )
     csv = io.BytesIO(); df.to_csv(csv, index=False)
     st.download_button("Download CSV", csv.getvalue(),
@@ -1360,6 +1361,9 @@ MAP_MODES = {
 
 def render_linguistic_maps_tab():
     """Main entry point for the Linguistic & Language Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink">'
         '<h4>\U0001f5e3\ufe0f Linguistic & Language Maps</h4>'

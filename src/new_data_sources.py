@@ -5,8 +5,7 @@ More real-time data with maps: webcams, radar, ocean data, etc.
 
 import streamlit as st
 import requests
-from typing import Dict, List
-from datetime import datetime
+from typing import Dict
 
 
 def fetch_global_webcams() -> Dict:
@@ -124,15 +123,15 @@ def fetch_satellite_positions() -> Dict:
             {"name": "Tiangong", "lat": 41.5, "lon": 120.3, "altitude_km": 390, "type": "Space Station"},
         ]
 
-        # Get real ISS position
+        # Get real ISS position — wheretheiss.at returns lat/lon at top level
         try:
-            iss_response = requests.get("http://api.open-notify.org/iss-now.json", timeout=5)
+            iss_response = requests.get("https://api.wheretheiss.at/v1/satellites/25544", timeout=5)
             if iss_response.status_code == 200:
                 iss_data = iss_response.json()
-                if iss_data.get("iss_position"):
-                    satellites[0]["lat"] = float(iss_data["iss_position"]["latitude"])
-                    satellites[0]["lon"] = float(iss_data["iss_position"]["longitude"])
-        except:
+                if isinstance(iss_data, dict) and "latitude" in iss_data and "longitude" in iss_data:
+                    satellites[0]["lat"] = float(iss_data["latitude"])
+                    satellites[0]["lon"] = float(iss_data["longitude"])
+        except Exception:
             pass
 
         return {

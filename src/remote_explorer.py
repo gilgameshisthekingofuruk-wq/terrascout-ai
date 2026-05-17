@@ -7,12 +7,16 @@ All data sources are free and require no API key.
 """
 
 import io
+import logging
 import math
 import json
 import html as html_module
 import streamlit as st
 import requests
 import pandas as pd
+from src._safe_row import safe_iterrows  # noqa: E402
+
+logger = logging.getLogger(__name__)
 try:
     import folium
     HAS_FOLIUM = True
@@ -30,7 +34,7 @@ from src.overpass_client import query_overpass
 # Enhanced UI components
 from src.ui_components import (
     success_banner, warning_banner, error_banner, info_card,
-    section_header, stats_grid, enhanced_progress_bar
+    section_header, stats_grid
 )
 
 # NEW: Multi-source building detection
@@ -269,11 +273,11 @@ def _fetch_glad_alerts(lat: float, lon: float, radius_km: float) -> tuple:
 
     params = {
         "sql": (
-            f"SELECT latitude, longitude, gfw_integrated_alerts__date, "
-            f"gfw_integrated_alerts__confidence "
-            f"FROM results "
+            "SELECT latitude, longitude, gfw_integrated_alerts__date, "
+            "gfw_integrated_alerts__confidence "
+            "FROM results "
             f"WHERE gfw_integrated_alerts__date >= '{cutoff}' "
-            f"LIMIT 2000"
+            "LIMIT 2000"
         ),
         "geostore_origin": "rw",
         "geometry": geojson_geom,
@@ -359,28 +363,42 @@ def _build_map(center_lat: float, center_lon: float, radius_km: float,
 
     # Structure markers (limit to max_markers for performance)
     if not struct_df.empty:
-        fg_struct = folium.FeatureGroup(name="Structures")
-        for _, row in struct_df.head(max_markers).iterrows():
-            color = row.get("color", "#06b6d4")
-            safe_name = html_module.escape(str(row.get("name", "")))
-            safe_cat = html_module.escape(str(row["category"]))
-            popup_html = (
-                f'<div style="max-width:210px; font-size:0.85rem;">'
-                f'<strong>{safe_cat}</strong><br/>'
-                f'{f"<em>{safe_name}</em><br/>" if safe_name else ""}'
-                f'<span style="font-size:0.75rem;">'
-                f'{row["latitude"]:.5f}, {row["longitude"]:.5f}</span><br/>'
-                f'<span style="font-size:0.7rem; color:#888;">'
-                f'OSM {row["osm_type"]} #{row["osm_id"]}</span>'
-                f'</div>'
-            )
-            folium.CircleMarker(
-                location=[row["latitude"], row["longitude"]],
-                radius=5, color=color,
-                fill=True, fill_color=color, fill_opacity=0.7, weight=1,
-                popup=folium.Popup(popup_html, max_width=220),
-            ).add_to(fg_struct)
-        fg_struct.add_to(m)
+        # Resolve lat/lon column names defensively (legacy frames may use lat/lon)
+        cols = struct_df.columns
+        lat_col = "latitude" if "latitude" in cols else ("lat" if "lat" in cols else None)
+        lon_col = "longitude" if "longitude" in cols else ("lon" if "lon" in cols else None)
+        if lat_col is None or lon_col is None:
+            logger.warning("struct_df missing lat/lon columns; columns=%s", list(cols))
+        else:
+            fg_struct = folium.FeatureGroup(name="Structures")
+            for _, row in safe_iterrows(struct_df.head(max_markers)):
+                try:
+                    lat_v = float(row[lat_col])
+                    lon_v = float(row[lon_col])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                color = row.get("color", "#06b6d4")
+                safe_name = html_module.escape(str(row.get("name", "")))
+                safe_cat = html_module.escape(str(row.get("category", "")))
+                osm_type = row.get("osm_type", "")
+                osm_id = row.get("osm_id", "")
+                popup_html = (
+                    '<div style="max-width:210px; font-size:0.85rem;">'
+                    f'<strong>{safe_cat}</strong><br/>'
+                    f'{f"<em>{safe_name}</em><br/>" if safe_name else ""}'
+                    '<span style="font-size:0.75rem;">'
+                    f'{lat_v:.5f}, {lon_v:.5f}</span><br/>'
+                    '<span style="font-size:0.7rem; color:#888;">'
+                    f'OSM {html_module.escape(str(osm_type))} #{html_module.escape(str(osm_id))}</span>'
+                    '</div>'
+                )
+                folium.CircleMarker(
+                    location=[lat_v, lon_v],
+                    radius=5, color=color,
+                    fill=True, fill_color=color, fill_opacity=0.7, weight=1,
+                    popup=folium.Popup(popup_html, max_width=220),
+                ).add_to(fg_struct)
+            fg_struct.add_to(m)
 
     # GLAD deforestation alert points
     if glad_df is not None and not glad_df.empty:
@@ -391,7 +409,7 @@ def _build_map(center_lat: float, center_lon: float, radius_km: float,
         conf_col = next((c for c in glad_df.columns if "confidence" in c.lower()), None)
 
         if lat_col and lon_col:
-            for _, row in glad_df.head(max_markers).iterrows():
+            for _, row in safe_iterrows(glad_df.head(max_markers)):
                 rlat, rlon = row[lat_col], row[lon_col]
                 if pd.isna(rlat) or pd.isna(rlon):
                     continue
@@ -407,13 +425,13 @@ def _build_map(center_lat: float, center_lon: float, radius_km: float,
                     acolor = "#f59e0b"
 
                 popup_html = (
-                    f'<div style="max-width:190px; font-size:0.85rem;">'
-                    f'<strong>Deforestation Alert</strong><br/>'
+                    '<div style="max-width:190px; font-size:0.85rem;">'
+                    '<strong>Deforestation Alert</strong><br/>'
                     f'Date: {html_module.escape(alert_date)}<br/>'
                     f'Confidence: {html_module.escape(conf)}<br/>'
-                    f'<span style="font-size:0.75rem;">'
+                    '<span style="font-size:0.75rem;">'
                     f'{rlat:.5f}, {rlon:.5f}</span>'
-                    f'</div>'
+                    '</div>'
                 )
                 folium.CircleMarker(
                     location=[rlat, rlon], radius=4, color=acolor,
@@ -433,7 +451,7 @@ def _build_map(center_lat: float, center_lon: float, radius_km: float,
 def _to_geojson(df: pd.DataFrame) -> str:
     """Convert a structure DataFrame to a GeoJSON FeatureCollection string."""
     features = []
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         props = {k: v for k, v in row.items()
                  if k not in ("latitude", "longitude", "color", "tags_json")}
         features.append({
@@ -453,6 +471,9 @@ def _to_geojson(df: pd.DataFrame) -> str:
 
 def render_remote_explorer_tab():
     """Main render function for the Remote Structures & Deforestation Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ────────────────────────────────────────────────────────────
     section_header(
@@ -480,7 +501,7 @@ def render_remote_explorer_tab():
         default_lon = p["lon"]
         default_radius = p["radius"]
         st.markdown(
-            f'<p style="color:#8b97b0; font-size:0.85rem;">'
+            '<p style="color:#8b97b0; font-size:0.85rem;">'
             f'{html_module.escape(p["desc"])}</p>',
             unsafe_allow_html=True,
         )
@@ -890,24 +911,24 @@ def render_remote_explorer_tab():
         st.markdown("#### Notable Finds")
         if not struct_df.empty:
             sorted_df = struct_df.sort_values("name", ascending=False).head(20)
-            for _, f in sorted_df.iterrows():
+            for _, f in safe_iterrows(sorted_df):
                 safe_name = html_module.escape(str(f.get("name", "") or "Unnamed"))
                 safe_cat = html_module.escape(str(f["category"]))
                 color = f.get("color", "#06b6d4")
                 st.markdown(
-                    f'<div class="bio-card" style="display:flex; '
-                    f'align-items:center; margin-bottom:0.5rem;">'
-                    f'<div style="width:10px; height:50px; border-radius:5px; '
+                    '<div class="bio-card" style="display:flex; '
+                    'align-items:center; margin-bottom:0.5rem;">'
+                    '<div style="width:10px; height:50px; border-radius:5px; '
                     f'background:{color}; margin-right:0.75rem; '
-                    f'flex-shrink:0;"></div>'
-                    f'<div>'
-                    f'<div style="color:#e8ecf4; font-weight:600; '
+                    'flex-shrink:0;"></div>'
+                    '<div>'
+                    '<div style="color:#e8ecf4; font-weight:600; '
                     f'font-size:0.85rem;">{safe_name}</div>'
-                    f'<div style="color:#8b97b0; font-size:0.75rem;">'
+                    '<div style="color:#8b97b0; font-size:0.75rem;">'
                     f'{safe_cat}</div>'
-                    f'<div style="color:#5a6580; font-size:0.7rem;">'
+                    '<div style="color:#5a6580; font-size:0.7rem;">'
                     f'{f["latitude"]:.5f}, {f["longitude"]:.5f}</div>'
-                    f'</div></div>',
+                    '</div></div>',
                     unsafe_allow_html=True,
                 )
         if total_glad > 0:
@@ -959,7 +980,7 @@ def render_remote_explorer_tab():
     # Combine structures + GLAD into one display table
     all_rows = []
     if not struct_df.empty:
-        for _, row in struct_df.iterrows():
+        for _, row in safe_iterrows(struct_df):
             all_rows.append({
                 "name": row.get("name", ""),
                 "category": row["category"],
@@ -973,7 +994,7 @@ def render_remote_explorer_tab():
         lon_col = next((c for c in glad_df.columns if "lon" in c.lower()), None)
         date_col = next((c for c in glad_df.columns if "date" in c.lower()), None)
         if lat_col and lon_col:
-            for _, row in glad_df.iterrows():
+            for _, row in safe_iterrows(glad_df):
                 all_rows.append({
                     "name": f"Alert {str(row.get(date_col, ''))[:10]}" if date_col else "Alert",
                     "category": "GLAD Alert",
@@ -986,7 +1007,7 @@ def render_remote_explorer_tab():
     combined_df = pd.DataFrame(all_rows)
 
     with st.expander(f"Full Data Table ({len(combined_df)} features)", expanded=False):
-        st.dataframe(combined_df, width="stretch", hide_index=True)
+        st.dataframe(combined_df, width='stretch', hide_index=True)
 
     # Downloads
     dl1, dl2 = st.columns(2)
@@ -1031,5 +1052,5 @@ def render_remote_explorer_tab():
                 data=json.dumps(alert_geo, indent=2),
                 file_name="deforestation_alerts.geojson",
                 mime="application/geo+json",
-                key="remote_dl_geojson",
+                key="remote_dl_geojson_alerts",
             )

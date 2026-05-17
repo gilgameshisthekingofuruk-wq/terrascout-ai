@@ -6,7 +6,6 @@ trade routes, refugee flows, and climate displacement projections on interactive
 All data is hardcoded or sourced from free APIs (REST Countries).
 """
 
-import io
 import streamlit as st
 try:
     import folium
@@ -15,7 +14,6 @@ except ImportError:
     HAS_FOLIUM = False
 import pandas as pd
 import requests
-import json
 import html
 import matplotlib.pyplot as plt
 import streamlit.components.v1 as components
@@ -966,7 +964,7 @@ def _build_human_migration_map(selected_routes):
             opacity=0.85,
             tooltip=html.escape(route["name"]),
             popup=folium.Popup(
-                f"<div style='min-width:200px'>"
+                "<div style='min-width:200px'>"
                 f"<b>{html.escape(route['name'])}</b><br>"
                 f"<i>{html.escape(route['period'])}</i><br><br>"
                 f"{html.escape(route['desc'])}</div>",
@@ -1013,7 +1011,7 @@ def _build_refugee_map(origin_filter):
                 f"{flow['origin']} -> {flow['dest']}: {flow['people']:,}"
             ),
             popup=folium.Popup(
-                f"<div style='min-width:200px'>"
+                "<div style='min-width:200px'>"
                 f"<b>{html.escape(flow['origin'])} &rarr; {html.escape(flow['dest'])}</b><br>"
                 f"Refugees: <b>{flow['people']:,}</b><br>"
                 f"Year: {flow['year']}</div>",
@@ -1060,7 +1058,7 @@ def _build_diaspora_map(selected_diasporas):
                     f"{dia['name']} - {comm['city']}: {comm['pop']:,}"
                 ),
                 popup=folium.Popup(
-                    f"<div style='min-width:180px'>"
+                    "<div style='min-width:180px'>"
                     f"<b>{html.escape(dia['name'])}</b><br>"
                     f"City: {html.escape(comm['city'])}<br>"
                     f"Population: {comm['pop']:,}<br>"
@@ -1084,7 +1082,7 @@ def _build_colonial_map(selected_routes):
             opacity=0.8,
             tooltip=html.escape(route["name"]),
             popup=folium.Popup(
-                f"<div style='min-width:200px'>"
+                "<div style='min-width:200px'>"
                 f"<b>{html.escape(route['name'])}</b><br>"
                 f"<i>{html.escape(route['period'])}</i><br><br>"
                 f"{html.escape(route['desc'])}</div>",
@@ -1127,7 +1125,7 @@ def _build_silk_road_map(show_maritime):
             fill_opacity=0.8,
             tooltip=html.escape(city["city"]),
             popup=folium.Popup(
-                f"<div style='min-width:180px'>"
+                "<div style='min-width:180px'>"
                 f"<b>{html.escape(city['city'])}</b><br>"
                 f"Role: {html.escape(city['role'])}<br>"
                 f"Era: {html.escape(city['era'])}</div>",
@@ -1161,7 +1159,7 @@ def _build_exploration_map(selected_voyages):
             opacity=0.85,
             tooltip=html.escape(voyage["name"]),
             popup=folium.Popup(
-                f"<div style='min-width:220px'>"
+                "<div style='min-width:220px'>"
                 f"<b>{html.escape(voyage['name'])}</b><br>"
                 f"Explorer: {html.escape(voyage['explorer'])}<br>"
                 f"Sponsor: {html.escape(voyage['sponsor'])}<br><br>"
@@ -1200,7 +1198,7 @@ def _build_slave_trade_map(selected_routes):
                 f"{route['name']}: ~{route['embarked']:,} embarked"
             ),
             popup=folium.Popup(
-                f"<div style='min-width:220px'>"
+                "<div style='min-width:220px'>"
                 f"<b>{html.escape(route['name'])}</b><br>"
                 f"Origin: {html.escape(route['origin'])}<br>"
                 f"Destination: {html.escape(route['dest'])}<br>"
@@ -1241,7 +1239,7 @@ def _build_gold_rush_map():
             fill_opacity=0.8,
             tooltip=html.escape(f"{gr['name']} ({gr['period']})"),
             popup=folium.Popup(
-                f"<div style='min-width:200px'>"
+                "<div style='min-width:200px'>"
                 f"<b>{html.escape(gr['name'])}</b><br>"
                 f"Year: {gr['year']}<br>"
                 f"Period: {html.escape(gr['period'])}<br>"
@@ -1279,7 +1277,7 @@ def _build_immigration_map():
                 f"{c['country']}: {c['imm_pct']}% immigrants"
             ),
             popup=folium.Popup(
-                f"<div style='min-width:180px'>"
+                "<div style='min-width:180px'>"
                 f"<b>{html.escape(c['country'])}</b><br>"
                 f"Immigrant %: <b>{c['imm_pct']}%</b><br>"
                 f"Population: {c['pop']:,}</div>",
@@ -1306,7 +1304,7 @@ def _build_climate_map(severity_filter):
                 f"{cr['city']}: {cr['risk']} ({cr['severity']})"
             ),
             popup=folium.Popup(
-                f"<div style='min-width:220px'>"
+                "<div style='min-width:220px'>"
                 f"<b>{html.escape(cr['city'])}</b><br>"
                 f"Risk: {html.escape(cr['risk'])}<br>"
                 f"Severity: <b>{html.escape(cr['severity'])}</b><br>"
@@ -1334,6 +1332,9 @@ def _build_climate_map(severity_filter):
 
 def render_migration_maps_tab():
     """Render the Migration & Diaspora Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header pink">'
@@ -1402,7 +1403,7 @@ def render_migration_maps_tab():
             for r in HUMAN_MIGRATION_ROUTES if r["name"] in selected_routes
         ])
         st.markdown(
-            f"<div style='background:#111827;padding:8px 12px;border-radius:6px;"
+            "<div style='background:#111827;padding:8px 12px;border-radius:6px;"
             f"border:1px solid #2a3550;margin-top:4px;'>{legend_html}</div>",
             unsafe_allow_html=True,
         )
@@ -1435,7 +1436,7 @@ def render_migration_maps_tab():
             {"Route": r["name"], "Period": r["period"], "Description": r["desc"]}
             for r in HUMAN_MIGRATION_ROUTES if r["name"] in selected_routes
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1499,7 +1500,7 @@ def render_migration_maps_tab():
             }
             for f in filtered
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1549,7 +1550,7 @@ def render_migration_maps_tab():
             for d in GREAT_DIASPORAS if d["name"] in selected_dias
         ])
         st.markdown(
-            f"<div style='background:#111827;padding:8px 12px;border-radius:6px;"
+            "<div style='background:#111827;padding:8px 12px;border-radius:6px;"
             f"border:1px solid #2a3550;margin-top:4px;'>{legend_html}</div>",
             unsafe_allow_html=True,
         )
@@ -1592,7 +1593,7 @@ def render_migration_maps_tab():
                     "Origin": d["origin"],
                 })
         df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1639,7 +1640,7 @@ def render_migration_maps_tab():
             for r in sel_data
         ])
         st.markdown(
-            f"<div style='background:#111827;padding:8px 12px;border-radius:6px;"
+            "<div style='background:#111827;padding:8px 12px;border-radius:6px;"
             f"border:1px solid #2a3550;margin-top:4px;'>{legend_html}</div>",
             unsafe_allow_html=True,
         )
@@ -1670,7 +1671,7 @@ def render_migration_maps_tab():
             }
             for r in sel_data
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1709,7 +1710,7 @@ def render_migration_maps_tab():
             if show_maritime or r["name"] != "Maritime Route"
         ])
         st.markdown(
-            f"<div style='background:#111827;padding:8px 12px;border-radius:6px;"
+            "<div style='background:#111827;padding:8px 12px;border-radius:6px;"
             f"border:1px solid #2a3550;margin-top:4px;'>{route_legend}</div>",
             unsafe_allow_html=True,
         )
@@ -1746,7 +1747,7 @@ def render_migration_maps_tab():
             }
             for c in SILK_ROAD_CITIES
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1794,7 +1795,7 @@ def render_migration_maps_tab():
             for v in sel_data
         ])
         st.markdown(
-            f"<div style='background:#111827;padding:8px 12px;border-radius:6px;"
+            "<div style='background:#111827;padding:8px 12px;border-radius:6px;"
             f"border:1px solid #2a3550;margin-top:4px;'>{legend_html}</div>",
             unsafe_allow_html=True,
         )
@@ -1823,7 +1824,7 @@ def render_migration_maps_tab():
             }
             for v in sel_data
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1907,7 +1908,7 @@ def render_migration_maps_tab():
             }
             for r in sel_data
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1975,7 +1976,7 @@ def render_migration_maps_tab():
             }
             for g in sorted_rushes
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -2055,7 +2056,7 @@ def render_migration_maps_tab():
                 "Subregion": subregion,
             })
         df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -2107,7 +2108,7 @@ def render_migration_maps_tab():
             '<span style="color:#eab308;">&#9679; Moderate</span>'
         )
         st.markdown(
-            f"<div style='background:#111827;padding:8px 12px;border-radius:6px;"
+            "<div style='background:#111827;padding:8px 12px;border-radius:6px;"
             f"border:1px solid #2a3550;margin-top:4px;'>{sev_legend}</div>",
             unsafe_allow_html=True,
         )
@@ -2166,7 +2167,7 @@ def render_migration_maps_tab():
             }
             for c in filtered
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(

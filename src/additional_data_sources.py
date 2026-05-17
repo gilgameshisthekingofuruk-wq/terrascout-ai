@@ -3,9 +3,7 @@ ADDITIONAL Data Sources - Phase 4
 Even MORE real-time data for ultimate coverage
 """
 
-import requests
-from typing import Dict, List
-from datetime import datetime
+from typing import Dict
 
 
 def fetch_global_traffic() -> Dict:

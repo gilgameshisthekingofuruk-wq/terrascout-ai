@@ -423,7 +423,7 @@ def _safe_popup(title: str, fields: dict, max_width: int = 280) -> folium.Popup:
     for label, value in fields.items():
         if value:
             safe_val = html_module.escape(str(value))
-            lines.append(f'<br/><span style="font-size:0.75rem; color:#999;">'
+            lines.append('<br/><span style="font-size:0.75rem; color:#999;">'
                          f'{html_module.escape(label)}:</span> '
                          f'<span style="font-size:0.78rem;">{safe_val}</span>')
     lines.append('</div>')
@@ -500,7 +500,7 @@ def _mode_ancient_observatories():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "ancient_observatories.csv",
                   f"Download {len(df)} Observatories (CSV)", "dl_observatories")
@@ -534,7 +534,7 @@ def _mode_zodiac_origins():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "zodiac_origins.csv",
                   f"Download {len(df)} Zodiac Sites (CSV)", "dl_zodiac_origins")
@@ -568,7 +568,7 @@ def _mode_chinese_astrology():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "chinese_astrology.csv",
                   f"Download {len(df)} Chinese Astrology Sites (CSV)", "dl_chinese_astro")
@@ -602,7 +602,7 @@ def _mode_hindu_vedic():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "hindu_vedic_astronomy.csv",
                   f"Download {len(df)} Vedic Sites (CSV)", "dl_hindu_vedic")
@@ -636,7 +636,7 @@ def _mode_mayan_aztec():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "mayan_aztec_astronomy.csv",
                   f"Download {len(df)} Mesoamerican Sites (CSV)", "dl_mayan_aztec")
@@ -670,7 +670,7 @@ def _mode_medieval_astrolabes():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} cities)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "medieval_astrolabes.csv",
                   f"Download {len(df)} Astrolabe Cities (CSV)", "dl_astrolabes")
@@ -704,7 +704,7 @@ def _mode_planetariums():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} planetariums)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "famous_planetariums.csv",
                   f"Download {len(df)} Planetariums (CSV)", "dl_planetariums")
@@ -738,7 +738,7 @@ def _mode_ley_lines():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "ley_lines_geomancy.csv",
                   f"Download {len(df)} Ley Line Sites (CSV)", "dl_ley_lines")
@@ -772,7 +772,7 @@ def _mode_feng_shui():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "feng_shui_centers.csv",
                   f"Download {len(df)} Feng Shui Sites (CSV)", "dl_feng_shui")
@@ -806,7 +806,7 @@ def _mode_solstice_equinox():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "solstice_equinox_sites.csv",
                   f"Download {len(df)} Alignment Sites (CSV)", "dl_solstice")
@@ -845,6 +845,9 @@ MODE_ICONS = {
 
 def render_zodiac_maps_tab():
     """Main render function for the Astrology & Zodiac Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header violet">'

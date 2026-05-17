@@ -492,6 +492,9 @@ def _build_dataframe(mode_key: str) -> pd.DataFrame:
 # ═══════════════════════════════════════════
 def render_candy_maps_tab():
     """Main render function for the Candy & Sweet Traditions Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -593,7 +596,7 @@ def render_candy_maps_tab():
     df = _build_dataframe(mode)
 
     with st.expander(f"Full Data Table ({len(df)} locations)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # SECTION 5: CSV Download

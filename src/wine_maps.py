@@ -459,7 +459,7 @@ def _render_world_wine_regions():
     st.markdown("#### World Wine Regions")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Major wine-producing regions across the globe &mdash; '
-        f'from Bordeaux to Barossa, Napa to Ningxia. Click any marker for details.</p>',
+        'from Bordeaux to Barossa, Napa to Ningxia. Click any marker for details.</p>',
         unsafe_allow_html=True,
     )
 
@@ -492,13 +492,13 @@ def _render_world_wine_regions():
     m = _make_dark_map([30, 0], zoom=2)
     for r in filtered:
         popup = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(r["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(r["country"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Grapes:</b> {escape(r["grapes"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Style:</b> {escape(r["style"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Area:</b> {r["area_ha"]:,} ha</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[r["lat"], r["lon"]],
@@ -518,7 +518,7 @@ def _render_world_wine_regions():
     } for r in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} regions)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "wine_regions.csv",
                   f"Download {len(df)} Wine Regions (CSV)", "wr_dl")
@@ -529,7 +529,7 @@ def _render_grape_varieties():
     st.markdown("#### Grape Varieties of the World")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Where the world\'s great grape varieties originate and thrive. '
-        f'Red and white grapes mapped to their key regions.</p>',
+        'Red and white grapes mapped to their key regions.</p>',
         unsafe_allow_html=True,
     )
 
@@ -546,13 +546,13 @@ def _render_grape_varieties():
     m = _make_dark_map([30, 0], zoom=2)
     for g in filtered:
         popup = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(g["grape"])}</strong> '
             f'<span style="font-size:0.8rem;">({escape(g["type"])})</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Origin:</b> {escape(g["origin"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Regions:</b> {escape(g["regions"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Flavor:</b> {escape(g["flavor"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -571,7 +571,7 @@ def _render_grape_varieties():
     } for g in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} varieties)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "grape_varieties.csv",
                   f"Download {len(df)} Grape Varieties (CSV)", "gv_dl")
@@ -582,7 +582,7 @@ def _render_craft_breweries():
     st.markdown("#### Craft Breweries")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Search for craft breweries near any location '
-        f'using OpenStreetMap data via Overpass API.</p>',
+        'using OpenStreetMap data via Overpass API.</p>',
         unsafe_allow_html=True,
     )
 
@@ -614,7 +614,7 @@ def _render_craft_breweries():
 
     radius = st.slider("Search Radius (km)", 1, 50, 15, key="cb_radius")
 
-    if st.button("Search Breweries", key="cb_search", width="stretch"):
+    if st.button("Search Breweries", key="cb_search", width='stretch'):
         st.session_state.cb_params = {"lat": lat, "lon": lon, "radius": radius}
 
     if "cb_params" not in st.session_state:
@@ -643,9 +643,9 @@ def _render_craft_breweries():
 
     for r in results:
         popup = (
-            f'<div style="max-width:200px;">'
+            '<div style="max-width:200px;">'
             f'<strong>{escape(r["name"])}</strong><br/>'
-            f'<span style="font-size:0.8rem;color:#666;">Brewery</span>'
+            '<span style="font-size:0.8rem;color:#666;">Brewery</span>'
         )
         if r["website"]:
             popup += f'<br/><a href="{escape(r["website"])}" target="_blank" style="font-size:0.75rem;">Website</a>'
@@ -669,7 +669,7 @@ def _render_craft_breweries():
     } for r in results])
 
     with st.expander(f"Full Data Table ({len(df)} breweries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "craft_breweries.csv",
                   f"Download {len(df)} Breweries (CSV)", "cb_dl")
@@ -680,7 +680,7 @@ def _render_whisky_distilleries():
     st.markdown("#### Whisky & Bourbon Distilleries")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Legendary whisky trails: Scotland\'s Speyside and Islay, '
-        f'Ireland, Kentucky Bourbon Trail, Japanese whisky, and Kavalan in Taiwan.</p>',
+        'Ireland, Kentucky Bourbon Trail, Japanese whisky, and Kavalan in Taiwan.</p>',
         unsafe_allow_html=True,
     )
 
@@ -707,12 +707,12 @@ def _render_whisky_distilleries():
     m = _make_dark_map([avg_lat, avg_lon], zoom=zoom)
     for w in filtered:
         popup = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(w["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(w["country"])} &mdash; {escape(w["sub_region"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Type:</b> {escape(w["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Founded:</b> {w["founded"]}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[w["lat"], w["lon"]],
@@ -730,7 +730,7 @@ def _render_whisky_distilleries():
     } for w in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} distilleries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "whisky_distilleries.csv",
                   f"Download {len(df)} Distilleries (CSV)", "wd_dl")
@@ -755,14 +755,14 @@ def _render_champagne_sparkling():
     m = _make_dark_map([45, 5], zoom=3)
     for s in SPARKLING_REGIONS:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{escape(s["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(s["country"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Method:</b> {escape(s["method"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Grapes:</b> {escape(s["grapes"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{escape(s["notes"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Area:</b> {s["area_ha"]:,} ha</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[s["lat"], s["lon"]],
@@ -782,7 +782,7 @@ def _render_champagne_sparkling():
     } for s in SPARKLING_REGIONS])
 
     with st.expander(f"Full Data Table ({len(df)} regions)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "sparkling_wine_regions.csv",
                   f"Download {len(df)} Sparkling Regions (CSV)", "cs_dl")
@@ -793,7 +793,7 @@ def _render_wine_classification():
     st.markdown("#### Wine Classification & Appellation Systems")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">AOC, DOC, DOCG, AVA, Pradikatswein &mdash; '
-        f'how countries classify and protect their wine quality and origin.</p>',
+        'how countries classify and protect their wine quality and origin.</p>',
         unsafe_allow_html=True,
     )
 
@@ -804,13 +804,13 @@ def _render_wine_classification():
     m = _make_dark_map([35, 10], zoom=2)
     for c in CLASSIFICATION_SYSTEMS:
         popup = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(c["country"])} &mdash; {escape(c["system"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(c["full_name"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Tiers:</b> {escape(c["tiers"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{escape(c["description"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Example:</b> {escape(c["example"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[c["lat"], c["lon"]],
@@ -825,7 +825,7 @@ def _render_wine_classification():
     for c in CLASSIFICATION_SYSTEMS:
         st.markdown(
             f'<div style="background:{SURFACE};border:1px solid {BORDER};border-radius:8px;'
-            f'padding:12px;margin-bottom:8px;">'
+            'padding:12px;margin-bottom:8px;">'
             f'<span style="color:{c["color"]};font-weight:700;font-size:1rem;">'
             f'{escape(c["country"])}</span> '
             f'<span style="color:{TEXT_PRIMARY};font-weight:600;"> &mdash; {escape(c["system"])}</span>'
@@ -834,7 +834,7 @@ def _render_wine_classification():
             f'<b>Tiers:</b> {escape(c["tiers"])}</div>'
             f'<div style="color:{TEXT_SECONDARY};font-size:0.85rem;">{escape(c["description"])}</div>'
             f'<div style="color:{TEXT_MUTED};font-size:0.8rem;"><b>Example:</b> {escape(c["example"])}</div>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -853,7 +853,7 @@ def _render_historic_wine_routes():
     st.markdown("#### Historic Wine Routes & Milestones")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">From 6000 BC Georgian qvevri to the 1976 Judgment of Paris '
-        f'&mdash; the pivotal places and moments in wine history.</p>',
+        '&mdash; the pivotal places and moments in wine history.</p>',
         unsafe_allow_html=True,
     )
 
@@ -865,11 +865,11 @@ def _render_historic_wine_routes():
     m = _make_dark_map([35, 20], zoom=3)
     for h in HISTORIC_ROUTES:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{escape(h["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#888;">{escape(h["era"])} &mdash; {escape(h["country"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{escape(h["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[h["lat"], h["lon"]],
@@ -885,17 +885,17 @@ def _render_historic_wine_routes():
     st.markdown("#### Wine History Timeline")
     for h in HISTORIC_ROUTES:
         st.markdown(
-            f'<div style="display:flex;align-items:flex-start;margin-bottom:8px;">'
+            '<div style="display:flex;align-items:flex-start;margin-bottom:8px;">'
             f'<div style="min-width:90px;color:{h["color"]};font-weight:700;font-size:0.9rem;">'
             f'{escape(h["era"])}</div>'
             f'<div style="width:10px;height:40px;border-radius:5px;background:{h["color"]};'
-            f'margin:0 12px;flex-shrink:0;"></div>'
-            f'<div>'
+            'margin:0 12px;flex-shrink:0;"></div>'
+            '<div>'
             f'<div style="color:{TEXT_PRIMARY};font-weight:600;font-size:0.85rem;">'
             f'{escape(h["name"])}</div>'
             f'<div style="color:{TEXT_SECONDARY};font-size:0.8rem;">{escape(h["country"])}</div>'
             f'<div style="color:{TEXT_MUTED};font-size:0.78rem;">{escape(h["description"])}</div>'
-            f'</div></div>',
+            '</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -936,11 +936,11 @@ def _render_beer_culture():
     m = _make_dark_map([avg_lat, avg_lon], zoom=4)
     for b in filtered:
         popup = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(b["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(b["country"])} &mdash; {escape(b["sub_type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{escape(b["specialty"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[b["lat"], b["lon"]],
@@ -958,7 +958,7 @@ def _render_beer_culture():
     } for b in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} landmarks)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "beer_culture.csv",
                   f"Download {len(df)} Beer Landmarks (CSV)", "bc_dl")
@@ -969,8 +969,8 @@ def _render_spirits_world():
     st.markdown("#### Spirits of the World")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Tequila from Jalisco, rum from the Caribbean, '
-        f'sake from Kyoto, grappa from Veneto, baijiu from Guizhou, '
-        f'cognac from Grande Champagne &mdash; mapped.</p>',
+        'sake from Kyoto, grappa from Veneto, baijiu from Guizhou, '
+        'cognac from Grande Champagne &mdash; mapped.</p>',
         unsafe_allow_html=True,
     )
 
@@ -987,12 +987,12 @@ def _render_spirits_world():
     m = _make_dark_map([20, 0], zoom=2)
     for s in filtered:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{escape(s["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(s["spirit"])} &mdash; {escape(s["country"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Base:</b> {escape(s["base"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{escape(s["notes"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[s["lat"], s["lon"]],
@@ -1011,7 +1011,7 @@ def _render_spirits_world():
     ])
     if legend_items:
         st.markdown(
-            f'<div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin:0.5rem 0;">'
+            '<div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin:0.5rem 0;">'
             f'{legend_items}</div>',
             unsafe_allow_html=True,
         )
@@ -1023,7 +1023,7 @@ def _render_spirits_world():
     } for s in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} spirits)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "world_spirits.csv",
                   f"Download {len(df)} Spirit Locations (CSV)", "sw_dl")
@@ -1034,7 +1034,7 @@ def _render_vineyard_terroir():
     st.markdown("#### Vineyard Terroir &mdash; Soil, Climate & Altitude")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">How soil types, climate zones, and altitude shape wine character '
-        f'&mdash; from Kimmeridgian limestone in Chablis to volcanic pumice on Santorini.</p>',
+        '&mdash; from Kimmeridgian limestone in Chablis to volcanic pumice on Santorini.</p>',
         unsafe_allow_html=True,
     )
 
@@ -1047,14 +1047,14 @@ def _render_vineyard_terroir():
     m = _make_dark_map([40, 10], zoom=3)
     for t in TERROIR_DATA:
         popup = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(t["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{escape(t["region"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Soil:</b> {escape(t["soil"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Climate:</b> {escape(t["climate"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Altitude:</b> {t["altitude_m"]}m</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Effect:</b> {escape(t["effect"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[t["lat"], t["lon"]],
@@ -1071,20 +1071,20 @@ def _render_vineyard_terroir():
     for t in TERROIR_DATA:
         st.markdown(
             f'<div style="background:{SURFACE};border:1px solid {BORDER};border-radius:8px;'
-            f'padding:12px;margin-bottom:8px;">'
-            f'<div style="display:flex;align-items:center;gap:10px;">'
+            'padding:12px;margin-bottom:8px;">'
+            '<div style="display:flex;align-items:center;gap:10px;">'
             f'<div style="width:12px;height:50px;border-radius:6px;background:{t["color"]};flex-shrink:0;"></div>'
-            f'<div>'
+            '<div>'
             f'<div style="color:{TEXT_PRIMARY};font-weight:700;font-size:0.9rem;">{escape(t["name"])}</div>'
             f'<div style="color:{TEXT_MUTED};font-size:0.8rem;">{escape(t["region"])} &bull; {t["altitude_m"]}m elevation</div>'
-            f'</div></div>'
+            '</div></div>'
             f'<div style="margin-top:6px;color:{TEXT_SECONDARY};font-size:0.83rem;">'
             f'<b>Soil:</b> {escape(t["soil"])}</div>'
             f'<div style="color:{TEXT_SECONDARY};font-size:0.83rem;">'
             f'<b>Climate:</b> {escape(t["climate"])}</div>'
             f'<div style="color:{TEXT_PRIMARY};font-size:0.83rem;margin-top:4px;">'
             f'<b>Wine Effect:</b> {escape(t["effect"])}</div>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1120,7 +1120,7 @@ def _render_vineyard_terroir():
     } for t in TERROIR_DATA])
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "vineyard_terroir.csv",
                   f"Download {len(df)} Terroir Profiles (CSV)", "vt_dl")
@@ -1132,6 +1132,9 @@ def _render_vineyard_terroir():
 
 def render_wine_maps_tab():
     """Main render function for the Wine, Beer & Spirits Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(

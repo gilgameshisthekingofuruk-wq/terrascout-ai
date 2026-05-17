@@ -7,10 +7,9 @@ Uses: Overpass API, SoilGrids v2.0, Macrostrat, Open-Meteo.
 All APIs are free and require no API keys.
 """
 
-import json
 import logging
 import math
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional
 
 try:
     import folium
@@ -292,7 +291,7 @@ def _fetch_mineral_potential(lat: float, lon: float) -> Dict:
 def _fetch_solar_energy(lat: float, lon: float) -> Dict:
     """Evaluate solar energy potential using Open-Meteo sunshine data."""
     url = (f"{OPEN_METEO_URL}?latitude={lat}&longitude={lon}"
-           f"&daily=sunshine_duration&past_days=30&timezone=auto")
+           "&daily=sunshine_duration&past_days=30&timezone=auto")
     try:
         resp = requests.get(url, timeout=10)
         resp.raise_for_status()
@@ -319,7 +318,7 @@ def _fetch_solar_energy(lat: float, lon: float) -> Dict:
 def _fetch_wind_energy(lat: float, lon: float) -> Dict:
     """Evaluate wind energy potential using Open-Meteo wind data."""
     url = (f"{OPEN_METEO_URL}?latitude={lat}&longitude={lon}"
-           f"&daily=wind_speed_10m_max&past_days=30&timezone=auto")
+           "&daily=wind_speed_10m_max&past_days=30&timezone=auto")
     try:
         resp = requests.get(url, timeout=10)
         resp.raise_for_status()
@@ -504,7 +503,7 @@ def _render_bar_chart(results: Dict[str, Dict]):
         xaxis=dict(range=[0, 11]),
         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
     )
-    st.plotly_chart(fig, use_container_width=True, key="resmap_bar_chart")
+    st.plotly_chart(fig, width='stretch', key="resmap_bar_chart")
 
 
 def _render_pie_chart(results: Dict[str, Dict]):
@@ -522,7 +521,7 @@ def _render_pie_chart(results: Dict[str, Dict]):
         title="Resource Mix", height=400, margin=dict(l=10, r=10, t=40, b=10),
         showlegend=False, plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
     )
-    st.plotly_chart(fig, use_container_width=True, key="resmap_pie_chart")
+    st.plotly_chart(fig, width='stretch', key="resmap_pie_chart")
 
 
 # ── UI: Detail Expanders ──────────────────────────────────────────────────
@@ -580,7 +579,7 @@ def _render_detail_expanders(results: Dict[str, Dict]):
                         xaxis_title="Day", yaxis_title="Sunshine (h)",
                         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                     )
-                    st.plotly_chart(fig, use_container_width=True, key="resmap_solar_spark")
+                    st.plotly_chart(fig, width='stretch', key="resmap_solar_spark")
             elif name == "Wind Energy":
                 sc1, sc2, sc3 = st.columns(3)
                 sc1.metric("Avg Wind", f"{data.get('avg_wind_kmh', 0)} km/h")
@@ -594,7 +593,7 @@ def _render_detail_expanders(results: Dict[str, Dict]):
                         xaxis_title="Day", yaxis_title="Max Wind (km/h)",
                         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                     )
-                    st.plotly_chart(fig, use_container_width=True, key="resmap_wind_spark")
+                    st.plotly_chart(fig, width='stretch', key="resmap_wind_spark")
             elif name == "Building Materials":
                 stone = data.get("stone_types", [])
                 if stone:
@@ -702,14 +701,14 @@ def _render_recommendations(results: Dict[str, Dict]):
         icon = RESOURCE_CATEGORIES.get(name, {}).get("icon", "")
         if score >= 7:
             recs.append(f"**{icon} {name}** — Highly abundant ({score:.1f}/10). "
-                        f"Strong potential for commercial exploitation.")
+                        "Strong potential for commercial exploitation.")
         elif score >= 4:
             recs.append(f"**{icon} {name}** — Moderately available ({score:.1f}/10). "
-                        f"Worth investigating for sustainable use.")
+                        "Worth investigating for sustainable use.")
     weak = [n for n, d in sorted_res if d.get("score", 0) < 2.0]
     if weak:
         recs.append(f"**Limited resources:** {', '.join(weak)} — scored below 2.0. "
-                    f"These are scarce in this area.")
+                    "These are scarce in this area.")
     water_s = results.get("Water Resources", {}).get("score", 0)
     agri_s = results.get("Agricultural Land", {}).get("score", 0)
     if water_s >= 5 and agri_s >= 5:
@@ -730,6 +729,12 @@ def _render_recommendations(results: Dict[str, Dict]):
 
 def render_resource_mapping_tab():
     """Single entry point for the Natural Resource Mapping module."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("## 💎 Natural Resource Mapping")
     st.caption("Comprehensive survey of water, timber, minerals, energy & materials")
 

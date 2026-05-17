@@ -9,7 +9,6 @@ Scenarios: Flood, Earthquake, Wildfire, Industrial Spill, Sea Level Rise.
 
 import html as html_module
 import math
-import json
 import streamlit as st
 import requests
 
@@ -317,7 +316,7 @@ def _render_severity_gauge(score: float, label: str, chart_key: str):
         },
     ))
     fig.update_layout(height=250, margin=dict(l=20, r=20, t=50, b=20))
-    st.plotly_chart(fig, use_container_width=True, key=chart_key)
+    st.plotly_chart(fig, width='stretch', key=chart_key)
 
 
 def _render_impact_metrics(metrics: dict):
@@ -444,7 +443,7 @@ def _run_flood_scenario(lat, lon, flood_level_m):
                 yaxis_title="Elevation (m)",
                 height=350,
             )
-            st.plotly_chart(fig, use_container_width=True, key="scn_flood_elev_chart")
+            st.plotly_chart(fig, width='stretch', key="scn_flood_elev_chart")
 
     # Folium map
     if HAS_FOLIUM:
@@ -619,7 +618,7 @@ def _run_earthquake_scenario(lat, lon, magnitude):
             yaxis_title="PGA (g)",
             height=350,
         )
-        st.plotly_chart(fig, use_container_width=True, key="scn_eq_pga_chart")
+        st.plotly_chart(fig, width='stretch', key="scn_eq_pga_chart")
 
     # Historical seismicity context
     if hist_quakes:
@@ -750,7 +749,7 @@ def _run_wildfire_scenario(lat, lon):
             title=f"Directional Fire Spread Risk (wind from {wind_label})",
             height=400,
         )
-        st.plotly_chart(fig, use_container_width=True, key="scn_fire_radar")
+        st.plotly_chart(fig, width='stretch', key="scn_fire_radar")
 
     # Map with directional spread
     if HAS_FOLIUM:
@@ -796,11 +795,11 @@ def _run_wildfire_scenario(lat, lon):
             yaxis_title="Risk Factor (0-1)",
             height=300,
         )
-        st.plotly_chart(fig, use_container_width=True, key="scn_fire_breakdown")
+        st.plotly_chart(fig, width='stretch', key="scn_fire_breakdown")
 
     _render_response_actions([
         f"Highest spread risk toward {directions[spread_rates.index(max(spread_rates))]} "
-        f"-- prioritise evacuation in that direction.",
+        "-- prioritise evacuation in that direction.",
         "Establish firebreaks perpendicular to dominant wind direction.",
         "Pre-position aerial firefighting assets.",
         "Evacuate residents within 3 km of the fire origin.",
@@ -974,7 +973,7 @@ def _run_spill_scenario(lat, lon, spill_type):
             yaxis_title="Concentration (%)",
             height=350,
         )
-        st.plotly_chart(fig, use_container_width=True, key="scn_spill_decay_chart")
+        st.plotly_chart(fig, width='stretch', key="scn_spill_decay_chart")
 
     # Health risk info
     st.subheader("Health Risk Assessment")
@@ -1098,7 +1097,7 @@ def _run_sea_level_scenario(lat, lon, rise_m):
                 yaxis_title="Elevation (m)",
                 height=350,
             )
-            st.plotly_chart(fig, use_container_width=True, key="scn_slr_elev_chart")
+            st.plotly_chart(fig, width='stretch', key="scn_slr_elev_chart")
 
     # Folium map
     if HAS_FOLIUM:
@@ -1155,7 +1154,7 @@ def _run_sea_level_scenario(lat, lon, rise_m):
             yaxis_title="Area Submerged (%)",
             height=350,
         )
-        st.plotly_chart(fig, use_container_width=True, key="scn_slr_prog_chart")
+        st.plotly_chart(fig, width='stretch', key="scn_slr_prog_chart")
 
     _render_response_actions([
         "Develop long-term coastal retreat and relocation plans.",
@@ -1184,6 +1183,9 @@ def _run_sea_level_scenario(lat, lon, rise_m):
 
 def render_scenario_simulator_tab():
     """Main entry point for the Scenario Simulator module."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library required. Install with: pip install folium")
+        return
     st.title("Scenario Simulator")
     st.markdown(
         "Simulate disaster and environmental scenarios at any location. "

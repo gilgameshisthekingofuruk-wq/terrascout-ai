@@ -6,9 +6,7 @@ UNESCO sites, museums, science parks, observatories, botanical gardens,
 and ancient universities worldwide using free APIs and curated datasets.
 """
 
-import io
 import html
-import json
 import streamlit as st
 import pandas as pd
 try:
@@ -16,7 +14,6 @@ try:
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
-import requests
 import streamlit.components.v1 as components
 try:
     from folium.plugins import MarkerCluster
@@ -644,8 +641,13 @@ def build_unesco_map(sites: list) -> folium.Map:
         if site.get("wikipedia"):
             parts = site["wikipedia"].split(":", 1)
             if len(parts) == 2:
-                wiki_url = f"https://{parts[0]}.wikipedia.org/wiki/{parts[1].replace(' ', '_')}"
-                wiki_link = f'<br><a href="{html.escape(wiki_url)}" target="_blank">Wikipedia</a>'
+                from urllib.parse import quote as _url_quote
+                _lang = str(parts[0]).strip().lower()
+                # Whitelist: only ISO 639 lang codes (alphanumeric, 2-12 chars) — blocks javascript:, data:, etc.
+                if _lang.isalnum() and 2 <= len(_lang) <= 12:
+                    _slug = _url_quote(str(parts[1]).replace(' ', '_'), safe='')
+                    wiki_url = f"https://{_lang}.wikipedia.org/wiki/{_slug}"
+                    wiki_link = f'<br><a href="{html.escape(wiki_url)}" target="_blank">Wikipedia</a>'
         popup_html = f"""
         <div style="font-family:sans-serif;min-width:200px;">
             <b style="color:#ef4444;font-size:14px;">{safe_name}</b><br>
@@ -905,6 +907,9 @@ def build_pie_chart(labels: list, values: list, title: str, colors: list = None)
 
 def render_education_maps_tab():
     """Render the Education & Research Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header violet">'
         "<h4>Education & Research Maps</h4>"
@@ -976,7 +981,7 @@ def render_education_maps_tab():
 
             df = pd.DataFrame(filtered)
             df = df.sort_values("ranking")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "world_universities.csv", "text/csv", key="dl_uni")
@@ -1035,7 +1040,7 @@ def render_education_maps_tab():
 
             df = pd.DataFrame(filtered)
             df = df.sort_values("founded")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "world_libraries.csv", "text/csv", key="dl_lib")
@@ -1101,7 +1106,7 @@ def render_education_maps_tab():
 
             df = pd.DataFrame(filtered)
             df = df.sort_values("founded")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "research_institutions.csv", "text/csv", key="dl_res")
@@ -1148,7 +1153,7 @@ def render_education_maps_tab():
             ascending = sort_order == "Ascending"
             df_data = [{"Country": k, "Nobel Laureates": v} for k, v in filtered_nobel.items()]
             df = pd.DataFrame(df_data).sort_values("Nobel Laureates", ascending=ascending)
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "nobel_laureates.csv", "text/csv", key="dl_nobel")
@@ -1221,7 +1226,7 @@ def render_education_maps_tab():
                 components.html(m._repr_html_(), height=550)
 
                 df = pd.DataFrame(sites)
-                st.dataframe(df, width="stretch")
+                st.dataframe(df, width='stretch')
 
                 csv = df.to_csv(index=False).encode("utf-8")
                 st.download_button("Download CSV", csv, "unesco_sites.csv", "text/csv", key="edum_dl_unesco")
@@ -1275,7 +1280,7 @@ def render_education_maps_tab():
 
             df = pd.DataFrame(filtered)
             df = df.sort_values("visitors_m", ascending=False)
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "world_museums.csv", "text/csv", key="dl_mus")
@@ -1334,7 +1339,7 @@ def render_education_maps_tab():
 
             df = pd.DataFrame(filtered)
             df = df.sort_values("founded")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "science_parks.csv", "text/csv", key="dl_sp")
@@ -1388,7 +1393,7 @@ def render_education_maps_tab():
 
             df = pd.DataFrame(filtered)
             df = df.sort_values("altitude_m", ascending=False)
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "observatories.csv", "text/csv", key="dl_obs")
@@ -1462,7 +1467,7 @@ def render_education_maps_tab():
                 components.html(m._repr_html_(), height=550)
 
                 df = pd.DataFrame(gardens)
-                st.dataframe(df, width="stretch")
+                st.dataframe(df, width='stretch')
 
                 csv = df.to_csv(index=False).encode("utf-8")
                 st.download_button("Download CSV", csv, "botanical_gardens.csv", "text/csv", key="dl_garden")
@@ -1507,7 +1512,7 @@ def render_education_maps_tab():
             df = pd.DataFrame(filtered)
             df["age_years"] = 2026 - df["founded"]
             df = df.sort_values("founded")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "ancient_universities.csv", "text/csv", key="dl_anc")

@@ -19,6 +19,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -522,7 +523,7 @@ def _download_csv(df: pd.DataFrame, filename: str, label: str = "Download CSV"):
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(label, csv_buf.getvalue(), file_name=filename,
-                       mime="text/csv", width="stretch")
+                       mime="text/csv", width='stretch')
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -617,11 +618,11 @@ def _mode_greatest_waterfalls():
     # Map
     st.markdown("##### Interactive Map")
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = TYPE_COLORS.get(row["type"], _ACCENT)
         radius = max(4, min(15, row["height_m"] / 80))
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{escape(row['name'])}</b><br>"
             f"<b>Country:</b> {escape(row['country'])}<br>"
             f"<b>Height:</b> {row['height_m']} m<br>"
@@ -642,17 +643,17 @@ def _mode_greatest_waterfalls():
     with oc3:
         s_rad = st.slider("Radius (km)", 5, 100, 30, key="wf_osm_rad")
 
-    if st.button("Search Waterfalls (Overpass)", key="wf_osm_btn", width="stretch"):
+    if st.button("Search Waterfalls (Overpass)", key="wf_osm_btn", width='stretch'):
         with st.spinner("Querying OpenStreetMap..."):
             osm_falls = _search_waterfalls_overpass(s_lat, s_lon, s_rad)
         if osm_falls:
             st.success(f"Found {len(osm_falls)} waterfalls from OSM")
             osm_df = pd.DataFrame(osm_falls)
-            st.dataframe(osm_df, width="stretch")
+            st.dataframe(osm_df, width='stretch')
             mo = _make_map(s_lat, s_lon, zoom=9)
             for f in osm_falls:
                 popup = (
-                    f"<div style='font-family:sans-serif;'>"
+                    "<div style='font-family:sans-serif;'>"
                     f"<b>{escape(str(f['name']))}</b><br>"
                     f"Height: {escape(str(f['height']))}<br>"
                     f"OSM ID: {f['osm_id']}</div>"
@@ -664,7 +665,7 @@ def _mode_greatest_waterfalls():
 
     # Data table and download
     st.markdown("##### Complete Dataset")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "greatest_waterfalls.csv", "Download Greatest Waterfalls CSV")
 
 
@@ -718,11 +719,11 @@ def _mode_tallest_waterfalls():
     # Map
     st.markdown("##### Interactive Map")
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = TYPE_COLORS.get(row["type"], _ACCENT)
         radius = max(5, row["total_m"] / 80)
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>#{row['rank']} {escape(row['name'])}</b><br>"
             f"<b>Country:</b> {escape(row['country'])}<br>"
             f"<b>Total Height:</b> {row['total_m']} m<br>"
@@ -733,7 +734,7 @@ def _mode_tallest_waterfalls():
     _render_map(m)
 
     st.markdown("##### Complete Dataset")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "tallest_waterfalls.csv", "Download Tallest Waterfalls CSV")
 
 
@@ -800,7 +801,7 @@ def _mode_great_rivers():
             icon_type = "star" if i == 0 or i == len(waypoints) - 1 else "info-sign"
             radius = 6 if i == 0 or i == len(waypoints) - 1 else 4
             popup = (
-                f"<div style='font-family:sans-serif;'>"
+                "<div style='font-family:sans-serif;'>"
                 f"<b>{escape(name)}</b> - {escape(wp['name'])}<br>"
                 f"Length: {info['length_km']:,} km<br>"
                 f"Discharge: {info['discharge_m3s']:,} m3/s<br>"
@@ -811,7 +812,7 @@ def _mode_great_rivers():
     _render_map(m)
 
     st.markdown("##### Complete Dataset")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "great_rivers.csv", "Download Great Rivers CSV")
 
 
@@ -850,10 +851,10 @@ def _mode_river_deltas():
     # Map
     st.markdown("##### Interactive Map")
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         radius = max(5, math.sqrt(row["area_km2"]) / 30)
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{escape(row['name'])}</b><br>"
             f"<b>River:</b> {escape(row['river'])}<br>"
             f"<b>Country:</b> {escape(row['country'])}<br>"
@@ -866,7 +867,7 @@ def _mode_river_deltas():
     _render_map(m)
 
     st.markdown("##### Complete Dataset")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "river_deltas.csv", "Download River Deltas CSV")
 
 
@@ -900,10 +901,10 @@ def _mode_gorges_canyons():
     # Map
     st.markdown("##### Interactive Map")
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         radius = max(5, row["depth_m"] / 500)
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{escape(row['name'])}</b><br>"
             f"<b>Country:</b> {escape(row['country'])}<br>"
             f"<b>Depth:</b> {row['depth_m']:,} m<br>"
@@ -916,7 +917,7 @@ def _mode_gorges_canyons():
     _render_map(m)
 
     st.markdown("##### Complete Dataset")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "gorges_canyons.csv", "Download Gorges & Canyons CSV")
 
 
@@ -951,10 +952,10 @@ def _mode_rapids_whitewater():
     m = _make_map()
     class_colors = {"V": "#ef4444", "V+": "#dc2626", "IV-V": "#f97316",
                     "IV": "#f59e0b", "III-IV": "#10b981"}
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = class_colors.get(row["class"], _ACCENT)
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{escape(row['name'])}</b><br>"
             f"<b>Country:</b> {escape(row['country'])}<br>"
             f"<b>Class:</b> {escape(row['class'])}<br>"
@@ -965,7 +966,7 @@ def _mode_rapids_whitewater():
     _render_map(m)
 
     st.markdown("##### Complete Dataset")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "rapids_whitewater.csv", "Download Rapids & Whitewater CSV")
 
 
@@ -997,7 +998,7 @@ def _mode_confluences():
     for i, (_, row) in enumerate(df.iterrows()):
         color = confluence_colors[i % len(confluence_colors)]
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{escape(row['name'])}</b><br>"
             f"<b>Rivers:</b> {escape(row['rivers'])}<br>"
             f"<b>Colors:</b> {escape(row['color_desc'])}<br>"
@@ -1010,7 +1011,7 @@ def _mode_confluences():
 
     st.markdown("##### Complete Dataset")
     display_df = df.drop(columns=["lat", "lon"], errors="ignore")
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _download_csv(df, "river_confluences.csv", "Download River Confluences CSV")
 
 
@@ -1040,7 +1041,7 @@ def _mode_historic_crossings():
 
     # Parse years for timeline (handle BC/AD)
     timeline_data = []
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         yr_str = str(row["year"]).strip()
         if "BC" in yr_str:
             yr = -int(yr_str.replace("BC", "").replace("~", "").strip())
@@ -1088,7 +1089,7 @@ def _mode_historic_crossings():
         "medieval": "#8b5cf6",
         "modern": "#06b6d4",
     }
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         yr_str = str(row["year"]).strip()
         if "BC" in yr_str or ("AD" in yr_str and int(yr_str.replace("AD", "").replace("~", "").strip()) < 500):
             color = era_colors["ancient"]
@@ -1097,7 +1098,7 @@ def _mode_historic_crossings():
         else:
             color = era_colors["modern"]
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{escape(row['name'])}</b><br>"
             f"<b>Year:</b> {escape(str(row['year']))}<br>"
             f"<b>Figure:</b> {escape(row['figure'])}<br>"
@@ -1109,7 +1110,7 @@ def _mode_historic_crossings():
     _render_map(m)
 
     st.markdown("##### Complete Dataset")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "historic_crossings.csv", "Download Historic Crossings CSV")
 
 
@@ -1160,10 +1161,10 @@ def _mode_endangered_rivers():
     # Map
     st.markdown("##### Interactive Map")
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = status_colors.get(row["status"], "#ef4444")
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{escape(row['name'])}</b><br>"
             f"<b>Country:</b> {escape(row['country'])}<br>"
             f"<b>Threat:</b> {escape(row['threat'])}<br>"
@@ -1174,7 +1175,7 @@ def _mode_endangered_rivers():
     _render_map(m)
 
     st.markdown("##### Complete Dataset")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "endangered_rivers.csv", "Download Endangered Rivers CSV")
 
 
@@ -1218,10 +1219,10 @@ def _mode_sacred_rivers():
     # Map
     st.markdown("##### Interactive Map")
     m = _make_map(center_lat=25, center_lon=75, zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = rel_colors.get(row["religion"], _ACCENT)
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{escape(row['name'])}</b><br>"
             f"<b>Religion:</b> {escape(row['religion'])}<br>"
             f"<b>Deity:</b> {escape(row['deity'])}<br>"
@@ -1233,7 +1234,7 @@ def _mode_sacred_rivers():
 
     st.markdown("##### Complete Dataset")
     display_df = df.drop(columns=["lat", "lon"], errors="ignore")
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _download_csv(df, "sacred_rivers.csv", "Download Sacred Rivers CSV")
 
 
@@ -1242,6 +1243,9 @@ def _mode_sacred_rivers():
 # ═══════════════════════════════════════════════════════════════════════════════
 def render_waterfall_maps_tab():
     """Main render function for the Waterfalls & Great Rivers tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(

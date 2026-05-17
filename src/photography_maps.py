@@ -411,7 +411,7 @@ def _safe_popup(title: str, fields: dict, max_width: int = 280) -> folium.Popup:
         if value:
             safe_val = html_module.escape(str(value))
             lines.append(
-                f'<br/><span style="font-size:0.75rem; color:#999;">'
+                '<br/><span style="font-size:0.75rem; color:#999;">'
                 f'{html_module.escape(label)}:</span> '
                 f'<span style="font-size:0.78rem;">{safe_val}</span>'
             )
@@ -498,7 +498,7 @@ def _render_most_photographed():
     df = pd.DataFrame(data)
     df = df.sort_values("est_photos_m", ascending=False)
     st.dataframe(df[["name", "city", "country", "category", "est_photos_m", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "most_photographed_places.csv",
                   "Download Most Photographed Places CSV", "dl_most_photo")
 
@@ -551,7 +551,7 @@ def _render_camera_manufacturing():
     df = pd.DataFrame(data)
     df = df.sort_values("founded")
     st.dataframe(df[["name", "city", "country", "founded", "specialty", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "camera_manufacturing_history.csv",
                   "Download Camera Manufacturing CSV", "dl_camera_mfg")
 
@@ -580,7 +580,7 @@ def _render_photography_museums():
     df = pd.DataFrame(data)
     df = df.sort_values("founded")
     st.dataframe(df[["name", "city", "country", "founded", "focus", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "photography_museums.csv",
                   "Download Photography Museums CSV", "dl_photo_museums")
 
@@ -609,7 +609,7 @@ def _render_natgeo_locations():
     df = pd.DataFrame(data)
     df = df.sort_values("year")
     st.dataframe(df[["name", "country", "state", "photographer", "year", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "natgeo_photo_locations.csv",
                   "Download NatGeo Photo Locations CSV", "dl_natgeo")
 
@@ -663,7 +663,7 @@ def _render_darkroom_heritage():
     df = pd.DataFrame(data)
     df = df.sort_values("founded")
     st.dataframe(df[["name", "city", "country", "founded", "type", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "darkroom_film_heritage.csv",
                   "Download Darkroom & Film Heritage CSV", "dl_darkroom")
 
@@ -691,7 +691,7 @@ def _render_landscape_spots():
 
     df = pd.DataFrame(data)
     st.dataframe(df[["name", "country", "region", "type", "best_light", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "landscape_photography_spots.csv",
                   "Download Landscape Spots CSV", "dl_landscape")
 
@@ -732,7 +732,7 @@ def _render_street_photography():
     df = pd.DataFrame(data)
     df = df.sort_values("population_m", ascending=False)
     st.dataframe(df[["name", "country", "population_m", "style", "famous_photographer", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "street_photography_capitals.csv",
                   "Download Street Photography Capitals CSV", "dl_street_photo")
 
@@ -783,7 +783,7 @@ def _render_dark_sky():
     df = pd.DataFrame(data)
     df = df.sort_values("bortle")
     st.dataframe(df[["name", "country", "region", "bortle", "designation", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "dark_sky_sites.csv",
                   "Download Dark Sky Sites CSV", "dl_dark_sky")
 
@@ -843,7 +843,7 @@ def _render_war_photography():
     df = pd.DataFrame(data)
     df = df.sort_values("year")
     st.dataframe(df[["name", "country", "conflict", "year", "photographer", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "war_photography_sites.csv",
                   "Download War Photography Sites CSV", "dl_war_photo")
 
@@ -893,7 +893,7 @@ def _render_underwater_photography():
     df = pd.DataFrame(data)
     df = df.sort_values("depth_m", ascending=False)
     st.dataframe(df[["name", "country", "region", "depth_m", "specialty", "note"]],
-                 use_container_width=True)
+                 width='stretch')
     _csv_download(df, "underwater_photography_hotspots.csv",
                   "Download Underwater Photography CSV", "dl_underwater")
 
@@ -904,6 +904,9 @@ def _render_underwater_photography():
 
 def render_photography_maps_tab():
     """Main entry point for the Photography & Camera Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink">'
         '<h4>Photography & Camera Explorer</h4>'

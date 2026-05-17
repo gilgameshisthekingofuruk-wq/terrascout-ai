@@ -293,7 +293,7 @@ def _sec_sunshine(data: dict) -> float:
     c2.metric("Daily Avg", f"{_avg(hrs):.1f} hrs")
     c3.metric("Peak Day", f"{max(hrs):.1f} hrs")
     c4.metric("Sunny Days (6h+)", str(sum(1 for h in hrs if h >= 6)))
-    st.plotly_chart(_chart_sunshine(dates, hrs, key="solana_pchart1"), use_container_width=True,
+    st.plotly_chart(_chart_sunshine(dates, hrs), width='stretch',
                     key="solar_sunshine_chart")
     return _avg(hrs)
 
@@ -310,7 +310,7 @@ def _sec_irradiance(data: dict) -> float:
     c1.metric("Avg Irradiance", f"{_avg(kwh):.2f} kWh/m\u00b2/day")
     c2.metric("Peak", f"{max(kwh):.2f} kWh/m\u00b2")
     c3.metric("Min (non-zero)", f"{min(pos):.2f} kWh/m\u00b2" if pos else "0.00")
-    st.plotly_chart(_chart_irradiance(dates, kwh, key="solana_pchart2"), use_container_width=True,
+    st.plotly_chart(_chart_irradiance(dates, kwh), width='stretch',
                     key="solar_irradiance_chart")
     return _avg(kwh)
 
@@ -337,7 +337,7 @@ def _sec_cloud(data: dict):
     elif ac < 55: st.info("Moderate cloud cover - good solar conditions with diffuse radiation.")
     elif ac < 75: st.warning("High cloud cover - reduced direct radiation.")
     else: st.error("Very high cloud cover - limited direct solar resource.")
-    st.plotly_chart(_chart_cloud(times, cloud, rad, key="solana_pchart3"), use_container_width=True,
+    st.plotly_chart(_chart_cloud(times, cloud, rad), width='stretch',
                     key="solar_cloud_chart")
 
 
@@ -357,7 +357,7 @@ def _sec_daylight(lat: float) -> list:
               f"{int(sr)}:{int((sr%1)*60):02d} / {int(ss)}:{int((ss%1)*60):02d}")
     c3.metric("Summer Solstice", f"{ss_s - sr_s:.1f} hrs")
     c4.metric("Seasonal Variation", f"{(ss_s - sr_s) - (ss_w - sr_w):.1f} hrs")
-    st.plotly_chart(_chart_daylight(dl, key="solana_pchart4"), use_container_width=True, key="solar_daylight_chart")
+    st.plotly_chart(_chart_daylight(dl), width='stretch', key="solar_daylight_chart")
     with st.expander("Monthly Sunrise & Sunset Times", expanded=False):
         rows = []
         for i, d in enumerate(MONTH_15TH_DOY):
@@ -366,7 +366,7 @@ def _sec_daylight(lat: float) -> list:
                          "Sunrise": f"{int(r):02d}:{int((r%1)*60):02d}",
                          "Sunset": f"{int(s):02d}:{int((s%1)*60):02d}",
                          "Daylight": f"{dl[i]:.1f}h"})
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+        st.dataframe(rows, width='stretch', hide_index=True)
     return dl
 
 
@@ -377,7 +377,7 @@ def _sec_panel(avg_irr: float, lat: float) -> float:
     mi = _monthly_irradiance(avg_irr, lat)
     mo = [round(mi[m] * DAYS_IN_MONTH[m] * PANEL_EFF * PERF_RATIO * SYS_KW, 1) for m in range(12)]
     label, color, desc = _classify(annual)
-    st.plotly_chart(_chart_gauge(annual, key="solana_pchart5"), use_container_width=True, key="solar_gauge_chart")
+    st.plotly_chart(_chart_gauge(annual), width='stretch', key="solar_gauge_chart")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Annual Output", f"{annual:.0f} kWh")
     c2.metric("Classification", label)
@@ -397,14 +397,14 @@ def _sec_panel(avg_irr: float, lat: float) -> float:
         f2.metric("System Cost", f"${cost:,.0f}")
         f3.metric("Payback", f"{payback:.1f} yrs")
         f4.metric("25-Year Value", f"${savings * 25 - cost:,.0f}")
-    st.plotly_chart(_chart_output(mo, key="solana_pchart6"), use_container_width=True, key="solar_panel_chart")
+    st.plotly_chart(_chart_output(mo, key="solana_pchart6"), width='stretch', key="solar_panel_chart")
     with st.expander("Monthly Output Detail", expanded=False):
         detail = [{"Month": MONTH_FULL[m],
                    "Irradiance (kWh/m\u00b2/day)": f"{mi[m]:.2f}",
                    "Days": DAYS_IN_MONTH[m],
                    "Output (kWh)": f"{mo[m]:.1f}",
                    "Daily Avg": f"{mo[m]/DAYS_IN_MONTH[m]:.2f}"} for m in range(12)]
-        st.dataframe(detail, use_container_width=True, hide_index=True)
+        st.dataframe(detail, width='stretch', hide_index=True)
     return annual
 
 
@@ -444,7 +444,7 @@ def _sec_shading(lat: float, lon: float):
         fig.update_layout(title="Elevation Grid (~3.5 km radius)",
                           xaxis_title="E-W offset", yaxis_title="S-N offset",
                           height=400, margin=dict(l=50, r=30, t=55, b=50), **_LAYOUT)
-        st.plotly_chart(fig, use_container_width=True, key="solar_terrain_heatmap")
+        st.plotly_chart(fig, width='stretch', key="solar_terrain_heatmap")
     # Folium sun-path map
     _sun_path_map(lat, lon, sh)
 
@@ -529,6 +529,10 @@ def render_solar_analysis_tab():
     st.markdown("## ☀️ Solar Energy & Sunlight Analysis")
     st.caption("Solar irradiance, panel sizing, shading & energy potential")
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library is required for chart display. Install with: pip install plotly")
+        return
+
     col_a, col_b = st.columns(2)
     with col_a:
         lat = st.number_input("Latitude", value=45.0, min_value=-90.0,
@@ -541,7 +545,7 @@ def render_solar_analysis_tab():
     st.caption(f"Location: {lat:.4f}, {lon:.4f} | {hemi} Hemisphere")
 
     if st.button("Analyze Solar Potential", key="solar_analyze_btn",
-                 type="primary", use_container_width=True):
+                 type="primary", width='stretch'):
         with st.spinner("Fetching solar data..."):
             sun_data = _fetch_sunshine(lat, lon)
             cld_data = _fetch_cloud(lat, lon)

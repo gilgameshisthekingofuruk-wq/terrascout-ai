@@ -1086,7 +1086,7 @@ def _bar_chart(labels, values, color, xlabel, title=""):
 def _download_section(df, filename, label, key):
     """Expander with dataframe and CSV download."""
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
@@ -1545,6 +1545,9 @@ _MODE_RENDERERS = {
 
 def render_fjord_maps_tab():
     """Render the Fjords, Coasts & Shorelines tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header cyan">'
         '<h4>\U0001F3D6\uFE0F Fjords, Coasts & Shorelines</h4>'
@@ -1563,10 +1566,10 @@ def render_fjord_maps_tab():
     if desc:
         color = MODE_COLORS.get(mode, "#06b6d4")
         st.markdown(
-            f'<div style="background:rgba(15,23,42,0.65);'
+            '<div style="background:rgba(15,23,42,0.65);'
             f'border-left:3px solid {color};'
-            f'padding:12px 16px;border-radius:6px;margin:8px 0 16px 0;'
-            f'color:#8b97b0;font-size:0.92rem;">'
+            'padding:12px 16px;border-radius:6px;margin:8px 0 16px 0;'
+            'color:#8b97b0;font-size:0.92rem;">'
             f'{escape(desc)}</div>',
             unsafe_allow_html=True,
         )

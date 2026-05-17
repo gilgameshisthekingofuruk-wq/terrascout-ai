@@ -87,7 +87,7 @@ def _dim_card(name, score, detail, color):
         f'<div style="background:{CLR_CARD};border-radius:10px;padding:14px 12px;'
         f'border:1px solid {color}44;margin-bottom:8px;min-height:130px;">'
         f'<div style="font-size:12px;color:{color};font-weight:600;'
-        f'text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">'
+        'text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">'
         f'{escape(name)}</div>'
         f'<div style="font-size:28px;font-weight:800;color:{sc};">{score}</div>'
         f'<div style="font-size:11px;color:{CLR_TEXT_SEC};margin-top:4px;'
@@ -547,15 +547,18 @@ def _build_map(lat, lon, raw):
 def render_shelter_analysis_tab():
     """Single entry point for the Shelter & Habitability Analysis module."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{CLR_BG},{CLR_SURFACE});'
         f'padding:24px 28px;border-radius:12px;border:1px solid {CLR_BORDER};'
-        f'margin-bottom:20px;">'
+        'margin-bottom:20px;">'
         f'<h2 style="margin:0;color:{CLR_TEXT};font-size:26px;">'
-        f'Shelter &amp; Habitability Analysis</h2>'
+        'Shelter &amp; Habitability Analysis</h2>'
         f'<p style="margin:6px 0 0;color:{CLR_TEXT_SEC};font-size:14px;">'
-        f'Assess terrain suitability for shelter, camps &amp; temporary '
-        f'settlements across 7 habitability dimensions.</p></div>',
+        'Assess terrain suitability for shelter, camps &amp; temporary '
+        'settlements across 7 habitability dimensions.</p></div>',
         unsafe_allow_html=True)
 
     c1, c2 = st.columns(2)
@@ -565,7 +568,7 @@ def render_shelter_analysis_tab():
                           min_value=-180.0, max_value=180.0, key="shelter_lon")
 
     if not st.button("Analyze Shelter Potential", type="primary",
-                     key="shelter_btn", use_container_width=True):
+                     key="shelter_btn", width='stretch'):
         st.info("Enter coordinates and click **Analyze Shelter Potential** "
                 "to evaluate the area for shelter establishment.")
         return
@@ -585,12 +588,12 @@ def render_shelter_analysis_tab():
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{vc}22,{CLR_BG});'
         f'padding:24px 28px;border-radius:12px;border:2px solid {vc}88;'
-        f'margin:10px 0 24px;text-align:center;">'
+        'margin:10px 0 24px;text-align:center;">'
         f'<span style="font-size:13px;color:{CLR_TEXT_SEC};text-transform:uppercase;'
-        f'letter-spacing:2px;">Overall Habitability Index</span>'
+        'letter-spacing:2px;">Overall Habitability Index</span>'
         f'<h1 style="margin:8px 0 4px;color:{vc};font-size:52px;font-weight:800;">'
         f'{overall} / 10</h1>'
-        f'<div style="display:inline-block;padding:6px 24px;border-radius:20px;'
+        '<div style="display:inline-block;padding:6px 24px;border-radius:20px;'
         f'background:{vc}33;border:1px solid {vc}66;">'
         f'<span style="font-size:20px;font-weight:700;color:{vc};letter-spacing:2px;">'
         f'{escape(badge)} &mdash; {escape(verdict)}</span></div>'
@@ -600,7 +603,7 @@ def render_shelter_analysis_tab():
 
     # -- Dimension score cards ------------------------------------------------
     st.markdown(f"<h3 style='color:{CLR_TEXT};margin-bottom:12px;'>"
-                f"Dimension Scores</h3>", unsafe_allow_html=True)
+                "Dimension Scores</h3>", unsafe_allow_html=True)
 
     for row_dims, ncols in [(DIMENSION_ORDER[:4], 4), (DIMENSION_ORDER[4:], 3)]:
         cols = st.columns(ncols)
@@ -615,7 +618,7 @@ def render_shelter_analysis_tab():
     with ch_col:
         st.markdown(f"<h4 style='color:{CLR_TEXT};'>Habitability Profile</h4>",
                     unsafe_allow_html=True)
-        st.plotly_chart(_build_radar(scores, key="sheana_pchart1"), use_container_width=True,
+        st.plotly_chart(_build_radar(scores), width='stretch',
                         key="shelter_radar")
     with info_col:
         st.markdown(f"<h4 style='color:{CLR_TEXT};'>Key Metrics</h4>",
@@ -653,7 +656,7 @@ def render_shelter_analysis_tab():
                         f"{escape(item)}</div>", unsafe_allow_html=True)
             else:
                 st.markdown(f"<div style='color:{CLR_TEXT_SEC};font-size:13px;'>"
-                            f"None identified.</div>", unsafe_allow_html=True)
+                            "None identified.</div>", unsafe_allow_html=True)
 
     # -- Recommendations ------------------------------------------------------
     st.markdown("---")
@@ -696,8 +699,8 @@ def render_shelter_analysis_tab():
             st.markdown(
                 f'<div style="background:{CLR_SURFACE};padding:12px 16px;'
                 f'border-radius:8px;border:1px solid {c}33;margin-bottom:8px;">'
-                f'<div style="display:flex;justify-content:space-between;'
-                f'align-items:center;flex-wrap:wrap;">'
+                '<div style="display:flex;justify-content:space-between;'
+                'align-items:center;flex-wrap:wrap;">'
                 f'<div><span style="font-weight:700;color:{c};font-size:14px;">'
                 f'{escape(dim)}</span>'
                 f'<span style="color:{CLR_TEXT_SEC};font-size:12px;margin-left:8px;">'
@@ -709,10 +712,10 @@ def render_shelter_analysis_tab():
                 f'<div style="margin-top:6px;color:{CLR_TEXT};font-size:13px;">'
                 f'{escape(d)}</div>'
                 f'<div style="margin-top:8px;background:{CLR_BG};border-radius:4px;'
-                f'height:8px;overflow:hidden;">'
+                'height:8px;overflow:hidden;">'
                 f'<div style="width:{s * 10:.0f}%;height:100%;'
                 f'background:linear-gradient(90deg,{c},{sc});border-radius:4px;">'
-                f'</div></div></div>', unsafe_allow_html=True)
+                '</div></div></div>', unsafe_allow_html=True)
 
     # -- 7-day weather forecast expander --------------------------------------
     with st.expander("7-Day Weather Forecast", expanded=False):
@@ -741,7 +744,7 @@ def render_shelter_analysis_tab():
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                 font=dict(color=CLR_TEXT), legend=dict(orientation="h", y=-0.2),
                 height=350, margin=dict(l=50, r=80, t=20, b=60))
-            st.plotly_chart(fig, use_container_width=True, key="shelter_wx_chart")
+            st.plotly_chart(fig, width='stretch', key="shelter_wx_chart")
         else:
             st.info("Daily forecast data not available.")
 
@@ -758,7 +761,7 @@ def render_shelter_analysis_tab():
                     tstr = "Unknown"
                 st.markdown(
                     f"<div style='background:{CLR_SURFACE};padding:8px 12px;"
-                    f"border-radius:6px;border-left:3px solid #ef4444;"
+                    "border-radius:6px;border-left:3px solid #ef4444;"
                     f"margin-bottom:6px;color:{CLR_TEXT};font-size:13px;'>"
                     f"<b>M{props.get('mag','?')}</b> &mdash; "
                     f"{escape(str(props.get('place','Unknown')))} "

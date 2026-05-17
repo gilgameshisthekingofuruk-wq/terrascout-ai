@@ -1,7 +1,6 @@
 import os
 import json
 import shutil
-import glob
 from datetime import datetime
 import logging
 
@@ -65,10 +64,10 @@ class ProjectManager:
     def _count_objects(self, vector_path):
         """Counts the number of detected objects from the vector file."""
         try:
-            with open(vector_path, 'r') as f:
+            with open(vector_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
                 return len(data.get('features', []))
-        except:
+        except Exception:
             return 0
 
     def save_project(self, project_id, state_data):
@@ -123,7 +122,7 @@ class ProjectManager:
         }
         
         meta_path = os.path.join(project_path, "metadata.json")
-        with open(meta_path, 'w') as f:
+        with open(meta_path, 'w', encoding='utf-8') as f:
             json.dump(metadata, f, indent=4)
             
         return meta_path
@@ -139,14 +138,14 @@ class ProjectManager:
             meta = os.path.join(path, "metadata.json")
             if os.path.isdir(path) and os.path.exists(meta):
                 try:
-                    with open(meta, 'r') as f:
+                    with open(meta, 'r', encoding='utf-8') as f:
                         data = json.load(f)
                         # Add thumbnail path
                         thumb = os.path.join(path, "thumbnail.png")
                         if os.path.exists(thumb):
                             data["thumbnail"] = thumb
                         projects.append(data)
-                except:
+                except Exception:
                     continue
         # Sort by date desc
         projects.sort(key=lambda x: x.get("created_at", ""), reverse=True)
@@ -156,14 +155,23 @@ class ProjectManager:
         """Loads project metadata."""
         path = os.path.join(self.base_dir, project_id, "metadata.json")
         if os.path.exists(path):
-            with open(path, 'r') as f:
+            with open(path, 'r', encoding='utf-8') as f:
                 return json.load(f)
         return None
     
     def delete_project(self, project_id):
-        """Deletes a project and all its files."""
+        """Deletes a project and all its files.
+
+        Validates path is within base_dir to prevent path traversal attacks.
+        """
         path = os.path.join(self.base_dir, project_id)
-        if os.path.exists(path):
-            shutil.rmtree(path)
+        # Security: resolve both paths and verify the target is within base_dir
+        resolved_path = os.path.realpath(path)
+        resolved_base = os.path.realpath(self.base_dir)
+        if not resolved_path.startswith(resolved_base + os.sep) and resolved_path != resolved_base:
+            logger.warning(f"Path traversal attempt blocked: {project_id}")
+            return False
+        if os.path.exists(resolved_path) and os.path.isdir(resolved_path):
+            shutil.rmtree(resolved_path)
             return True
         return False

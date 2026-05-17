@@ -20,6 +20,7 @@ import streamlit.components.v1 as components
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from src._safe_row import safe_iterrows  # noqa: E402
 
 from src.overpass_client import query_overpass
 
@@ -429,7 +430,7 @@ def _safe_popup(title: str, fields: dict, max_width: int = 260) -> folium.Popup:
     for label, value in fields.items():
         if value:
             safe_val = html.escape(str(value))
-            lines.append(f'<br/><span style="font-size:0.75rem; color:#999;">'
+            lines.append('<br/><span style="font-size:0.75rem; color:#999;">'
                          f'{html.escape(label)}:</span> '
                          f'<span style="font-size:0.78rem;">{safe_val}</span>')
     lines.append('</div>')
@@ -543,7 +544,7 @@ def _mode_greatest_theme_parks():
 
     # Data table
     with st.expander(f"Full Data Table ({len(df)} parks)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "greatest_theme_parks.csv",
                   f"Download {len(df)} Theme Parks (CSV)", "dl_theme_parks")
@@ -601,7 +602,7 @@ def _mode_roller_coasters():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} coasters)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "roller_coasters.csv",
                   f"Download {len(df)} Roller Coasters (CSV)", "dl_coasters")
@@ -656,7 +657,7 @@ def _mode_water_parks():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} water parks)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "water_parks.csv",
                   f"Download {len(df)} Water Parks (CSV)", "dl_water_parks")
@@ -715,7 +716,7 @@ def _mode_historic_parks():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} parks)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "historic_amusement_parks.csv",
                   f"Download {len(df)} Historic Parks (CSV)", "dl_historic")
@@ -745,7 +746,7 @@ def _mode_zoos_aquariums():
     # Species chart
     top_species = df.nlargest(12, "species")
     colors_chart = []
-    for _, row in top_species.iterrows():
+    for _, row in safe_iterrows(top_species):
         if row["type"] == "Aquarium":
             colors_chart.append(ACCENT_BLUE)
         elif row["type"] == "Safari":
@@ -788,7 +789,7 @@ def _mode_zoos_aquariums():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} venues)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "zoos_aquariums.csv",
                   f"Download {len(df)} Zoos & Aquariums (CSV)", "dl_zoos")
@@ -852,7 +853,7 @@ def _mode_circus_carnival():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} venues)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "circus_carnival_heritage.csv",
                   f"Download {len(df)} Circus & Carnival Venues (CSV)", "dl_circus")
@@ -898,7 +899,7 @@ def _mode_entertainment_districts():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} districts)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "entertainment_districts.csv",
                   f"Download {len(df)} Entertainment Districts (CSV)", "dl_entertainment")
@@ -962,7 +963,7 @@ def _mode_miniature_worlds():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} parks)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "miniature_worlds.csv",
                   f"Download {len(df)} Miniature Parks (CSV)", "dl_miniature")
@@ -1028,7 +1029,7 @@ def _mode_adventure_parks():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} venues)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "adventure_parks.csv",
                   f"Download {len(df)} Adventure Parks (CSV)", "dl_adventure")
@@ -1087,7 +1088,7 @@ def _mode_casino_resorts():
     _show_map(m)
 
     with st.expander(f"Full Data Table ({len(df)} destinations)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "casino_resort_cities.csv",
                   f"Download {len(df)} Casino Destinations (CSV)", "dl_casinos")
@@ -1149,7 +1150,7 @@ def _mode_live_search():
         key="amuse_search_types",
     )
 
-    if st.button("Search Amusement Venues", key="amuse_search_btn", use_container_width=True):
+    if st.button("Search Amusement Venues", key="amuse_search_btn", width='stretch'):
         st.session_state.amuse_search = {
             "lat": live_lat, "lon": live_lon,
             "radius": live_radius, "types": search_types,
@@ -1257,7 +1258,7 @@ def _mode_live_search():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} venues)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     _csv_download(df, "osm_amusement_venues.csv",
                   f"Download {len(df)} OSM Venues (CSV)", "dl_osm_amuse")
@@ -1298,6 +1299,9 @@ MODE_ICONS = {
 
 def render_amusement_maps_tab():
     """Main render function for the Amusement & Theme Parks Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header
     st.markdown(

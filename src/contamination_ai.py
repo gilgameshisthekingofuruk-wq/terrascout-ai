@@ -6,7 +6,6 @@ Uses Overpass API, ISRIC SoilGrids, Open-Meteo, and Open-Elevation
 (all free, no API key required).
 """
 
-import math
 import logging
 from html import escape
 
@@ -313,6 +312,17 @@ def compute_contamination_risk(lat: float, lon: float) -> dict:
             "risk_modifier": min(2.5, slope_factor / 4.0),
         })
 
+    # Low elevation = accumulation basin (river deltas, depressions)
+    if 0 < center_elev < 50:
+        pathway_assessment.append({
+            "pathway": "Low-Elevation Accumulation",
+            "description": (
+                f"Site sits at {center_elev:.0f} m elevation; low-lying areas "
+                "accumulate contaminants from upstream watersheds."
+            ),
+            "risk_modifier": min(1.8, (50 - center_elev) / 50.0 * 1.8),
+        })
+
     # Rainfall
     if avg_precip > 2:
         pathway_assessment.append({
@@ -549,6 +559,9 @@ def _build_radar_chart(indices: dict) -> go.Figure:
 def render_contamination_tab():
     """Render the Contamination Risk AI tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ----------------------------------------------------------------
     st.markdown(
         f"""
@@ -593,7 +606,7 @@ def render_contamination_tab():
         "Assess Contamination Risk",
         type="primary",
         key="contam_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -703,7 +716,7 @@ def render_contamination_tab():
     # -- Radar chart -----------------------------------------------------------
     st.markdown("<div style='margin-top:20px;'></div>", unsafe_allow_html=True)
     radar_fig = _build_radar_chart(indices)
-    st.plotly_chart(radar_fig, use_container_width=True, key="contam_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="contam_radar")
 
     # -- Source inventory ------------------------------------------------------
     st.markdown(

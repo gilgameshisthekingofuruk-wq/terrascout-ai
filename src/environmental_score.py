@@ -338,6 +338,9 @@ def compute_environmental_score(lat: float, lon: float) -> dict:
 def render_environmental_score_tab():
     """Render the Environmental Sustainability Score tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
         "border:1px solid #2a3550;border-radius:14px;padding:22px 28px;"
@@ -381,7 +384,7 @@ def render_environmental_score_tab():
         "Compute ESS Rating",
         type="primary",
         key="ess_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run:
@@ -419,14 +422,14 @@ def render_environmental_score_tab():
     # =====================================================================
     st.markdown(
         f'<div style="background:#1a1a2e;border:2px solid {g_color};'
-        f"border-radius:16px;padding:30px;text-align:center;"
-        f'margin:18px 0 24px 0;">'
+        "border-radius:16px;padding:30px;text-align:center;"
+        'margin:18px 0 24px 0;">'
         f'<div style="font-size:82px;font-weight:900;color:{g_color};'
         f'line-height:1;">{html_module.escape(grade)}</div>'
-        f'<div style="font-size:32px;color:#e8ecf4;margin-top:6px;">'
+        '<div style="font-size:32px;color:#e8ecf4;margin-top:6px;">'
         f"{ess:.1f} / 100</div>"
-        f'<div style="font-size:15px;color:#8b97b0;margin-top:4px;">'
-        f"Environmental Sustainability Score &mdash; "
+        '<div style="font-size:15px;color:#8b97b0;margin-top:4px;">'
+        "Environmental Sustainability Score &mdash; "
         f'<span style="color:{g_color};font-weight:600;">'
         f"{html_module.escape(classification)}</span></div></div>",
         unsafe_allow_html=True,
@@ -470,7 +473,7 @@ def render_environmental_score_tab():
         margin=dict(l=60, r=60, t=30, b=30),
         height=420,
     )
-    st.plotly_chart(radar_fig, use_container_width=True, key="envsco_pchart1")
+    st.plotly_chart(radar_fig, width='stretch', key="envsco_pchart1")
 
     # =====================================================================
     # 3. PILLAR CARDS
@@ -488,27 +491,27 @@ def render_environmental_score_tab():
             safe_k = html_module.escape(str(k))
             safe_v = html_module.escape(str(v))
             metrics_html += (
-                f'<span style="color:#8b97b0;font-size:12px;margin-right:16px;">'
+                '<span style="color:#8b97b0;font-size:12px;margin-right:16px;">'
                 f"{safe_k}: "
                 f'<b style="color:#e8ecf4;">{safe_v}</b></span>'
             )
 
         bar_pct = max(0.0, min(p_score, 100.0))
         st.markdown(
-            f'<div style="background:#1a1a2e;border:1px solid #2a3550;'
+            '<div style="background:#1a1a2e;border:1px solid #2a3550;'
             f"border-left:4px solid {p_color};border-radius:10px;"
-            f'padding:14px 18px;margin-bottom:10px;">'
-            f'<div style="display:flex;justify-content:space-between;'
-            f'align-items:center;">'
+            'padding:14px 18px;margin-bottom:10px;">'
+            '<div style="display:flex;justify-content:space-between;'
+            'align-items:center;">'
             f'<span style="color:{p_color};font-weight:700;font-size:15px;">'
             f"{html_module.escape(pname)}</span>"
-            f'<span style="color:#e8ecf4;font-weight:700;font-size:18px;">'
+            '<span style="color:#e8ecf4;font-weight:700;font-size:18px;">'
             f"{p_score:.1f}</span></div>"
-            f'<div style="background:#0f172a;border-radius:6px;height:10px;'
-            f'margin:8px 0;overflow:hidden;">'
+            '<div style="background:#0f172a;border-radius:6px;height:10px;'
+            'margin:8px 0;overflow:hidden;">'
             f'<div style="width:{bar_pct:.1f}%;background:{p_color};'
-            f'height:100%;border-radius:6px;transition:width 0.6s;"></div>'
-            f"</div>"
+            'height:100%;border-radius:6px;transition:width 0.6s;"></div>'
+            "</div>"
             f'<div style="margin-top:6px;">{metrics_html}</div></div>',
             unsafe_allow_html=True,
         )
@@ -528,10 +531,10 @@ def render_environmental_score_tab():
         )
         for s in strengths:
             st.markdown(
-                f'<div style="color:#e8ecf4;font-size:13px;margin:6px 0;">'
-                f'<span style="color:#22c55e;margin-right:6px;">&#10003;</span>'
+                '<div style="color:#e8ecf4;font-size:13px;margin:6px 0;">'
+                '<span style="color:#22c55e;margin-right:6px;">&#10003;</span>'
                 f'{html_module.escape(s["pillar"])} '
-                f'<span style="color:#22c55e;font-weight:700;">'
+                '<span style="color:#22c55e;font-weight:700;">'
                 f'({s["score"]:.1f})</span></div>',
                 unsafe_allow_html=True,
             )
@@ -546,10 +549,10 @@ def render_environmental_score_tab():
         )
         for w in weaknesses:
             st.markdown(
-                f'<div style="color:#e8ecf4;font-size:13px;margin:6px 0;">'
-                f'<span style="color:#ef4444;margin-right:6px;">&#9888;</span>'
+                '<div style="color:#e8ecf4;font-size:13px;margin:6px 0;">'
+                '<span style="color:#ef4444;margin-right:6px;">&#9888;</span>'
                 f'{html_module.escape(w["pillar"])} '
-                f'<span style="color:#ef4444;font-weight:700;">'
+                '<span style="color:#ef4444;font-weight:700;">'
                 f'({w["score"]:.1f})</span></div>',
                 unsafe_allow_html=True,
             )
@@ -605,7 +608,7 @@ def render_environmental_score_tab():
         height=180,
         margin=dict(l=20, r=20, t=10, b=80),
     )
-    st.plotly_chart(bar_fig, use_container_width=True, key="envsco_pchart2")
+    st.plotly_chart(bar_fig, width='stretch', key="envsco_pchart2")
 
     # =====================================================================
     # 6. RECOMMENDATIONS
@@ -616,17 +619,17 @@ def render_environmental_score_tab():
     for idx, rec in enumerate(recs, 1):
         safe_rec = html_module.escape(rec)
         recs_html += (
-            f'<div style="display:flex;align-items:flex-start;margin:10px 0;">'
-            f'<span style="background:#22c55e;color:#1a1a2e;font-weight:700;'
-            f"min-width:26px;height:26px;border-radius:50%;display:flex;"
-            f"align-items:center;justify-content:center;font-size:13px;"
+            '<div style="display:flex;align-items:flex-start;margin:10px 0;">'
+            '<span style="background:#22c55e;color:#1a1a2e;font-weight:700;'
+            "min-width:26px;height:26px;border-radius:50%;display:flex;"
+            "align-items:center;justify-content:center;font-size:13px;"
             f'margin-right:12px;flex-shrink:0;">{idx}</span>'
-            f'<span style="color:#e8ecf4;font-size:13px;line-height:1.5;">'
+            '<span style="color:#e8ecf4;font-size:13px;line-height:1.5;">'
             f"{safe_rec}</span></div>"
         )
 
     st.markdown(
-        f'<div style="background:#1a1a2e;border:1px solid #2a3550;'
+        '<div style="background:#1a1a2e;border:1px solid #2a3550;'
         f'border-radius:12px;padding:18px 22px;">{recs_html}</div>',
         unsafe_allow_html=True,
     )

@@ -736,7 +736,7 @@ def _build_map(data: list, lat_key: str, lon_key: str, label_key: str,
                     f"<b>{escape(str(label))}:</b> {escape(str(val))}"
                 )
         popup_html = (
-            f'<div style="max-width:260px; font-size:0.85rem;">'
+            '<div style="max-width:260px; font-size:0.85rem;">'
             f'<strong>{escape(str(item.get(label_key, "Unknown")))}</strong><br/>'
             + "<br/>".join(popup_lines)
             + "</div>"
@@ -795,7 +795,7 @@ def _build_ranked_map(data: list, lat_key: str, lon_key: str, label_key: str,
             if v not in (None, "", 0, "0"):
                 popup_lines.append(f"<b>{escape(str(label))}:</b> {escape(str(v))}")
         popup_html = (
-            f'<div style="max-width:260px; font-size:0.85rem;">'
+            '<div style="max-width:260px; font-size:0.85rem;">'
             f'<strong>{escape(str(item.get(label_key, "Unknown")))}</strong><br/>'
             + "<br/>".join(popup_lines)
             + "</div>"
@@ -867,7 +867,7 @@ def _bar_chart(labels: list, values: list, color: str, xlabel: str, title: str =
 def _download_section(df: pd.DataFrame, filename: str, label: str, key: str):
     """Expander with dataframe and CSV download."""
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
@@ -1317,7 +1317,7 @@ def _render_overpass_search():
     if preset != "Custom" and presets[preset]:
         osm_lat, osm_lon = presets[preset]
 
-    if st.button("Search Caves in OSM", key="cave_osm_search", use_container_width=True):
+    if st.button("Search Caves in OSM", key="cave_osm_search", width='stretch'):
         with st.spinner("Querying OpenStreetMap via Overpass API..."):
             features = _search_caves_overpass(osm_lat, osm_lon, osm_radius)
 
@@ -1353,7 +1353,7 @@ def _render_overpass_search():
         for f in features:
             color = type_colors.get(f["type"], "#8b97b0")
             popup_html = (
-                f'<div style="max-width:220px; font-size:0.85rem;">'
+                '<div style="max-width:220px; font-size:0.85rem;">'
                 f'<strong>{escape(f["name"])}</strong><br/>'
                 f'<b>Type:</b> {escape(f["type"])}<br/>'
             )
@@ -1367,7 +1367,7 @@ def _render_overpass_search():
                     lang, title = "en", f["wikipedia"]
                 popup_html += (
                     f'<a href="https://{escape(lang)}.wikipedia.org/wiki/{escape(title)}" '
-                    f'target="_blank" style="font-size:0.75rem;">Wikipedia</a>'
+                    'target="_blank" style="font-size:0.75rem;">Wikipedia</a>'
                 )
             popup_html += "</div>"
 
@@ -1414,6 +1414,9 @@ def _render_overpass_search():
 
 def render_cave_maps_tab():
     """Main render function for the Caves, Karst & Underground World tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(
@@ -1438,10 +1441,10 @@ def render_cave_maps_tab():
     desc = MODE_DESCRIPTIONS.get(mode, "")
     st.markdown(
         f'<div style="border-left:3px solid {color}; padding:0.5rem 0.75rem; '
-        f'margin:0.5rem 0 1rem; background:rgba(15,23,42,0.4); border-radius:0 6px 6px 0;">'
+        'margin:0.5rem 0 1rem; background:rgba(15,23,42,0.4); border-radius:0 6px 6px 0;">'
         f'<span style="color:{color}; font-weight:600;">{escape(mode)}</span><br/>'
         f'<span style="color:#8b97b0; font-size:0.85rem;">{escape(desc)}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 

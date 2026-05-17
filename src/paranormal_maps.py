@@ -18,11 +18,11 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 # ═══════════════════════════════════════════════════════════════════
 # THEME CONSTANTS
@@ -488,13 +488,13 @@ def _build_popup_html(row: dict, mode: str) -> str:
         extras_html = f"<br>{extras_html}"
 
     html = (
-        f'<div style="font-family:Inter,sans-serif;max-width:280px;'
+        '<div style="font-family:Inter,sans-serif;max-width:280px;'
         f'background:{SURFACE_COLOR};color:{TEXT_COLOR};padding:10px;'
         f'border-radius:8px;border:1px solid {color}40;">'
         f'<b style="color:{color};font-size:14px;">{name}</b>'
         f'{extras_html}'
         f'<br><span style="color:{MUTED_COLOR};font-size:12px;">{desc}</span>'
-        f'</div>'
+        '</div>'
     )
     return html
 
@@ -533,7 +533,7 @@ def _create_folium_map(df: pd.DataFrame, mode: str, use_clustering: bool,
     else:
         marker_group = folium.FeatureGroup(name="Locations")
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = _build_popup_html(row.to_dict(), mode)
 
         # For anomaly zones, draw circles
@@ -754,6 +754,9 @@ def _get_mode_description(mode: str) -> str:
 
 def render_paranormal_maps_tab():
     """Main render function for the Paranormal & UFO Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # -- Header --
     st.markdown("""
@@ -793,7 +796,7 @@ def render_paranormal_maps_tab():
     mode_color = MODE_COLORS.get(mode, ACCENT_COLOR)
     st.markdown(
         f'<div style="background:{SURFACE_COLOR};border-left:3px solid {mode_color};'
-        f'padding:10px 14px;border-radius:4px;margin:8px 0 16px 0;'
+        'padding:10px 14px;border-radius:4px;margin:8px 0 16px 0;'
         f'color:{TEXT_COLOR};font-size:14px;">{escape(mode_desc)}</div>',
         unsafe_allow_html=True,
     )
@@ -976,7 +979,7 @@ def render_paranormal_maps_tab():
     display_df.index = display_df.index + 1
     display_df.index.name = "#"
 
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     # ══════════════════════════════════════════
     # SECTION 7: CSV Download
@@ -1004,7 +1007,7 @@ def render_paranormal_maps_tab():
     # Pick 5 random highlights (or first 5) for display
     highlights = filtered.sample(n=min(5, len(filtered)), random_state=42)
 
-    for _, row in highlights.iterrows():
+    for _, row in safe_iterrows(highlights):
         name = escape(str(row.get("name", "Unknown")))
         desc = escape(str(row.get("description", "")))
         lat = row.get("lat", 0)
@@ -1020,13 +1023,13 @@ def render_paranormal_maps_tab():
 
         st.markdown(
             f'<div style="background:{SURFACE_COLOR};border-left:3px solid {mode_color};'
-            f'padding:12px 16px;border-radius:6px;margin-bottom:10px;">'
+            'padding:12px 16px;border-radius:6px;margin-bottom:10px;">'
             f'<b style="color:{mode_color};font-size:15px;">{name}</b>'
             f'<span style="color:{MUTED_COLOR};font-size:12px;margin-left:12px;">'
             f'{lat:.4f}, {lon:.4f}</span><br>'
             f'{f"<span style=color:{TEXT_COLOR};font-size:12px;>{extra_line}</span><br>" if extra_line else ""}'
             f'<span style="color:{TEXT_COLOR};font-size:13px;">{desc}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1117,10 +1120,10 @@ def render_paranormal_maps_tab():
         f'<div style="background:{BG_COLOR};padding:12px;border-radius:6px;'
         f'margin-top:16px;border:1px solid {MUTED_COLOR}40;">'
         f'<span style="color:{MUTED_COLOR};font-size:12px;">'
-        f'<b>Disclaimer:</b> This module is for entertainment and educational purposes. '
-        f'Locations and descriptions are compiled from historical reports, folklore, '
-        f'and popular accounts. Inclusion on this map does not constitute verification '
-        f'of any paranormal claims. Coordinates are approximate. Always respect private '
-        f'property and local regulations when visiting any location.</span></div>',
+        '<b>Disclaimer:</b> This module is for entertainment and educational purposes. '
+        'Locations and descriptions are compiled from historical reports, folklore, '
+        'and popular accounts. Inclusion on this map does not constitute verification '
+        'of any paranormal claims. Coordinates are approximate. Always respect private '
+        'property and local regulations when visiting any location.</span></div>',
         unsafe_allow_html=True,
     )

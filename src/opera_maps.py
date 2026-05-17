@@ -375,7 +375,7 @@ def _popup_html(title: str, rows: list[tuple[str, str]], color: str) -> str:
     """Build a styled popup HTML string. All values are escaped."""
     safe_title = html_module.escape(str(title))
     header = (
-        f'<div style="font-family:Arial,sans-serif;min-width:200px;max-width:300px;">'
+        '<div style="font-family:Arial,sans-serif;min-width:200px;max-width:300px;">'
         f'<h4 style="margin:0 0 6px;color:{color};">{safe_title}</h4>'
     )
     body = ""
@@ -383,7 +383,7 @@ def _popup_html(title: str, rows: list[tuple[str, str]], color: str) -> str:
         safe_label = html_module.escape(str(label))
         safe_value = html_module.escape(str(value))
         body += (
-            f'<div style="margin:2px 0;font-size:13px;">'
+            '<div style="margin:2px 0;font-size:13px;">'
             f'<b style="color:#ccc;">{safe_label}:</b> '
             f'<span style="color:#eee;">{safe_value}</span></div>'
         )
@@ -935,6 +935,9 @@ MODE_DESCRIPTIONS = {
 
 def render_opera_maps_tab() -> None:
     """Render the Opera & Theater Maps tab in TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Header ----
     st.markdown(
@@ -1028,7 +1031,7 @@ def render_opera_maps_tab() -> None:
     st.markdown("---")
     st.subheader("Data Table")
     if not df.empty:
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
     else:
         st.warning("No data to display.")
 

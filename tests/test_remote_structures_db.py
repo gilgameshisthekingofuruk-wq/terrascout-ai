@@ -10,7 +10,7 @@ import sys
 import os
 
 # Add parent directory to path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.remote_structures_db import RemoteStructuresDB
 
@@ -47,10 +47,9 @@ class TestRemoteStructuresDB:
             Point(0.01, 0.01),  # 1km away (unique)
         ]
 
-        gdf = gpd.GeoDataFrame({
-            'geometry': points,
-            'source': ['a', 'b', 'c']
-        }, crs="EPSG:4326")
+        gdf = gpd.GeoDataFrame(
+            {"geometry": points, "source": ["a", "b", "c"]}, crs="EPSG:4326"
+        )
 
         dedup_gdf = db.deduplicate_spatial(gdf, distance_threshold=0.0001)
 
@@ -75,6 +74,7 @@ def test_imports():
         from src.remote_structures_db import RemoteStructuresDB
         from src.datasources.open_buildings import OpenBuildingsClient
         from src.datasources.ms_buildings import MSBuildingsClient
+
         assert True
     except ImportError as e:
         pytest.fail(f"Import failed: {e}")

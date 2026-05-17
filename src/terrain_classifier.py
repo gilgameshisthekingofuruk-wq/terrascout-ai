@@ -19,8 +19,6 @@ import streamlit as st
 from src.deep_zone_analysis import (
     ANALYSIS_PRESETS,
     fetch_elevation_grid,
-    fetch_soil_data,
-    fetch_weather_data,
 )
 
 logger = logging.getLogger(__name__)
@@ -189,6 +187,9 @@ def classify_terrain(lat: float, lon: float) -> dict:
 
 def render_terrain_classifier_tab():
     """Render the Terrain Classifier AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Terrain Classifier AI")
     st.caption("Advanced landform classification with slope, aspect & roughness analysis")
 
@@ -207,7 +208,7 @@ def render_terrain_classifier_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="tc_lon", format="%.4f")
 
-    if st.button("Classify Terrain", type="primary", use_container_width=True):
+    if st.button("Classify Terrain", type="primary", width='stretch'):
         with st.spinner("Analyzing terrain morphology..."):
             result = classify_terrain(lat, lon)
 
@@ -269,7 +270,7 @@ def render_terrain_classifier_tab():
                 aspectratio=dict(x=1, y=1, z=0.5),
             ),
         )
-        st.plotly_chart(fig, use_container_width=True, key="tercla_pchart1")
+        st.plotly_chart(fig, width='stretch', key="tercla_pchart1")
 
         # ── Slope heatmap ──
         col_a, col_b = st.columns(2)
@@ -289,7 +290,7 @@ def render_terrain_classifier_tab():
                 colorbar=dict(title="Slope (deg)"),
             ))
             fig2.update_layout(height=350, margin=dict(t=20, b=20, l=20, r=20))
-            st.plotly_chart(fig2, use_container_width=True, key="tercla_pchart2")
+            st.plotly_chart(fig2, width='stretch', key="tercla_pchart2")
 
         with col_b:
             st.markdown("### Roughness Map")
@@ -300,7 +301,7 @@ def render_terrain_classifier_tab():
                 colorbar=dict(title="TRI"),
             ))
             fig3.update_layout(height=350, margin=dict(t=20, b=20, l=20, r=20))
-            st.plotly_chart(fig3, use_container_width=True, key="tercla_pchart3")
+            st.plotly_chart(fig3, width='stretch', key="tercla_pchart3")
 
         # ── Landform distribution ──
         st.markdown("### Landform Distribution")
@@ -323,7 +324,7 @@ def render_terrain_classifier_tab():
                 textinfo="label+percent",
             )])
             fig4.update_layout(height=350, margin=dict(t=20, b=20))
-            st.plotly_chart(fig4, use_container_width=True, key="tercla_pchart4")
+            st.plotly_chart(fig4, width='stretch', key="tercla_pchart4")
 
         # ── Aspect rose ──
         st.markdown("### Aspect Distribution (Compass)")
@@ -348,4 +349,4 @@ def render_terrain_classifier_tab():
             height=380,
             margin=dict(t=30, b=30),
         )
-        st.plotly_chart(fig5, use_container_width=True, key="tercla_pchart5")
+        st.plotly_chart(fig5, width='stretch', key="tercla_pchart5")

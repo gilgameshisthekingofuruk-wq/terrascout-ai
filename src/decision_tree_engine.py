@@ -327,7 +327,7 @@ def _build_summary(go_list, caution_list, no_go_list, best_use, results):
         if len(names) == 1:
             parts.append(f"This location is well-suited for {names[0]}.")
         else:
-            parts.append(f"This location shows strong potential for "
+            parts.append("This location shows strong potential for "
                          f"{', '.join(names[:-1])} and {names[-1]}.")
     else:
         parts.append("No scenarios received an unqualified GO verdict.")

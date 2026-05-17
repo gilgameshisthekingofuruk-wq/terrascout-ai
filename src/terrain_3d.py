@@ -3,12 +3,14 @@
 Interactive 3D terrain visualization using Open Topo Data and PyDeck.
 """
 
-import json
 import logging
 import math
 import numpy as np
 import pandas as pd
-import pydeck as pdk
+try:
+    import pydeck as pdk
+except ImportError:
+    pdk = None
 import requests
 import streamlit as st
 
@@ -116,7 +118,7 @@ def render_terrain_3d_tab():
         with sc3:
             radius = st.slider("Radius (degrees)", 0.01, 0.20, 0.05, step=0.01, key="t3d_radius")
     
-    if st.button("🏔️ Generate 3D Terrain", type="primary", use_container_width=True):
+    if st.button("🏔️ Generate 3D Terrain", type="primary", width='stretch'):
         with st.spinner("Fetching elevation data..."):
             grid_data = fetch_terrain_grid(lat, lon, radius_deg=radius, grid_size=grid_size)
         
@@ -185,7 +187,7 @@ def render_terrain_3d_tab():
             map_style="mapbox://styles/mapbox/dark-v10",
         )
         
-        st.pydeck_chart(deck, use_container_width=True, key="t3d_pydeck")
+        st.pydeck_chart(deck, width='stretch', key="t3d_pydeck")
         
         # Relief summary
         st.markdown("#### Elevation Profile Summary")

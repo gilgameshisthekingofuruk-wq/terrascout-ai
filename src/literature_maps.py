@@ -600,6 +600,9 @@ def _build_dataframe(mode: str, continent_filter: str) -> pd.DataFrame:
 
 def render_literature_maps_tab():
     """Main render function for the Literature & Books Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -793,7 +796,7 @@ def render_literature_maps_tab():
     display_df = df[show_cols].reset_index(drop=True)
     display_df.index = display_df.index + 1
 
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     # ══════════════════════════════════════════
     # SECTION 7: CSV Download

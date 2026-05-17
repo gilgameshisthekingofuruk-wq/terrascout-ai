@@ -16,7 +16,6 @@ import matplotlib.pyplot as plt
 import matplotlib
 import html
 import io
-from datetime import datetime
 
 matplotlib.use("Agg")
 
@@ -722,7 +721,7 @@ def _render_search_panel(df: pd.DataFrame, mode: str):
             st.info(f"No sites found matching '{search_query}' in {mode}.")
         else:
             st.success(f"Found {len(results)} site(s) matching '{search_query}'.")
-            st.dataframe(results, width="stretch", hide_index=True)
+            st.dataframe(results, width='stretch', hide_index=True)
     elif search_query:
         st.info("No data available.")
 
@@ -887,6 +886,9 @@ def _render_deity_frequency_chart(df: pd.DataFrame, mode: str, theme_color: str)
 
 def render_mythology_maps_tab():
     """Render the Mythology & Legends Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header
     st.markdown(
@@ -1025,7 +1027,7 @@ def render_mythology_maps_tab():
     # -----------------------------------------------------------------------
     st.markdown("---")
     st.subheader(f"{mode} Data Table ({len(df_filtered)} sites)")
-    st.dataframe(df_filtered, width="stretch", hide_index=True)
+    st.dataframe(df_filtered, width='stretch', hide_index=True)
 
     # -----------------------------------------------------------------------
     # Download

@@ -7,14 +7,20 @@ Pure Python -- no external dependencies beyond stdlib.
 import math
 import random
 import logging
-from collections import defaultdict
 
 logger = logging.getLogger(__name__)
 
 _DOMAINS = [
-    "water_resources", "geological_stability", "climate_comfort",
-    "ecology", "agriculture", "infrastructure",
-    "hazard_safety", "habitability", "air_environment", "economic_potential",
+    "water_resources",
+    "geological_stability",
+    "climate_comfort",
+    "ecology",
+    "agriculture",
+    "infrastructure",
+    "hazard_safety",
+    "habitability",
+    "air_environment",
+    "economic_potential",
 ]
 _DOMAIN_LABELS = {
     "water_resources": "Water Resources",
@@ -32,6 +38,7 @@ _DOMAIN_LABELS = {
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _safe_scores(scores: dict) -> dict:
     """Return a sanitized scores dict with 0.0 defaults for missing domains."""
@@ -70,6 +77,7 @@ def _shannon_entropy(distribution: list) -> float:
 # ===================================================================
 # A. Game Theory Analysis (Nash Equilibrium + Shapley Values)
 # ===================================================================
+
 
 def game_theory_analysis(scores: dict, details: dict) -> dict:
     """Cooperative game-theory model over the 10 TerraScout domains.
@@ -130,8 +138,12 @@ def game_theory_analysis(scores: dict, details: dict) -> dict:
         for it in range(1, max_iter + 1):
             changed = False
             for i_idx in range(n):
-                pay_invest = _total_payoff(i_idx, strategies[:i_idx] + [1] + strategies[i_idx + 1:])
-                pay_neglect = _total_payoff(i_idx, strategies[:i_idx] + [0] + strategies[i_idx + 1:])
+                pay_invest = _total_payoff(
+                    i_idx, strategies[:i_idx] + [1] + strategies[i_idx + 1 :]
+                )
+                pay_neglect = _total_payoff(
+                    i_idx, strategies[:i_idx] + [0] + strategies[i_idx + 1 :]
+                )
                 best = 1 if pay_invest >= pay_neglect else 0
                 if best != strategies[i_idx]:
                     strategies[i_idx] = best
@@ -141,7 +153,10 @@ def game_theory_analysis(scores: dict, details: dict) -> dict:
                 converged = True
                 break
 
-        nash_eq = {_DOMAINS[i]: ("invest" if strategies[i] == 1 else "neglect") for i in range(n)}
+        nash_eq = {
+            _DOMAINS[i]: ("invest" if strategies[i] == 1 else "neglect")
+            for i in range(n)
+        }
         free_riders = [_DOMAINS[i] for i in range(n) if strategies[i] == 0]
 
         # ---- 3. Shapley values ---- #
@@ -175,7 +190,7 @@ def game_theory_analysis(scores: dict, details: dict) -> dict:
             # We iterate via submask enumeration of others_mask
             # Start with empty set, then enumerate
             while True:
-                s_size = bin(subset).count('1')
+                s_size = bin(subset).count("1")
                 weight = _fact(s_size) * _fact(n - s_size - 1)
                 v_with = _coalition_value(subset | i_bit)
                 v_without = _coalition_value(subset)
@@ -203,7 +218,7 @@ def game_theory_analysis(scores: dict, details: dict) -> dict:
             subsets.append(0)  # empty set
 
             for subset in subsets:
-                s_size = bin(subset).count('1')
+                s_size = bin(subset).count("1")
                 weight = _fact(s_size) * _fact(n - s_size - 1)
                 v_with = _coalition_value(subset | i_bit)
                 v_without = _coalition_value(subset)
@@ -215,7 +230,9 @@ def game_theory_analysis(scores: dict, details: dict) -> dict:
         shap_max = max(abs(v) for v in shapley) if shapley else 1.0
         if shap_max < 1e-12:
             shap_max = 1.0
-        shapley_norm = {_DOMAINS[i]: round(_clamp(shapley[i] / shap_max * 100), 2) for i in range(n)}
+        shapley_norm = {
+            _DOMAINS[i]: round(_clamp(shapley[i] / shap_max * 100), 2) for i in range(n)
+        }
 
         mvp = max(shapley_norm, key=lambda d: shapley_norm[d])
 
@@ -224,21 +241,32 @@ def game_theory_analysis(scores: dict, details: dict) -> dict:
         all_neglect_payoff = sum(_total_payoff(i, [0] * n) for i in range(n))
         coop_bonus = 0.0
         if abs(all_neglect_payoff) > 1e-6:
-            coop_bonus = round((all_invest_payoff - all_neglect_payoff) / abs(all_neglect_payoff) * 100, 2)
+            coop_bonus = round(
+                (all_invest_payoff - all_neglect_payoff)
+                / abs(all_neglect_payoff)
+                * 100,
+                2,
+            )
 
         # ---- 5. Insight ---- #
         invest_count = sum(1 for v in nash_eq.values() if v == "invest")
         if invest_count == n:
-            insight = (f"Full cooperation is the Nash Equilibrium -- all domains benefit from "
-                       f"mutual investment.  {mvp} contributes the most value (Shapley).  "
-                       f"Cooperation yields a {coop_bonus:.1f}% improvement over universal neglect.")
+            insight = (
+                "Full cooperation is the Nash Equilibrium -- all domains benefit from "
+                f"mutual investment.  {mvp} contributes the most value (Shapley).  "
+                f"Cooperation yields a {coop_bonus:.1f}% improvement over universal neglect."
+            )
         elif invest_count == 0:
-            insight = ("Universal neglect is the equilibrium, indicating weak inter-domain synergies "
-                       "at current score levels.  Targeted external incentives are needed.")
+            insight = (
+                "Universal neglect is the equilibrium, indicating weak inter-domain synergies "
+                "at current score levels.  Targeted external incentives are needed."
+            )
         else:
-            insight = (f"{invest_count}/{n} domains choose to invest at equilibrium.  "
-                       f"Free-rider risk in: {', '.join(free_riders)}.  "
-                       f"{mvp} is the most valuable player (highest Shapley value).")
+            insight = (
+                f"{invest_count}/{n} domains choose to invest at equilibrium.  "
+                f"Free-rider risk in: {', '.join(free_riders)}.  "
+                f"{mvp} is the most valuable player (highest Shapley value)."
+            )
 
         return {
             "nash_equilibrium": nash_eq,
@@ -331,7 +359,13 @@ def cellular_automata_simulation(scores: dict, details: dict) -> dict:
                 return 3
             return 4
 
-        state_labels = {0: "Critical", 1: "Poor", 2: "Moderate", 3: "Good", 4: "Excellent"}
+        state_labels = {
+            0: "Critical",
+            1: "Poor",
+            2: "Moderate",
+            3: "Good",
+            4: "Excellent",
+        }
 
         states = [_score_to_state(s[d]) for d in _DOMAINS]
         initial = list(states)
@@ -381,7 +415,10 @@ def cellular_automata_simulation(scores: dict, details: dict) -> dict:
         # Stable domains: no change in last 10 generations
         stable = []
         for i in range(n):
-            last_10 = [evolution[g][i] for g in range(max(0, len(evolution) - 10), len(evolution))]
+            last_10 = [
+                evolution[g][i]
+                for g in range(max(0, len(evolution) - 10), len(evolution))
+            ]
             if len(set(last_10)) == 1:
                 stable.append(_DOMAINS[i])
 
@@ -434,7 +471,13 @@ def cellular_automata_simulation(scores: dict, details: dict) -> dict:
         return {
             "initial_states": {d: 2 for d in _DOMAINS},
             "final_states": {d: 2 for d in _DOMAINS},
-            "state_labels": {0: "Critical", 1: "Poor", 2: "Moderate", 3: "Good", 4: "Excellent"},
+            "state_labels": {
+                0: "Critical",
+                1: "Poor",
+                2: "Moderate",
+                3: "Good",
+                4: "Excellent",
+            },
             "generations": 0,
             "evolution": [],
             "domain_order": list(_DOMAINS),
@@ -450,6 +493,7 @@ def cellular_automata_simulation(scores: dict, details: dict) -> dict:
 # ===================================================================
 # C. Genetic Algorithm Optimizer
 # ===================================================================
+
 
 def genetic_algorithm_optimizer(scores: dict, details: dict) -> dict:
     """Find optimal resource allocation across 10 domains via GA.
@@ -486,7 +530,9 @@ def genetic_algorithm_optimizer(scores: dict, details: dict) -> dict:
         # --- Fitness function --- #
         def _fitness(genome):
             alloc = _normalize_allocation(genome)
-            base = sum(s[_DOMAINS[i]] * (1.0 + alloc[i] * boost_factor) for i in range(n))
+            base = sum(
+                s[_DOMAINS[i]] * (1.0 + alloc[i] * boost_factor) for i in range(n)
+            )
             # Penalty for extreme imbalance
             penalty = 0.0
             if max(alloc) > 0.4:
@@ -544,8 +590,12 @@ def genetic_algorithm_optimizer(scores: dict, details: dict) -> dict:
                 best_ever_genome = list(population[gen_best_idx])
 
             # Elitism
-            sorted_indices = sorted(range(pop_size), key=lambda i: fitnesses[i], reverse=True)
-            new_pop = [list(population[sorted_indices[i]]) for i in range(elitism_count)]
+            sorted_indices = sorted(
+                range(pop_size), key=lambda i: fitnesses[i], reverse=True
+            )
+            new_pop = [
+                list(population[sorted_indices[i]]) for i in range(elitism_count)
+            ]
 
             # Fill rest via selection + crossover + mutation
             while len(new_pop) < pop_size:
@@ -569,7 +619,9 @@ def genetic_algorithm_optimizer(scores: dict, details: dict) -> dict:
         opt_alloc_dict = {_DOMAINS[i]: round(opt_alloc[i], 4) for i in range(n)}
         improvement_pct = 0.0
         if abs(baseline_fitness) > 1e-6:
-            improvement_pct = round((best_ever_fitness - baseline_fitness) / abs(baseline_fitness) * 100, 2)
+            improvement_pct = round(
+                (best_ever_fitness - baseline_fitness) / abs(baseline_fitness) * 100, 2
+            )
 
         # Top priorities
         sorted_domains = sorted(range(n), key=lambda i: opt_alloc[i], reverse=True)
@@ -586,10 +638,16 @@ def genetic_algorithm_optimizer(scores: dict, details: dict) -> dict:
 
         # Diversity: average std of allocations across final population
         alloc_matrix = [_normalize_allocation(ind) for ind in population]
-        means = [sum(alloc_matrix[j][i] for j in range(pop_size)) / pop_size for i in range(n)]
+        means = [
+            sum(alloc_matrix[j][i] for j in range(pop_size)) / pop_size
+            for i in range(n)
+        ]
         diversity = 0.0
         for i in range(n):
-            var = sum((alloc_matrix[j][i] - means[i]) ** 2 for j in range(pop_size)) / pop_size
+            var = (
+                sum((alloc_matrix[j][i] - means[i]) ** 2 for j in range(pop_size))
+                / pop_size
+            )
             diversity += math.sqrt(var)
         diversity = round(diversity / n, 6)
 
@@ -597,14 +655,18 @@ def genetic_algorithm_optimizer(scores: dict, details: dict) -> dict:
         weak_domains = [_DOMAINS[i] for i in range(n) if s[_DOMAINS[i]] < 50]
         focus_on_weak = [d for d in recommended if d in weak_domains]
         if focus_on_weak:
-            insight = (f"The optimizer recommends prioritizing {', '.join(recommended)}, "
-                       f"achieving a {improvement_pct:.1f}% improvement over equal allocation.  "
-                       f"Notably, {', '.join(focus_on_weak)} are currently weak and receive "
-                       f"elevated investment to maximize recovery.")
+            insight = (
+                f"The optimizer recommends prioritizing {', '.join(recommended)}, "
+                f"achieving a {improvement_pct:.1f}% improvement over equal allocation.  "
+                f"Notably, {', '.join(focus_on_weak)} are currently weak and receive "
+                "elevated investment to maximize recovery."
+            )
         else:
-            insight = (f"Optimal strategy focuses on {', '.join(recommended)} "
-                       f"({improvement_pct:.1f}% improvement).  Convergence in "
-                       f"{gen_converge} generations suggests a well-defined optimum.")
+            insight = (
+                f"Optimal strategy focuses on {', '.join(recommended)} "
+                f"({improvement_pct:.1f}% improvement).  Convergence in "
+                f"{gen_converge} generations suggests a well-defined optimum."
+            )
 
         return {
             "optimal_allocation": opt_alloc_dict,
@@ -639,6 +701,7 @@ def genetic_algorithm_optimizer(scores: dict, details: dict) -> dict:
 # ===================================================================
 # D. Wavelet Transform Analysis (Haar)
 # ===================================================================
+
 
 def _haar_transform(signal: list) -> list:
     """In-place iterative Haar wavelet transform.
@@ -733,7 +796,7 @@ def wavelet_analysis(scores: dict, details: dict, analytics: dict = None) -> dic
 
         # Energy per level
         def _energy(clist):
-            return sum(c ** 2 for c in clist)
+            return sum(c**2 for c in clist)
 
         e1 = _energy(l1_coeffs)
         e2 = _energy(l2_coeffs)
@@ -779,10 +842,14 @@ def wavelet_analysis(scores: dict, details: dict, analytics: dict = None) -> dic
 
         # Anomaly detection: large detail coefficients
         # Threshold: coefficient magnitude > 1.5 * std of all detail coefficients
-        all_detail = list(l1_coeffs) + list(l2_coeffs) + list(l3_coeffs) + list(l4_coeffs)
+        all_detail = (
+            list(l1_coeffs) + list(l2_coeffs) + list(l3_coeffs) + list(l4_coeffs)
+        )
         if all_detail:
             det_mean = sum(abs(c) for c in all_detail) / len(all_detail)
-            det_var = sum((abs(c) - det_mean) ** 2 for c in all_detail) / len(all_detail)
+            det_var = sum((abs(c) - det_mean) ** 2 for c in all_detail) / len(
+                all_detail
+            )
             det_std = math.sqrt(det_var) if det_var > 0 else 0.0
             threshold = det_mean + 1.5 * det_std
         else:
@@ -802,11 +869,13 @@ def wavelet_analysis(scores: dict, details: dict, analytics: dict = None) -> dic
 
         for k, c in enumerate(l1_coeffs):
             if abs(c) > threshold and k < len(domain_pairs_l1):
-                anomalies.append({
-                    "domain": domain_pairs_l1[k],
-                    "level": "L1",
-                    "magnitude": round(abs(c), 4),
-                })
+                anomalies.append(
+                    {
+                        "domain": domain_pairs_l1[k],
+                        "level": "L1",
+                        "magnitude": round(abs(c), 4),
+                    }
+                )
 
         # L2: 4 coefficients -> groups of 4 values -> first ~2.5 domain groups
         domain_groups_l2 = []
@@ -819,28 +888,34 @@ def wavelet_analysis(scores: dict, details: dict, analytics: dict = None) -> dic
 
         for k, c in enumerate(l2_coeffs):
             if abs(c) > threshold and k < len(domain_groups_l2):
-                anomalies.append({
-                    "domain": domain_groups_l2[k],
-                    "level": "L2",
-                    "magnitude": round(abs(c), 4),
-                })
+                anomalies.append(
+                    {
+                        "domain": domain_groups_l2[k],
+                        "level": "L2",
+                        "magnitude": round(abs(c), 4),
+                    }
+                )
 
         # L3/L4: coarse, map to first domain in block
         for k, c in enumerate(l3_coeffs):
             if abs(c) > threshold:
                 d_idx = min(8 * k, n - 1)
-                anomalies.append({
-                    "domain": _DOMAINS[d_idx],
-                    "level": "L3",
-                    "magnitude": round(abs(c), 4),
-                })
+                anomalies.append(
+                    {
+                        "domain": _DOMAINS[d_idx],
+                        "level": "L3",
+                        "magnitude": round(abs(c), 4),
+                    }
+                )
         for k, c in enumerate(l4_coeffs):
             if abs(c) > threshold:
-                anomalies.append({
-                    "domain": _DOMAINS[0],
-                    "level": "L4",
-                    "magnitude": round(abs(c), 4),
-                })
+                anomalies.append(
+                    {
+                        "domain": _DOMAINS[0],
+                        "level": "L4",
+                        "magnitude": round(abs(c), 4),
+                    }
+                )
 
         # Sort anomalies by magnitude desc
         anomalies.sort(key=lambda a: a["magnitude"], reverse=True)
@@ -851,8 +926,12 @@ def wavelet_analysis(scores: dict, details: dict, analytics: dict = None) -> dic
             complexity = "Simple"
         else:
             # Normalized entropy of energy distribution across 4 levels
-            fracs = [level_energies[lv] / detail_total for lv in ["L1", "L2", "L3", "L4"]]
-            e_entropy = _shannon_entropy([f * 1000 for f in fracs])  # scale for int counts
+            fracs = [
+                level_energies[lv] / detail_total for lv in ["L1", "L2", "L3", "L4"]
+            ]
+            e_entropy = _shannon_entropy(
+                [f * 1000 for f in fracs]
+            )  # scale for int counts
             max_entropy = math.log2(4)  # max when uniform
             ratio = e_entropy / max_entropy if max_entropy > 0 else 0
             if ratio < 0.4:
@@ -874,9 +953,13 @@ def wavelet_analysis(scores: dict, details: dict, analytics: dict = None) -> dic
                 f"(magnitude {top_anom['magnitude']:.1f})."
             )
         if complexity == "Complex":
-            insight_parts.append("The profile is complex with energy spread across all scales.")
+            insight_parts.append(
+                "The profile is complex with energy spread across all scales."
+            )
         elif complexity == "Simple":
-            insight_parts.append("The profile is simple, dominated by a single scale of variation.")
+            insight_parts.append(
+                "The profile is simple, dominated by a single scale of variation."
+            )
 
         return {
             "coefficients": coeff_dict,

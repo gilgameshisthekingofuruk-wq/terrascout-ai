@@ -6,7 +6,6 @@ all available data into a visual 'DNA' profile with comparison capability.
 
 import hashlib
 import logging
-import math
 import pandas as pd
 import streamlit as st
 try:
@@ -22,10 +21,8 @@ from src.deep_zone_analysis import (
     fetch_biodiversity,
     fetch_earthquakes,
     fetch_water_features,
-    fetch_geology,
     compute_species_breakdown,
     fetch_gbif_occurrences,
-    haversine_distance,
     ANALYSIS_PRESETS,
 )
 
@@ -214,6 +211,9 @@ def _dna_bar_visualization(params):
 
 def render_environmental_dna_tab():
     """Main render function for Environmental DNA tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("""
     <div class="tab-header violet">
         <h4>🧬 Environmental DNA</h4>
@@ -238,7 +238,7 @@ def render_environmental_dna_tab():
             with c2:
                 lon = st.number_input("Lon", -180.0, 180.0, d_lon, step=0.01, key="edna_lon", format="%.4f")
 
-        if st.button("🧬 Generate Environmental DNA", type="primary", use_container_width=True):
+        if st.button("🧬 Generate Environmental DNA", type="primary", width='stretch'):
             with st.spinner("Scanning environmental parameters..."):
                 params, raw_data = _extract_dna_parameters(lat, lon)
             dna_hash = _generate_dna_hash(params)
@@ -284,7 +284,7 @@ def render_environmental_dna_tab():
                 polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
                 height=450, margin=dict(t=30, b=30, l=80, r=80),
             )
-            st.plotly_chart(fig, use_container_width=True, key="envdna_pchart1")
+            st.plotly_chart(fig, width='stretch', key="envdna_pchart1")
 
             # Parameter table
             st.markdown("#### Raw Parameters")
@@ -300,7 +300,7 @@ def render_environmental_dna_tab():
                     "Global Range": f"{lo} - {hi}",
                 })
             df = pd.DataFrame(param_rows)
-            st.dataframe(df, use_container_width=True, hide_index=True)
+            st.dataframe(df, width='stretch', hide_index=True)
 
             # Export
             csv = df.to_csv(index=False)
@@ -323,7 +323,7 @@ def render_environmental_dna_tab():
         with cb2:
             lon_b = st.number_input("Lon B", -180.0, 180.0, -112.11, step=0.01, key="edna_lon_b", format="%.4f")
 
-        if st.button("🧬 Compare DNA Profiles", type="primary", use_container_width=True):
+        if st.button("🧬 Compare DNA Profiles", type="primary", width='stretch'):
             with st.spinner("Scanning Location A..."):
                 params_a, _ = _extract_dna_parameters(lat_a, lon_a)
             with st.spinner("Scanning Location B..."):
@@ -393,7 +393,7 @@ def render_environmental_dna_tab():
                 polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
                 height=450, margin=dict(t=30, b=30, l=80, r=80),
             )
-            st.plotly_chart(fig, use_container_width=True, key="envdna_pchart2")
+            st.plotly_chart(fig, width='stretch', key="envdna_pchart2")
 
             # Difference table
             st.markdown("#### Parameter Differences")
@@ -408,4 +408,4 @@ def render_environmental_dna_tab():
                     "Location B": round(vb, 2),
                     "Difference": round(diff, 2),
                 })
-            st.dataframe(pd.DataFrame(diff_rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(diff_rows), width='stretch', hide_index=True)

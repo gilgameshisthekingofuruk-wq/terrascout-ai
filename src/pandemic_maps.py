@@ -22,7 +22,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
-from datetime import datetime
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -740,7 +740,7 @@ def _render_black_death():
         color = _severity_color(entry["pop_loss_pct"])
         radius = max(5, entry["pop_loss_pct"] / 5)
         popup_html = (
-            f"<div style='min-width:200px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:200px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:#ef4444'>{escape(entry['city'])}</b><br>"
             f"<b>Year:</b> {escape(str(entry['year']))}<br>"
             f"<b>Deaths:</b> {escape(str(entry['deaths']))}<br>"
@@ -774,7 +774,7 @@ def _render_black_death():
     st.markdown("##### Spread Timeline Data")
     df = pd.DataFrame(BLACK_DEATH_SPREAD)
     df = df.sort_values("year")
-    st.dataframe(df[["year", "city", "deaths", "pop_loss_pct", "note"]], width="stretch")
+    st.dataframe(df[["year", "city", "deaths", "pop_loss_pct", "note"]], width='stretch')
 
     # Download
     st.download_button(
@@ -811,7 +811,7 @@ def _render_spanish_flu():
 
     # Wave info
     st.markdown("##### Three Waves")
-    st.dataframe(SPANISH_FLU_WAVES, width="stretch")
+    st.dataframe(SPANISH_FLU_WAVES, width='stretch')
 
     # Map
     st.markdown("##### Global Spread Map")
@@ -823,7 +823,7 @@ def _render_spanish_flu():
         wave = entry["wave"]
         color = wave_colors.get(wave, "#8b97b0")
         popup_html = (
-            f"<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:{color}'>{escape(entry['city'])}</b><br>"
             f"<b>Date:</b> {escape(entry['month'])} {entry['year']}<br>"
             f"<b>Wave:</b> {entry['wave']}<br>"
@@ -858,7 +858,7 @@ def _render_spanish_flu():
     # Data table
     st.markdown("##### Spread Data")
     df = pd.DataFrame(SPANISH_FLU_SPREAD)
-    st.dataframe(df[["city", "year", "month", "wave", "deaths", "note"]], width="stretch")
+    st.dataframe(df[["city", "year", "month", "wave", "deaths", "note"]], width='stretch')
 
     st.download_button(
         "Download Spanish Flu Data (CSV)",
@@ -895,9 +895,9 @@ def _render_smallpox():
     st.markdown("##### Key Events Map")
     m = _dark_map(location=[25, 30], zoom=2)
 
-    for _, row in SMALLPOX_TIMELINE.iterrows():
+    for _, row in safe_iterrows(SMALLPOX_TIMELINE):
         popup_html = (
-            f"<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:#06b6d4'>{escape(str(row['year']))}</b><br>"
             f"<b>{escape(row['region'])}</b><br>"
             f"<small>{escape(row['event'])}</small></div>"
@@ -924,7 +924,7 @@ def _render_smallpox():
 
     # Timeline table
     st.markdown("##### Smallpox Timeline")
-    st.dataframe(SMALLPOX_TIMELINE[["year", "region", "event"]], width="stretch")
+    st.dataframe(SMALLPOX_TIMELINE[["year", "region", "event"]], width='stretch')
 
     st.download_button(
         "Download Smallpox Timeline (CSV)",
@@ -973,7 +973,7 @@ def _render_cholera():
         for i, (_, row) in enumerate(CHOLERA_PANDEMICS.iterrows()):
             color = colors[i % len(colors)]
             popup_html = (
-                f"<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+                "<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
                 f"<b style='color:{color}'>{escape(row['pandemic'])}</b><br>"
                 f"<b>Years:</b> {escape(row['years'])}<br>"
                 f"<b>Origin:</b> {escape(row['origin'])}<br>"
@@ -997,7 +997,7 @@ def _render_cholera():
         st.markdown("##### Pandemic Details")
         st.dataframe(
             CHOLERA_PANDEMICS[["pandemic", "years", "origin", "est_deaths", "regions_affected", "key_event"]],
-            width="stretch",
+            width='stretch',
         )
 
     else:
@@ -1016,7 +1016,7 @@ def _render_cholera():
             color = "#ef4444" if pump["contaminated"] else "#10b981"
             icon_color = "red" if pump["contaminated"] else "green"
             popup_html = (
-                f"<div style='min-width:180px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+                "<div style='min-width:180px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
                 f"<b style='color:{color}'>{escape(pump['name'])}</b><br>"
                 f"<small>{escape(pump['note'])}</small></div>"
             )
@@ -1121,7 +1121,7 @@ def _render_covid():
 
         name = escape(country.get("country", "Unknown"))
         popup_html = (
-            f"<div style='min-width:200px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:200px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:#06b6d4'>{name}</b><br>"
             f"<b>Cases:</b> {cases:,}<br>"
             f"<b>Deaths:</b> {deaths:,}<br>"
@@ -1184,7 +1184,7 @@ def _render_covid():
         if mapped in df.columns:
             df = df.sort_values(mapped, ascending=False)
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     st.download_button(
         "Download COVID-19 Data (CSV)",
@@ -1223,7 +1223,7 @@ def _render_malaria():
 
     for region in MALARIA_REGIONS:
         popup_html = (
-            f"<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:{region['color']}'>{escape(region['region'])}</b><br>"
             f"<b>Risk Level:</b> {escape(region['risk'])}<br>"
             f"<b>Cases (2022):</b> {escape(region['cases_2022'])}<br>"
@@ -1245,13 +1245,13 @@ def _render_malaria():
 
     # Milestones timeline
     st.markdown("##### Key Milestones in Malaria History")
-    st.dataframe(MALARIA_MILESTONES, width="stretch")
+    st.dataframe(MALARIA_MILESTONES, width='stretch')
 
     # Region data
     st.markdown("##### Regional Data")
     df = pd.DataFrame(MALARIA_REGIONS)
     display_df = df[["region", "cases_2022", "deaths_2022", "risk", "note"]]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     st.download_button(
         "Download Malaria Data (CSV)",
@@ -1330,7 +1330,7 @@ def _render_hiv_aids():
 
         radius = max(5, min(18, prev * 0.7))
         popup_html = (
-            f"<div style='min-width:200px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:200px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:{color}'>{escape(entry['country'])}</b><br>"
             f"<b>Prevalence:</b> {entry['prevalence']}%<br>"
             f"<small>{escape(entry['note'])}</small></div>"
@@ -1360,7 +1360,7 @@ def _render_hiv_aids():
     plt.close(fig)
 
     # Data table
-    st.dataframe(df[["country", "prevalence", "note"]], width="stretch")
+    st.dataframe(df[["country", "prevalence", "note"]], width='stretch')
 
     st.download_button(
         "Download HIV/AIDS Data (CSV)",
@@ -1407,7 +1407,7 @@ def _render_justinian():
         color = _severity_color(entry["pop_loss_pct"])
         radius = max(5, entry["pop_loss_pct"] / 4)
         popup_html = (
-            f"<div style='min-width:200px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:200px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:#8b5cf6'>{escape(entry['city'])}</b><br>"
             f"<b>Year:</b> {entry['year']} CE<br>"
             f"<b>Deaths:</b> {escape(str(entry['deaths']))}<br>"
@@ -1431,7 +1431,7 @@ def _render_justinian():
     st.markdown("##### Spread Timeline")
     df = pd.DataFrame(JUSTINIAN_SPREAD)
     df = df.sort_values("year")
-    st.dataframe(df[["year", "city", "deaths", "pop_loss_pct", "note"]], width="stretch")
+    st.dataframe(df[["year", "city", "deaths", "pop_loss_pct", "note"]], width='stretch')
 
     st.download_button(
         "Download Plague of Justinian Data (CSV)",
@@ -1480,7 +1480,7 @@ def _render_tropical_diseases():
 
     for zone in filtered:
         popup_html = (
-            f"<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:220px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:{zone['color']}'>{escape(zone['disease'])}</b><br>"
             f"<b>Region:</b> {escape(zone['region'])}<br>"
             f"<b>Status:</b> {escape(zone['status'])}<br>"
@@ -1503,7 +1503,7 @@ def _render_tropical_diseases():
     st.markdown("##### Disease Zone Data")
     df = pd.DataFrame(filtered)
     if not df.empty:
-        st.dataframe(df[["disease", "region", "status", "note"]], width="stretch")
+        st.dataframe(df[["disease", "region", "status", "note"]], width='stretch')
 
     full_df = pd.DataFrame(TROPICAL_DISEASE_ZONES)
     st.download_button(
@@ -1691,7 +1691,7 @@ def _render_vaccination():
 
         radius = max(4, min(14, cov / 8))
         popup_html = (
-            f"<div style='min-width:180px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
+            "<div style='min-width:180px;color:#e8ecf4;background:#1a2235;padding:8px;border-radius:6px'>"
             f"<b style='color:{color}'>{escape(entry['country'])}</b><br>"
             f"<b>Coverage:</b> {cov}%</div>"
         )
@@ -1721,7 +1721,7 @@ def _render_vaccination():
 
     # Table
     df_display = df.sort_values("coverage", ascending=False)
-    st.dataframe(df_display[["country", "coverage"]], width="stretch")
+    st.dataframe(df_display[["country", "coverage"]], width='stretch')
 
     st.download_button(
         f"Download {vaccine_type} Data (CSV)",
@@ -1811,6 +1811,9 @@ PANDEMIC_TIMELINE = pd.DataFrame([
 
 def render_pandemic_maps_tab():
     """Main render function for the Pandemic & Disease History Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(
@@ -1853,7 +1856,7 @@ def render_pandemic_maps_tab():
             "A chronological reference of major pandemics in human history, "
             "from the Plague of Athens (430 BCE) to COVID-19."
         )
-        st.dataframe(PANDEMIC_TIMELINE, width="stretch")
+        st.dataframe(PANDEMIC_TIMELINE, width='stretch')
         st.download_button(
             "Download Pandemic Timeline (CSV)",
             _to_csv_bytes(PANDEMIC_TIMELINE),

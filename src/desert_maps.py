@@ -23,7 +23,6 @@ from html import escape
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 # ═══════════════════════════════════════════════════════════════
 # THEME CONSTANTS
@@ -819,9 +818,9 @@ def _build_folium_map(data: list, lat_key: str = "lat", lon_key: str = "lon",
             )
 
         popup_html = (
-            f"<div style='min-width:220px;max-width:320px;"
-            f"background:#1a2235;color:#e8ecf4;padding:10px;"
-            f"border-radius:8px;border:1px solid #2a3550;'>"
+            "<div style='min-width:220px;max-width:320px;"
+            "background:#1a2235;color:#e8ecf4;padding:10px;"
+            "border-radius:8px;border:1px solid #2a3550;'>"
             f"{''.join(popup_lines)}</div>"
         )
 
@@ -965,7 +964,7 @@ def _render_great_deserts():
     # Table
     df = _make_dataframe(filtered, ["name", "type", "continent", "area_km2",
                                      "temperature_max_c", "annual_rain_mm", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "great_deserts.csv", "Download Deserts CSV")
 
 
@@ -1003,7 +1002,7 @@ def _render_sand_seas():
     )
 
     df = _make_dataframe(SAND_SEAS, ["name", "country", "area_km2", "dune_height_m", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "sand_seas_ergs.csv", "Download Sand Seas CSV")
 
 
@@ -1048,7 +1047,7 @@ def _render_oases():
     )
 
     df = _make_dataframe(OASES, ["name", "country", "population", "water_source", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "desert_oases.csv", "Download Oases CSV")
 
 
@@ -1091,7 +1090,7 @@ def _render_desert_cities():
 
     df = _make_dataframe(DESERT_CITIES, ["name", "country", "population", "desert",
                                           "founded", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "desert_cities.csv", "Download Desert Cities CSV")
 
 
@@ -1135,7 +1134,7 @@ def _render_ancient_civilizations():
     )
 
     df = _make_dataframe(ANCIENT_CIVILIZATIONS, ["name", "civilization", "period", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "ancient_desert_civilizations.csv", "Download Civilizations CSV")
 
 
@@ -1185,7 +1184,7 @@ def _render_desertification():
 
     df = _make_dataframe(DESERTIFICATION_FRONTS, ["name", "region", "area_affected_km2",
                                                     "severity", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "desertification_fronts.csv", "Download Desertification CSV")
 
 
@@ -1236,7 +1235,7 @@ def _render_flora_fauna():
     )
 
     df = _make_dataframe(filtered, ["name", "type", "desert", "species", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "desert_flora_fauna.csv", "Download Flora & Fauna CSV")
 
 
@@ -1278,7 +1277,7 @@ def _render_salt_flats():
     )
 
     df = _make_dataframe(SALT_FLATS, ["name", "country", "area_km2", "elevation_m", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "salt_flats.csv", "Download Salt Flats CSV")
 
 
@@ -1322,7 +1321,7 @@ def _render_desert_geology():
     )
 
     df = _make_dataframe(DESERT_GEOLOGY, ["name", "country", "feature_type", "age", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "desert_geology.csv", "Download Desert Geology CSV")
 
 
@@ -1367,7 +1366,7 @@ def _render_desert_exploration():
     )
 
     df = _make_dataframe(DESERT_EXPLORATION, ["name", "era", "explorer", "route_km", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "desert_exploration.csv", "Download Exploration Routes CSV")
 
 
@@ -1394,6 +1393,9 @@ MAP_MODES = {
 
 def render_desert_maps_tab():
     """Render the Deserts & Arid Landscapes tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header
     st.markdown(

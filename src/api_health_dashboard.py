@@ -5,8 +5,8 @@ Monitors status and health of all external APIs used by TerraScout AI
 
 import streamlit as st
 import requests
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
+from datetime import datetime
+from typing import Dict, List
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 try:
     from src.rate_limiter import rate_limiter, display_rate_limit_dashboard
     from src.app_logger import log_api_call
-except:
+except ImportError:
     rate_limiter = None
     log_api_call = lambda *args, **kwargs: None
     display_rate_limit_dashboard = lambda: None
@@ -78,7 +78,7 @@ API_ENDPOINTS = {
         "category": "Environmental"
     },
     "ISS Location": {
-        "url": "http://api.open-notify.org/iss-now.json",
+        "url": "https://api.wheretheiss.at/v1/satellites/25544",
         "params": {},
         "timeout": 5,
         "category": "Space & Astronomy"
@@ -274,7 +274,7 @@ def render_api_health_dashboard_tab():
     col1, col2, col3 = st.columns([2, 1, 2])
 
     with col2:
-        if st.button("🔄 Refresh Status", type="primary", use_container_width=True):
+        if st.button("🔄 Refresh Status", type="primary", width='stretch'):
             st.cache_data.clear()
             st.rerun()
 
@@ -405,7 +405,7 @@ def render_api_health_dashboard_tab():
                 csv_health,
                 "api_health_report.csv",
                 "text/csv",
-                use_container_width=True
+                width='stretch'
             )
 
     st.markdown("---")

@@ -7,10 +7,11 @@ Uses: Overpass API, Open-Meteo, Open-Meteo Air Quality, ISRIC SoilGrids,
 """
 
 import logging
-import math
 import requests
+
 try:
     import plotly.graph_objects as go
+
     HAS_PLOTLY = True
 except ImportError:
     HAS_PLOTLY = False
@@ -32,7 +33,11 @@ logger = logging.getLogger(__name__)
 
 HEALTH_COMPONENTS = {
     "healthcare": {"name": "Healthcare Access", "color": "#ef4444", "weight": 0.20},
-    "disease_vector": {"name": "Disease Vector Risk", "color": "#f59e0b", "weight": 0.15},
+    "disease_vector": {
+        "name": "Disease Vector Risk",
+        "color": "#f59e0b",
+        "weight": 0.15,
+    },
     "air_quality": {"name": "Air Quality Health", "color": "#6366f1", "weight": 0.15},
     "water_safety": {"name": "Water Safety", "color": "#3b82f6", "weight": 0.15},
     "climate_health": {"name": "Climate Health", "color": "#ec4899", "weight": 0.10},
@@ -44,6 +49,7 @@ HEALTH_COMPONENTS = {
 # ═══════════════════════════════════════════════════════════════════════════════
 # DATA FETCHING (ALL CACHED)
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 @st.cache_data(ttl=1800)
 def fetch_healthcare_facilities(lat, lon, radius=5000):
@@ -139,6 +145,7 @@ def fetch_elevation_health(lat, lon):
 # SCORING FUNCTIONS (ALL CACHED)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+
 @st.cache_data(ttl=1800)
 def score_healthcare_access(lat, lon, radius=5000):
     """
@@ -173,7 +180,9 @@ def score_healthcare_access(lat, lon, radius=5000):
         elif healthcare_tag:
             healthcare_other += 1
 
-    raw_score = hospitals * 20 + clinics * 10 + pharmacies * 5 + doctors * 8 + dentists * 4
+    raw_score = (
+        hospitals * 20 + clinics * 10 + pharmacies * 5 + doctors * 8 + dentists * 4
+    )
     score = min(100, raw_score)
 
     details = {
@@ -183,7 +192,12 @@ def score_healthcare_access(lat, lon, radius=5000):
         "doctors": doctors,
         "dentists": dentists,
         "healthcare_other": healthcare_other,
-        "total_facilities": hospitals + clinics + pharmacies + doctors + dentists + healthcare_other,
+        "total_facilities": hospitals
+        + clinics
+        + pharmacies
+        + doctors
+        + dentists
+        + healthcare_other,
     }
     return score, details
 
@@ -199,8 +213,8 @@ def score_disease_vector_risk(lat, lon):
     temp = current.get("temperature_2m", None)
     humidity = current.get("relative_humidity_2m", None)
 
-    temp = (temp or 0)
-    humidity = (humidity or 0)
+    temp = temp or 0
+    humidity = humidity or 0
 
     # Mosquito risk factor (0-50): peaks at 25C with high humidity
     if 20 <= temp <= 30 and humidity > 60:
@@ -237,7 +251,11 @@ def score_disease_vector_risk(lat, lon):
         "mosquito_factor": round(mosquito_factor, 1),
         "tick_factor": round(tick_factor, 1),
         "tropical_penalty": tropical_penalty,
-        "latitude_zone": "Tropical" if abs_lat < 23.5 else ("Subtropical" if abs_lat < 35 else "Temperate/Polar"),
+        "latitude_zone": (
+            "Tropical"
+            if abs_lat < 23.5
+            else ("Subtropical" if abs_lat < 35 else "Temperate/Polar")
+        ),
     }
     return score, details
 
@@ -260,7 +278,7 @@ def score_air_quality_health(lat, lon):
     so2 = current.get("sulphur_dioxide", None)
     co = current.get("carbon_monoxide", None)
 
-    aqi = (aqi or 0)
+    aqi = aqi or 0
 
     # Base score from AQI
     if aqi <= 50:
@@ -275,7 +293,7 @@ def score_air_quality_health(lat, lon):
         base_score = 0
 
     # PM2.5 penalty (WHO guideline: 15 ug/m3 annual, 45 ug/m3 24-hour)
-    pm25_val = (pm25 or 0)
+    pm25_val = pm25 or 0
     if pm25_val > 55:
         pm25_penalty = 15
     elif pm25_val > 35:
@@ -286,7 +304,7 @@ def score_air_quality_health(lat, lon):
         pm25_penalty = 0
 
     # Ozone penalty (WHO guideline: 100 ug/m3)
-    ozone_val = (ozone or 0)
+    ozone_val = ozone or 0
     if ozone_val > 180:
         ozone_penalty = 15
     elif ozone_val > 120:
@@ -307,12 +325,21 @@ def score_air_quality_health(lat, lon):
         "so2": round((so2 or 0), 1),
         "co": round((co or 0), 1),
         "aqi_category": (
-            "Good" if aqi <= 50
-            else "Moderate" if aqi <= 100
-            else "Unhealthy (Sensitive)" if aqi <= 150
-            else "Unhealthy" if aqi <= 200
-            else "Very Unhealthy" if aqi <= 300
-            else "Hazardous"
+            "Good"
+            if aqi <= 50
+            else (
+                "Moderate"
+                if aqi <= 100
+                else (
+                    "Unhealthy (Sensitive)"
+                    if aqi <= 150
+                    else (
+                        "Unhealthy"
+                        if aqi <= 200
+                        else "Very Unhealthy" if aqi <= 300 else "Hazardous"
+                    )
+                )
+            )
         ),
     }
     return score, details
@@ -371,7 +398,11 @@ def score_water_safety(lat, lon, radius=5000):
         "treatment_works": treatment_works,
         "waterways": waterways,
         "water_bodies": water_bodies,
-        "total_water_features": springs + wells + waterways + water_bodies + treatment_works,
+        "total_water_features": springs
+        + wells
+        + waterways
+        + water_bodies
+        + treatment_works,
     }
     return score, details
 
@@ -386,8 +417,8 @@ def score_climate_health(lat, lon):
     current = weather.get("current", {})
     temp = current.get("temperature_2m", None)
     humidity = current.get("relative_humidity_2m", None)
-    temp = (temp or 15.0)
-    humidity = (humidity or 50.0)
+    temp = temp or 15.0
+    humidity = humidity or 50.0
 
     # UV index
     uv_data = fetch_uv_index(lat, lon)
@@ -436,9 +467,9 @@ def score_climate_health(lat, lon):
     elif uv_index > 8:
         score -= 12  # very high UV
     elif uv_index > 6:
-        score -= 6   # high UV
+        score -= 6  # high UV
     elif uv_index > 3:
-        score -= 2   # moderate UV
+        score -= 2  # moderate UV
 
     # Altitude sickness risk (above 2500m)
     if elevation > 5000:
@@ -453,11 +484,17 @@ def score_climate_health(lat, lon):
     score = max(0, min(100, score))
 
     uv_label = (
-        "Low" if uv_index <= 2
-        else "Moderate" if uv_index <= 5
-        else "High" if uv_index <= 7
-        else "Very High" if uv_index <= 10
-        else "Extreme"
+        "Low"
+        if uv_index <= 2
+        else (
+            "Moderate"
+            if uv_index <= 5
+            else (
+                "High"
+                if uv_index <= 7
+                else "Very High" if uv_index <= 10 else "Extreme"
+            )
+        )
     )
 
     details = {
@@ -466,8 +503,16 @@ def score_climate_health(lat, lon):
         "uv_index": round(uv_index, 1),
         "uv_category": uv_label,
         "elevation_m": round(elevation, 0),
-        "heat_stress": "Severe" if temp > 40 else ("High" if temp > 35 else ("Moderate" if temp > 32 else "Low")),
-        "cold_stress": "Severe" if temp < -15 else ("High" if temp < -10 else ("Moderate" if temp < -5 else "Low")),
+        "heat_stress": (
+            "Severe"
+            if temp > 40
+            else ("High" if temp > 35 else ("Moderate" if temp > 32 else "Low"))
+        ),
+        "cold_stress": (
+            "Severe"
+            if temp < -15
+            else ("High" if temp < -10 else ("Moderate" if temp < -5 else "Low"))
+        ),
     }
     return score, details
 
@@ -534,7 +579,14 @@ def score_environmental_toxins(lat, lon, radius=5000):
         ph_penalty = 3
 
     # Industrial proximity penalty
-    industry_penalty = min(50, industrial * 10 + quarries * 8 + landfills * 15 + construction * 3 + military * 5)
+    industry_penalty = min(
+        50,
+        industrial * 10
+        + quarries * 8
+        + landfills * 15
+        + construction * 3
+        + military * 5,
+    )
 
     total_penalty = industry_penalty + ph_penalty
     score = max(0, min(100, 100 - total_penalty))
@@ -546,7 +598,9 @@ def score_environmental_toxins(lat, lon, radius=5000):
         "landfills": landfills,
         "military_areas": military,
         "avg_soil_ph": round(avg_ph, 1),
-        "ph_contamination_risk": "High" if ph_penalty >= 10 else ("Moderate" if ph_penalty > 0 else "Low"),
+        "ph_contamination_risk": (
+            "High" if ph_penalty >= 10 else ("Moderate" if ph_penalty > 0 else "Low")
+        ),
         "total_hazardous_sites": industrial + quarries + landfills + military,
     }
     return score, details
@@ -589,7 +643,9 @@ def score_wellness(lat, lon, radius=5000):
     green_score = min(40, parks * 6 + gardens * 4 + nature_reserves * 8)
 
     # Recreation component (0-30)
-    recreation_score = min(30, fitness_centres * 8 + swimming_pools * 6 + other_leisure * 3)
+    recreation_score = min(
+        30, fitness_centres * 8 + swimming_pools * 6 + other_leisure * 3
+    )
 
     # Air quality composite (0-30): use air quality score scaled down
     aq_score, _ = score_air_quality_health(lat, lon)
@@ -613,6 +669,7 @@ def score_wellness(lat, lon, radius=5000):
 # ═══════════════════════════════════════════════════════════════════════════════
 # COMPOSITE HEALTH INDEX
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 @st.cache_data(ttl=1800)
 def compute_health_geography_index(lat, lon, radius=5000):
@@ -656,6 +713,7 @@ def compute_health_geography_index(lat, lon, radius=5000):
 # CHART BUILDERS
 # ═══════════════════════════════════════════════════════════════════════════════
 
+
 def build_radar_chart(scores):
     """Build a Plotly radar chart for the 7 health dimensions."""
     categories = []
@@ -674,15 +732,17 @@ def build_radar_chart(scores):
 
     fig = go.Figure()
 
-    fig.add_trace(go.Scatterpolar(
-        r=values_closed,
-        theta=categories_closed,
-        fill="toself",
-        fillcolor="rgba(6, 182, 212, 0.15)",
-        line=dict(color="#06b6d4", width=2),
-        marker=dict(size=6, color="#06b6d4"),
-        name="Health Score",
-    ))
+    fig.add_trace(
+        go.Scatterpolar(
+            r=values_closed,
+            theta=categories_closed,
+            fill="toself",
+            fillcolor="rgba(6, 182, 212, 0.15)",
+            line=dict(color="#06b6d4", width=2),
+            marker=dict(size=6, color="#06b6d4"),
+            name="Health Score",
+        )
+    )
 
     fig.update_layout(
         polar=dict(
@@ -713,38 +773,42 @@ def build_radar_chart(scores):
 
 def build_aqi_gauge(aqi_value):
     """Build a Plotly AQI gauge indicator with color zones."""
-    aqi_value = (aqi_value or 0)
+    aqi_value = aqi_value or 0
 
-    fig = go.Figure(go.Indicator(
-        mode="gauge+number+delta",
-        value=aqi_value,
-        number=dict(font=dict(color="#e8ecf4", size=40)),
-        title=dict(text="US Air Quality Index", font=dict(color="#8b97b0", size=14)),
-        gauge=dict(
-            axis=dict(
-                range=[0, 500],
-                tickwidth=1,
-                tickcolor="#5a6580",
-                tickfont=dict(color="#5a6580"),
+    fig = go.Figure(
+        go.Indicator(
+            mode="gauge+number+delta",
+            value=aqi_value,
+            number=dict(font=dict(color="#e8ecf4", size=40)),
+            title=dict(
+                text="US Air Quality Index", font=dict(color="#8b97b0", size=14)
             ),
-            bar=dict(color="#06b6d4"),
-            bgcolor="#1a1a2e",
-            borderwidth=0,
-            steps=[
-                dict(range=[0, 50], color="#22c55e"),
-                dict(range=[50, 100], color="#f59e0b"),
-                dict(range=[100, 150], color="#f97316"),
-                dict(range=[150, 200], color="#ef4444"),
-                dict(range=[200, 300], color="#a855f7"),
-                dict(range=[300, 500], color="#7f1d1d"),
-            ],
-            threshold=dict(
-                line=dict(color="#ffffff", width=3),
-                thickness=0.8,
-                value=aqi_value,
+            gauge=dict(
+                axis=dict(
+                    range=[0, 500],
+                    tickwidth=1,
+                    tickcolor="#5a6580",
+                    tickfont=dict(color="#5a6580"),
+                ),
+                bar=dict(color="#06b6d4"),
+                bgcolor="#1a1a2e",
+                borderwidth=0,
+                steps=[
+                    dict(range=[0, 50], color="#22c55e"),
+                    dict(range=[50, 100], color="#f59e0b"),
+                    dict(range=[100, 150], color="#f97316"),
+                    dict(range=[150, 200], color="#ef4444"),
+                    dict(range=[200, 300], color="#a855f7"),
+                    dict(range=[300, 500], color="#7f1d1d"),
+                ],
+                threshold=dict(
+                    line=dict(color="#ffffff", width=3),
+                    thickness=0.8,
+                    value=aqi_value,
+                ),
             ),
-        ),
-    ))
+        )
+    )
 
     fig.update_layout(
         paper_bgcolor="#1a1a2e",
@@ -775,14 +839,16 @@ def build_facilities_bar_chart(details):
 
     colors = ["#ef4444", "#f59e0b", "#3b82f6", "#10b981", "#8b5cf6", "#ec4899"]
 
-    fig = go.Figure(go.Bar(
-        x=list(filtered.keys()),
-        y=list(filtered.values()),
-        marker_color=colors[:len(filtered)],
-        text=list(filtered.values()),
-        textposition="auto",
-        textfont=dict(color="#e8ecf4"),
-    ))
+    fig = go.Figure(
+        go.Bar(
+            x=list(filtered.keys()),
+            y=list(filtered.values()),
+            marker_color=colors[: len(filtered)],
+            text=list(filtered.values()),
+            textposition="auto",
+            textfont=dict(color="#e8ecf4"),
+        )
+    )
 
     fig.update_layout(
         paper_bgcolor="#1a1a2e",
@@ -808,6 +874,7 @@ def build_facilities_bar_chart(details):
 # ═══════════════════════════════════════════════════════════════════════════════
 # UI HELPER: METRIC CARD
 # ═══════════════════════════════════════════════════════════════════════════════
+
 
 def _render_score_card(name, score, color, details_html=""):
     """Render a styled score card in HTML."""
@@ -856,19 +923,23 @@ def _render_score_card(name, score, color, details_html=""):
 # MAIN ENTRY POINT
 # ═══════════════════════════════════════════════════════════════════════════════
 
+
 def render_health_geography_tab():
     """Render the Health Geography AI tab UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # ── Tab Header ──
     st.markdown(
         '<div style="background:linear-gradient(135deg,rgba(239,68,68,0.15),'
-        'rgba(236,72,153,0.10));border:1px solid rgba(239,68,68,0.25);'
+        "rgba(236,72,153,0.10));border:1px solid rgba(239,68,68,0.25);"
         'border-radius:12px;padding:18px 24px;margin-bottom:20px;">'
         '<h4 style="color:#ef4444;margin:0 0 4px 0;">Health Geography AI</h4>'
         '<p style="color:#8b97b0;margin:0;font-size:13px;">'
-        'Assess health-related geographic factors: healthcare access, disease '
-        'vectors, air quality, water safety, climate health, environmental '
-        'toxins &amp; wellness</p></div>',
+        "Assess health-related geographic factors: healthcare access, disease "
+        "vectors, air quality, water safety, climate health, environmental "
+        "toxins &amp; wellness</p></div>",
         unsafe_allow_html=True,
     )
 
@@ -884,20 +955,32 @@ def render_health_geography_tab():
         p = ANALYSIS_PRESETS.get(preset)
         default_lat = p.get("lat", 41.90) if p else 41.90
         lat = st.number_input(
-            "Latitude", value=default_lat, format="%.5f",
-            min_value=-90.0, max_value=90.0, key="hg_lat",
+            "Latitude",
+            value=default_lat,
+            format="%.5f",
+            min_value=-90.0,
+            max_value=90.0,
+            key="hg_lat",
         )
     with loc_c3:
         default_lon = p.get("lon", 12.50) if p else 12.50
         lon = st.number_input(
-            "Longitude", value=default_lon, format="%.5f",
-            min_value=-180.0, max_value=180.0, key="hg_lon",
+            "Longitude",
+            value=default_lon,
+            format="%.5f",
+            min_value=-180.0,
+            max_value=180.0,
+            key="hg_lon",
         )
 
     radius_col, _ = st.columns([1, 2])
     with radius_col:
         radius_km = st.slider(
-            "Analysis Radius (km)", 1, 20, 5, key="hg_radius",
+            "Analysis Radius (km)",
+            1,
+            20,
+            5,
+            key="hg_radius",
         )
     radius_m = radius_km * 1000
 
@@ -905,7 +988,7 @@ def render_health_geography_tab():
         "Analyze Health Geography",
         type="primary",
         key="hg_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -980,21 +1063,21 @@ def render_health_geography_tab():
     st.markdown("---")
 
     st.markdown(
-        f'<div style="background:linear-gradient(135deg,rgba(26,26,46,0.95),'
-        f'rgba(26,26,46,0.80));border:1px solid #2a3550;border-radius:16px;'
-        f'padding:28px 32px;text-align:center;margin-bottom:24px;'
-        f'backdrop-filter:blur(16px);">'
-        f'<p style="color:#8b97b0;font-size:13px;margin:0 0 4px 0;'
-        f'text-transform:uppercase;letter-spacing:1px;">Health Geography Index</p>'
+        '<div style="background:linear-gradient(135deg,rgba(26,26,46,0.95),'
+        "rgba(26,26,46,0.80));border:1px solid #2a3550;border-radius:16px;"
+        "padding:28px 32px;text-align:center;margin-bottom:24px;"
+        'backdrop-filter:blur(16px);">'
+        '<p style="color:#8b97b0;font-size:13px;margin:0 0 4px 0;'
+        'text-transform:uppercase;letter-spacing:1px;">Health Geography Index</p>'
         f'<span style="color:{label_color};font-size:56px;font-weight:bold;'
         f'line-height:1.1;">{overall}</span>'
-        f'<span style="color:#5a6580;font-size:20px;"> / 100</span><br/>'
+        '<span style="color:#5a6580;font-size:20px;"> / 100</span><br/>'
         f'<span style="color:{label_color};font-size:22px;font-weight:600;'
         f'margin-top:6px;display:inline-block;">{label}</span><br/>'
-        f'<span style="color:#5a6580;font-size:12px;margin-top:8px;'
-        f'display:inline-block;">'
-        f'{lat:.4f}, {lon:.4f} &mdash; radius {radius_km} km</span>'
-        f'</div>',
+        '<span style="color:#5a6580;font-size:12px;margin-top:8px;'
+        'display:inline-block;">'
+        f"{lat:.4f}, {lon:.4f} &mdash; radius {radius_km} km</span>"
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -1004,7 +1087,7 @@ def render_health_geography_tab():
 
     st.markdown("### Health Dimensions Radar")
     radar_fig = build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="heageo_pchart1")
+    st.plotly_chart(radar_fig, width='stretch', key="heageo_pchart1")
 
     # ══════════════════════════════════════════════════════════════════════════
     # 3. METRIC CARDS -- 4+3 layout
@@ -1135,27 +1218,27 @@ def render_health_geography_tab():
 
     with gauge_c1:
         aqi_gauge = build_aqi_gauge(aq_details.get("us_aqi", 0))
-        st.plotly_chart(aqi_gauge, use_container_width=True, key="heageo_pchart2")
+        st.plotly_chart(aqi_gauge, width='stretch', key="heageo_pchart2")
 
     with gauge_c2:
         st.markdown(
-            f'<div style="background:rgba(26,26,46,0.85);border:1px solid #2a3550;'
-            f'border-radius:12px;padding:16px;">'
-            f'<h5 style="color:#e8ecf4;margin:0 0 12px 0;">Pollutant Breakdown</h5>'
-            f'<table style="width:100%;color:#8b97b0;font-size:12px;">'
-            f'<tr><td>PM2.5</td><td style="text-align:right;color:#e8ecf4;">'
+            '<div style="background:rgba(26,26,46,0.85);border:1px solid #2a3550;'
+            'border-radius:12px;padding:16px;">'
+            '<h5 style="color:#e8ecf4;margin:0 0 12px 0;">Pollutant Breakdown</h5>'
+            '<table style="width:100%;color:#8b97b0;font-size:12px;">'
+            '<tr><td>PM2.5</td><td style="text-align:right;color:#e8ecf4;">'
             f'{aq_details.get("pm2_5", 0)} &mu;g/m&sup3;</td></tr>'
-            f'<tr><td>PM10</td><td style="text-align:right;color:#e8ecf4;">'
+            '<tr><td>PM10</td><td style="text-align:right;color:#e8ecf4;">'
             f'{aq_details.get("pm10", 0)} &mu;g/m&sup3;</td></tr>'
-            f'<tr><td>Ozone (O&sub3;)</td><td style="text-align:right;color:#e8ecf4;">'
+            '<tr><td>Ozone (O&sub3;)</td><td style="text-align:right;color:#e8ecf4;">'
             f'{aq_details.get("ozone", 0)} &mu;g/m&sup3;</td></tr>'
-            f'<tr><td>NO&sub2;</td><td style="text-align:right;color:#e8ecf4;">'
+            '<tr><td>NO&sub2;</td><td style="text-align:right;color:#e8ecf4;">'
             f'{aq_details.get("no2", 0)} &mu;g/m&sup3;</td></tr>'
-            f'<tr><td>SO&sub2;</td><td style="text-align:right;color:#e8ecf4;">'
+            '<tr><td>SO&sub2;</td><td style="text-align:right;color:#e8ecf4;">'
             f'{aq_details.get("so2", 0)} &mu;g/m&sup3;</td></tr>'
-            f'<tr><td>CO</td><td style="text-align:right;color:#e8ecf4;">'
+            '<tr><td>CO</td><td style="text-align:right;color:#e8ecf4;">'
             f'{aq_details.get("co", 0)} &mu;g/m&sup3;</td></tr>'
-            f'</table></div>',
+            "</table></div>",
             unsafe_allow_html=True,
         )
 
@@ -1165,7 +1248,7 @@ def render_health_geography_tab():
 
     st.markdown("### Healthcare Facilities by Type")
     fac_chart = build_facilities_bar_chart(hc_details)
-    st.plotly_chart(fac_chart, use_container_width=True, key="heageo_pchart3")
+    st.plotly_chart(fac_chart, width='stretch', key="heageo_pchart3")
 
     # ══════════════════════════════════════════════════════════════════════════
     # 6. HEALTH RISK SUMMARY -- Key Findings
@@ -1178,144 +1261,195 @@ def render_health_geography_tab():
     # Healthcare access finding
     if hc_score < 30:
         findings.append(
-            ("Critical", "#ef4444",
-             "Very limited healthcare access. "
-             f"Only {hc_details.get('total_facilities', 0)} facility(ies) found "
-             f"within {radius_km} km.")
+            (
+                "Critical",
+                "#ef4444",
+                "Very limited healthcare access. "
+                f"Only {hc_details.get('total_facilities', 0)} facility(ies) found "
+                f"within {radius_km} km.",
+            )
         )
     elif hc_score < 60:
         findings.append(
-            ("Warning", "#f59e0b",
-             "Moderate healthcare coverage. Consider proximity to larger medical centers. "
-             f"{hc_details.get('hospitals', 0)} hospital(s) available.")
+            (
+                "Warning",
+                "#f59e0b",
+                "Moderate healthcare coverage. Consider proximity to larger medical centers. "
+                f"{hc_details.get('hospitals', 0)} hospital(s) available.",
+            )
         )
     else:
         findings.append(
-            ("Good", "#22c55e",
-             f"Strong healthcare infrastructure with {hc_details.get('total_facilities', 0)} "
-             f"facilities including {hc_details.get('hospitals', 0)} hospital(s).")
+            (
+                "Good",
+                "#22c55e",
+                f"Strong healthcare infrastructure with {hc_details.get('total_facilities', 0)} "
+                f"facilities including {hc_details.get('hospitals', 0)} hospital(s).",
+            )
         )
 
     # Disease vector finding
     if dv_score < 40:
         findings.append(
-            ("Warning", "#f59e0b",
-             f"High disease vector risk. {dv_details.get('latitude_zone', 'N/A')} zone "
-             f"with temp {dv_details.get('temperature_c', 0):.0f}C and "
-             f"humidity {dv_details.get('humidity_pct', 0):.0f}%. "
-             "Mosquito and tick-borne diseases may be prevalent.")
+            (
+                "Warning",
+                "#f59e0b",
+                f"High disease vector risk. {dv_details.get('latitude_zone', 'N/A')} zone "
+                f"with temp {dv_details.get('temperature_c', 0):.0f}C and "
+                f"humidity {dv_details.get('humidity_pct', 0):.0f}%. "
+                "Mosquito and tick-borne diseases may be prevalent.",
+            )
         )
     elif dv_score >= 80:
         findings.append(
-            ("Good", "#22c55e",
-             "Low disease vector risk. Climate conditions are unfavorable for "
-             "common disease-carrying arthropods.")
+            (
+                "Good",
+                "#22c55e",
+                "Low disease vector risk. Climate conditions are unfavorable for "
+                "common disease-carrying arthropods.",
+            )
         )
 
     # Air quality finding
     aqi_val = aq_details.get("us_aqi", 0)
     if aqi_val > 150:
         findings.append(
-            ("Critical", "#ef4444",
-             f"Unhealthy air quality (AQI {aqi_val:.0f}). "
-             f"PM2.5: {aq_details.get('pm2_5', 0)} ug/m3. "
-             "Respiratory risk for sensitive groups.")
+            (
+                "Critical",
+                "#ef4444",
+                f"Unhealthy air quality (AQI {aqi_val:.0f}). "
+                f"PM2.5: {aq_details.get('pm2_5', 0)} ug/m3. "
+                "Respiratory risk for sensitive groups.",
+            )
         )
     elif aqi_val > 100:
         findings.append(
-            ("Warning", "#f59e0b",
-             f"Moderate air quality concern (AQI {aqi_val:.0f}). "
-             "Sensitive individuals should limit prolonged outdoor exertion.")
+            (
+                "Warning",
+                "#f59e0b",
+                f"Moderate air quality concern (AQI {aqi_val:.0f}). "
+                "Sensitive individuals should limit prolonged outdoor exertion.",
+            )
         )
     elif aq_score >= 75:
         findings.append(
-            ("Good", "#22c55e",
-             f"Good air quality (AQI {aqi_val:.0f}). Safe for outdoor activities.")
+            (
+                "Good",
+                "#22c55e",
+                f"Good air quality (AQI {aqi_val:.0f}). Safe for outdoor activities.",
+            )
         )
 
     # Water safety finding
     if ws_score < 30:
         findings.append(
-            ("Warning", "#f59e0b",
-             "Limited water infrastructure detected. "
-             f"Only {ws_details.get('total_water_features', 0)} water features found. "
-             "Water quality verification recommended.")
+            (
+                "Warning",
+                "#f59e0b",
+                "Limited water infrastructure detected. "
+                f"Only {ws_details.get('total_water_features', 0)} water features found. "
+                "Water quality verification recommended.",
+            )
         )
 
     # Climate health finding
     temp_val = ch_details.get("temperature_c", 0)
     if temp_val > 35:
         findings.append(
-            ("Critical", "#ef4444",
-             f"Heat stress risk: {temp_val:.1f}C. "
-             "Hydration and shade are critical. Limit outdoor exposure.")
+            (
+                "Critical",
+                "#ef4444",
+                f"Heat stress risk: {temp_val:.1f}C. "
+                "Hydration and shade are critical. Limit outdoor exposure.",
+            )
         )
     elif temp_val < -10:
         findings.append(
-            ("Warning", "#f59e0b",
-             f"Cold stress risk: {temp_val:.1f}C. "
-             "Hypothermia risk -- adequate insulation required.")
+            (
+                "Warning",
+                "#f59e0b",
+                f"Cold stress risk: {temp_val:.1f}C. "
+                "Hypothermia risk -- adequate insulation required.",
+            )
         )
 
     uv_val = ch_details.get("uv_index", 0)
     if uv_val > 8:
         findings.append(
-            ("Warning", "#f59e0b",
-             f"Very high UV index ({uv_val:.1f}). "
-             "Sun protection essential -- risk of skin damage within minutes.")
+            (
+                "Warning",
+                "#f59e0b",
+                f"Very high UV index ({uv_val:.1f}). "
+                "Sun protection essential -- risk of skin damage within minutes.",
+            )
         )
 
     # Environmental toxins finding
     hazardous = et_details.get("total_hazardous_sites", 0)
     if hazardous > 5:
         findings.append(
-            ("Warning", "#f59e0b",
-             f"{hazardous} potentially hazardous sites (industrial, quarries, "
-             "landfills) detected within the analysis area.")
+            (
+                "Warning",
+                "#f59e0b",
+                f"{hazardous} potentially hazardous sites (industrial, quarries, "
+                "landfills) detected within the analysis area.",
+            )
         )
     elif hazardous == 0 and et_score >= 80:
         findings.append(
-            ("Good", "#22c55e",
-             "No industrial or hazardous sites detected. "
-             "Low environmental contamination risk.")
+            (
+                "Good",
+                "#22c55e",
+                "No industrial or hazardous sites detected. "
+                "Low environmental contamination risk.",
+            )
         )
 
     # Wellness finding
     green_total = wl_details.get("green_space_total", 0)
     if green_total > 5:
         findings.append(
-            ("Good", "#22c55e",
-             f"Abundant green spaces ({green_total} parks/gardens/reserves). "
-             "Beneficial for mental and physical health.")
+            (
+                "Good",
+                "#22c55e",
+                f"Abundant green spaces ({green_total} parks/gardens/reserves). "
+                "Beneficial for mental and physical health.",
+            )
         )
     elif green_total == 0:
         findings.append(
-            ("Info", "#6366f1",
-             "No green spaces detected in the area. "
-             "Limited access to nature for wellness.")
+            (
+                "Info",
+                "#6366f1",
+                "No green spaces detected in the area. "
+                "Limited access to nature for wellness.",
+            )
         )
 
     # Render findings
     if not findings:
         findings.append(
-            ("Info", "#6366f1", "Analysis complete. No significant health risks identified.")
+            (
+                "Info",
+                "#6366f1",
+                "Analysis complete. No significant health risks identified.",
+            )
         )
 
     for severity, color, text in findings:
         icon = (
-            "!!" if severity == "Critical"
-            else "!" if severity == "Warning"
-            else "i" if severity == "Info"
-            else "+"
+            "!!"
+            if severity == "Critical"
+            else "!" if severity == "Warning" else "i" if severity == "Info" else "+"
         )
         st.markdown(
             f'<div style="background:rgba(26,26,46,0.85);border-left:4px solid {color};'
-            f'border-radius:0 8px 8px 0;padding:12px 16px;margin:6px 0;'
-            f'backdrop-filter:blur(16px);">'
+            "border-radius:0 8px 8px 0;padding:12px 16px;margin:6px 0;"
+            'backdrop-filter:blur(16px);">'
             f'<span style="color:{color};font-weight:bold;font-size:12px;'
             f'margin-right:8px;">[{severity}]</span>'
             f'<span style="color:#e8ecf4;font-size:13px;">{text}</span>'
-            f'</div>',
+            "</div>",
             unsafe_allow_html=True,
         )
 
@@ -1334,48 +1468,48 @@ def render_health_geography_tab():
         bar_w = max(0, min(100, s))
         grade_color = "#22c55e" if s >= 70 else ("#f59e0b" if s >= 40 else "#ef4444")
         breakdown_rows += (
-            f'<tr>'
-            f'<td style="padding:8px;color:#e8ecf4;font-size:13px;">'
-            f'<span style="display:inline-block;width:10px;height:10px;'
+            "<tr>"
+            '<td style="padding:8px;color:#e8ecf4;font-size:13px;">'
+            '<span style="display:inline-block;width:10px;height:10px;'
             f'border-radius:50%;background:{comp["color"]};margin-right:8px;'
             f'vertical-align:middle;"></span>{comp["name"]}</td>'
-            f'<td style="padding:8px;text-align:center;">'
+            '<td style="padding:8px;text-align:center;">'
             f'<span style="color:{grade_color};font-weight:bold;">{s:.0f}</span></td>'
-            f'<td style="padding:8px;text-align:center;color:#5a6580;">'
-            f'{w:.0%}</td>'
-            f'<td style="padding:8px;text-align:center;color:#e8ecf4;">'
-            f'{weighted:.1f}</td>'
-            f'<td style="padding:8px;width:120px;">'
-            f'<div style="background:#0f172a;border-radius:4px;height:8px;">'
+            '<td style="padding:8px;text-align:center;color:#5a6580;">'
+            f"{w:.0%}</td>"
+            '<td style="padding:8px;text-align:center;color:#e8ecf4;">'
+            f"{weighted:.1f}</td>"
+            '<td style="padding:8px;width:120px;">'
+            '<div style="background:#0f172a;border-radius:4px;height:8px;">'
             f'<div style="width:{bar_w:.0f}%;background:{comp["color"]};'
-            f'height:100%;border-radius:4px;"></div></div></td>'
-            f'</tr>'
+            'height:100%;border-radius:4px;"></div></div></td>'
+            "</tr>"
         )
 
     st.markdown(
-        f'<div style="background:rgba(26,26,46,0.85);border:1px solid #2a3550;'
-        f'border-radius:12px;padding:16px;overflow-x:auto;">'
-        f'<table style="width:100%;border-collapse:collapse;">'
-        f'<thead><tr>'
-        f'<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:left;'
-        f'border-bottom:1px solid #2a3550;">Dimension</th>'
-        f'<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:center;'
-        f'border-bottom:1px solid #2a3550;">Score</th>'
-        f'<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:center;'
-        f'border-bottom:1px solid #2a3550;">Weight</th>'
-        f'<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:center;'
-        f'border-bottom:1px solid #2a3550;">Weighted</th>'
-        f'<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:left;'
-        f'border-bottom:1px solid #2a3550;">Bar</th>'
-        f'</tr></thead>'
-        f'<tbody>{breakdown_rows}</tbody>'
-        f'<tfoot><tr style="border-top:2px solid #2a3550;">'
-        f'<td style="padding:10px;color:#e8ecf4;font-weight:bold;">Overall Index</td>'
+        '<div style="background:rgba(26,26,46,0.85);border:1px solid #2a3550;'
+        'border-radius:12px;padding:16px;overflow-x:auto;">'
+        '<table style="width:100%;border-collapse:collapse;">'
+        "<thead><tr>"
+        '<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:left;'
+        'border-bottom:1px solid #2a3550;">Dimension</th>'
+        '<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:center;'
+        'border-bottom:1px solid #2a3550;">Score</th>'
+        '<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:center;'
+        'border-bottom:1px solid #2a3550;">Weight</th>'
+        '<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:center;'
+        'border-bottom:1px solid #2a3550;">Weighted</th>'
+        '<th style="padding:8px;color:#8b97b0;font-size:12px;text-align:left;'
+        'border-bottom:1px solid #2a3550;">Bar</th>'
+        "</tr></thead>"
+        f"<tbody>{breakdown_rows}</tbody>"
+        '<tfoot><tr style="border-top:2px solid #2a3550;">'
+        '<td style="padding:10px;color:#e8ecf4;font-weight:bold;">Overall Index</td>'
         f'<td style="padding:10px;text-align:center;color:{label_color};'
         f'font-weight:bold;font-size:16px;">{overall}</td>'
         f'<td colspan="3" style="padding:10px;text-align:center;color:{label_color};'
         f'font-weight:bold;font-size:14px;">{label}</td>'
-        f'</tr></tfoot>'
-        f'</table></div>',
+        "</tr></tfoot>"
+        "</table></div>",
         unsafe_allow_html=True,
     )

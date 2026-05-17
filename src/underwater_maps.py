@@ -1288,14 +1288,14 @@ def _build_map(entries: list, color: str, mode: str,
             )
 
         popup_parts.append(
-            f"<div style='margin-top:6px;font-size:11px;color:#8b97b0;'>"
+            "<div style='margin-top:6px;font-size:11px;color:#8b97b0;'>"
             f"{details[:300]}{'...' if len(details) > 300 else ''}</div>"
         )
 
         popup_html = (
-            f"<div style='min-width:260px;max-width:340px;font-family:sans-serif;"
-            f"font-size:12px;color:#e8ecf4;background:#111827;padding:10px;"
-            f"border-radius:6px;border:1px solid #2a3550;'>"
+            "<div style='min-width:260px;max-width:340px;font-family:sans-serif;"
+            "font-size:12px;color:#e8ecf4;background:#111827;padding:10px;"
+            "border-radius:6px;border:1px solid #2a3550;'>"
             f"{''.join(popup_parts)}</div>"
         )
 
@@ -1445,6 +1445,9 @@ def _render_mode_intro(mode: str, color: str, entries: list):
 # ═══════════════════════════════════════════════════════════════════════════════
 def render_underwater_maps_tab():
     """Main render function for the Underwater World Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(
@@ -1530,12 +1533,12 @@ def render_underwater_maps_tab():
 
     # Legend
     st.markdown(
-        f'<div style="display:flex; align-items:center; gap:0.5rem; '
-        f'margin-bottom:0.5rem;">'
+        '<div style="display:flex; align-items:center; gap:0.5rem; '
+        'margin-bottom:0.5rem;">'
         f'<span style="font-size:1.2rem; color:{color};">&#127754;</span>'
         f'<span style="color:{_TEXT2}; font-size:0.85rem;">'
         f'{escape(mode)} &mdash; {len(entries)} locations mapped</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -1569,7 +1572,7 @@ def render_underwater_maps_tab():
     if not show_all and len(entries) > 12:
         st.caption(
             f"Showing 12 of {len(entries)} entries. "
-            f"Check 'Show all entries' to see everything."
+            "Check 'Show all entries' to see everything."
         )
 
     # ══════════════════════════════════════════
@@ -1579,7 +1582,7 @@ def render_underwater_maps_tab():
     df = _entries_to_dataframe(entries)
 
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1597,13 +1600,13 @@ def render_underwater_maps_tab():
     st.markdown("---")
     st.markdown(
         f'<div style="color:{_MUTED}; font-size:0.75rem; line-height:1.5; '
-        f'padding:0.5rem 0;">'
-        f'<b>Data Sources:</b> Curated scientific records, NOAA Ocean Explorer, '
-        f'GEBCO bathymetry, UNESCO World Heritage Centre, IUCN Marine Protected Areas, '
-        f'Reef Check, Global Coral Reef Monitoring Network, InterRidge Vent Database, '
-        f'Smithsonian Global Volcanism Program, OBIS (Ocean Biodiversity Information System).'
-        f'<br><b>Note:</b> Coordinates are approximate centers for large features. '
-        f'Depth and area values are from the most recent published surveys.'
-        f'</div>',
+        'padding:0.5rem 0;">'
+        '<b>Data Sources:</b> Curated scientific records, NOAA Ocean Explorer, '
+        'GEBCO bathymetry, UNESCO World Heritage Centre, IUCN Marine Protected Areas, '
+        'Reef Check, Global Coral Reef Monitoring Network, InterRidge Vent Database, '
+        'Smithsonian Global Volcanism Program, OBIS (Ocean Biodiversity Information System).'
+        '<br><b>Note:</b> Coordinates are approximate centers for large features. '
+        'Depth and area values are from the most recent published surveys.'
+        '</div>',
         unsafe_allow_html=True,
     )

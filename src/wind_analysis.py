@@ -93,7 +93,7 @@ def _card(label, value, sub="", color=CLR_PRI):
 
 def _header(title, icon=""):
     st.markdown(f'<div style="background:{CLR_SURFACE};border:1px solid {CLR_BORDER};'
-                f'border-radius:10px;padding:12px 18px;margin:22px 0 10px 0;'
+                'border-radius:10px;padding:12px 18px;margin:22px 0 10px 0;'
                 f'font-size:1.12rem;font-weight:600;color:{CLR_TEXT}">{icon} {title}</div>',
                 unsafe_allow_html=True)
 
@@ -105,8 +105,8 @@ def _fetch_current(lat, lon):
     try:
         r = requests.get(
             f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-            f"&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,"
-            f"temperature_2m,apparent_temperature&timezone=auto", timeout=10)
+            "&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,"
+            "temperature_2m,apparent_temperature&timezone=auto", timeout=10)
         r.raise_for_status()
         return r.json()
     except Exception as e:
@@ -119,8 +119,8 @@ def _fetch_hourly(lat, lon):
     try:
         r = requests.get(
             f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-            f"&hourly=wind_speed_10m,wind_direction_10m"
-            f"&timezone=auto&forecast_hours=168", timeout=10)
+            "&hourly=wind_speed_10m,wind_direction_10m"
+            "&timezone=auto&forecast_hours=168", timeout=10)
         r.raise_for_status()
         return r.json()
     except Exception as e:
@@ -133,8 +133,8 @@ def _fetch_daily(lat, lon):
     try:
         r = requests.get(
             f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-            f"&daily=wind_speed_10m_max,wind_gusts_10m_max,"
-            f"wind_direction_10m_dominant&past_days=30&timezone=auto", timeout=10)
+            "&daily=wind_speed_10m_max,wind_gusts_10m_max,"
+            "wind_direction_10m_dominant&past_days=30&timezone=auto", timeout=10)
         r.raise_for_status()
         return r.json()
     except Exception as e:
@@ -184,7 +184,7 @@ def _render_current(lat, lon):
             "mph": (round(spd_ms * 2.237, 1), round(gust_ms * 2.237, 1))}
     ds, dg = conv[unit]
     # Direction arrow
-    st.markdown(f'<div style="text-align:center;margin:10px 0">'
+    st.markdown('<div style="text-align:center;margin:10px 0">'
                 f'<span style="font-size:4rem;color:{CLR_PRI}">{arrow}</span>'
                 f'<div style="font-size:1rem;color:{CLR_SEC}">From {comp} ({dirn}\u00b0)</div></div>',
                 unsafe_allow_html=True)
@@ -208,7 +208,7 @@ def _render_current(lat, lon):
         f'<div style="flex:1;background:{bf_colors[i]};height:28px;'
         f'opacity:{"1" if i == bf_f else "0.5"};'
         f'border:{"3px solid white" if i == bf_f else "1px solid rgba(255,255,255,.2)"};'
-        f'display:flex;align-items:center;justify-content:center;'
+        'display:flex;align-items:center;justify-content:center;'
         f'font-size:.7rem;font-weight:700;color:#1a1a2e">{i}</div>' for i in range(13))
     st.markdown(f'<div style="display:flex;border-radius:8px;overflow:hidden;margin:8px 0">{segs}</div>'
                 f'<div style="text-align:center;font-size:.75rem;color:{CLR_SEC}">Beaufort Scale</div>',
@@ -262,11 +262,11 @@ def _render_rose(lat, lon):
         legend=dict(orientation="h", y=-0.15, x=0.5, xanchor="center",
                     bgcolor="rgba(0,0,0,0)"),
         margin=dict(l=40, r=40, t=40, b=60), height=480)
-    st.plotly_chart(fig, use_container_width=True, key="wind_rose_chart")
+    st.plotly_chart(fig, width='stretch', key="wind_rose_chart")
     tbd = {cp: sum(dc[cp].values()) for cp in COMPASS_PTS}
     dom = max(tbd, key=tbd.get)
     st.markdown(f'<div style="background:{CLR_CARD};border:1px solid {CLR_BORDER};'
-                f'border-radius:8px;padding:12px;text-align:center">'
+                'border-radius:8px;padding:12px;text-align:center">'
                 f'Prevailing wind: <b style="color:{CLR_PRI}">{dom}</b> '
                 f'({round(tbd[dom] / total * 100, 1)}% of {total} hours)</div>',
                 unsafe_allow_html=True)
@@ -299,7 +299,7 @@ def _render_history(lat, lon):
                       margin=dict(l=50, r=30, t=30, b=60), height=350,
                       xaxis=dict(gridcolor="rgba(255,255,255,.07)"),
                       yaxis=dict(gridcolor="rgba(255,255,255,.07)"))
-    st.plotly_chart(fig, use_container_width=True, key="wind_history_chart")
+    st.plotly_chart(fig, width='stretch', key="wind_history_chart")
     vs = [s for s in mx if s is not None]
     vg = [g for g in (gx or []) if g is not None]
     avg = sum(vs) / len(vs) if vs else 0
@@ -316,7 +316,7 @@ def _render_history(lat, lon):
             rows = [{"Date": t, "Dir (\u00b0)": v, "Compass": _deg2compass(v)}
                     for t, v in zip(dates, dd) if v is not None]
             if rows:
-                st.dataframe(rows, use_container_width=True, key="wind_dir_table")
+                st.dataframe(rows, width='stretch', key="wind_dir_table")
     return avg
 
 
@@ -327,7 +327,7 @@ def _render_energy(avg_kmh):
     avg_ms = avg_kmh / 3.6
     pdv = _pd(avg_ms)
     cn, cl, cc = _wclass(pdv)
-    st.markdown(f'<div style="text-align:center;margin:10px 0">'
+    st.markdown('<div style="text-align:center;margin:10px 0">'
                 f'<div style="font-size:1rem;color:{CLR_SEC}">Power Density</div>'
                 f'<div style="font-size:2.5rem;font-weight:700;color:{cc}">{pdv:.0f} W/m\u00b2</div>'
                 f'<div style="font-size:1.1rem;color:{cc}">Class {cn} \u2014 {cl}</div></div>',
@@ -337,12 +337,12 @@ def _render_energy(avg_kmh):
         f'<div style="flex:1;background:{c[4]};height:32px;'
         f'opacity:{"1" if c[0] == cn else ".45"};'
         f'border:{"3px solid white" if c[0] == cn else "1px solid rgba(255,255,255,.15)"};'
-        f'display:flex;align-items:center;justify-content:center;'
+        'display:flex;align-items:center;justify-content:center;'
         f'font-size:.72rem;font-weight:700;color:#1a1a2e">{c[0]}</div>' for c in WPC)
     st.markdown(f'<div style="display:flex;border-radius:8px;overflow:hidden;margin:8px 0">{segs}</div>'
-                f'<div style="display:flex;justify-content:space-between;font-size:.7rem;'
+                '<div style="display:flex;justify-content:space-between;font-size:.7rem;'
                 f'color:{CLR_SEC};padding:0 4px"><span>Poor</span><span>Outstanding</span>'
-                f'<span>Superb</span></div>', unsafe_allow_html=True)
+                '<span>Superb</span></div>', unsafe_allow_html=True)
     # Turbine estimates
     st.markdown("##### Reference Turbine Estimates")
     turbs = [("Small (10 kW)", 10, 7.0), ("Medium (100 kW)", 100, 12.0), ("Large (2 MW)", 2000, 25.0)]
@@ -426,7 +426,7 @@ def _render_terrain(lat, lon):
                               font=dict(color=CLR_TEXT, size=11), yaxis_title="Elevation (m)",
                               margin=dict(l=50, r=20, t=20, b=40), height=280,
                               yaxis=dict(gridcolor="rgba(255,255,255,.07)"))
-            st.plotly_chart(fig, use_container_width=True, key="wind_terrain_profile")
+            st.plotly_chart(fig, width='stretch', key="wind_terrain_profile")
 
 
 # -- Section 6: Impact Assessment -------------------------------------------
@@ -523,7 +523,7 @@ def _render_impacts(cur, avg_kmh):
     else:
         ov, oc = "Critical", CLR_CRIT
     st.markdown(f'<div style="background:{CLR_SURFACE};border:1px solid {oc};'
-                f'border-radius:10px;padding:14px;text-align:center;margin-top:12px">'
+                'border-radius:10px;padding:14px;text-align:center;margin-top:12px">'
                 f'<span style="font-size:.9rem;color:{CLR_SEC}">Overall Wind Impact: </span>'
                 f'<span style="font-size:1.15rem;font-weight:700;color:{oc}">{ov}</span></div>',
                 unsafe_allow_html=True)
@@ -535,6 +535,9 @@ def _render_impacts(cur, avg_kmh):
 
 def render_wind_analysis_tab():
     """Main entry point for Wind Pattern & Energy Analysis tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## \U0001F4A8 Wind Pattern & Energy Analysis")
     st.caption("Wind rose, energy potential, terrain effects & impact assessment")
 
@@ -547,7 +550,7 @@ def render_wind_analysis_tab():
                               max_value=180.0, step=0.01, key="wind_lon_input")
 
     if st.button("Analyze Wind Patterns", key="wind_analyze_btn",
-                 type="primary", use_container_width=True):
+                 type="primary", width='stretch'):
         st.session_state["wind_run_analysis"] = True
         st.session_state["wind_lat"] = lat
         st.session_state["wind_lon"] = lon
@@ -571,7 +574,7 @@ def render_wind_analysis_tab():
     st.divider()
     _render_impacts(current_data, avg_max if avg_max > 0 else 15.0)
 
-    st.markdown(f'<div style="text-align:center;margin-top:24px;padding:12px;'
+    st.markdown('<div style="text-align:center;margin-top:24px;padding:12px;'
                 f'color:{CLR_SEC};font-size:.75rem">'
-                f'Data: Open-Meteo (weather) | Open Topo Data (elevation) | '
-                f'All APIs free, no key required</div>', unsafe_allow_html=True)
+                'Data: Open-Meteo (weather) | Open Topo Data (elevation) | '
+                'All APIs free, no key required</div>', unsafe_allow_html=True)

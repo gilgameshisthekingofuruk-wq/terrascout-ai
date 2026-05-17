@@ -31,6 +31,7 @@ try:
     import plotly.graph_objects as go
     HAS_PLOTLY = True
 except ImportError:
+    go = None
     HAS_PLOTLY = False
 import streamlit as st
 import streamlit.components.v1 as components
@@ -97,9 +98,9 @@ def _haversine(lat1, lon1, lat2, lon2):
 @st.cache_data(ttl=900)
 def _fetch_soilgrids(lat, lon):
     """Fetch SoilGrids v2.0 data for foundation analysis."""
-    url = (f"https://rest.isric.org/soilgrids/v2.0/properties/query"
+    url = ("https://rest.isric.org/soilgrids/v2.0/properties/query"
            f"?lon={lon}&lat={lat}&property=clay&property=sand&property=bdod"
-           f"&property=soc&depth=0-5cm&value=mean")
+           "&property=soc&depth=0-5cm&value=mean")
     try:
         r = requests.get(url, timeout=10); r.raise_for_status(); return r.json()
     except Exception as e:
@@ -121,7 +122,7 @@ def _fetch_elevation(lat, lon):
 @st.cache_data(ttl=900)
 def _fetch_seismic(lat, lon):
     """Fetch recent earthquake data from USGS within 200 km."""
-    url = (f"https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson"
+    url = ("https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson"
            f"&latitude={lat}&longitude={lon}&maxradiuskm=200&limit=30")
     try:
         r = requests.get(url, timeout=10); r.raise_for_status(); return r.json()
@@ -165,8 +166,8 @@ def _fetch_utilities(lat, lon, radius=1500):
 def _fetch_weather(lat, lon):
     """Fetch 30-day weather history from Open-Meteo."""
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-           f"&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
-           f"&past_days=30&timezone=auto")
+           "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
+           "&past_days=30&timezone=auto")
     try:
         r = requests.get(url, timeout=10); r.raise_for_status(); return r.json()
     except Exception as e:
@@ -418,6 +419,8 @@ def _compute_construction_assessment(lat, lon):
 
 # ── UI rendering ─────────────────────────────────────────────────────────────
 def _render_gauge(overall, label):
+    if go is None:
+        return None
     color = _feas_color(overall)
     fig = go.Figure(go.Indicator(
         mode="gauge+number+delta", value=overall,
@@ -436,7 +439,7 @@ def _render_gauge(overall, label):
     fig.update_layout(height=280, margin=dict(t=60,b=20,l=40,r=40),
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       font={"color": CLR_TEXT})
-    st.plotly_chart(fig, use_container_width=True, key="const_gauge")
+    st.plotly_chart(fig, width='stretch', key="const_gauge")
 
 def _card_html(dim, score):
     c = _feas_color(score)
@@ -459,6 +462,8 @@ def _render_metric_cards(scores):
                 st.markdown(_card_html(dim, scores[key]), unsafe_allow_html=True)
 
 def _render_radar_chart(scores):
+    if go is None:
+        return None
     cats = [DIMENSIONS[k]["name"] for k in DIMENSIONS]
     vals = [scores[k] for k in DIMENSIONS]
     clrs = [DIMENSIONS[k]["color"] for k in DIMENSIONS]
@@ -474,7 +479,7 @@ def _render_radar_chart(scores):
                    angularaxis=dict(tickfont=dict(size=11, color=CLR_TEXT), gridcolor=CLR_BORDER)),
         showlegend=False, height=420, margin=dict(t=40,b=40,l=60,r=60),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color=CLR_TEXT))
-    st.plotly_chart(fig, use_container_width=True, key="const_radar")
+    st.plotly_chart(fig, width='stretch', key="const_radar")
 
 def _render_detail_panels(details):
     with st.expander("Foundation Soil Details", expanded=False):
@@ -570,6 +575,8 @@ def _render_recommendations(recommendations):
 
 def _render_bar_chart(scores):
     """Render horizontal bar chart comparing all 7 dimension scores."""
+    if go is None:
+        return None
     names = [DIMENSIONS[k]["name"] for k in DIMENSIONS]
     vals = [scores[k] for k in DIMENSIONS]
     colors = [_feas_color(v) for v in vals]
@@ -593,7 +600,7 @@ def _render_bar_chart(scores):
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color=CLR_TEXT),
     )
-    st.plotly_chart(fig, use_container_width=True, key="const_bar")
+    st.plotly_chart(fig, width='stretch', key="const_bar")
 
 
 def _render_summary_table(scores, details):
@@ -677,6 +684,9 @@ def _render_folium_map(lat, lon, result):
 # ── Main entry point ─────────────────────────────────────────────────────────
 def render_construction_ai_tab():
     """Render the Construction Feasibility AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Construction Feasibility AI")
     st.caption("Site assessment for building construction: soil, terrain, seismic, access & utilities")
     c1, c2 = st.columns(2)

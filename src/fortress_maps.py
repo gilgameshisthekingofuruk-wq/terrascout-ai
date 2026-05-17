@@ -459,7 +459,7 @@ def _render_medieval_castles():
     m = folium.Map(location=[48.0, 10.0], zoom_start=4, tiles="CartoDB dark_matter")
     for r in MEDIEVAL_CASTLES:
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:#f59e0b'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; Built: {_esc(r['built'])}<br>"
             f"Style: {_esc(r['style'])}<br>"
@@ -477,7 +477,7 @@ def _render_medieval_castles():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "built", "style", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "built", "style", "notes"]], width='stretch')
     _csv_download(df, "medieval_castles.csv")
 
 
@@ -511,7 +511,7 @@ def _render_crusader_fortresses():
     for r in CRUSADER_FORTRESSES:
         clr = order_colors.get(r["order"], "#94a3b8")
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; {_esc(r['order'])}<br>"
             f"Built: {_esc(r['built'])}<br>"
@@ -535,7 +535,7 @@ def _render_crusader_fortresses():
                 ":large_blue_circle: Teutonic &nbsp; "
                 ":green_circle: Kingdom of Jerusalem")
 
-    st.dataframe(df[["name", "country", "order", "built", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "order", "built", "notes"]], width='stretch')
     _csv_download(df, "crusader_fortresses.csv")
 
 
@@ -564,7 +564,7 @@ def _render_star_forts():
         else:
             clr = "#dc2626"
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; Built: {_esc(r['built'])}<br>"
             f"Points/sides: {_esc(r['points'])}<br>"
@@ -588,7 +588,7 @@ def _render_star_forts():
                 ":large_orange_circle: 6 &nbsp; "
                 ":red_circle: 7+")
 
-    st.dataframe(df[["name", "country", "built", "points", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "built", "points", "notes"]], width='stretch')
     _csv_download(df, "star_forts.csv")
 
 
@@ -621,7 +621,7 @@ def _render_great_walls():
             clr = "#06b6d4"
             rad = 5
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; Built: {_esc(r['built'])}<br>"
             f"Length: {_esc(r['length_km'])} km<br>"
@@ -645,7 +645,7 @@ def _render_great_walls():
                 ":green_circle: 10-99 km &nbsp; "
                 ":blue_circle: <10 km")
 
-    st.dataframe(df[["name", "country", "built", "length_km", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "built", "length_km", "notes"]], width='stretch')
     _csv_download(df, "great_walls.csv")
 
 
@@ -673,7 +673,7 @@ def _render_japanese_castles():
     for r in JAPANESE_CASTLES:
         clr = type_colors.get(r["type"], "#94a3b8")
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['prefecture'])}</i> &middot; Built: {_esc(r['built'])}<br>"
             f"Type: {_esc(r['type'])}<br>"
@@ -697,7 +697,7 @@ def _render_japanese_castles():
                 ":green_circle: Mountain &nbsp; "
                 ":large_orange_circle: Gusuku")
 
-    st.dataframe(df[["name", "prefecture", "built", "type", "notes"]], width="stretch")
+    st.dataframe(df[["name", "prefecture", "built", "type", "notes"]], width='stretch')
     _csv_download(df, "japanese_castles.csv")
 
 
@@ -727,7 +727,7 @@ def _render_moorish_fortresses():
         else:
             clr = "#06b6d4"
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; {_esc(r['period'])}<br>"
             f"<small>{_esc(r['notes'])}</small></div>"
@@ -751,7 +751,7 @@ def _render_moorish_fortresses():
                 ":green_circle: Ayyubid/Mamluk &nbsp; "
                 ":blue_circle: Other")
 
-    st.dataframe(df[["name", "country", "period", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "period", "notes"]], width='stretch')
     _csv_download(df, "moorish_fortresses.csv")
 
 
@@ -785,7 +785,7 @@ def _render_viking_forts():
     for r in VIKING_FORTS:
         clr = type_colors.get(r["type"], "#94a3b8")
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; {_esc(r['built'])}<br>"
             f"Type: {_esc(r['type'])}<br>"
@@ -811,7 +811,7 @@ def _render_viking_forts():
                 ":purple_circle: Legendary &nbsp; "
                 ":blue_circle: Hillfort")
 
-    st.dataframe(df[["name", "country", "built", "type", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "built", "type", "notes"]], width='stretch')
     _csv_download(df, "viking_forts.csv")
 
 
@@ -843,7 +843,7 @@ def _render_ancient_citadels():
         else:
             clr = "#06b6d4"
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; {_esc(r['period'])}<br>"
             f"Civilization: {_esc(r['civilization'])}<br>"
@@ -869,7 +869,7 @@ def _render_ancient_citadels():
                 ":purple_circle: Indian &nbsp; "
                 ":blue_circle: Other")
 
-    st.dataframe(df[["name", "country", "period", "civilization", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "period", "civilization", "notes"]], width='stretch')
     _csv_download(df, "ancient_citadels.csv")
 
 
@@ -897,7 +897,7 @@ def _render_prison_fortresses():
         else:
             clr = "#06b6d4"
         popup = (
-            f"<div style='min-width:240px'>"
+            "<div style='min-width:240px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; Built: {_esc(r['built'])}<br>"
             f"<b>Famous prisoners:</b> {_esc(r['famous_prisoners'])}<br>"
@@ -921,7 +921,7 @@ def _render_prison_fortresses():
                 ":large_blue_circle: POW/War crimes &nbsp; "
                 ":blue_circle: Other")
 
-    st.dataframe(df[["name", "country", "built", "famous_prisoners", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "built", "famous_prisoners", "notes"]], width='stretch')
     _csv_download(df, "prison_fortresses.csv")
 
 
@@ -961,7 +961,7 @@ def _render_underground_forts():
     for r in UNDERGROUND_FORTS:
         clr = type_colors.get(r["type"], "#94a3b8")
         popup = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b style='color:{clr}'>{_esc(r['name'])}</b><br>"
             f"<i>{_esc(r['country'])}</i> &middot; Built: {_esc(r['built'])}<br>"
             f"Type: {_esc(r['type'])}<br>"
@@ -986,7 +986,7 @@ def _render_underground_forts():
                 ":large_blue_circle: Rock/Pentagon &nbsp; "
                 ":purple_circle: Mountain fortress")
 
-    st.dataframe(df[["name", "country", "built", "type", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "built", "type", "notes"]], width='stretch')
     _csv_download(df, "underground_forts.csv")
 
 
@@ -1012,6 +1012,9 @@ _RENDERERS = {
 # ═══════════════════════════════════════════════════════════════════════
 def render_fortress_maps_tab():
     """Main entry point -- called from app.py inside a tab context."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header amber"><h4>\U0001f3f0 Fortresses & Castles Maps</h4>'
         "<p>Medieval castles, fortifications, and defensive structures worldwide</p></div>",

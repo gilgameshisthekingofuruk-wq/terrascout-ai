@@ -5,8 +5,6 @@ extreme weather alerts, and comfort index. Uses Open-Meteo free APIs only.
 """
 import streamlit as st
 import requests
-import json
-import math
 import io
 from datetime import datetime, timedelta
 
@@ -68,7 +66,7 @@ def _show_fig(fig):
     fig.savefig(buf, format="png", dpi=130, bbox_inches="tight",
                 facecolor=fig.get_facecolor(), edgecolor="none")
     buf.seek(0)
-    st.image(buf, use_container_width=True)
+    st.image(buf, width='stretch')
     plt.close(fig)
 
 def _legend(ax):
@@ -207,7 +205,7 @@ def _render_16day(lat, lon):
         pb = f"{prob[i]:.0f}" if i<len(prob) and prob[i] is not None else "--"
         parts.append(
             f'<div style="min-width:95px;background:{CLR_CARD};border:1px solid {CLR_BORDER};'
-            f'border-radius:8px;padding:8px 6px;text-align:center;flex-shrink:0;">'
+            'border-radius:8px;padding:8px 6px;text-align:center;flex-shrink:0;">'
             f'<div style="color:{CLR_TEXT_SEC};font-size:11px;">{dt.strftime("%a %b %d")}</div>'
             f'<div style="font-size:28px;margin:4px 0;">{em}</div>'
             f'<div style="color:{CLR_TMAX};font-weight:bold;font-size:14px;">{tx}\u00b0</div>'
@@ -305,7 +303,7 @@ def _render_historical(lat, lon):
         tn = f"{m['avg_tmin']}\u00b0" if m["avg_tmin"] is not None else "--"
         cols[i%6].markdown(
             f'<div style="background:{CLR_CARD};border:1px solid {CLR_BORDER};border-radius:8px;'
-            f'padding:8px;text-align:center;margin-bottom:8px;">'
+            'padding:8px;text-align:center;margin-bottom:8px;">'
             f'<div style="color:{CLR_ACCENT};font-weight:bold;font-size:13px;">{m["name"]}</div>'
             f'<div style="color:{CLR_TMAX};font-size:12px;">{tx}</div>'
             f'<div style="color:{CLR_TMIN};font-size:12px;">{tn}</div>'
@@ -396,11 +394,11 @@ def _render_alerts(fc_data):
         st.warning("Forecast data unavailable."); return
     alerts = _find_extremes(fc_data)
     if not alerts:
-        _card(f'<div style="background:#064e3b;border:1px solid #10b981;border-radius:10px;'
+        _card('<div style="background:#064e3b;border:1px solid #10b981;border-radius:10px;'
               f'padding:20px;text-align:center;"><div style="font-size:32px;">\u2705</div>'
-              f'<div style="color:#10b981;font-size:16px;font-weight:bold;margin-top:8px;">'
+              '<div style="color:#10b981;font-size:16px;font-weight:bold;margin-top:8px;">'
               f'All Clear</div><div style="color:{CLR_TEXT_SEC};font-size:13px;margin-top:4px;">'
-              f'No extreme conditions in 16-day forecast.</div></div>')
+              'No extreme conditions in 16-day forecast.</div></div>')
         return
     SEV = {"danger": ("#450a0a","#ef4444","#fca5a5","#ef4444","#fff"),
            "warning": ("#451a03","#f59e0b","#fcd34d","#f59e0b","#000")}
@@ -420,7 +418,7 @@ def _render_alerts(fc_data):
             bg, brd, txt, bbg, btx = SEV.get(al["severity"], SEV["warning"])
             badge = al["severity"].upper()
             _card(f'<div style="background:{bg};border-left:4px solid {brd};border-radius:6px;'
-                  f'padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">'
+                  'padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">'
                   f'<div style="font-size:24px;">{al["icon"]}</div><div style="flex:1;">'
                   f'<div style="color:{txt};font-weight:bold;font-size:13px;">{al["message"]}</div>'
                   f'<div style="color:{CLR_TEXT_SEC};font-size:11px;">{dl}</div></div>'
@@ -487,7 +485,7 @@ def _render_comfort(lat, lon, fc_data):
         else: sc, sl, se = CLR_TMAX, "Poor", "\U0001f975"
         col.markdown(
             f'<div style="background:{CLR_CARD};border:1px solid {CLR_BORDER};border-radius:10px;'
-            f'padding:10px;text-align:center;margin-bottom:8px;">'
+            'padding:10px;text-align:center;margin-bottom:8px;">'
             f'<div style="color:{CLR_TEXT_SEC};font-size:11px;">{dl}</div>'
             f'<div style="font-size:24px;margin:4px 0;">{se}</div>'
             f'<div style="color:{sc};font-size:20px;font-weight:bold;">{cs["score"]}</div>'
@@ -497,7 +495,7 @@ def _render_comfort(lat, lon, fc_data):
             f'\U0001f32c\ufe0f {cs["wind"]:.0f}km/h</div></div>', unsafe_allow_html=True)
     _card(f'<div style="color:{CLR_TEXT_SEC};font-size:11px;padding:8px 0;">'
           f'Comfort based on temperature (optimal 22\u00b0C), humidity (50%), '
-          f'and wind (8-12 km/h). Score: 0 (worst) to 10 (best).</div>')
+          'and wind (8-12 km/h). Score: 0 (worst) to 10 (best).</div>')
 
 # ══════════════════════════════════════════════════════════════
 # MAIN ENTRY POINT
@@ -506,9 +504,9 @@ def render_climate_forecast_tab():
     """Main entry point for the Climate Forecast & Seasonal Prediction tab."""
     st.markdown("## \U0001f326\ufe0f Climate Forecast & Seasonal Prediction")
     _card(f'<div style="color:{CLR_TEXT_SEC};font-size:13px;margin-bottom:16px;">'
-          f'16-day weather forecast, seasonal climate patterns, anomaly detection, '
-          f'extreme weather alerts, and outdoor comfort analysis. '
-          f'Powered by Open-Meteo free APIs.</div>')
+          '16-day weather forecast, seasonal climate patterns, anomaly detection, '
+          'extreme weather alerts, and outdoor comfort analysis. '
+          'Powered by Open-Meteo free APIs.</div>')
     # Location input
     st.markdown("---")
     lc1, lc2, lc3 = st.columns([2, 1, 1])
@@ -574,4 +572,4 @@ def render_climate_forecast_tab():
     st.markdown("---")
     _card(f'<div style="color:{CLR_TEXT_SEC};font-size:11px;text-align:center;padding:8px 0;">'
           f'Data: <a href="https://open-meteo.com/" style="color:{CLR_ACCENT};">Open-Meteo</a> '
-          f'free API. Models: ECMWF IFS, GFS, ICON. Archive: ERA5. Cache: 15 min.</div>')
+          'free API. Models: ECMWF IFS, GFS, ICON. Archive: ERA5. Cache: 15 min.</div>')

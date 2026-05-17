@@ -242,14 +242,14 @@ def _build_popup(site: dict, mode: str) -> str:
     extra_val = html_module.escape(str(site.get(extra_key, ""))) if extra_key else ""
 
     popup = (
-        f'<div style="background:#1a2235;color:#e8ecf4;padding:10px;border-radius:8px;'
-        f'min-width:200px;max-width:300px;font-family:sans-serif;">'
+        '<div style="background:#1a2235;color:#e8ecf4;padding:10px;border-radius:8px;'
+        'min-width:200px;max-width:300px;font-family:sans-serif;">'
         f'<b style="color:{MODE_COLORS.get(mode, "#06b6d4")};font-size:0.95rem;">{name}</b><br>'
         f'<span style="color:#8b97b0;font-size:0.8rem;">{desc}</span>'
     )
     if extra_val:
         popup += (
-            f'<br><span style="color:#f59e0b;font-size:0.78rem;margin-top:4px;display:inline-block;">'
+            '<br><span style="color:#f59e0b;font-size:0.78rem;margin-top:4px;display:inline-block;">'
             f'{html_module.escape(extra_label)}: {extra_val}</span>'
         )
     popup += '</div>'
@@ -283,6 +283,9 @@ def _compute_zoom(sites: list) -> int:
 # ═══════════════════════════════════════════
 def render_dinosaur_maps_tab():
     """Main render function for the Dinosaur & Paleontology Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -380,7 +383,7 @@ def render_dinosaur_maps_tab():
         rows.append(row)
 
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Site cards ──
     st.markdown("---")
@@ -393,7 +396,7 @@ def render_dinosaur_maps_tab():
         extra_html = ""
         if s_extra:
             extra_html = (
-                f'<div style="color:#f59e0b;font-size:0.78rem;margin-top:2px;">'
+                '<div style="color:#f59e0b;font-size:0.78rem;margin-top:2px;">'
                 f'{html_module.escape(extra_label)}: {s_extra}</div>'
             )
 
@@ -437,7 +440,7 @@ def render_dinosaur_maps_tab():
         key="dino_pbdb_site",
     )
 
-    if st.button("Fetch Nearby Fossils from PBDB", key="dino_pbdb_btn", width="stretch"):
+    if st.button("Fetch Nearby Fossils from PBDB", key="dino_pbdb_btn", width='stretch'):
         site_data = next((s for s in sites if s["name"] == selected_site), None)
         if site_data:
             with st.spinner(f"Querying PBDB near {html_module.escape(selected_site)}..."):
@@ -463,7 +466,7 @@ def render_dinosaur_maps_tab():
                         "Lon": f.get("lng"),
                     })
                 df_fossils = pd.DataFrame(fossil_rows)
-                st.dataframe(df_fossils, width="stretch", hide_index=True)
+                st.dataframe(df_fossils, width='stretch', hide_index=True)
 
                 # Fossil CSV download
                 csv_fossil_buf = io.StringIO()

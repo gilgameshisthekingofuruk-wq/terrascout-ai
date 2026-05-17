@@ -1313,6 +1313,9 @@ _MAP_DESCRIPTIONS = {
 
 def render_urban_analytics_tab():
     """Main render function for the Urban Analytics tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -1389,7 +1392,7 @@ def render_urban_analytics_tab():
         f"Analyze {selected_map}",
         key="urban_search_btn",
         type="primary",
-        width="stretch",
+        width='stretch',
     ):
         st.session_state.urban_params = {
             "lat": lat,
@@ -1484,7 +1487,7 @@ def render_urban_analytics_tab():
         for cat, color in unique_cats.items()
     ])
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
         f'{legend_items}</div>',
         unsafe_allow_html=True,
     )
@@ -1567,7 +1570,7 @@ def render_urban_analytics_tab():
     df = _build_dataframe(features, params["map_type"])
 
     with st.expander(f"Full Data Table ({len(df):,} features)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # SECTION 9: Downloads

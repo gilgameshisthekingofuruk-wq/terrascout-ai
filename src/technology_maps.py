@@ -19,7 +19,6 @@ Uses Overpass API for supplementary nuclear research reactor data.
 """
 
 import html
-import json
 import math
 import requests
 try:
@@ -30,9 +29,7 @@ except ImportError:
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
-import numpy as np
 import streamlit.components.v1 as components
-from datetime import datetime
 
 
 # ---------------------------------------------------------------------------
@@ -546,7 +543,7 @@ def _render_submarine_cables():
     # Table
     df = pd.DataFrame(filtered)[["name", "capacity_tbps", "length_km", "rfs_year", "owners", "landing_a", "landing_b"]]
     df.columns = ["Cable", "Capacity (Tbps)", "Length (km)", "RFS Year", "Owners", "Landing A", "Landing B"]
-    st.dataframe(df.sort_values("Capacity (Tbps)", ascending=False), width="stretch")
+    st.dataframe(df.sort_values("Capacity (Tbps)", ascending=False), width='stretch')
 
 
 def _render_data_centers():
@@ -599,7 +596,7 @@ def _render_data_centers():
 
     df = pd.DataFrame(filtered)[["name", "operator", "capacity_mw", "country"]]
     df.columns = ["Location", "Operators", "Capacity (MW)", "Country"]
-    st.dataframe(df.sort_values("Capacity (MW)", ascending=False), width="stretch")
+    st.dataframe(df.sort_values("Capacity (MW)", ascending=False), width='stretch')
 
 
 def _render_tech_hubs():
@@ -648,7 +645,7 @@ def _render_tech_hubs():
     df = pd.DataFrame(TECH_HUBS)[["name", "country", "unicorns", "funding_b", "specialty"]]
     df.columns = ["Hub", "Country", "Unicorns", "Funding ($B)", "Specialty"]
     sort_col = "Unicorns" if "Unicorn" in sort_by else "Funding ($B)"
-    st.dataframe(df.sort_values(sort_col, ascending=False), width="stretch")
+    st.dataframe(df.sort_values(sort_col, ascending=False), width='stretch')
 
 
 def _render_ixps():
@@ -697,7 +694,7 @@ def _render_ixps():
 
     df = pd.DataFrame(filtered)[["name", "peak_tbps", "members", "country", "founded"]]
     df.columns = ["IXP", "Peak Traffic (Tbps)", "Members", "Country", "Founded"]
-    st.dataframe(df.sort_values("Peak Traffic (Tbps)", ascending=False), width="stretch")
+    st.dataframe(df.sort_values("Peak Traffic (Tbps)", ascending=False), width='stretch')
 
 
 def _render_particle_accelerators():
@@ -755,7 +752,7 @@ def _render_particle_accelerators():
 
     df = pd.DataFrame(filtered)[["name", "type", "energy_gev", "circumference_km", "experiments", "status", "country"]]
     df.columns = ["Facility", "Type", "Energy (GeV)", "Circumference (km)", "Experiments", "Status", "Country"]
-    st.dataframe(df.sort_values("Energy (GeV)", ascending=False), width="stretch")
+    st.dataframe(df.sort_values("Energy (GeV)", ascending=False), width='stretch')
 
 
 def _render_space_agencies():
@@ -808,7 +805,7 @@ def _render_space_agencies():
 
     df = pd.DataFrame(filtered)[["name", "country", "budget_b", "active_missions", "hq", "founded"]]
     df.columns = ["Agency", "Country", "Budget ($B)", "Active Missions", "HQ", "Founded"]
-    st.dataframe(df.sort_values("Budget ($B)", ascending=False), width="stretch")
+    st.dataframe(df.sort_values("Budget ($B)", ascending=False), width='stretch')
 
 
 @st.cache_data(ttl=3600)
@@ -913,7 +910,7 @@ def _render_nuclear_research():
         popup_html = (
             f"<b>{_safe(reactor['name'])}</b><br>"
             f"Operator: {_safe(reactor['operator'])}<br>"
-            f"Source: Overpass API"
+            "Source: Overpass API"
         )
         folium.CircleMarker(
             [reactor["lat"], reactor["lon"]], radius=6,
@@ -941,7 +938,7 @@ def _render_nuclear_research():
 
     df = pd.DataFrame(filtered)[["name", "type", "status", "energy_output", "country", "desc"]]
     df.columns = ["Facility", "Type", "Status", "Output", "Country", "Description"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
 
 def _render_supercomputers():
@@ -997,7 +994,7 @@ def _render_supercomputers():
     df = pd.DataFrame(SUPERCOMPUTERS)[["name", "location", "flops_pflops", "cores", "power_mw", "vendor", "year"]]
     df.columns = ["Name", "Location", "PFLOPS", "Cores", "Power (MW)", "Vendor", "Year"]
     sort_map = {"Performance (PFLOPS)": "PFLOPS", "Power (MW)": "Power (MW)", "Core count": "Cores"}
-    st.dataframe(df.sort_values(sort_map.get(sort_metric, "PFLOPS"), ascending=False), width="stretch")
+    st.dataframe(df.sort_values(sort_map.get(sort_metric, "PFLOPS"), ascending=False), width='stretch')
 
 
 def _render_telescope_arrays():
@@ -1071,7 +1068,7 @@ def _render_telescope_arrays():
 
     df = pd.DataFrame(filtered)[["name", "type", "dishes", "frequency", "purpose", "country"]]
     df.columns = ["Name", "Type", "Elements", "Frequency/Range", "Purpose", "Location"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
 
 def _render_renewable_tech():
@@ -1164,7 +1161,7 @@ def _render_renewable_tech():
 
     df = pd.DataFrame(filtered)[["name", "type", "capacity_gw", "cost_b", "status", "country", "desc"]]
     df.columns = ["Project", "Type", "Capacity (GW)", "Cost ($B)", "Status", "Country", "Description"]
-    st.dataframe(df.sort_values("Capacity (GW)", ascending=False), width="stretch")
+    st.dataframe(df.sort_values("Capacity (GW)", ascending=False), width='stretch')
 
 
 # ---------------------------------------------------------------------------
@@ -1187,6 +1184,9 @@ MAP_OPTIONS = {
 
 def render_technology_maps_tab():
     """Main entry point for the Internet & Technology Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header cyan">'
         "<h4>Internet &amp; Technology Maps</h4>"

@@ -7,7 +7,7 @@ Overall Data Confidence Index = weighted average. All APIs free, no keys.
 
 import math
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import requests
 import streamlit as st
@@ -222,7 +222,7 @@ def _score_weather(d: dict) -> tuple:
 # ---------------------------------------------------------------------------
 @st.cache_data(ttl=900)
 def _fetch_seismic(lat: float, lon: float) -> dict:
-    end = datetime.utcnow()
+    end = datetime.now(timezone.utc)
     start = end - timedelta(days=365)
     url = ("https://earthquake.usgs.gov/fdsnws/event/1/query"
            f"?format=geojson&latitude={lat}&longitude={lon}"
@@ -321,8 +321,8 @@ def _fetch_satellite(lat: float, lon: float) -> dict:
     x = max(0, min(int((lon + 180) / 360 * n), n - 1))
     lat_r = math.radians(lat)
     y = max(0, min(int((1 - math.asinh(math.tan(lat_r)) / math.pi) / 2 * n), n - 1))
-    url = (f"https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/"
-           f"MODIS_Terra_CorrectedReflectance_TrueColor/default/"
+    url = ("https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/"
+           "MODIS_Terra_CorrectedReflectance_TrueColor/default/"
            f"2024-01-15/250m/{zoom}/{y}/{x}.jpg")
     try:
         r = requests.get(url, timeout=10)
@@ -480,18 +480,18 @@ def _card(r: dict) -> str:
     return (
         f'<div style="background:{_CLR["card"]};border:1px solid {_CLR["border"]};'
         f'border-left:4px solid {r["tier_color"]};border-radius:10px;'
-        f'padding:14px 16px;margin-bottom:10px;">'
-        f'<div style="display:flex;align-items:center;justify-content:space-between;">'
+        'padding:14px 16px;margin-bottom:10px;">'
+        '<div style="display:flex;align-items:center;justify-content:space-between;">'
         f'<span style="font-size:0.8em;color:{_CLR["muted"]};text-transform:uppercase;'
         f'letter-spacing:1px;">{r["name"]}</span>'
         f'<div style="display:flex;align-items:center;gap:8px;">{light}'
         f'<span style="font-size:1.3em;font-weight:700;color:{r["tier_color"]};">'
         f'{r["score"]}</span></div></div>'
-        f'<div style="margin:8px 0 4px;background:rgba(100,120,160,0.15);'
-        f'border-radius:4px;height:6px;overflow:hidden;">'
+        '<div style="margin:8px 0 4px;background:rgba(100,120,160,0.15);'
+        'border-radius:4px;height:6px;overflow:hidden;">'
         f'<div style="width:{bw}%;height:100%;background:{r["tier_color"]};'
-        f'border-radius:4px;"></div></div>'
-        f'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">'
+        'border-radius:4px;"></div></div>'
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">'
         f'<span style="font-size:0.78em;color:{_CLR["text"]};max-width:75%;">{r["detail"]}</span>'
         f'<span style="font-size:0.75em;font-weight:600;color:{r["tier_color"]};'
         f'letter-spacing:1px;">{r["tier"]}</span></div></div>'
@@ -510,8 +510,8 @@ def _gap_analysis(results: list):
         for g in gaps:
             rec = _RECS.get(g["name"], "Ground verification recommended.")
             st.markdown(
-                f'<div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);'
-                f'border-radius:8px;padding:12px;margin-bottom:8px;">'
+                '<div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);'
+                'border-radius:8px;padding:12px;margin-bottom:8px;">'
                 f'<div style="color:{_CLR["red"]};font-weight:600;">'
                 f'{g["name"]} &mdash; {g["tier"]} ({g["score"]})</div>'
                 f'<div style="color:{_CLR["text"]};font-size:0.85em;margin-top:4px;">'
@@ -523,8 +523,8 @@ def _gap_analysis(results: list):
         for m in moderate:
             rec = _RECS.get(m["name"], "Ground verification recommended.")
             st.markdown(
-                f'<div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.25);'
-                f'border-radius:8px;padding:10px;margin-bottom:6px;">'
+                '<div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.25);'
+                'border-radius:8px;padding:10px;margin-bottom:6px;">'
                 f'<div style="color:{_CLR["yellow"]};font-weight:600;">'
                 f'{m["name"]} &mdash; {m["tier"]} ({m["score"]})</div>'
                 f'<div style="color:{_CLR["muted"]};font-size:0.82em;margin-top:4px;">'
@@ -541,6 +541,9 @@ def _gap_analysis(results: list):
 def render_ground_truth_tab():
     """Render the Ground Truth & Data Confidence analysis tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Ground Truth & Data Confidence")
     st.caption("Assesses data availability across 8 independent sources. "
                "Sparse data = low confidence in any analysis.")
@@ -571,16 +574,16 @@ def render_ground_truth_tab():
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{_CLR["card"]},rgba(26,26,46,0.95));'
         f'border:2px solid {ov_color};border-radius:14px;padding:24px;'
-        f'text-align:center;margin:16px 0;">'
+        'text-align:center;margin:16px 0;">'
         f'<div style="font-size:0.85em;color:{_CLR["muted"]};letter-spacing:3px;'
-        f'text-transform:uppercase;">Data Confidence Index</div>'
+        'text-transform:uppercase;">Data Confidence Index</div>'
         f'<div style="font-size:3.2em;font-weight:800;color:{ov_color};margin:8px 0;">{ov}</div>'
         f'<div style="font-size:1.3em;font-weight:700;color:{ov_color};'
         f'letter-spacing:3px;">{ov_tier}</div>'
         f'<div style="font-size:0.82em;color:{_CLR["text"]};margin-top:10px;">'
         f'{lat:.4f}, {lon:.4f} &mdash; {ov_desc}</div>'
         f'<div style="font-size:0.75em;color:{_CLR["muted"]};margin-top:4px;">'
-        f'8 sources checked &middot; weighted average</div></div>',
+        '8 sources checked &middot; weighted average</div></div>',
         unsafe_allow_html=True)
 
     # -- Quick metrics row --
@@ -604,13 +607,13 @@ def render_ground_truth_tab():
     st.markdown("### Confidence Visualisations")
     t1, t2, t3, t4 = st.tabs(["Radar Chart", "Bar Chart", "Tier Distribution", "Coverage Map"])
     with t1:
-        st.plotly_chart(_radar_chart(results, key="grotru_pchart1"), use_container_width=True, key="gtruth_radar")
+        st.plotly_chart(_radar_chart(results, key="grotru_pchart1"), width='stretch', key="gtruth_radar")
     with t2:
-        st.plotly_chart(_bar_chart(results, key="grotru_pchart2"), use_container_width=True, key="gtruth_bar")
+        st.plotly_chart(_bar_chart(results, key="grotru_pchart2"), width='stretch', key="gtruth_bar")
     with t3:
-        st.plotly_chart(_tier_donut(results, key="grotru_pchart3"), use_container_width=True, key="gtruth_donut")
+        st.plotly_chart(_tier_donut(results, key="grotru_pchart3"), width='stretch', key="gtruth_donut")
     with t4:
-        st.plotly_chart(_coverage_map(lat, lon, results, key="grotru_pchart4"), use_container_width=True,
+        st.plotly_chart(_coverage_map(lat, lon, results, key="grotru_pchart4"), width='stretch',
                         key="gtruth_map")
 
     st.divider()

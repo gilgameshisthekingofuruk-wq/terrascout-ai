@@ -7,7 +7,6 @@ and environmental protection.
 Uses free APIs: Open-Meteo, ISRIC SoilGrids, Overpass, Open-Elevation, USGS.
 """
 
-import math
 import logging
 from html import escape
 
@@ -16,6 +15,7 @@ try:
     import plotly.graph_objects as go
     HAS_PLOTLY = True
 except ImportError:
+    go = None
     HAS_PLOTLY = False
 
 from src.deep_zone_analysis import (
@@ -511,8 +511,10 @@ def compute_settlement_score(lat: float, lon: float) -> dict:
 # CHART BUILDERS
 # ==============================================================================
 
-def _build_radar_chart(factor_scores: dict) -> go.Figure:
+def _build_radar_chart(factor_scores: dict):
     """Build a radar chart of the 8 settlement factors."""
+    if go is None:
+        return None
     labels = list(factor_scores.keys())
     values = list(factor_scores.values())
     # Close the polygon
@@ -556,8 +558,10 @@ def _build_radar_chart(factor_scores: dict) -> go.Figure:
     return fig
 
 
-def _build_bar_chart(factor_scores: dict) -> go.Figure:
+def _build_bar_chart(factor_scores: dict):
     """Build a horizontal bar chart sorted by score."""
+    if go is None:
+        return None
     sorted_items = sorted(factor_scores.items(), key=lambda x: x[1])
     names = [item[0] for item in sorted_items]
     scores = [item[1] for item in sorted_items]
@@ -602,6 +606,9 @@ def _build_bar_chart(factor_scores: dict) -> go.Figure:
 def render_settlement_ai_tab():
     """Render the Settlement Planning AI tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ----------------------------------------------------------------
     st.markdown(
         f"""
@@ -647,7 +654,7 @@ def render_settlement_ai_tab():
         "Evaluate Settlement Potential",
         type="primary",
         key="sai_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -758,7 +765,7 @@ def render_settlement_ai_tab():
     # -- Radar chart -----------------------------------------------------------
     st.markdown("<div style='margin-top:20px;'></div>", unsafe_allow_html=True)
     radar_fig = _build_radar_chart(factor_scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="sai_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="sai_radar")
 
     # -- Key Advantages --------------------------------------------------------
     st.markdown(
@@ -816,7 +823,7 @@ def render_settlement_ai_tab():
     # -- Horizontal bar chart --------------------------------------------------
     st.markdown("<div style='margin-top:20px;'></div>", unsafe_allow_html=True)
     bar_fig = _build_bar_chart(factor_scores)
-    st.plotly_chart(bar_fig, use_container_width=True, key="sai_bar")
+    st.plotly_chart(bar_fig, width='stretch', key="sai_bar")
 
     # -- Recommendations -------------------------------------------------------
     st.markdown(

@@ -7,12 +7,13 @@ a multi-dimensional score, conflict matrix, key-asset inventory, and
 actionable recommendations.
 """
 
-import math
 import logging
 
 import streamlit as st
+
 try:
     import plotly.graph_objects as go
+
     HAS_PLOTLY = True
 except ImportError:
     HAS_PLOTLY = False
@@ -75,6 +76,7 @@ STAKEHOLDER_PROFILES = {
 # SCORING HELPERS
 # ---------------------------------------------------------------------------
 
+
 def _clamp(value: float, lo: float = 0.0, hi: float = 100.0) -> float:
     return max(lo, min(hi, value))
 
@@ -86,8 +88,9 @@ def _safe_avg(values: list) -> float:
     return sum(clean) / len(clean)
 
 
-def _count_elements(data, tag_key: str | None = None,
-                    tag_value: str | None = None) -> int:
+def _count_elements(
+    data, tag_key: str | None = None, tag_value: str | None = None
+) -> int:
     """Count Overpass elements, optionally filtering by a tag."""
     elems = (data if isinstance(data, dict) else {}).get("elements", [])
     if tag_key is None:
@@ -108,6 +111,7 @@ def _has_protected(protected) -> bool:
 # ---------------------------------------------------------------------------
 # SUB-DIMENSION SCORES  (each returns 0-100)
 # ---------------------------------------------------------------------------
+
 
 def _score_infrastructure_density(landuse) -> float:
     buildings = _count_elements(landuse, "building")
@@ -201,7 +205,8 @@ def _score_ecosystem_health(water, weather) -> float:
     w_count = _count_elements(water)
     current = (weather if isinstance(weather, dict) else {}).get("current", {})
     humidity = (current if isinstance(current, dict) else {}).get(
-        "relative_humidity_2m", 50)
+        "relative_humidity_2m", 50
+    )
     return _clamp(w_count * 5.0 + humidity * 0.4, 0, 100)
 
 
@@ -246,26 +251,51 @@ def _score_aid_access(landuse) -> float:
 # ---------------------------------------------------------------------------
 
 _CONFLICT_PAIRS = [
-    ("defense", "environmental", 0.7,
-     "Military activity often disrupts protected ecosystems"),
-    ("commercial", "environmental", 0.6,
-     "Commercial development can threaten conservation areas"),
-    ("government", "defense", 0.2,
-     "Potential zoning conflicts with military land use"),
-    ("commercial", "humanitarian", 0.3,
-     "Market-driven development may displace vulnerable populations"),
-    ("defense", "humanitarian", 0.5,
-     "Security operations can impede humanitarian access"),
-    ("government", "commercial", 0.15,
-     "Regulatory burden versus commercial freedom"),
-    ("government", "environmental", 0.1,
-     "Infrastructure projects may affect environmental areas"),
-    ("government", "humanitarian", 0.1,
-     "Bureaucratic delays in aid distribution"),
-    ("commercial", "defense", 0.35,
-     "Commercial logistics vs military restricted zones"),
-    ("environmental", "humanitarian", 0.2,
-     "Conservation restrictions may limit shelter construction"),
+    (
+        "defense",
+        "environmental",
+        0.7,
+        "Military activity often disrupts protected ecosystems",
+    ),
+    (
+        "commercial",
+        "environmental",
+        0.6,
+        "Commercial development can threaten conservation areas",
+    ),
+    ("government", "defense", 0.2, "Potential zoning conflicts with military land use"),
+    (
+        "commercial",
+        "humanitarian",
+        0.3,
+        "Market-driven development may displace vulnerable populations",
+    ),
+    (
+        "defense",
+        "humanitarian",
+        0.5,
+        "Security operations can impede humanitarian access",
+    ),
+    ("government", "commercial", 0.15, "Regulatory burden versus commercial freedom"),
+    (
+        "government",
+        "environmental",
+        0.1,
+        "Infrastructure projects may affect environmental areas",
+    ),
+    ("government", "humanitarian", 0.1, "Bureaucratic delays in aid distribution"),
+    (
+        "commercial",
+        "defense",
+        0.35,
+        "Commercial logistics vs military restricted zones",
+    ),
+    (
+        "environmental",
+        "humanitarian",
+        0.2,
+        "Conservation restrictions may limit shelter construction",
+    ),
 ]
 
 
@@ -277,12 +307,14 @@ def _build_conflict_matrix(scores: dict) -> list:
         sb = scores.get(b, {}).get("overall", 0)
         gap_factor = abs(sa - sb) / 100.0
         intensity = _clamp(base_intensity * 100 * (0.5 + gap_factor), 0, 100)
-        conflicts.append({
-            "stakeholder_a": a,
-            "stakeholder_b": b,
-            "intensity": round(intensity, 1),
-            "reason": reason,
-        })
+        conflicts.append(
+            {
+                "stakeholder_a": a,
+                "stakeholder_b": b,
+                "intensity": round(intensity, 1),
+                "reason": reason,
+            }
+        )
     return sorted(conflicts, key=lambda c: c["intensity"], reverse=True)
 
 
@@ -290,60 +322,74 @@ def _build_conflict_matrix(scores: dict) -> list:
 # KEY ASSETS & RECOMMENDATIONS
 # ---------------------------------------------------------------------------
 
+
 def _identify_key_assets(elev, water, landuse, protected, quakes) -> list:
     assets = []
     d = elev if isinstance(elev, dict) else {}
     center_elev = d.get("center_elevation", 0)
     if center_elev > 500:
-        assets.append({
-            "type": "High Ground",
-            "detail": f"Elevation {center_elev:.0f} m -- strategic vantage point",
-        })
+        assets.append(
+            {
+                "type": "High Ground",
+                "detail": f"Elevation {center_elev:.0f} m -- strategic vantage point",
+            }
+        )
     water_count = _count_elements(water)
     if water_count > 0:
-        assets.append({
-            "type": "Water Resources",
-            "detail": f"{water_count} water feature(s) in area",
-        })
+        assets.append(
+            {
+                "type": "Water Resources",
+                "detail": f"{water_count} water feature(s) in area",
+            }
+        )
     building_count = _count_elements(landuse, "building")
     if building_count > 20:
-        assets.append({
-            "type": "Built Infrastructure",
-            "detail": f"{building_count} structures detected",
-        })
+        assets.append(
+            {
+                "type": "Built Infrastructure",
+                "detail": f"{building_count} structures detected",
+            }
+        )
     highway_count = _count_elements(landuse, "highway")
     if highway_count > 5:
-        assets.append({
-            "type": "Transport Network",
-            "detail": f"{highway_count} road segment(s)",
-        })
+        assets.append(
+            {
+                "type": "Transport Network",
+                "detail": f"{highway_count} road segment(s)",
+            }
+        )
     if _has_protected(protected):
         prot_count = _count_elements(protected)
-        assets.append({
-            "type": "Protected Areas",
-            "detail": f"{prot_count} protected zone(s) nearby",
-        })
+        assets.append(
+            {
+                "type": "Protected Areas",
+                "detail": f"{prot_count} protected zone(s) nearby",
+            }
+        )
     features = (quakes if isinstance(quakes, dict) else {}).get("features", [])
     if len(features) > 10:
-        assets.append({
-            "type": "Seismic Activity (Risk)",
-            "detail": f"{len(features)} earthquake(s) recorded in past year",
-        })
+        assets.append(
+            {
+                "type": "Seismic Activity (Risk)",
+                "detail": f"{len(features)} earthquake(s) recorded in past year",
+            }
+        )
     if not assets:
-        assets.append({
-            "type": "Baseline Terrain",
-            "detail": "No exceptional assets identified; standard terrain",
-        })
+        assets.append(
+            {
+                "type": "Baseline Terrain",
+                "detail": "No exceptional assets identified; standard terrain",
+            }
+        )
     return assets
 
 
-def _generate_recommendations(scores: dict, conflicts: list,
-                               assets: list) -> list:
+def _generate_recommendations(scores: dict, conflicts: list, assets: list) -> list:
     recs = []
     top_stakeholder = max(scores, key=lambda k: scores[k].get("overall", 0))
     top_score = scores[top_stakeholder]["overall"]
     recs.append(
-        f"Primary stakeholder interest: "
+        "Primary stakeholder interest: "
         f"{STAKEHOLDER_PROFILES[top_stakeholder]['label']} "
         f"(score {top_score:.0f}/100)."
     )
@@ -380,10 +426,10 @@ def _generate_recommendations(scores: dict, conflicts: list,
     low_score = scores[low_stakeholder]["overall"]
     if low_score < 30:
         recs.append(
-            f"Low viability for "
+            "Low viability for "
             f"{STAKEHOLDER_PROFILES[low_stakeholder]['label']} "
             f"operations (score {low_score:.0f}/100); additional investment "
-            f"or alternative site recommended."
+            "or alternative site recommended."
         )
     return recs
 
@@ -391,6 +437,7 @@ def _generate_recommendations(scores: dict, conflicts: list,
 # ---------------------------------------------------------------------------
 # MAIN COMPUTATION  (cached)
 # ---------------------------------------------------------------------------
+
 
 @st.cache_data(ttl=1800)
 def compute_strategic_value(lat: float, lon: float) -> dict:
@@ -488,6 +535,7 @@ def compute_strategic_value(lat: float, lon: float) -> dict:
 # RENDER
 # ---------------------------------------------------------------------------
 
+
 def _render_stakeholder_card(key: str, profile: dict, score_data: dict):
     """Render a single stakeholder score card."""
     color = profile["color"]
@@ -513,12 +561,14 @@ def _render_stakeholder_card(key: str, profile: dict, score_data: dict):
                             height:100%;border-radius:4px;"></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        """ + "".join(
-            f'<span style="background:#0f172a;color:#cbd5e1;'
-            f'padding:2px 8px;border-radius:10px;font-size:0.78rem;">'
+        """
+        + "".join(
+            '<span style="background:#0f172a;color:#cbd5e1;'
+            'padding:2px 8px;border-radius:10px;font-size:0.78rem;">'
             f'{dim.replace("_", " ").title()}: {val:.0f}</span>'
             for dim, val in dims.items()
-        ) + """
+        )
+        + """
             </div>
         </div>
         """,
@@ -528,11 +578,9 @@ def _render_stakeholder_card(key: str, profile: dict, score_data: dict):
 
 def _render_radar_chart(stakeholder_scores: dict) -> go.Figure:
     """Build a Plotly radar chart overlaying all stakeholder profiles."""
-    all_dims = sorted({
-        dim
-        for sd in stakeholder_scores.values()
-        for dim in sd.get("dimensions", {})
-    })
+    all_dims = sorted(
+        {dim for sd in stakeholder_scores.values() for dim in sd.get("dimensions", {})}
+    )
     if not all_dims:
         all_dims = ["n/a"]
 
@@ -545,26 +593,31 @@ def _render_radar_chart(stakeholder_scores: dict) -> go.Figure:
         labels = [d.replace("_", " ").title() for d in all_dims]
         labels.append(labels[0])
 
-        fig.add_trace(go.Scatterpolar(
-            r=values,
-            theta=labels,
-            fill="toself",
-            name=profile.get("label", key),
-            line=dict(color=profile.get("color", "#888")),
-            fillcolor=profile.get("color", "#888"),
-            opacity=0.25,
-        ))
+        fig.add_trace(
+            go.Scatterpolar(
+                r=values,
+                theta=labels,
+                fill="toself",
+                name=profile.get("label", key),
+                line=dict(color=profile.get("color", "#888")),
+                fillcolor=profile.get("color", "#888"),
+                opacity=0.25,
+            )
+        )
 
     fig.update_layout(
         polar=dict(
             bgcolor="#0f172a",
             radialaxis=dict(
-                visible=True, range=[0, 100],
-                gridcolor="#1e293b", linecolor="#334155",
+                visible=True,
+                range=[0, 100],
+                gridcolor="#1e293b",
+                linecolor="#334155",
                 tickfont=dict(color="#94a3b8", size=9),
             ),
             angularaxis=dict(
-                gridcolor="#1e293b", linecolor="#334155",
+                gridcolor="#1e293b",
+                linecolor="#334155",
                 tickfont=dict(color="#cbd5e1", size=10),
             ),
         ),
@@ -594,12 +647,12 @@ def _render_conflict_matrix(conflicts: list):
         return
 
     for c in conflicts:
-        a_label = STAKEHOLDER_PROFILES.get(
-            c["stakeholder_a"], {}
-        ).get("label", c["stakeholder_a"])
-        b_label = STAKEHOLDER_PROFILES.get(
-            c["stakeholder_b"], {}
-        ).get("label", c["stakeholder_b"])
+        a_label = STAKEHOLDER_PROFILES.get(c["stakeholder_a"], {}).get(
+            "label", c["stakeholder_a"]
+        )
+        b_label = STAKEHOLDER_PROFILES.get(c["stakeholder_b"], {}).get(
+            "label", c["stakeholder_b"]
+        )
         intensity = c.get("intensity", 0)
         reason = c.get("reason", "")
 
@@ -644,20 +697,24 @@ def _render_conflict_matrix(conflicts: list):
 # PUBLIC TAB RENDERER
 # ---------------------------------------------------------------------------
 
+
 def render_strategic_value_tab():
     """Render the Strategic Value Assessment tab in the Streamlit app."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- header ------------------------------------------------------------
     st.markdown(
         '<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);'
-        'border-radius:10px;padding:18px 22px;margin-bottom:14px;'
+        "border-radius:10px;padding:18px 22px;margin-bottom:14px;"
         'border-left:4px solid #64748b;">'
         '<h4 style="color:#e2e8f0;margin:0 0 4px 0;">'
-        'Strategic Value Assessment AI</h4>'
+        "Strategic Value Assessment AI</h4>"
         '<p style="color:#94a3b8;margin:0;font-size:0.92rem;">'
-        'Multi-stakeholder location analysis: government, defense, '
-        'commercial, environmental &amp; humanitarian value scoring'
-        '</p></div>',
+        "Multi-stakeholder location analysis: government, defense, "
+        "commercial, environmental &amp; humanitarian value scoring"
+        "</p></div>",
         unsafe_allow_html=True,
     )
 
@@ -665,7 +722,8 @@ def render_strategic_value_tab():
     c1, c2, c3 = st.columns([1.4, 1, 1])
     with c1:
         preset = st.selectbox(
-            "Location Preset", list(ANALYSIS_PRESETS.keys()),
+            "Location Preset",
+            list(ANALYSIS_PRESETS.keys()),
             key="sv_preset",
         )
     p = ANALYSIS_PRESETS.get(preset)
@@ -673,18 +731,28 @@ def render_strategic_value_tab():
     default_lon = p.get("lon", 12.50) if p else 12.50
     with c2:
         lat = st.number_input(
-            "Latitude", value=default_lat, format="%.5f",
-            min_value=-90.0, max_value=90.0, key="sv_lat",
+            "Latitude",
+            value=default_lat,
+            format="%.5f",
+            min_value=-90.0,
+            max_value=90.0,
+            key="sv_lat",
         )
     with c3:
         lon = st.number_input(
-            "Longitude", value=default_lon, format="%.5f",
-            min_value=-180.0, max_value=180.0, key="sv_lon",
+            "Longitude",
+            value=default_lon,
+            format="%.5f",
+            min_value=-180.0,
+            max_value=180.0,
+            key="sv_lon",
         )
 
     run_btn = st.button(
-        "Assess Strategic Value", type="primary",
-        key="sv_run", use_container_width=True,
+        "Assess Strategic Value",
+        type="primary",
+        key="sv_run",
+        width='stretch',
     )
 
     if not run_btn:
@@ -742,8 +810,7 @@ def render_strategic_value_tab():
 
     # -- stakeholder cards -------------------------------------------------
     st.markdown(
-        '<h5 style="color:#e2e8f0;margin-bottom:8px;">'
-        'Stakeholder Scores</h5>',
+        '<h5 style="color:#e2e8f0;margin-bottom:8px;">' "Stakeholder Scores</h5>",
         unsafe_allow_html=True,
     )
     left_col, right_col = st.columns(2)
@@ -752,30 +819,30 @@ def render_strategic_value_tab():
         target_col = left_col if idx % 2 == 0 else right_col
         with target_col:
             _render_stakeholder_card(
-                key, STAKEHOLDER_PROFILES[key], scores.get(key, {}),
+                key,
+                STAKEHOLDER_PROFILES[key],
+                scores.get(key, {}),
             )
 
     # -- radar chart -------------------------------------------------------
     st.markdown(
         '<h5 style="color:#e2e8f0;margin:16px 0 8px 0;">'
-        'Multi-Stakeholder Radar</h5>',
+        "Multi-Stakeholder Radar</h5>",
         unsafe_allow_html=True,
     )
     fig = _render_radar_chart(scores)
-    st.plotly_chart(fig, use_container_width=True, key="strval_pchart1")
+    st.plotly_chart(fig, width='stretch', key="strval_pchart1")
 
     # -- conflict matrix ---------------------------------------------------
     st.markdown(
-        '<h5 style="color:#e2e8f0;margin:16px 0 8px 0;">'
-        'Conflict Matrix</h5>',
+        '<h5 style="color:#e2e8f0;margin:16px 0 8px 0;">' "Conflict Matrix</h5>",
         unsafe_allow_html=True,
     )
     _render_conflict_matrix(conflicts)
 
     # -- key assets --------------------------------------------------------
     st.markdown(
-        '<h5 style="color:#e2e8f0;margin:16px 0 8px 0;">'
-        'Key Assets</h5>',
+        '<h5 style="color:#e2e8f0;margin:16px 0 8px 0;">' "Key Assets</h5>",
         unsafe_allow_html=True,
     )
     for asset in assets:
@@ -797,7 +864,7 @@ def render_strategic_value_tab():
     # -- strategic recommendations -----------------------------------------
     st.markdown(
         '<h5 style="color:#e2e8f0;margin:16px 0 8px 0;">'
-        'Strategic Recommendations</h5>',
+        "Strategic Recommendations</h5>",
         unsafe_allow_html=True,
     )
     for i, rec in enumerate(recs, 1):

@@ -9,7 +9,7 @@ import logging
 import requests
 import streamlit as st
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime
 from html import escape
 
 import matplotlib
@@ -79,7 +79,7 @@ def _direction_arrow(deg):
     # CSS rotate: 0 = up (N), clockwise
     return (
         f'<span style="display:inline-block; transform:rotate({deg}deg); '
-        f'font-size:1.4rem; line-height:1;">&#x2191;</span>'
+        'font-size:1.4rem; line-height:1;">&#x2191;</span>'
     )
 
 
@@ -154,7 +154,11 @@ def fetch_marine_multi(points: list) -> list:
 def render_ocean_explorer_tab():
     """Main render function for the Ocean & Marine Explorer tab."""
 
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
     import streamlit.components.v1 as components
 
     # ── Header ──
@@ -213,7 +217,7 @@ def render_ocean_explorer_tab():
     # CURRENT CONDITIONS
     # ──────────────────────────────────────────
     if mode == "Current Conditions":
-        if st.button("Get Ocean Conditions", key="ocean_current_btn", width="stretch"):
+        if st.button("Get Ocean Conditions", key="ocean_current_btn", width='stretch'):
             st.session_state.ocean_current_params = {"lat": oc_lat, "lon": oc_lon}
 
         if "ocean_current_params" not in st.session_state:
@@ -389,13 +393,13 @@ def render_ocean_explorer_tab():
 
         period_line = f'<strong>Period:</strong> {wp:.1f} s<br/>' if wp is not None else ''
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>Wave Height:</strong> {wh:.1f} m<br/>'
             f'{period_line}'
             f'<strong>Direction:</strong> {wd_compass}<br/>'
             f'<strong>Sea State:</strong> {escape(bft_label)} (Bft {bft_num})<br/>'
             f'<span style="font-size:0.8rem;">{p["lat"]:.4f}, {p["lon"]:.4f}</span>'
-            f'</div>'
+            '</div>'
         )
 
         folium.Marker(
@@ -425,7 +429,7 @@ def render_ocean_explorer_tab():
     # WAVE FORECAST
     # ──────────────────────────────────────────
     elif mode == "Wave Forecast":
-        if st.button("Get Wave Forecast", key="ocean_forecast_btn", width="stretch"):
+        if st.button("Get Wave Forecast", key="ocean_forecast_btn", width='stretch'):
             st.session_state.ocean_forecast_params = {"lat": oc_lat, "lon": oc_lon}
 
         if "ocean_forecast_params" not in st.session_state:
@@ -549,7 +553,7 @@ def render_ocean_explorer_tab():
         })
 
         with st.expander(f"Hourly Data Table ({len(times)} hours)", expanded=False):
-            st.dataframe(df, width="stretch", hide_index=True)
+            st.dataframe(df, width='stretch', hide_index=True)
 
         # ── Download ──
         csv_buf = io.StringIO()
@@ -579,7 +583,7 @@ def render_ocean_explorer_tab():
             key="ocean_compare_sel",
         )
 
-        if st.button("Compare Locations", key="ocean_compare_btn", width="stretch"):
+        if st.button("Compare Locations", key="ocean_compare_btn", width='stretch'):
             st.session_state.ocean_compare_sel_confirmed = selected
 
         if "ocean_compare_sel_confirmed" not in st.session_state:
@@ -710,12 +714,12 @@ def render_ocean_explorer_tab():
                 continue
             bft_num, bft_label, bft_color = _beaufort_info(wh)
             popup_html = (
-                f'<div style="max-width:200px;">'
+                '<div style="max-width:200px;">'
                 f'<strong>{escape(res["name"])}</strong><br/>'
                 f'Wave: <strong>{wh:.1f} m</strong><br/>'
                 f'State: {escape(bft_label)} (Bft {bft_num})<br/>'
                 f'Swell: {res.get("swell_wave_height", 0) or 0:.1f} m'
-                f'</div>'
+                '</div>'
             )
             folium.CircleMarker(
                 location=[res["lat"], res["lon"]],

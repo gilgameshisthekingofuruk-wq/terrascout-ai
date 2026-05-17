@@ -26,6 +26,7 @@ from streamlit.components.v1 import html as st_html
 import pandas as pd
 import requests
 import html as html_module
+from src._safe_row import safe_iterrows  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -497,13 +498,13 @@ def _build_map(df, mode, color):
 
     icon_char = _MODE_ICONS.get(mode, "\u26b0\ufe0f")
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         name_safe = html_module.escape(str(row.get("name", "")))
 
         # --- Build rich popup ---
         popup_lines = [
-            f"<div style='min-width:240px;max-width:340px;font-family:sans-serif;"
-            f"font-size:12px;color:#e8ecf4;background:#1a2235;padding:12px;"
+            "<div style='min-width:240px;max-width:340px;font-family:sans-serif;"
+            "font-size:12px;color:#e8ecf4;background:#1a2235;padding:12px;"
             f"border-radius:8px;border:1px solid {color};'>",
             f"<b style='color:{color};font-size:14px;'>"
             f"{icon_char} {name_safe}</b><br><hr style='border-color:{color}40;margin:6px 0;'>",
@@ -527,7 +528,7 @@ def _build_map(df, mode, color):
         lon_s = html_module.escape(f"{row['lon']:.4f}")
         popup_lines.append(
             f"<hr style='border-color:{color}40;margin:6px 0;'>"
-            f"<span style='color:#5a6580;font-size:10px;'>"
+            "<span style='color:#5a6580;font-size:10px;'>"
             f"Coords: {lat_s}, {lon_s}</span>"
         )
         popup_lines.append("</div>")
@@ -665,7 +666,7 @@ def _render_detail_expanders(df, mode, color):
     icon_char = _MODE_ICONS.get(mode, "\u26b0\ufe0f")
     skip_cols = {"lat", "lon", "name"}
 
-    for idx, row in df.iterrows():
+    for idx, row in safe_iterrows(df):
         name_safe = html_module.escape(str(row.get("name", "")))
         city_safe = html_module.escape(str(row.get("city", "")))
         country_safe = html_module.escape(str(row.get("country", "")))
@@ -703,7 +704,7 @@ def _apply_country_filter(df):
         "Filter by country",
         options=countries,
         default=countries,
-        key="cemetery_country_filter",
+        key="cemetery_helper_country_filter",
     )
     if selected:
         return df[df["country"].isin(selected)].reset_index(drop=True)
@@ -720,7 +721,7 @@ def _apply_text_search(df):
         "Search by name",
         value="",
         placeholder="Type to filter locations...",
-        key="cemetery_text_search",
+        key="cemetery_helper_text_search",
     )
     if query and query.strip():
         mask = df["name"].str.contains(query.strip(), case=False, na=False)
@@ -734,6 +735,9 @@ def _apply_text_search(df):
 
 def render_cemetery_maps_tab():
     """Render the Cemeteries & Memorials Maps tab in TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Header ----
     st.markdown(

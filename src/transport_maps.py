@@ -468,7 +468,7 @@ def _download_section(features, prefix="transport"):
             file_name=f"{prefix}_data.csv",
             mime="text/csv",
             key=f"{prefix}_dl_csv",
-            width="stretch",
+            width='stretch',
         )
     with dl2:
         geojson_features = []
@@ -489,7 +489,7 @@ def _download_section(features, prefix="transport"):
             file_name=f"{prefix}_data.geojson",
             mime="application/json",
             key=f"{prefix}_dl_geojson",
-            width="stretch",
+            width='stretch',
         )
 
 
@@ -1146,7 +1146,7 @@ def _render_airports_map():
     lat, lon, radius = _location_controls("airports", AIRPORT_PRESETS,
                                            default_lat=51.47, default_lon=-0.46,
                                            default_radius=30, max_radius=80)
-    if not st.button("Search Airports", key="airports_btn", width="stretch", type="primary"):
+    if not st.button("Search Airports", key="airports_btn", width='stretch', type="primary"):
         st.info("Select a location and click Search to discover airports.")
         return
 
@@ -1204,7 +1204,7 @@ def _render_airports_map():
         df = _features_to_dataframe(features,
                                      ["name", "iata", "icao", "aerodrome_type", "operator", "lat", "lon"])
         with st.expander(f"Data Table ({len(features)} airports)", expanded=False):
-            st.dataframe(df, width="stretch", hide_index=True)
+            st.dataframe(df, width='stretch', hide_index=True)
     _download_section(features, "airports")
 
 
@@ -1214,7 +1214,7 @@ def _render_railways_map():
     lat, lon, radius = _location_controls("railways", RAILWAY_PRESETS,
                                            default_lat=51.53, default_lon=-0.13,
                                            default_radius=15, max_radius=50)
-    if not st.button("Search Railways", key="railways_btn", width="stretch", type="primary"):
+    if not st.button("Search Railways", key="railways_btn", width='stretch', type="primary"):
         st.info("Select a location and click Search to explore railway networks.")
         return
 
@@ -1267,7 +1267,7 @@ def _render_railways_map():
                               "lon": ln["lon"], "usage": ln["usage"], "maxspeed": ln["maxspeed"],
                               "osm_id": ln["osm_id"]})
     with st.expander(f"Data Table ({len(all_features)} features)", expanded=False):
-        st.dataframe(_features_to_dataframe(all_features), width="stretch", hide_index=True)
+        st.dataframe(_features_to_dataframe(all_features), width='stretch', hide_index=True)
     _download_section(all_features, "railways")
 
 
@@ -1299,7 +1299,7 @@ def _render_shipping_map():
             port_radius = st.slider("Port Search Radius (km)", 5, 50, port_radius,
                                      key="ship_port_radius")
 
-    if not st.button("Show Shipping Routes", key="shipping_btn", width="stretch", type="primary"):
+    if not st.button("Show Shipping Routes", key="shipping_btn", width='stretch', type="primary"):
         st.info("Click the button to display major global shipping lanes.")
         return
 
@@ -1364,7 +1364,7 @@ def _render_shipping_map():
     # Lane details
     with st.expander("Shipping Lane Details"):
         rows = [{"Name": lane["name"], "Description": lane["desc"]} for lane in MAJOR_SHIPPING_LANES]
-        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True)
 
     if ports:
         all_feats = [{"name": p["name"], "lat": p["lat"], "lon": p["lon"],
@@ -1378,7 +1378,7 @@ def _render_bridges_map():
     lat, lon, radius = _location_controls("bridges", BRIDGE_PRESETS,
                                            default_lat=51.51, default_lon=-0.08,
                                            default_radius=5, max_radius=30)
-    if not st.button("Search Bridges", key="bridges_btn", width="stretch", type="primary"):
+    if not st.button("Search Bridges", key="bridges_btn", width='stretch', type="primary"):
         st.info("Select a location and click Search to discover bridges.")
         return
 
@@ -1431,7 +1431,7 @@ def _render_bridges_map():
     with st.expander(f"Data Table ({len(features)} bridges)", expanded=False):
         st.dataframe(
             _features_to_dataframe(features, ["name", "bridge_type", "material", "lat", "lon"]),
-            width="stretch", hide_index=True,
+            width='stretch', hide_index=True,
         )
     _download_section(features, "bridges")
 
@@ -1442,7 +1442,7 @@ def _render_tunnels_map():
     lat, lon, radius = _location_controls("tunnels", TUNNEL_PRESETS,
                                            default_lat=46.55, default_lon=8.57,
                                            default_radius=20, max_radius=50)
-    if not st.button("Search Tunnels", key="tunnels_btn", width="stretch", type="primary"):
+    if not st.button("Search Tunnels", key="tunnels_btn", width='stretch', type="primary"):
         st.info("Select a location and click Search to discover tunnels.")
         return
 
@@ -1496,7 +1496,7 @@ def _render_tunnels_map():
     with st.expander(f"Data Table ({len(features)} tunnels)", expanded=False):
         st.dataframe(
             _features_to_dataframe(features, ["name", "tunnel_type", "highway", "railway", "length", "lat", "lon"]),
-            width="stretch", hide_index=True,
+            width='stretch', hide_index=True,
         )
     _download_section(features, "tunnels")
 
@@ -1507,7 +1507,7 @@ def _render_highways_map():
     lat, lon, radius = _location_controls("highways", HIGHWAY_PRESETS,
                                            default_lat=45.46, default_lon=9.19,
                                            default_radius=20, max_radius=60)
-    if not st.button("Search Highways", key="highways_btn", width="stretch", type="primary"):
+    if not st.button("Search Highways", key="highways_btn", width='stretch', type="primary"):
         st.info("Select a location and click Search to explore highway networks.")
         return
 
@@ -1557,7 +1557,7 @@ def _render_highways_map():
     with st.expander(f"Data Table ({len(features)} segments)", expanded=False):
         st.dataframe(
             _features_to_dataframe(features, ["name", "ref", "highway_type", "lanes", "maxspeed", "surface"]),
-            width="stretch", hide_index=True,
+            width='stretch', hide_index=True,
         )
     _download_section(features, "highways")
 
@@ -1568,7 +1568,7 @@ def _render_ferries_map():
     lat, lon, radius = _location_controls("ferries", FERRY_PRESETS,
                                            default_lat=37.45, default_lon=24.94,
                                            default_radius=50, max_radius=80)
-    if not st.button("Search Ferry Routes", key="ferries_btn", width="stretch", type="primary"):
+    if not st.button("Search Ferry Routes", key="ferries_btn", width='stretch', type="primary"):
         st.info("Select a location and click Search to discover ferry routes.")
         return
 
@@ -1621,7 +1621,7 @@ def _render_ferries_map():
         all_features.append({"name": t["name"], "type": "terminal", "lat": t["lat"],
                               "lon": t["lon"], "operator": t["operator"], "osm_id": t["osm_id"]})
     with st.expander(f"Data Table ({len(all_features)} features)", expanded=False):
-        st.dataframe(_features_to_dataframe(all_features), width="stretch", hide_index=True)
+        st.dataframe(_features_to_dataframe(all_features), width='stretch', hide_index=True)
     _download_section(all_features, "ferries")
 
 
@@ -1631,7 +1631,7 @@ def _render_cycling_map():
     lat, lon, radius = _location_controls("cycling", CYCLING_PRESETS,
                                            default_lat=52.37, default_lon=4.90,
                                            default_radius=5, max_radius=25)
-    if not st.button("Search Cycling Infrastructure", key="cycling_btn", width="stretch",
+    if not st.button("Search Cycling Infrastructure", key="cycling_btn", width='stretch',
                      type="primary"):
         st.info("Select a location and click Search to explore cycling infrastructure.")
         return
@@ -1703,7 +1703,7 @@ def _render_cycling_map():
                               "capacity": poi["capacity"],
                               "lat": poi["lat"], "lon": poi["lon"], "osm_id": poi["osm_id"]})
     with st.expander(f"Data Table ({len(all_features)} features)", expanded=False):
-        st.dataframe(_features_to_dataframe(all_features), width="stretch", hide_index=True)
+        st.dataframe(_features_to_dataframe(all_features), width='stretch', hide_index=True)
     _download_section(all_features, "cycling")
 
 
@@ -1713,7 +1713,7 @@ def _render_metro_map():
     lat, lon, radius = _location_controls("metro", METRO_PRESETS,
                                            default_lat=48.86, default_lon=2.35,
                                            default_radius=8, max_radius=30)
-    if not st.button("Search Metro System", key="metro_btn", width="stretch", type="primary"):
+    if not st.button("Search Metro System", key="metro_btn", width='stretch', type="primary"):
         st.info("Select a city and click Search to explore its metro system.")
         return
 
@@ -1767,7 +1767,7 @@ def _render_metro_map():
         all_features.append({"name": ln["name"], "type": "metro_line", "operator": ln["operator"],
                               "lat": ln["lat"], "lon": ln["lon"], "osm_id": ln["osm_id"]})
     with st.expander(f"Data Table ({len(all_features)} features)", expanded=False):
-        st.dataframe(_features_to_dataframe(all_features), width="stretch", hide_index=True)
+        st.dataframe(_features_to_dataframe(all_features), width='stretch', hide_index=True)
     _download_section(all_features, "metro")
 
 
@@ -1777,7 +1777,7 @@ def _render_cablecars_map():
     lat, lon, radius = _location_controls("cablecars", CABLECAR_PRESETS,
                                            default_lat=46.02, default_lon=7.75,
                                            default_radius=10, max_radius=40)
-    if not st.button("Search Cable Cars", key="cablecars_btn", width="stretch", type="primary"):
+    if not st.button("Search Cable Cars", key="cablecars_btn", width='stretch', type="primary"):
         st.info("Select a location and click Search to discover cable cars and funiculars.")
         return
 
@@ -1837,7 +1837,7 @@ def _render_cablecars_map():
         st.dataframe(
             _features_to_dataframe(features,
                                     ["name", "aerialway_type", "operator", "capacity", "duration", "lat", "lon"]),
-            width="stretch", hide_index=True,
+            width='stretch', hide_index=True,
         )
     _download_section(features, "cablecars")
 
@@ -1848,7 +1848,7 @@ def _render_historic_railways_map():
     lat, lon, radius = _location_controls("hist_rw", HISTORIC_RW_PRESETS,
                                            default_lat=53.30, default_lon=-1.80,
                                            default_radius=15, max_radius=50)
-    if not st.button("Search Historic Railways", key="hist_rw_btn", width="stretch",
+    if not st.button("Search Historic Railways", key="hist_rw_btn", width='stretch',
                      type="primary"):
         st.info("Select a location and click Search to discover historic railway lines.")
         return
@@ -1889,7 +1889,7 @@ def _render_historic_railways_map():
         for s in status_colors
     ])
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
         f'{legend_items}</div>',
         unsafe_allow_html=True,
     )
@@ -1925,7 +1925,7 @@ def _render_historic_railways_map():
         all_features.append({"name": stn["name"], "type": "station", "status": stn["status"],
                               "lat": stn["lat"], "lon": stn["lon"], "osm_id": stn["osm_id"]})
     with st.expander(f"Data Table ({len(all_features)} features)", expanded=False):
-        st.dataframe(_features_to_dataframe(all_features), width="stretch", hide_index=True)
+        st.dataframe(_features_to_dataframe(all_features), width='stretch', hide_index=True)
     _download_section(all_features, "historic_railways")
 
 
@@ -1935,7 +1935,7 @@ def _render_canals_map():
     lat, lon, radius = _location_controls("canals", CANAL_PRESETS,
                                            default_lat=52.37, default_lon=4.90,
                                            default_radius=5, max_radius=40)
-    if not st.button("Search Canals & Waterways", key="canals_btn", width="stretch",
+    if not st.button("Search Canals & Waterways", key="canals_btn", width='stretch',
                      type="primary"):
         st.info("Select a location and click Search to discover canals and navigable waterways.")
         return
@@ -1972,9 +1972,9 @@ def _render_canals_map():
         for k in ww_colors
     ])
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
         f'{legend_items}'
-        f' <span style="color:#f59e0b; font-size:0.8rem;">● Lock</span></div>',
+        ' <span style="color:#f59e0b; font-size:0.8rem;">● Lock</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -2010,15 +2010,15 @@ def _render_canals_map():
             for w in named_ww[:20]:
                 color = ww_colors.get(w["waterway_type"], "#38bdf8")
                 st.markdown(
-                    f'<div style="display:flex; align-items:center; margin-bottom:0.4rem;">'
+                    '<div style="display:flex; align-items:center; margin-bottom:0.4rem;">'
                     f'<div style="width:8px; height:30px; border-radius:4px; background:{color}; '
-                    f'margin-right:0.6rem; flex-shrink:0;"></div>'
-                    f'<div>'
-                    f'<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">'
+                    'margin-right:0.6rem; flex-shrink:0;"></div>'
+                    '<div>'
+                    '<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">'
                     f'{escape(w["name"])}</div>'
-                    f'<div style="color:#8b97b0; font-size:0.75rem;">'
+                    '<div style="color:#8b97b0; font-size:0.75rem;">'
                     f'{escape(w["waterway_type"].title())}</div>'
-                    f'</div></div>',
+                    '</div></div>',
                     unsafe_allow_html=True,
                 )
 
@@ -2031,7 +2031,7 @@ def _render_canals_map():
         all_features.append({"name": lk["name"], "type": lk["lock_type"],
                               "lat": lk["lat"], "lon": lk["lon"], "osm_id": lk["osm_id"]})
     with st.expander(f"Data Table ({len(all_features)} features)", expanded=False):
-        st.dataframe(_features_to_dataframe(all_features), width="stretch", hide_index=True)
+        st.dataframe(_features_to_dataframe(all_features), width='stretch', hide_index=True)
     _download_section(all_features, "canals")
 
 
@@ -2057,6 +2057,9 @@ _MAP_RENDERERS = {
 
 def render_transport_maps_tab():
     """Main entry point for the Transport & Route Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown("""
     <div class="tab-header amber">

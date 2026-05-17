@@ -5,13 +5,11 @@ Includes hardcoded historical data and API integrations (REST Countries,
 Overpass, World Bank) for 10 thematic map types.
 """
 
-import io
 import streamlit as st
 import requests
 import pandas as pd
 try:
     import folium
-    from folium.plugins import MarkerCluster
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -1065,13 +1063,13 @@ def _build_agriculture_map():
 
     for region in AGRICULTURE_ORIGINS:
         popup_html = (
-            f"<div style='min-width:200px;background:#1a2235;color:#e8ecf4;"
+            "<div style='min-width:200px;background:#1a2235;color:#e8ecf4;"
             f"padding:10px;border-radius:8px;border:1px solid {escape(region['color'])};'>"
             f"<b style='color:{escape(region['color'])};font-size:14px;'>"
             f"{escape(region['name'])}</b><br>"
             f"<b>Date:</b> {escape(region['date'])}<br>"
             f"<b>Crops:</b> {escape(region['crops'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Polygon(
             locations=region["polygon"],
@@ -1088,7 +1086,7 @@ def _build_agriculture_map():
             location=region["center"],
             icon=folium.DivIcon(html=(
                 f"<div style='font-size:10px;color:{region['color']};"
-                f"font-weight:bold;text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
+                "font-weight:bold;text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
                 f"{escape(region['name'])}</div>"
             )),
         ).add_to(m)
@@ -1110,14 +1108,14 @@ def _build_ancient_civilizations_map(time_period: int):
         end_str = f"{abs(civ['end'])} BC" if civ["end"] < 0 else f"{civ['end']} AD"
 
         popup_html = (
-            f"<div style='min-width:220px;background:#1a2235;color:#e8ecf4;"
+            "<div style='min-width:220px;background:#1a2235;color:#e8ecf4;"
             f"padding:10px;border-radius:8px;border:1px solid {escape(civ['color'])};'>"
             f"<b style='color:{escape(civ['color'])};font-size:14px;'>"
             f"{escape(civ['name'])}</b><br>"
             f"<b>Period:</b> {escape(start_str)} - {escape(end_str)}<br>"
             f"<b>Capital:</b> {escape(civ['capital'])}<br>"
             f"<b>Achievements:</b> {escape(civ['achievements'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Polygon(
             locations=civ["polygon"],
@@ -1147,12 +1145,12 @@ def _build_writing_systems_map():
         sinfo = country_script.get(code)
         if sinfo:
             popup_html = (
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
                 f"border-radius:6px;border:1px solid {escape(sinfo['color'])};'>"
                 f"<b>{escape(cdata['name'])}</b><br>"
                 f"<b>Script:</b> <span style='color:{escape(sinfo['color'])};'>"
                 f"{escape(sinfo['script'])}</span>"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[cdata["lat"], cdata["lon"]],
@@ -1184,12 +1182,12 @@ def _build_religions_map():
         rinfo = country_religion.get(code)
         if rinfo:
             popup_html = (
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
                 f"border-radius:6px;border:1px solid {escape(rinfo['color'])};'>"
                 f"<b>{escape(cdata['name'])}</b><br>"
                 f"<b>Majority:</b> <span style='color:{escape(rinfo['color'])};'>"
                 f"{escape(rinfo['religion'])}</span>"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[cdata["lat"], cdata["lon"]],
@@ -1221,12 +1219,12 @@ def _build_language_families_map():
         finfo = country_family.get(code)
         if finfo:
             popup_html = (
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
                 f"border-radius:6px;border:1px solid {escape(finfo['color'])};'>"
                 f"<b>{escape(cdata['name'])}</b><br>"
                 f"<b>Language Family:</b> <span style='color:{escape(finfo['color'])};'>"
                 f"{escape(finfo['family'])}</span>"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[cdata["lat"], cdata["lon"]],
@@ -1307,7 +1305,7 @@ def _build_unesco_map(lat: float, lon: float, radius_km: float):
 
     for site in sites:
         popup_html = (
-            f"<div style='min-width:200px;background:#1a2235;color:#e8ecf4;"
+            "<div style='min-width:200px;background:#1a2235;color:#e8ecf4;"
             f"padding:10px;border-radius:8px;border:1px solid {escape(site['color'])};'>"
             f"<b style='color:{escape(site['color'])};font-size:13px;'>"
             f"{escape(site['name'])}</b><br>"
@@ -1352,7 +1350,7 @@ def _build_trade_routes_map(selected_routes: list):
             opacity=0.8,
             tooltip=f"{route_name} ({route['period']})",
             popup=folium.Popup(
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:10px;"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:10px;"
                 f"border-radius:8px;border:1px solid {escape(route['color'])};'>"
                 f"<b style='color:{escape(route['color'])};'>{escape(route_name)}</b><br>"
                 f"<b>Period:</b> {escape(route['period'])}<br>"
@@ -1399,13 +1397,13 @@ def _build_colonialism_map():
                 display_color = "#4a4a6e"
 
             popup_html = (
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
                 f"border-radius:6px;border:1px solid {escape(display_color)};'>"
                 f"<b>{escape(cdata['name'])}</b><br>"
                 f"<b>Colonial Power:</b> <span style='color:{escape(display_color)};'>"
                 f"{escape(cinfo['power'])}</span><br>"
                 f"<b>Independence:</b> {cinfo['independence']}"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[cdata["lat"], cdata["lon"]],
@@ -1432,12 +1430,12 @@ def _build_nuclear_space_map(show_nukes: bool, show_agencies: bool,
     if show_nukes:
         for nuke in NUCLEAR_POWERS:
             popup_html = (
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
-                f"border-radius:6px;border:1px solid #ef4444;'>"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
+                "border-radius:6px;border:1px solid #ef4444;'>"
                 f"<b style='color:#ef4444;'>{escape(nuke['country'])}</b><br>"
                 f"<b>First Test:</b> {nuke['first_test']}<br>"
                 f"<b>Est. Warheads:</b> ~{nuke['warheads']}"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[nuke["lat"], nuke["lon"]],
@@ -1454,12 +1452,12 @@ def _build_nuclear_space_map(show_nukes: bool, show_agencies: bool,
     if show_agencies:
         for agency in SPACE_AGENCIES:
             popup_html = (
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
-                f"border-radius:6px;border:1px solid #3b82f6;'>"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
+                "border-radius:6px;border:1px solid #3b82f6;'>"
                 f"<b style='color:#3b82f6;'>{escape(agency['name'])}</b><br>"
                 f"<b>Country:</b> {escape(agency['country'])}<br>"
                 f"<b>Founded:</b> {agency['founded']}"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[agency["lat"], agency["lon"]],
@@ -1476,11 +1474,11 @@ def _build_nuclear_space_map(show_nukes: bool, show_agencies: bool,
     if show_launches:
         for site in LAUNCH_SITES:
             popup_html = (
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
-                f"border-radius:6px;border:1px solid #f59e0b;'>"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
+                "border-radius:6px;border:1px solid #f59e0b;'>"
                 f"<b style='color:#f59e0b;'>{escape(site['name'])}</b><br>"
                 f"<b>Country:</b> {escape(site['country'])}"
-                f"</div>"
+                "</div>"
             )
             folium.Marker(
                 location=[site["lat"], site["lon"]],
@@ -1519,11 +1517,11 @@ def _build_nuclear_space_map(show_nukes: bool, show_agencies: bool,
 
             name = tags.get("name", tags.get("name:en", "Nuclear Plant"))
             popup_html = (
-                f"<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
-                f"border-radius:6px;border:1px solid #10b981;'>"
+                "<div style='background:#1a2235;color:#e8ecf4;padding:8px;"
+                "border-radius:6px;border:1px solid #10b981;'>"
                 f"<b style='color:#10b981;'>{escape(name)}</b><br>"
-                f"<b>Type:</b> Nuclear Power Plant"
-                f"</div>"
+                "<b>Type:</b> Nuclear Power Plant"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[plat, plon],
@@ -1550,13 +1548,13 @@ def _build_cuisine_map(show_spice_routes: bool):
 
     for region in CUISINE_REGIONS:
         popup_html = (
-            f"<div style='min-width:200px;background:#1a2235;color:#e8ecf4;"
+            "<div style='min-width:200px;background:#1a2235;color:#e8ecf4;"
             f"padding:10px;border-radius:8px;border:1px solid {escape(region['color'])};'>"
             f"<b style='color:{escape(region['color'])};font-size:14px;'>"
             f"{escape(region['name'])} Cuisine</b><br>"
             f"<b>Signature Dishes:</b> {escape(region['dishes'])}<br>"
             f"<b>Key Ingredients:</b> {escape(region['ingredients'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Polygon(
             locations=region["polygon"],
@@ -1590,6 +1588,9 @@ def _build_cuisine_map(show_spice_routes: bool):
 
 def render_civilization_maps_tab():
     """Render the Civilization & Culture Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header amber">'
@@ -1653,7 +1654,7 @@ def render_civilization_maps_tab():
             {"Region": r["name"], "Date": r["date"], "Crops": r["crops"]}
             for r in AGRICULTURE_ORIGINS
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Agriculture Origins CSV", csv,
@@ -1706,7 +1707,7 @@ def render_civilization_maps_tab():
                     "Key Achievements": c["achievements"],
                 })
             df = pd.DataFrame(rows)
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download Civilizations CSV", csv,
@@ -1766,7 +1767,7 @@ def render_civilization_maps_tab():
             {"Script": s, "Countries": c}
             for s, c in sorted(script_counts.items(), key=lambda x: -x[1])
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Writing Systems CSV", csv,
@@ -1834,7 +1835,7 @@ def render_civilization_maps_tab():
             {"Religion": r, "Countries": c}
             for r, c in sorted(religion_counts.items(), key=lambda x: -x[1])
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Religions CSV", csv,
@@ -1893,7 +1894,7 @@ def render_civilization_maps_tab():
             {"Family": f, "Countries": c}
             for f, c in sorted(family_counts.items(), key=lambda x: -x[1])
         ])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Language Families CSV", csv,
@@ -1964,7 +1965,7 @@ def render_civilization_maps_tab():
                     }
                     for s in sites
                 ])
-                st.dataframe(df, width="stretch")
+                st.dataframe(df, width='stretch')
 
                 csv = df.to_csv(index=False).encode("utf-8")
                 st.download_button("Download UNESCO Sites CSV", csv,
@@ -2016,7 +2017,7 @@ def render_civilization_maps_tab():
                 "Key Cities": ", ".join(c["name"] for c in route.get("cities", [])),
             })
         df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Trade Routes CSV", csv,
@@ -2095,7 +2096,7 @@ def render_civilization_maps_tab():
                 "Independence": info["independence"],
             })
         df = pd.DataFrame(rows).sort_values("Independence")
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Colonialism Data CSV", csv,
@@ -2171,17 +2172,17 @@ def render_civilization_maps_tab():
             df_n = pd.DataFrame(NUCLEAR_POWERS)
             df_n = df_n[["country", "first_test", "warheads"]]
             df_n.columns = ["Country", "First Test", "Est. Warheads"]
-            st.dataframe(df_n, width="stretch")
+            st.dataframe(df_n, width='stretch')
         with tab_s:
             df_s = pd.DataFrame(SPACE_AGENCIES)
             df_s = df_s[["name", "country", "founded"]]
             df_s.columns = ["Agency", "Country", "Founded"]
-            st.dataframe(df_s, width="stretch")
+            st.dataframe(df_s, width='stretch')
         with tab_l:
             df_l = pd.DataFrame(LAUNCH_SITES)
             df_l = df_l[["name", "country", "lat", "lon"]]
             df_l.columns = ["Site", "Country", "Lat", "Lon"]
-            st.dataframe(df_l, width="stretch")
+            st.dataframe(df_l, width='stretch')
 
         # Combined download
         all_rows = []
@@ -2240,7 +2241,7 @@ def render_civilization_maps_tab():
                 "Key Ingredients": r["ingredients"],
             })
         df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Cuisine Regions CSV", csv,

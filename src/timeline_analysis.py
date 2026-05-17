@@ -16,7 +16,7 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
-from src.deep_zone_analysis import ANALYSIS_PRESETS, fetch_earthquakes
+from src.deep_zone_analysis import ANALYSIS_PRESETS
 
 
 @st.cache_data(ttl=7200)
@@ -91,6 +91,10 @@ def render_timeline_analysis_tab():
     </div>
     """, unsafe_allow_html=True)
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library is required for chart display. Install with: pip install plotly")
+        return
+
     col1, col2 = st.columns(2)
     with col1:
         preset = st.selectbox("Location Preset", list(ANALYSIS_PRESETS.keys()), key="tl_preset")
@@ -112,7 +116,7 @@ def render_timeline_analysis_tab():
     with tc2:
         end_year = st.slider("End Year", 1960, 2024, 2024, key="tl_end")
 
-    if st.button("Analyze Historical Trends", type="primary", use_container_width=True):
+    if st.button("Analyze Historical Trends", type="primary", width='stretch'):
         with st.spinner("Fetching climate history..."):
             climate = _fetch_climate_history(lat, lon, start_year, end_year)
 
@@ -155,7 +159,7 @@ def render_timeline_analysis_tab():
                 height=400,
                 margin=dict(t=50, b=40),
             )
-            st.plotly_chart(fig_temp, use_container_width=True, key="tla_temp")
+            st.plotly_chart(fig_temp, width='stretch', key="tla_temp")
 
             # Summary metrics
             mc1, mc2, mc3 = st.columns(3)
@@ -190,7 +194,7 @@ def render_timeline_analysis_tab():
                 height=350,
                 margin=dict(t=50, b=40),
             )
-            st.plotly_chart(fig_precip, use_container_width=True, key="tla_precip")
+            st.plotly_chart(fig_precip, width='stretch', key="tla_precip")
 
             pm1, pm2 = st.columns(2)
             with pm1:
@@ -249,7 +253,7 @@ def render_timeline_analysis_tab():
                 height=400,
                 margin=dict(t=50, b=40),
             )
-            st.plotly_chart(fig_eq, use_container_width=True, key="tla_eq")
+            st.plotly_chart(fig_eq, width='stretch', key="tla_eq")
 
             # Decade summary
             df_eq["Decade"] = (df_eq["Year"] // 10) * 10
@@ -264,7 +268,7 @@ def render_timeline_analysis_tab():
                 height=300,
                 margin=dict(t=50, b=30),
             )
-            st.plotly_chart(fig_dec, use_container_width=True, key="tla_dec")
+            st.plotly_chart(fig_dec, width='stretch', key="tla_dec")
 
             # Summary stats
             eq1, eq2, eq3 = st.columns(3)
@@ -278,6 +282,6 @@ def render_timeline_analysis_tab():
             # Table
             with st.expander("Earthquake Details"):
                 st.dataframe(df_eq.sort_values("Date", ascending=False),
-                             use_container_width=True, hide_index=True)
+                             width='stretch', hide_index=True)
         else:
             st.success("No significant earthquakes (M4+) recorded in this area.")

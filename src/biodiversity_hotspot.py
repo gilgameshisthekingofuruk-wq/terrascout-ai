@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════════════════════════
 # THEME COLOURS
 # ═══════════════════════════════════════════════════════════════════════════════
-BG_DARK = "#1a1a2e"
+BG_DARK = "#0a0e1a"
 BG_CARD = "#16213e"
 BG_CARD_ALT = "#0f3460"
 GREEN_PRIMARY = "#059669"
@@ -413,6 +413,9 @@ def _render_index_card(label: str, value: float, color: str) -> None:
 
 def render_biodiversity_hotspot_tab() -> None:
     """Render the Biodiversity Hotspot AI tab in the Streamlit app."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(f"""
     <style>
         .bio-header {{
@@ -514,7 +517,7 @@ def render_biodiversity_hotspot_tab() -> None:
     """, unsafe_allow_html=True)
 
     # ── 6 index cards in 3x2 grid ──────────────────────────────────────────
-    st.markdown(f"### Biodiversity Indices")
+    st.markdown("### Biodiversity Indices")
     index_names = list(indices.keys())
     row1 = st.columns(3)
     for i, col in enumerate(row1):
@@ -533,7 +536,7 @@ def render_biodiversity_hotspot_tab() -> None:
                                    INDEX_COLORS.get(name, GREEN_MEDIUM))
 
     # ── Radar chart ─────────────────────────────────────────────────────────
-    st.markdown(f"### Ecological Profile Radar")
+    st.markdown("### Ecological Profile Radar")
     radar_labels = list(indices.keys())
     radar_values = [indices[k] for k in radar_labels]
     # Close the polygon
@@ -545,7 +548,7 @@ def render_biodiversity_hotspot_tab() -> None:
         r=radar_values_closed,
         theta=radar_labels_closed,
         fill="toself",
-        fillcolor=f"rgba(5,150,105,0.25)",
+        fillcolor="rgba(5,150,105,0.25)",
         line=dict(color=GREEN_PRIMARY, width=2),
         marker=dict(color=GREEN_LIGHT, size=6),
         name="Biodiversity Profile",
@@ -570,11 +573,11 @@ def render_biodiversity_hotspot_tab() -> None:
         height=420,
         margin=dict(l=60, r=60, t=30, b=30),
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="biohot_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="biohot_pchart1")
 
     # ── Kingdom breakdown pie chart (donut) ─────────────────────────────────
     if kingdoms:
-        st.markdown(f"### Kingdom Breakdown")
+        st.markdown("### Kingdom Breakdown")
         k_labels = list(kingdoms.keys())
         k_values = [kingdoms[k] for k in k_labels]
         kingdom_colors = [
@@ -601,12 +604,12 @@ def render_biodiversity_hotspot_tab() -> None:
             height=380,
             margin=dict(l=20, r=20, t=20, b=20),
         )
-        st.plotly_chart(fig_kingdom, use_container_width=True, key="biohot_pchart2")
+        st.plotly_chart(fig_kingdom, width='stretch', key="biohot_pchart2")
     else:
         st.info("No kingdom breakdown data available for this location.")
 
     # ── Top species list ────────────────────────────────────────────────────
-    st.markdown(f"### Top Observed Species")
+    st.markdown("### Top Observed Species")
     if top_sp:
         for rank, (sci_name, count, common_name) in enumerate(top_sp[:15], 1):
             bar_width = min((count or 0) / max(
@@ -638,7 +641,7 @@ def render_biodiversity_hotspot_tab() -> None:
         st.info("No species observation data available for this location.")
 
     # ── Habitat quality metrics ─────────────────────────────────────────────
-    st.markdown(f"### Habitat Quality Profile")
+    st.markdown("### Habitat Quality Profile")
     hcol1, hcol2 = st.columns(2)
 
     with hcol1:
@@ -722,7 +725,7 @@ def render_biodiversity_hotspot_tab() -> None:
         """, unsafe_allow_html=True)
 
     # ── Threat assessment section ───────────────────────────────────────────
-    st.markdown(f"### Threat Assessment")
+    st.markdown("### Threat Assessment")
 
     if threat == "Critical":
         threat_color = ACCENT_RED
@@ -760,7 +763,7 @@ def render_biodiversity_hotspot_tab() -> None:
     """, unsafe_allow_html=True)
 
     # ── Recommendations ─────────────────────────────────────────────────────
-    st.markdown(f"### Conservation Recommendations")
+    st.markdown("### Conservation Recommendations")
     for i, rec in enumerate(recs, 1):
         st.markdown(f"""
         <div style="background:{BG_CARD};border-radius:8px;padding:12px 16px;

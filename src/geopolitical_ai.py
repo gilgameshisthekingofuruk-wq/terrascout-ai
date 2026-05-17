@@ -496,10 +496,10 @@ def _generate_findings(components: dict, total: float,
     bdr = components["border"]
     if bdr["overall"] >= 50:
         findings.append(
-            f"Significant border proximity detected "
+            "Significant border proximity detected "
             f"({bdr['details']['international_boundaries']} boundary segment(s), "
             f"{bdr['details']['border_controls']} crossing(s)). "
-            f"Area is within an active border zone."
+            "Area is within an active border zone."
         )
     elif bdr["overall"] >= 20:
         findings.append(
@@ -536,7 +536,7 @@ def _generate_findings(components: dict, total: float,
     res = components["resources"]
     if res["overall"] >= 30:
         findings.append(
-            f"Resource-control value is elevated "
+            "Resource-control value is elevated "
             f"({res['details']['mines']} mine(s), "
             f"{res['details']['quarries']} quarry/quarries, "
             f"{res['details']['power_plants']} power plant(s))."
@@ -547,7 +547,7 @@ def _generate_findings(components: dict, total: float,
     td = terr["details"]
     if terr["overall"] >= 50:
         findings.append(
-            f"Terrain provides strong natural barriers -- "
+            "Terrain provides strong natural barriers -- "
             f"elevation range {td['elevation_range']:.0f} m "
             f"(min {td['min_elevation']:.0f} m, "
             f"max {td['max_elevation']:.0f} m)."
@@ -555,7 +555,7 @@ def _generate_findings(components: dict, total: float,
     elif terr["overall"] >= 20:
         findings.append(
             f"Moderate terrain variation ({td['elevation_range']:.0f} m range). "
-            f"Partial natural barriers present."
+            "Partial natural barriers present."
         )
 
     # Connectivity
@@ -563,7 +563,7 @@ def _generate_findings(components: dict, total: float,
     cd = conn["details"]
     if conn["overall"] >= 40:
         findings.append(
-            f"Good international connectivity: "
+            "Good international connectivity: "
             f"{cd['motorways']} motorway(s), {cd['airports']} airport(s), "
             f"{cd['international_railways']} railway station(s)."
         )
@@ -578,7 +578,7 @@ def _generate_findings(components: dict, total: float,
     if stab["overall"] >= 70:
         findings.append(
             f"High stability index ({stab['overall']:.0f}/100). "
-            f"Low seismic risk, adequate infrastructure coverage."
+            "Low seismic risk, adequate infrastructure coverage."
         )
     elif stab["overall"] >= 40:
         findings.append(
@@ -589,15 +589,15 @@ def _generate_findings(components: dict, total: float,
     else:
         findings.append(
             f"Low stability ({stab['overall']:.0f}/100). "
-            f"Seismic activity and/or infrastructure gaps present significant "
-            f"risk factors."
+            "Seismic activity and/or infrastructure gaps present significant "
+            "risk factors."
         )
 
     # Overall assessment
     if total >= 70:
         findings.append(
             f"Overall geopolitical significance is HIGH ({total:.0f}/100). "
-            f"This location warrants close monitoring and strategic planning."
+            "This location warrants close monitoring and strategic planning."
         )
     elif total >= 40:
         findings.append(
@@ -606,7 +606,7 @@ def _generate_findings(components: dict, total: float,
     else:
         findings.append(
             f"Overall geopolitical significance is LOW ({total:.0f}/100). "
-            f"The area currently shows limited strategic interest."
+            "The area currently shows limited strategic interest."
         )
 
     return findings
@@ -772,8 +772,8 @@ def _render_component_card(key: str, score_data: dict):
     bar_w = max(1, int(overall))
 
     detail_pills = "".join(
-        f'<span style="background:#0f172a;color:#cbd5e1;'
-        f'padding:2px 8px;border-radius:10px;font-size:0.76rem;">'
+        '<span style="background:#0f172a;color:#cbd5e1;'
+        'padding:2px 8px;border-radius:10px;font-size:0.76rem;">'
         f'{dk.replace("_", " ").title()}: {dv}</span>'
         for dk, dv in details.items()
     )
@@ -870,6 +870,9 @@ def _render_raw_counts(raw: dict):
 def render_geopolitical_ai_tab():
     """Render the Geopolitical Analysis AI tab in the Streamlit app."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- header ------------------------------------------------------------
     st.markdown(
         '<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);'
@@ -927,7 +930,7 @@ def render_geopolitical_ai_tab():
         "Run Geopolitical Analysis",
         type="primary",
         key="geopol_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -980,7 +983,7 @@ def render_geopolitical_ai_tab():
         unsafe_allow_html=True,
     )
     radar_fig = _build_radar_chart(components)
-    st.plotly_chart(radar_fig, use_container_width=True, key="geoai_pchart1")
+    st.plotly_chart(radar_fig, width='stretch', key="geoai_pchart1")
 
     # -- bar chart ---------------------------------------------------------
     st.markdown(
@@ -989,7 +992,7 @@ def render_geopolitical_ai_tab():
         unsafe_allow_html=True,
     )
     bar_fig = _build_bar_chart(components)
-    st.plotly_chart(bar_fig, use_container_width=True, key="geoai_pchart2")
+    st.plotly_chart(bar_fig, width='stretch', key="geoai_pchart2")
 
     # -- analytical findings -----------------------------------------------
     st.markdown(
@@ -1008,12 +1011,12 @@ def render_geopolitical_ai_tab():
     weight_pills = "".join(
         f'<span style="background:{meta["color"]}22;color:{meta["color"]};'
         f'border:1px solid {meta["color"]}44;padding:4px 12px;'
-        f'border-radius:12px;font-size:0.82rem;font-weight:600;">'
+        'border-radius:12px;font-size:0.82rem;font-weight:600;">'
         f'{meta["name"]}: {meta["weight"]:.0%}</span>'
         for meta in GEOPOLITICAL_COMPONENTS.values()
     )
     st.markdown(
-        f'<div style="display:flex;flex-wrap:wrap;gap:8px;'
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;'
         f'margin-bottom:16px;">{weight_pills}</div>',
         unsafe_allow_html=True,
     )

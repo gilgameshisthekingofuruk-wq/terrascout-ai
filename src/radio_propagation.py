@@ -18,6 +18,7 @@ import math
 import statistics
 from typing import Any, Dict, List, Optional, Tuple
 
+from html import escape as _esc
 import requests
 import streamlit as st
 try:
@@ -305,16 +306,16 @@ def _render_overall_gauge(overall: float) -> None:
     label, colour = _classify_signal(overall)
     pct = overall * 10
     st.markdown(
-        f"<div style='text-align:center;margin-bottom:6px;'>"
+        "<div style='text-align:center;margin-bottom:6px;'>"
         f"<span style='font-size:2.5rem;font-weight:800;color:{colour};'>"
         f"{overall:.1f}</span>"
-        f"<span style='font-size:1.1rem;color:#6b7280;'> / 10</span></div>",
+        "<span style='font-size:1.1rem;color:#6b7280;'> / 10</span></div>",
         unsafe_allow_html=True)
     st.markdown(
-        f"<div style='background:#e5e7eb;border-radius:8px;height:18px;"
-        f"overflow:hidden;margin:0 auto;max-width:500px;'>"
+        "<div style='background:#e5e7eb;border-radius:8px;height:18px;"
+        "overflow:hidden;margin:0 auto;max-width:500px;'>"
         f"<div style='width:{pct}%;height:100%;background:{colour};"
-        f"border-radius:8px;transition:width 0.6s;'></div></div>",
+        "border-radius:8px;transition:width 0.6s;'></div></div>",
         unsafe_allow_html=True)
     st.markdown(
         f"<p style='text-align:center;font-weight:700;color:{colour};"
@@ -324,8 +325,8 @@ def _render_signal_bars(score: int, label: str, colour: str) -> None:
     bars = "".join(
         f'<div style="width:12px;height:{8 + i * 7}px;'
         f'background:{colour if score >= i * 2 else "#e5e7eb"};'
-        f'border-radius:2px;margin-right:3px;display:inline-block;'
-        f'vertical-align:bottom;"></div>' for i in range(1, 6))
+        'border-radius:2px;margin-right:3px;display:inline-block;'
+        'vertical-align:bottom;"></div>' for i in range(1, 6))
     st.markdown(
         f'<div style="display:flex;align-items:flex-end;margin-bottom:4px;">{bars}'
         f'<span style="margin-left:8px;font-weight:700;color:{colour};">'
@@ -336,7 +337,7 @@ def _render_dimension_card(title: str, score: int, details: Dict[str, Any],
     label, lbl_c = _classify_signal(score)
     st.markdown(
         f"<div style='border-left:4px solid {colour};padding:8px 12px;"
-        f"margin-bottom:10px;border-radius:4px;background:rgba(0,0,0,0.02);'>"
+        "margin-bottom:10px;border-radius:4px;background:rgba(0,0,0,0.02);'>"
         f"<strong>{title}</strong></div>", unsafe_allow_html=True)
     _render_signal_bars(score, label, lbl_c)
     items = [f"**{k}:** {v}" for k, v in details.items()]
@@ -356,7 +357,7 @@ def _render_radar_chart(dim_scores: Dict[str, int]) -> None:
                    radialaxis=dict(visible=True, range=[0, 10], tickfont=dict(size=10))),
         showlegend=False, margin=dict(l=60, r=60, t=30, b=30),
         height=370, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(fig, use_container_width=True, key="rfprop_radar")
+    st.plotly_chart(fig, width='stretch', key="rfprop_radar")
 
 def _render_path_loss_chart(freq_mhz: float, freq_label: str) -> None:
     dists = [20.0 * i / 50 for i in range(1, 51)]
@@ -371,7 +372,7 @@ def _render_path_loss_chart(freq_mhz: float, freq_label: str) -> None:
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       xaxis=dict(gridcolor="rgba(200,200,200,0.3)"),
                       yaxis=dict(gridcolor="rgba(200,200,200,0.3)"))
-    st.plotly_chart(fig, use_container_width=True, key="rfprop_fspl_chart")
+    st.plotly_chart(fig, width='stretch', key="rfprop_fspl_chart")
 
 def _render_signal_heatmap(lat: float, lon: float, freq_mhz: float,
                            overall_score: float) -> None:
@@ -400,7 +401,7 @@ def _render_signal_heatmap(lat: float, lon: float, freq_mhz: float,
                       yaxis_title="North-South offset (km)",
                       height=450, margin=dict(l=50, r=20, t=40, b=40),
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(fig, use_container_width=True, key="rfprop_heatmap")
+    st.plotly_chart(fig, width='stretch', key="rfprop_heatmap")
 
 def _render_terrain_profile(profiles: Dict[str, List[Tuple[float, float]]],
                             freq_mhz: float, bearing_key: str) -> None:
@@ -440,7 +441,7 @@ def _render_terrain_profile(profiles: Dict[str, List[Tuple[float, float]]],
                                   xanchor="right", x=1),
                       xaxis=dict(gridcolor="rgba(200,200,200,0.3)"),
                       yaxis=dict(gridcolor="rgba(200,200,200,0.3)"))
-    st.plotly_chart(fig, use_container_width=True, key="rfprop_terrain_profile")
+    st.plotly_chart(fig, width='stretch', key="rfprop_terrain_profile")
 
 def _render_folium_map(lat: float, lon: float, infra_elements: List[dict],
                        urban_elements: List[dict], coverage_km: float) -> None:
@@ -465,7 +466,7 @@ def _render_folium_map(lat: float, lon: float, infra_elements: List[dict],
                       popup=f"{r_km} km").add_to(m)
     for el in infra_elements[:300]:
         tags = el.get("tags", {})
-        popup = "<br>".join(f"{k}={v}" for k, v in list(tags.items())[:5]) or "tower"
+        popup = "<br>".join(f"{_esc(str(k))}={_esc(str(v))}" for k, v in list(tags.items())[:5]) or "tower"
         folium.CircleMarker(location=[el["lat"], el["lon"]], radius=5, color="#8b5cf6",
                             fill=True, fill_opacity=0.7,
                             popup=folium.Popup(popup, max_width=250)).add_to(m)
@@ -479,8 +480,8 @@ def _render_map_legend() -> None:
              ("#6366f1", "Building"), ("#22c55e", "Coverage"), ("#94a3b8", "Ref Ring")]
     html = "<div style='display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;'>"
     for clr, lbl in items:
-        html += (f"<span style='display:inline-flex;align-items:center;gap:4px;'>"
-                 f"<span style='width:12px;height:12px;border-radius:50%;"
+        html += ("<span style='display:inline-flex;align-items:center;gap:4px;'>"
+                 "<span style='width:12px;height:12px;border-radius:50%;"
                  f"background:{clr};display:inline-block;'></span>"
                  f"<span style='font-size:0.82rem;'>{lbl}</span></span>")
     st.markdown(html + "</div>", unsafe_allow_html=True)
@@ -527,6 +528,9 @@ def _generate_narrative(dim_scores: Dict[str, int], overall: float,
 
 def render_radio_propagation_tab() -> None:
     """Render the Radio Propagation & RF Analysis tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Radio Propagation & RF Analysis")
     st.caption("Estimate radio signal propagation based on terrain, elevation, "
                "obstacles, weather, and existing infrastructure. "

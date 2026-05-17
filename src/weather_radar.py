@@ -85,7 +85,10 @@ def _build_radar_map(
     prev_opacity: float = 0.3,
 ):
     """Build a Folium map with radar or satellite IR overlay tiles."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        return None
 
     m = folium.Map(
         location=[lat, lon],
@@ -221,7 +224,7 @@ def render_weather_radar_tab():
     )
 
     # ── Load button ──
-    if st.button("Load Radar", key="wr_load", width="stretch"):
+    if st.button("Load Radar", key="wr_load", width='stretch'):
         st.session_state.wr_loaded = True
 
     if not st.session_state.get("wr_loaded"):
@@ -336,10 +339,10 @@ def render_weather_radar_tab():
     # Display selected timestamp
     selected_ts = selected_frame["time"]
     st.markdown(
-        f'<div style="text-align:center; padding:0.5rem; margin-bottom:0.5rem;">'
-        f'<span style="color:#06b6d4; font-size:1.1rem; font-weight:600;">'
+        '<div style="text-align:center; padding:0.5rem; margin-bottom:0.5rem;">'
+        '<span style="color:#06b6d4; font-size:1.1rem; font-weight:600;">'
         f'Showing: {_ts_label(selected_ts)}'
-        f'</span></div>',
+        '</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -396,12 +399,12 @@ def render_weather_radar_tab():
             for label, color in RADAR_LEGEND
         )
         st.markdown(
-            f'<div style="display:flex; flex-wrap:wrap; gap:0.25rem; '
-            f'margin-top:0.5rem; padding:0.5rem; '
-            f'background:rgba(15,23,42,0.5); border-radius:8px; '
-            f'border:1px solid #2a3550;">'
-            f'<span style="color:#8b97b0; font-size:0.8rem; margin-right:0.75rem; '
-            f'font-weight:600;">Intensity:</span>'
+            '<div style="display:flex; flex-wrap:wrap; gap:0.25rem; '
+            'margin-top:0.5rem; padding:0.5rem; '
+            'background:rgba(15,23,42,0.5); border-radius:8px; '
+            'border:1px solid #2a3550;">'
+            '<span style="color:#8b97b0; font-size:0.8rem; margin-right:0.75rem; '
+            'font-weight:600;">Intensity:</span>'
             f'{legend_items}</div>',
             unsafe_allow_html=True,
         )
@@ -432,7 +435,7 @@ def render_weather_radar_tab():
                 ts = f["time"]
                 marker = " **[selected]**" if f["path"] == selected_frame["path"] else ""
                 st.markdown(
-                    f'<span style="color:#8b97b0; font-size:0.8rem;">'
+                    '<span style="color:#8b97b0; font-size:0.8rem;">'
                     f'{i + 1}. {_ts_label(ts)}{marker}</span>',
                     unsafe_allow_html=True,
                 )
@@ -443,7 +446,7 @@ def render_weather_radar_tab():
                     ts = f["time"]
                     marker = " **[selected]**" if f["path"] == selected_frame["path"] else ""
                     st.markdown(
-                        f'<span style="color:#8b5cf6; font-size:0.8rem;">'
+                        '<span style="color:#8b5cf6; font-size:0.8rem;">'
                         f'{i + 1}. {_ts_label(ts)} (forecast){marker}</span>',
                         unsafe_allow_html=True,
                     )
@@ -453,7 +456,7 @@ def render_weather_radar_tab():
                 ts = f["time"]
                 marker = " **[selected]**" if f["path"] == selected_frame["path"] else ""
                 st.markdown(
-                    f'<span style="color:#8b97b0; font-size:0.8rem;">'
+                    '<span style="color:#8b97b0; font-size:0.8rem;">'
                     f'{i + 1}. {_ts_label(ts)}{marker}</span>',
                     unsafe_allow_html=True,
                 )

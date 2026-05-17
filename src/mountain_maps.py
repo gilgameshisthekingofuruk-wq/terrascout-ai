@@ -20,6 +20,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -687,7 +688,7 @@ def _render_eight_thousanders():
     for pk in EIGHT_THOUSANDERS:
         death_rate = (pk["deaths"] / pk["summits"] * 100) if pk["summits"] > 0 else 0
         popup_html = (
-            f'<div style="max-width:260px;font-family:sans-serif;">'
+            '<div style="max-width:260px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;">{escape(pk["name"])}</strong><br/>'
             f'<em>{escape(pk["alt_name"])}</em><br/>'
             f'<b>{pk["elevation_m"]:,} m</b> &mdash; {escape(pk["range"])}<br/>'
@@ -696,7 +697,7 @@ def _render_eight_thousanders():
             f'Deaths: {pk["deaths"]} | Summits: {pk["summits"]}<br/>'
             f'Fatality rate: {death_rate:.1f}%<br/>'
             f'<span style="font-size:0.8em;color:#8b97b0;">{escape(pk["notes"])}</span>'
-            f'</div>'
+            '</div>'
         )
         radius = max(6, (pk["elevation_m"] - 8000) / 60)
         folium.CircleMarker(
@@ -719,7 +720,7 @@ def _render_eight_thousanders():
                      "first_ascent", "first_by", "deaths", "summits", "route"]].copy()
     display_df.columns = ["Peak", "Alt Name", "Elevation (m)", "Range", "Country",
                           "First Ascent", "First By", "Deaths", "Summits", "Route"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "eight_thousanders.csv")
 
 
@@ -778,13 +779,13 @@ def _render_seven_summits():
     for pk in SEVEN_SUMMITS:
         clr = summit_colors.get(pk["continent"], ACCENT_CYAN)
         popup_html = (
-            f'<div style="max-width:240px;font-family:sans-serif;">'
+            '<div style="max-width:240px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;">{escape(pk["name"])}</strong><br/>'
             f'<b>{pk["elevation_m"]:,} m</b> &mdash; {escape(pk["continent"])}<br/>'
             f'{escape(pk["country"])}<br/>'
             f'First ascent: {escape(pk["first_ascent"])} by {escape(pk["first_by"])}<br/>'
             f'<span style="font-size:0.8em;color:#8b97b0;">{escape(pk["notes"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.Marker(
             location=[pk["lat"], pk["lon"]],
@@ -801,7 +802,7 @@ def _render_seven_summits():
                      "first_ascent", "first_by", "notes"]].copy()
     display_df.columns = ["Peak", "Elevation (m)", "Continent", "Country",
                           "First Ascent", "First By", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "seven_summits.csv")
 
 
@@ -842,13 +843,13 @@ def _render_mountain_ranges():
     m = _make_dark_map(center=[25, 40], zoom=2)
     for rng in MOUNTAIN_RANGES:
         popup_html = (
-            f'<div style="max-width:250px;font-family:sans-serif;">'
+            '<div style="max-width:250px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;">{escape(rng["name"])}</strong><br/>'
             f'Length: <b>{rng["length_km"]:,} km</b><br/>'
             f'Highest: {escape(rng["highest"])}<br/>'
             f'Countries: {escape(rng["countries"])}<br/>'
             f'<span style="font-size:0.8em;color:#8b97b0;">{escape(rng["notes"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[rng["lat"], rng["lon"]],
@@ -868,7 +869,7 @@ def _render_mountain_ranges():
     st.markdown("#### Data Table")
     display_df = df[["name", "length_km", "highest", "countries", "notes"]].copy()
     display_df.columns = ["Range", "Length (km)", "Highest Peak", "Countries", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "mountain_ranges.csv")
 
 
@@ -902,7 +903,7 @@ def _render_deadliest():
     fig.patch.set_facecolor(BG_COLOR)
     ax.set_facecolor(SURFACE_COLOR)
     colors_list = []
-    for _, row in sorted_df.iterrows():
+    for _, row in safe_iterrows(sorted_df):
         if row["fatality_rate"] >= 20:
             colors_list.append("#ef4444")
         elif row["fatality_rate"] >= 10:
@@ -948,14 +949,14 @@ def _render_deadliest():
         else:
             clr = "#10b981"
         popup_html = (
-            f'<div style="max-width:280px;font-family:sans-serif;">'
+            '<div style="max-width:280px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;color:{clr};">{escape(pk["name"])}</strong><br/>'
             f'<b>{pk["elevation_m"]:,} m</b> &mdash; {escape(pk["range"])}<br/>'
             f'Deaths: <b>{pk["deaths"]}</b> | Summits: <b>{pk["summits"]}</b><br/>'
             f'Fatality rate: <b>{pk["fatality_rate"]:.1f}%</b><br/>'
             f'Worst disaster: {escape(pk["worst_disaster"])}<br/>'
             f'<span style="font-size:0.8em;color:#8b97b0;">{escape(pk["notes"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[pk["lat"], pk["lon"]],
@@ -977,7 +978,7 @@ def _render_deadliest():
                      "fatality_rate", "worst_disaster", "notes"]].copy()
     display_df.columns = ["Peak", "Elevation (m)", "Range", "Deaths", "Summits",
                           "Fatality Rate (%)", "Worst Disaster", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "deadliest_mountains.csv")
 
 
@@ -1060,7 +1061,7 @@ def _render_alpine_huts():
     m = _make_dark_map(center=[region["lat"], region["lon"]], zoom=10)
     for h in huts:
         popup_html = (
-            f'<div style="max-width:220px;font-family:sans-serif;">'
+            '<div style="max-width:220px;font-family:sans-serif;">'
             f'<strong>{escape(str(h["name"]))}</strong><br/>'
             f'Elevation: {escape(str(h["elevation"]))} m<br/>'
             f'Capacity: {escape(str(h["capacity"]))}<br/>'
@@ -1082,7 +1083,7 @@ def _render_alpine_huts():
     st.markdown("#### Data Table")
     display_df = df[["name", "lat", "lon", "elevation", "capacity", "operator"]].copy()
     display_df.columns = ["Name", "Lat", "Lon", "Elevation (m)", "Capacity", "Operator"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "alpine_huts.csv")
 
 
@@ -1142,14 +1143,14 @@ def _render_volcanic_peaks():
     for vk in VOLCANIC_PEAKS:
         clr = ACCENT_RED if vk["status"] == "Active" else ACCENT_AMBER
         popup_html = (
-            f'<div style="max-width:260px;font-family:sans-serif;">'
+            '<div style="max-width:260px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;color:{clr};">{escape(vk["name"])}</strong><br/>'
             f'<b>{vk["elevation_m"]:,} m</b> &mdash; {escape(vk["country"])}<br/>'
             f'Type: {escape(vk["type"])}<br/>'
             f'Status: <b>{escape(vk["status"])}</b><br/>'
             f'Last eruption: {escape(vk["last_eruption"])}<br/>'
             f'<span style="font-size:0.8em;color:#8b97b0;">{escape(vk["notes"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[vk["lat"], vk["lon"]],
@@ -1171,7 +1172,7 @@ def _render_volcanic_peaks():
                      "last_eruption", "notes"]].copy()
     display_df.columns = ["Peak", "Elevation (m)", "Type", "Status", "Country",
                           "Last Eruption", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "volcanic_peaks.csv")
 
 
@@ -1216,13 +1217,13 @@ def _render_sacred_mountains():
         first_rel = mt["religion"].split(",")[0].strip()
         clr = religion_colors.get(first_rel, ACCENT_CYAN)
         popup_html = (
-            f'<div style="max-width:280px;font-family:sans-serif;">'
+            '<div style="max-width:280px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;">{escape(mt["name"])}</strong><br/>'
             f'<b>{mt["elevation_m"]:,} m</b> &mdash; {escape(mt["country"])}<br/>'
             f'Religion: {escape(mt["religion"])}<br/>'
             f'Significance: {escape(mt["significance"])}<br/>'
             f'<span style="font-size:0.85em;color:#06b6d4;">{escape(mt["pilgrimage"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.Marker(
             location=[mt["lat"], mt["lon"]],
@@ -1240,18 +1241,18 @@ def _render_sacred_mountains():
         clr = religion_colors.get(first_rel, ACCENT_CYAN)
         st.markdown(
             f'<div style="background:{SURFACE_COLOR}; border:1px solid #2a3550; border-radius:8px; '
-            f'padding:1rem; margin-bottom:0.75rem;">'
-            f'<div style="display:flex; align-items:center; gap:0.75rem;">'
+            'padding:1rem; margin-bottom:0.75rem;">'
+            '<div style="display:flex; align-items:center; gap:0.75rem;">'
             f'<div style="width:50px; height:50px; border-radius:50%; background:{clr}20; '
-            f'display:flex; align-items:center; justify-content:center; flex-shrink:0;">'
-            f'<span style="font-size:1.2rem;">&#9968;</span></div>'
-            f'<div>'
+            'display:flex; align-items:center; justify-content:center; flex-shrink:0;">'
+            '<span style="font-size:1.2rem;">&#9968;</span></div>'
+            '<div>'
             f'<div style="color:{TEXT_COLOR}; font-weight:700; font-size:0.95rem;">'
             f'{escape(mt["name"])} ({mt["elevation_m"]:,} m)</div>'
             f'<div style="color:{clr}; font-size:0.8rem;">{escape(mt["religion"])}</div>'
             f'<div style="color:{TEXT_SECONDARY}; font-size:0.8rem;">{escape(mt["significance"])}</div>'
             f'<div style="color:#5a6580; font-size:0.75rem;">Pilgrimage: {escape(mt["pilgrimage"])}</div>'
-            f'</div></div></div>',
+            '</div></div></div>',
             unsafe_allow_html=True,
         )
 
@@ -1260,7 +1261,7 @@ def _render_sacred_mountains():
     st.markdown("#### Data Table")
     display_df = df[["name", "elevation_m", "religion", "country", "significance", "pilgrimage"]].copy()
     display_df.columns = ["Mountain", "Elevation (m)", "Religion", "Country", "Significance", "Pilgrimage"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "sacred_mountains.csv")
 
 
@@ -1339,13 +1340,13 @@ def _render_climbing_history():
         seen_locations.add(loc_key)
         clr = era_colors.get(ev["era"], ACCENT_CYAN)
         popup_html = (
-            f'<div style="max-width:260px;font-family:sans-serif;">'
+            '<div style="max-width:260px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;">{ev["year"]} — {escape(ev["peak"])}</strong><br/>'
             f'<b>{ev["elevation_m"]:,} m</b><br/>'
             f'Climbers: {escape(ev["climbers"])}<br/>'
             f'Era: {escape(ev["era"])}<br/>'
             f'<span style="font-size:0.85em;color:#06b6d4;">{escape(ev["significance"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[ev["lat"] + offset_lat, ev["lon"] + offset_lon],
@@ -1368,16 +1369,16 @@ def _render_climbing_history():
         elev_str = f'{ev["elevation_m"]:,} m' if ev["elevation_m"] > 0 else ""
         st.markdown(
             f'<div style="background:{SURFACE_COLOR}; border-left:3px solid {clr}; '
-            f'padding:0.75rem 1rem; margin-bottom:0.5rem; border-radius:0 6px 6px 0;">'
-            f'<div style="display:flex; align-items:baseline; gap:0.75rem;">'
+            'padding:0.75rem 1rem; margin-bottom:0.5rem; border-radius:0 6px 6px 0;">'
+            '<div style="display:flex; align-items:baseline; gap:0.75rem;">'
             f'<span style="color:{clr}; font-weight:800; font-size:1.1rem;">{ev["year"]}</span>'
             f'<span style="color:{TEXT_COLOR}; font-weight:600;">{escape(ev["peak"])}</span>'
             f'<span style="color:{TEXT_SECONDARY}; font-size:0.8rem;">{elev_str}</span>'
-            f'</div>'
+            '</div>'
             f'<div style="color:{TEXT_SECONDARY}; font-size:0.8rem; margin-top:0.2rem;">'
             f'{escape(ev["climbers"])}</div>'
             f'<div style="color:#5a6580; font-size:0.75rem;">{escape(ev["significance"])}</div>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1385,7 +1386,7 @@ def _render_climbing_history():
     st.markdown("---")
     display_df = df[["year", "peak", "elevation_m", "climbers", "era", "significance"]].copy()
     display_df.columns = ["Year", "Peak", "Elevation (m)", "Climbers", "Era", "Significance"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "climbing_history.csv")
 
 
@@ -1440,13 +1441,13 @@ def _render_mountain_passes():
     for ps in MOUNTAIN_PASSES:
         clr = range_colors.get(ps["range"], ACCENT_CYAN)
         popup_html = (
-            f'<div style="max-width:250px;font-family:sans-serif;">'
+            '<div style="max-width:250px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;">{escape(ps["name"])}</strong><br/>'
             f'<b>{ps["elevation_m"]:,} m</b><br/>'
             f'{escape(ps["country"])} &mdash; {escape(ps["range"])}<br/>'
             f'Road: {escape(ps["road"])}<br/>'
             f'<span style="font-size:0.8em;color:#8b97b0;">{escape(ps["notes"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[ps["lat"], ps["lon"]],
@@ -1466,7 +1467,7 @@ def _render_mountain_passes():
     st.markdown("#### Data Table")
     display_df = df[["name", "elevation_m", "country", "range", "road", "notes"]].copy()
     display_df.columns = ["Pass", "Elevation (m)", "Country", "Range", "Road", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "mountain_passes.csv")
 
 
@@ -1499,7 +1500,7 @@ def _render_mountain_weather():
     # Temperature chart
     sorted_df = df.sort_values("min_temp_c", ascending=True)
     temp_colors = []
-    for _, r in sorted_df.iterrows():
+    for _, r in safe_iterrows(sorted_df):
         if r["min_temp_c"] <= -70:
             temp_colors.append("#3b82f6")
         elif r["min_temp_c"] <= -55:
@@ -1528,7 +1529,7 @@ def _render_mountain_weather():
     # Wind speed chart
     sorted_wind = df.sort_values("max_wind_kmh", ascending=True)
     wind_colors = []
-    for _, r in sorted_wind.iterrows():
+    for _, r in safe_iterrows(sorted_wind):
         if r["max_wind_kmh"] >= 300:
             wind_colors.append("#ef4444")
         elif r["max_wind_kmh"] >= 200:
@@ -1578,7 +1579,7 @@ def _render_mountain_weather():
             clr = "#10b981"
         dz = f'{wx["death_zone_m"]:,} m' if wx["death_zone_m"] > 0 else "N/A"
         popup_html = (
-            f'<div style="max-width:280px;font-family:sans-serif;">'
+            '<div style="max-width:280px;font-family:sans-serif;">'
             f'<strong style="font-size:1rem;">{escape(wx["name"])}</strong><br/>'
             f'<b>{wx["elevation_m"]:,} m</b><br/>'
             f'Death zone: {dz}<br/>'
@@ -1587,7 +1588,7 @@ def _render_mountain_weather():
             f'Annual precip: {wx["avg_annual_precip_mm"]:,} mm<br/>'
             f'Climbing season: {escape(wx["climbing_season"])}<br/>'
             f'<span style="font-size:0.8em;color:#8b97b0;">{escape(wx["weather_notes"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[wx["lat"], wx["lon"]],
@@ -1607,17 +1608,17 @@ def _render_mountain_weather():
     st.markdown("#### The Death Zone")
     st.markdown(
         f'<div style="background:{SURFACE_COLOR}; border:1px solid #2a3550; border-radius:8px; '
-        f'padding:1rem; margin-bottom:1rem;">'
+        'padding:1rem; margin-bottom:1rem;">'
         f'<div style="color:{ACCENT_RED}; font-weight:700; font-size:1rem; margin-bottom:0.5rem;">'
-        f'Above 8,000 m: The Death Zone</div>'
+        'Above 8,000 m: The Death Zone</div>'
         f'<div style="color:{TEXT_SECONDARY}; font-size:0.85rem;">'
-        f'At altitudes above ~8,000 m, the partial pressure of oxygen is roughly one-third '
-        f'that at sea level. The human body cannot acclimatize — it is actively dying. '
-        f'Climbers spend only hours in the death zone, using supplemental oxygen. '
-        f'Without it, cognitive function degrades rapidly, leading to confusion, '
-        f'hallucinations, and death. Above 7,500 m, most climbers lose 1-2 kg of body '
-        f'mass per day. The summit push from high camp is typically 12-18 hours round trip, '
-        f'and most deaths occur on the descent when exhaustion peaks.</div></div>',
+        'At altitudes above ~8,000 m, the partial pressure of oxygen is roughly one-third '
+        'that at sea level. The human body cannot acclimatize — it is actively dying. '
+        'Climbers spend only hours in the death zone, using supplemental oxygen. '
+        'Without it, cognitive function degrades rapidly, leading to confusion, '
+        'hallucinations, and death. Above 7,500 m, most climbers lose 1-2 kg of body '
+        'mass per day. The summit push from high camp is typically 12-18 hours round trip, '
+        'and most deaths occur on the descent when exhaustion peaks.</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -1629,7 +1630,7 @@ def _render_mountain_weather():
     display_df.columns = ["Peak", "Elevation (m)", "Death Zone (m)", "Min Temp (C)",
                           "Max Wind (km/h)", "Annual Precip (mm)", "Climbing Season",
                           "Weather Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
     _csv_download(display_df, "mountain_weather.csv")
 
 
@@ -1655,6 +1656,9 @@ MAP_MODES = {
 # =====================================================================
 def render_mountain_maps_tab():
     """Render the Mountains & Peaks of the World tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header emerald">'
         '<h4>&#9968; Mountains & Peaks of the World</h4>'

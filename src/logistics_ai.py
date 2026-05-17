@@ -6,7 +6,6 @@ networks, storage infrastructure, terrain constraints, and weather reliability.
 Computes 7 logistics indices and an overall logistics score.
 """
 
-import math
 import logging
 
 import streamlit as st
@@ -377,8 +376,8 @@ def compute_logistics(lat: float, lon: float) -> dict:
             "title": "Critical road infrastructure gap",
             "detail": (
                 f"Road Network index is only {idx_road}/100. Major investment in "
-                f"road construction (especially primary/secondary roads) is needed "
-                f"to support any supply chain operations."
+                "road construction (especially primary/secondary roads) is needed "
+                "to support any supply chain operations."
             ),
         })
     elif idx_road < 60:
@@ -387,7 +386,7 @@ def compute_logistics(lat: float, lon: float) -> dict:
             "title": "Road network improvement needed",
             "detail": (
                 f"Road Network index is {idx_road}/100. Upgrading existing roads "
-                f"and adding secondary connections would improve freight throughput."
+                "and adding secondary connections would improve freight throughput."
             ),
         })
 
@@ -397,7 +396,7 @@ def compute_logistics(lat: float, lon: float) -> dict:
             "title": "No significant rail connectivity",
             "detail": (
                 f"Rail Connectivity index is {idx_rail}/100. Consider feasibility "
-                f"of rail siding or intermodal terminal to reduce road dependence."
+                "of rail siding or intermodal terminal to reduce road dependence."
             ),
         })
 
@@ -407,7 +406,7 @@ def compute_logistics(lat: float, lon: float) -> dict:
             "title": "Storage and distribution infrastructure lacking",
             "detail": (
                 f"Storage Infrastructure index is {idx_storage}/100. Warehouse "
-                f"and fuel station development is critical for distribution viability."
+                "and fuel station development is critical for distribution viability."
             ),
         })
 
@@ -418,7 +417,7 @@ def compute_logistics(lat: float, lon: float) -> dict:
             "detail": (
                 f"Terrain Feasibility index is {idx_terrain}/100. Steep slopes "
                 f"(range: {elev_range:.0f}m) and high elevation ({elev_mean:.0f}m) "
-                f"increase transport costs and limit vehicle types."
+                "increase transport costs and limit vehicle types."
             ),
         })
 
@@ -428,8 +427,8 @@ def compute_logistics(lat: float, lon: float) -> dict:
             "title": "Weather reliability concerns",
             "detail": (
                 f"Weather Reliability index is {idx_weather}/100. Frequent extreme "
-                f"weather events or heavy precipitation may disrupt delivery schedules. "
-                f"Consider climate-resilient routing and contingency planning."
+                "weather events or heavy precipitation may disrupt delivery schedules. "
+                "Consider climate-resilient routing and contingency planning."
             ),
         })
 
@@ -439,8 +438,8 @@ def compute_logistics(lat: float, lon: float) -> dict:
             "title": "Location supports logistics operations",
             "detail": (
                 f"Overall Logistics Score is {overall}/100 ({classification}). "
-                f"The area has adequate multi-modal transport access and supporting "
-                f"infrastructure for supply chain activities."
+                "The area has adequate multi-modal transport access and supporting "
+                "infrastructure for supply chain activities."
             ),
         })
 
@@ -450,7 +449,7 @@ def compute_logistics(lat: float, lon: float) -> dict:
             "title": "General logistics assessment",
             "detail": (
                 f"Overall Logistics Score is {overall}/100 ({classification}). "
-                f"Review individual indices for targeted improvement opportunities."
+                "Review individual indices for targeted improvement opportunities."
             ),
         })
 
@@ -472,6 +471,9 @@ def compute_logistics(lat: float, lon: float) -> dict:
 def render_logistics_ai_tab():
     """Render the Logistics & Supply Chain AI tab in the Streamlit app."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);'
         'border:1px solid #334155;border-radius:12px;padding:18px 22px;'
@@ -509,7 +511,7 @@ def render_logistics_ai_tab():
 
     run = st.button(
         "Analyze Logistics", type="primary",
-        key="logai_run", use_container_width=True,
+        key="logai_run", width='stretch',
     )
 
     if not run:
@@ -546,19 +548,19 @@ def render_logistics_ai_tab():
 
     st.markdown(
         f'<div style="background:#1a1a2e;border:2px solid {score_color};'
-        f'border-radius:12px;padding:16px;text-align:center;margin-bottom:16px;">'
-        f'<p style="color:#8b97b0;margin:0 0 4px 0;font-size:12px;">'
-        f'OVERALL LOGISTICS SCORE</p>'
+        'border-radius:12px;padding:16px;text-align:center;margin-bottom:16px;">'
+        '<p style="color:#8b97b0;margin:0 0 4px 0;font-size:12px;">'
+        'OVERALL LOGISTICS SCORE</p>'
         f'<h2 style="color:{score_color};margin:0;">{overall}/100</h2>'
-        f'<p style="color:#5a6580;margin:6px 0 0 0;font-size:14px;">'
+        '<p style="color:#5a6580;margin:6px 0 0 0;font-size:14px;">'
         f'{classification}</p>'
-        f'<p style="color:#4d5d73;margin:4px 0 0 0;font-size:12px;">'
+        '<p style="color:#4d5d73;margin:4px 0 0 0;font-size:12px;">'
         f'{infra_details.get("total_roads", 0)} road segments &middot; '
         f'{infra_details.get("total_rail", 0)} rail features &middot; '
         f'{infra_details.get("total_air", 0)} air facilities &middot; '
         f'{infra_details.get("total_maritime", 0)} maritime features &middot; '
         f'{infra_details.get("total_storage", 0)} storage sites</p>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -580,16 +582,16 @@ def render_logistics_ai_tab():
             bar_width = max(2, min(100, ival))
             with cols[idx]:
                 st.markdown(
-                    f'<div style="background:#1a1a2e;border:1px solid #334155;'
-                    f'border-radius:10px;padding:12px;min-height:100px;">'
+                    '<div style="background:#1a1a2e;border:1px solid #334155;'
+                    'border-radius:10px;padding:12px;min-height:100px;">'
                     f'<p style="color:#8b97b0;margin:0;font-size:11px;">{ikey}</p>'
                     f'<p style="color:{icolor};font-size:24px;font-weight:bold;'
                     f'margin:4px 0;">{ival}</p>'
-                    f'<div style="background:#0f172a;border-radius:4px;height:6px;'
-                    f'overflow:hidden;">'
+                    '<div style="background:#0f172a;border-radius:4px;height:6px;'
+                    'overflow:hidden;">'
                     f'<div style="background:{icolor};width:{bar_width}%;height:100%;'
-                    f'border-radius:4px;"></div></div>'
-                    f'</div>',
+                    'border-radius:4px;"></div></div>'
+                    '</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -634,7 +636,7 @@ def render_logistics_ai_tab():
         margin=dict(l=60, r=60, t=30, b=30),
         height=420,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="logai_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="logai_pchart1")
 
     # =====================================================================
     # Transport Network Breakdown -- horizontal bar chart
@@ -693,7 +695,7 @@ def render_logistics_ai_tab():
         margin=dict(l=10, r=40, t=10, b=40),
         height=max(280, len(bar_names) * 32),
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="logai_pchart2")
+    st.plotly_chart(fig_bar, width='stretch', key="logai_pchart2")
 
     # =====================================================================
     # Terrain Constraints section
@@ -712,12 +714,12 @@ def render_logistics_ai_tab():
     for label, value, col in constraint_items:
         with col:
             st.markdown(
-                f'<div style="background:#1a1a2e;border:1px solid #334155;'
-                f'border-radius:10px;padding:12px;text-align:center;">'
+                '<div style="background:#1a1a2e;border:1px solid #334155;'
+                'border-radius:10px;padding:12px;text-align:center;">'
                 f'<p style="color:#8b97b0;margin:0;font-size:11px;">{label}</p>'
-                f'<p style="color:#6b7fa3;font-size:20px;font-weight:bold;'
+                '<p style="color:#6b7fa3;font-size:20px;font-weight:bold;'
                 f'margin:4px 0 0 0;">{value}</p>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -739,21 +741,21 @@ def render_logistics_ai_tab():
     if elev_pen > 30:
         constraint_notes.append(
             f"High elevation ({constraints.get('elevation_mean', 0):.0f}m) "
-            f"increases engine stress and fuel costs for road freight."
+            "increases engine stress and fuel costs for road freight."
         )
     if water_cross > 3:
         constraint_notes.append(
             f"{water_cross} water crossings detected. Bridge availability "
-            f"and load capacity should be verified for heavy freight."
+            "and load capacity should be verified for heavy freight."
         )
 
     if constraint_notes:
         for note in constraint_notes:
             st.markdown(
-                f'<div style="background:#1a1a2e;border-left:4px solid #6b7fa3;'
-                f'border-radius:0 10px 10px 0;padding:10px 14px;margin:6px 0;">'
+                '<div style="background:#1a1a2e;border-left:4px solid #6b7fa3;'
+                'border-radius:0 10px 10px 0;padding:10px 14px;margin:6px 0;">'
                 f'<p style="color:#8b97b0;margin:0;font-size:12px;">{note}</p>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -772,15 +774,15 @@ def render_logistics_ai_tab():
             }.get(priority, "#475569")
             st.markdown(
                 f'<div style="background:#1a1a2e;border-left:4px solid {p_color};'
-                f'border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0;">'
+                'border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0;">'
                 f'<span style="background:{p_color};color:#0a0e1a;font-size:10px;'
-                f'font-weight:bold;padding:2px 8px;border-radius:4px;">'
+                'font-weight:bold;padding:2px 8px;border-radius:4px;">'
                 f'{priority} Priority</span>'
-                f'<p style="color:#e8ecf4;margin:8px 0 2px 0;font-size:14px;'
+                '<p style="color:#e8ecf4;margin:8px 0 2px 0;font-size:14px;'
                 f'font-weight:600;">{rec.get("title", "")}</p>'
-                f'<p style="color:#8b97b0;margin:0;font-size:12px;">'
+                '<p style="color:#8b97b0;margin:0;font-size:12px;">'
                 f'{rec.get("detail", "")}</p>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
     else:

@@ -17,6 +17,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -547,7 +548,7 @@ def _render_cultural_sites():
 
     # --- Map ---
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
             f"Country: {escape(str(row['country']))}<br>"
@@ -567,7 +568,7 @@ def _render_cultural_sites():
     _show_map(m)
 
     # --- Table & Download ---
-    st.dataframe(df[["name", "country", "year", "description"]], width="stretch")
+    st.dataframe(df[["name", "country", "year", "description"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_cultural_sites.csv",
                        "text/csv", key="dl_cultural")
 
@@ -595,7 +596,7 @@ def _render_natural_sites():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
             f"Country: {escape(str(row['country']))}<br>"
@@ -614,7 +615,7 @@ def _render_natural_sites():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "year", "description"]], width="stretch")
+    st.dataframe(df[["name", "country", "year", "description"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_natural_sites.csv",
                        "text/csv", key="unesm_dl_natural")
 
@@ -643,7 +644,7 @@ def _render_biosphere_reserves():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         radius = max(5, min(15, row["area_km2"] / 3000))
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
@@ -664,7 +665,7 @@ def _render_biosphere_reserves():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "year", "area_km2", "ecosystems"]], width="stretch")
+    st.dataframe(df[["name", "country", "year", "area_km2", "ecosystems"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_biosphere_reserves.csv",
                        "text/csv", key="dl_biosphere")
 
@@ -694,7 +695,7 @@ def _render_geoparks():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
             f"Country: {escape(str(row['country']))}<br>"
@@ -713,7 +714,7 @@ def _render_geoparks():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "year", "geological_features"]], width="stretch")
+    st.dataframe(df[["name", "country", "year", "geological_features"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_geoparks.csv",
                        "text/csv", key="dl_geoparks")
 
@@ -749,7 +750,7 @@ def _render_intangible_heritage():
     st.image(_fig_to_bytes(fig), width=700)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         c = cat_colors.get(row["category"], color)
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
@@ -770,7 +771,7 @@ def _render_intangible_heritage():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "year", "category", "description"]], width="stretch")
+    st.dataframe(df[["name", "country", "year", "category", "description"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_intangible_heritage.csv",
                        "text/csv", key="dl_intangible")
 
@@ -801,7 +802,7 @@ def _render_endangered_heritage():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
             f"Country: {escape(str(row['country']))}<br>"
@@ -820,7 +821,7 @@ def _render_endangered_heritage():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "year_listed", "threat"]], width="stretch")
+    st.dataframe(df[["name", "country", "year_listed", "threat"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_endangered_heritage.csv",
                        "text/csv", key="dl_endangered")
 
@@ -850,7 +851,7 @@ def _render_memory_of_world():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         c = type_colors.get(row["type"], color)
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
@@ -871,7 +872,7 @@ def _render_memory_of_world():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "year", "type", "description"]], width="stretch")
+    st.dataframe(df[["name", "country", "year", "type", "description"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_memory_of_world.csv",
                        "text/csv", key="dl_memory")
 
@@ -903,7 +904,7 @@ def _render_creative_cities():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         c = cat_colors.get(row["category"], color)
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
@@ -924,7 +925,7 @@ def _render_creative_cities():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "year", "category", "description"]], width="stretch")
+    st.dataframe(df[["name", "country", "year", "category", "description"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_creative_cities.csv",
                        "text/csv", key="dl_creative")
 
@@ -958,7 +959,7 @@ def _render_lost_heritage():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
             f"Country: {escape(str(row['country']))}<br>"
@@ -979,7 +980,7 @@ def _render_lost_heritage():
     _show_map(m)
 
     st.dataframe(df[["name", "country", "year_destroyed", "era_built", "description"]],
-                 width="stretch")
+                 width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_lost_heritage.csv",
                        "text/csv", key="dl_lost")
 
@@ -1015,7 +1016,7 @@ def _render_tentative_list():
     st.image(_fig_to_bytes(fig), width=600)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         c = cat_colors.get(row["category"], color)
         popup_html = (
             f"<b>{escape(str(row['name']))}</b><br>"
@@ -1037,7 +1038,7 @@ def _render_tentative_list():
     _show_map(m)
 
     st.dataframe(df[["name", "country", "year_submitted", "category", "description"]],
-                 width="stretch")
+                 width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "unesco_tentative_list.csv",
                        "text/csv", key="dl_tentative")
 
@@ -1064,6 +1065,9 @@ MAP_OPTIONS = {
 # =====================================================================
 def render_unesco_maps_tab():
     """Main entry point for the UNESCO & World Heritage Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header violet">'
         '<h4>\U0001f3db\ufe0f UNESCO & World Heritage</h4>'

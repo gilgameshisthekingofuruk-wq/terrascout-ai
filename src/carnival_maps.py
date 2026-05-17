@@ -524,6 +524,9 @@ def _get_csv(df: pd.DataFrame) -> str:
 
 def render_carnival_maps_tab():
     """Main render function for the Carnival & Festival Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -609,7 +612,7 @@ def render_carnival_maps_tab():
     df = _build_dataframe(items, mode)
 
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # SECTION 6: Notable Entries Cards

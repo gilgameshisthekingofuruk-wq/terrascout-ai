@@ -165,6 +165,9 @@ def _extract(data: dict, color: str) -> list:
 
 def render_olive_maps_tab():
     """Main render function for the World Olive & Oil Heritage tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     header_html = '<div class="tab-header emerald"><h4>\U0001fad2 World Olive & Oil Heritage Explorer</h4><p>Discover olive groves, oil mills, olive heritage & Mediterranean traditions worldwide</p></div>'
@@ -190,7 +193,7 @@ def render_olive_maps_tab():
         lat, lon, radius = p["lat"], p["lon"], p["radius"]
 
     if st.button("Explore Olive Heritage", key="olive_search", type="primary",
-                 use_container_width=True):
+                 width='stretch'):
         st.session_state.olive_params = {
             "lat": lat, "lon": lon, "radius": radius, "mode": mode,
         }
@@ -279,7 +282,7 @@ def render_olive_maps_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Download ──
     buf = io.StringIO()

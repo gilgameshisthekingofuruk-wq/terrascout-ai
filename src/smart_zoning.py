@@ -204,8 +204,8 @@ out center;"""
 def _fetch_earthquakes(lat: float, lon: float, radius_km: int = 150) -> dict:
     """Fetch seismic events from USGS (last 2 years)."""
     try:
-        from datetime import datetime, timedelta
-        end = datetime.utcnow(); start = end - timedelta(days=730)
+        from datetime import datetime, timedelta, timezone
+        end = datetime.now(timezone.utc); start = end - timedelta(days=730)
         resp = requests.get(USGS_EQ_API, params={
             "format": "geojson", "starttime": start.strftime("%Y-%m-%d"),
             "endtime": end.strftime("%Y-%m-%d"), "latitude": lat,
@@ -538,7 +538,7 @@ def _render_bar_chart(results):
         yaxis=dict(autorange="reversed", color=CLR_TEXT),
         plot_bgcolor=CLR_SURFACE, paper_bgcolor=CLR_BG,
         height=380, margin=dict(l=180, r=60, t=50, b=40))
-    st.plotly_chart(fig, use_container_width=True, key="szone_bar_chart")
+    st.plotly_chart(fig, width='stretch', key="szone_bar_chart")
 
 def _render_factor_breakdown(result, idx):
     label = f'{result["icon"]} {result["name"]}  --  {result["score"]}/100 ({result["label"]})'
@@ -558,7 +558,7 @@ def _render_factor_breakdown(result, idx):
             yaxis=dict(autorange="reversed", color=CLR_TEXT),
             plot_bgcolor=CLR_SURFACE, paper_bgcolor=CLR_BG,
             height=max(200, len(f_names) * 38 + 60), margin=dict(l=200, r=50, t=10, b=30))
-        st.plotly_chart(fig, use_container_width=True,
+        st.plotly_chart(fig, width='stretch',
                         key=f"szone_factor_{result['key']}_{idx}")
 
 def _render_summary_table(results):
@@ -636,11 +636,14 @@ def _render_radar_chart(results):
                    font=dict(color=CLR_TEXT, size=16)),
         legend=dict(font=dict(color=CLR_TEXT, size=11)),
         height=420, margin=dict(l=60, r=60, t=50, b=40))
-    st.plotly_chart(fig, use_container_width=True, key="szone_radar")
+    st.plotly_chart(fig, width='stretch', key="szone_radar")
 
 # ── Main Entry Point ─────────────────────────────────────────────────────────
 def render_smart_zoning_tab():
     """Single entry point for the Smart Zoning & Land Use AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## \U0001f3d7\ufe0f Smart Zoning & Land Use AI")
     st.caption("AI-powered optimal land use recommendation based on terrain, "
                "soil, climate, and infrastructure analysis")
@@ -661,7 +664,7 @@ def render_smart_zoning_tab():
                            key="szone_radius")
 
     if st.button("\U0001f3d7\ufe0f Analyse Zoning", key="szone_btn",
-                 use_container_width=True):
+                 width='stretch'):
         with st.spinner("Gathering geospatial data and scoring land-use scenarios..."):
             prog = st.progress(0, text="Fetching elevation data...")
             elev = _fetch_elevation(lat, lon)

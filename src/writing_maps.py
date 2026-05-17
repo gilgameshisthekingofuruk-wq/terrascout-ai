@@ -357,7 +357,7 @@ def _show_table_and_download(df: pd.DataFrame, label: str, filename: str,
                              key: str):
     """Show dataframe in expander and provide CSV download."""
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -415,12 +415,12 @@ def _render_birth_of_writing():
 
     def popup(item):
         return (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#aaa;">{_popup_safe(item["script"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:120])}</span>'
-            f'</div>'
+            '</div>'
         )
     _build_map(data, 30.0, 50.0, 3, MODE_COLORS["Birth of Writing"], popup)
 
@@ -434,7 +434,7 @@ def _render_birth_of_writing():
     for h in highlights[:5]:
         st.markdown(
             f'<div style="border-left:3px solid {MODE_COLORS["Birth of Writing"]}; '
-            f'padding-left:0.75rem; margin-bottom:0.6rem;">'
+            'padding-left:0.75rem; margin-bottom:0.6rem;">'
             f'<span style="color:{TEXT_PRI};font-weight:600;font-size:0.88rem;">'
             f'{escape(h["name"])}</span><br/>'
             f'<span style="color:{TEXT_SEC};font-size:0.78rem;">'
@@ -487,13 +487,13 @@ def _render_undeciphered_scripts():
 
     def popup(item):
         return (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#f87171;">{_popup_safe(item["script"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Status: {_popup_safe(item["status"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:120])}</span>'
-            f'</div>'
+            '</div>'
         )
     _build_map(data, 25.0, 40.0, 2, MODE_COLORS["Undeciphered Scripts"], popup)
 
@@ -504,14 +504,14 @@ def _render_undeciphered_scripts():
         pct = count / len(data) * 100
         bar_w = int(pct * 2.5)
         st.markdown(
-            f'<div style="margin-bottom:0.4rem;">'
+            '<div style="margin-bottom:0.4rem;">'
             f'<span style="color:{TEXT_PRI};font-size:0.85rem;">{escape(status)}: '
             f'{count}</span> '
             f'<span style="display:inline-block;height:8px;width:{bar_w}px;'
             f'background:{MODE_COLORS["Undeciphered Scripts"]};border-radius:4px;'
-            f'vertical-align:middle;"></span>'
+            'vertical-align:middle;"></span>'
             f'<span style="color:{TEXT_MUT};font-size:0.75rem;"> ({pct:.0f}%)</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -562,13 +562,13 @@ def _render_rosetta_stones():
 
     def popup(item):
         return (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#a78bfa;">{_popup_safe(item["artifact"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Scripts: {_popup_safe(item["scripts"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:130])}</span>'
-            f'</div>'
+            '</div>'
         )
     _build_map(data, 35.0, 30.0, 3, MODE_COLORS["Rosetta Stones"], popup)
 
@@ -612,13 +612,13 @@ def _render_ancient_libraries():
 
     def popup(item):
         return (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#22d3ee;">{_popup_safe(item["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Est. volumes: {_popup_safe(item["est_volumes"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:130])}</span>'
-            f'</div>'
+            '</div>'
         )
     _build_map(data, 35.0, 35.0, 3, MODE_COLORS["Ancient Libraries"], popup, radius=7)
 
@@ -663,12 +663,12 @@ def _render_printing_press():
 
     def popup(item):
         return (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#34d399;">{_popup_safe(item["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:130])}</span>'
-            f'</div>'
+            '</div>'
         )
     _build_map(data, 35.0, 30.0, 2, MODE_COLORS["Printing Press Revolution"], popup)
 
@@ -712,14 +712,14 @@ def _render_writing_systems():
 
     def popup(item):
         return (
-            f'<div style="max-width:250px;">'
+            '<div style="max-width:250px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;color:#f472b6;">{_popup_safe(item["script"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Family: {_popup_safe(item["family"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Speakers: {_popup_safe(item["speakers"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:120])}</span>'
-            f'</div>'
+            '</div>'
         )
     _build_map(data, 25.0, 50.0, 2, MODE_COLORS["World Writing Systems"], popup,
                radius=7)
@@ -764,12 +764,12 @@ def _render_stone_inscriptions():
 
     def popup(item):
         return (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#fb923c;">{_popup_safe(item["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:130])}</span>'
-            f'</div>'
+            '</div>'
         )
     _build_map(data, 30.0, 30.0, 2, MODE_COLORS["Stone Inscriptions"], popup)
 
@@ -814,12 +814,12 @@ def _render_manuscript_traditions():
 
     def popup(item):
         return (
-            f'<div style="max-width:250px;">'
+            '<div style="max-width:250px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#7dd3fc;">{_popup_safe(item["tradition"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:130])}</span>'
-            f'</div>'
+            '</div>'
         )
     _build_map(data, 38.0, 30.0, 2, MODE_COLORS["Manuscript Traditions"], popup,
                radius=7)
@@ -865,12 +865,12 @@ def _render_postal_communication():
 
     def popup(item):
         return (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#c084fc;">{_popup_safe(item["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:130])}</span>'
-            f'</div>'
+            '</div>'
         )
 
     # Draw connecting lines for notable routes
@@ -915,12 +915,12 @@ def _render_postal_communication():
         if lat is None or lon is None:
             continue
         popup_html = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#c084fc;">{_popup_safe(item["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:130])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[lat, lon],
@@ -977,14 +977,14 @@ def _render_alphabet_origins():
 
     def popup(item):
         return (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{_popup_safe(item["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;color:#2dd4bf;">{_popup_safe(item["script"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Family: {_popup_safe(item["family"])}</span><br/>'
             f'<span style="font-size:0.75rem;">Letters: {_popup_safe(str(item.get("letters", "?")))}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["date"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{_popup_safe(item["notes"][:130])}</span>'
-            f'</div>'
+            '</div>'
         )
 
     # Custom map with lineage arrows
@@ -1097,6 +1097,9 @@ MAP_MODES = {
 
 def render_writing_maps_tab():
     """Main entry point -- called from app.py inside a tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab Header ──
     st.markdown(
@@ -1129,7 +1132,7 @@ def render_writing_maps_tab():
         for m in mode_names
     )
     st.markdown(
-        f'<div style="display:flex; gap:0.6rem; flex-wrap:wrap; '
+        '<div style="display:flex; gap:0.6rem; flex-wrap:wrap; '
         f'margin-bottom:0.75rem;">{legend_items}</div>',
         unsafe_allow_html=True,
     )

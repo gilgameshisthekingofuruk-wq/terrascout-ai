@@ -6,7 +6,6 @@ composite map visualizations with dark glassmorphism styling.
 """
 
 import io
-import math
 import html
 import streamlit as st
 import requests
@@ -17,7 +16,7 @@ try:
 except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import matplotlib
 matplotlib.use("Agg")
@@ -306,8 +305,8 @@ def _wind_arrow_svg(direction_deg: float, speed: float = 10) -> str:
     svg = (
         f'<svg width="{size}" height="{size}" viewBox="0 0 20 20" '
         f'style="transform:rotate({direction_deg}deg)">'
-        f'<polygon points="10,2 6,16 10,12 14,16" fill="#e8ecf4" opacity="0.9"/>'
-        f'</svg>'
+        '<polygon points="10,2 6,16 10,12 14,16" fill="#e8ecf4" opacity="0.9"/>'
+        '</svg>'
     )
     return svg
 
@@ -354,7 +353,7 @@ def fetch_weather_batch(cities: list) -> list:
         lats = ",".join(str(c["lat"]) for c in batch)
         lons = ",".join(str(c["lon"]) for c in batch)
         url = (
-            f"https://api.open-meteo.com/v1/forecast?"
+            "https://api.open-meteo.com/v1/forecast?"
             f"latitude={lats}&longitude={lons}&current_weather=true"
         )
         try:
@@ -429,13 +428,13 @@ def fetch_earthquakes_recent(feed_url: str) -> list:
 def fetch_iss_position() -> dict:
     """Fetch current ISS position."""
     try:
-        resp = requests.get("http://api.open-notify.org/iss-now.json", timeout=10)
+        resp = requests.get("https://api.wheretheiss.at/v1/satellites/25544", timeout=10)
         resp.raise_for_status()
         data = resp.json()
-        pos = data.get("iss_position", {})
+        # wheretheiss.at returns lat/lon at top level
         return {
-            "lat": float(pos.get("latitude", 0)),
-            "lon": float(pos.get("longitude", 0)),
+            "lat": float(data.get("latitude", 0)),
+            "lon": float(data.get("longitude", 0)),
             "timestamp": data.get("timestamp", 0),
         }
     except Exception:
@@ -478,9 +477,9 @@ def fetch_air_quality_batch(cities: list) -> list:
         lats = ",".join(str(c["lat"]) for c in batch)
         lons = ",".join(str(c["lon"]) for c in batch)
         url = (
-            f"https://air-quality-api.open-meteo.com/v1/air-quality?"
+            "https://air-quality-api.open-meteo.com/v1/air-quality?"
             f"latitude={lats}&longitude={lons}"
-            f"&current=pm2_5,pm10,nitrogen_dioxide,ozone,carbon_monoxide,european_aqi"
+            "&current=pm2_5,pm10,nitrogen_dioxide,ozone,carbon_monoxide,european_aqi"
         )
         try:
             resp = requests.get(url, timeout=20)
@@ -536,9 +535,9 @@ def fetch_marine_data(points: list) -> list:
         lats = ",".join(str(p["lat"]) for p in batch)
         lons = ",".join(str(p["lon"]) for p in batch)
         url = (
-            f"https://marine-api.open-meteo.com/v1/marine?"
+            "https://marine-api.open-meteo.com/v1/marine?"
             f"latitude={lats}&longitude={lons}"
-            f"&current=wave_height,wave_period,wave_direction"
+            "&current=wave_height,wave_period,wave_direction"
         )
         try:
             resp = requests.get(url, timeout=20)
@@ -585,9 +584,9 @@ def fetch_uv_solar_batch(cities: list) -> list:
         lats = ",".join(str(c["lat"]) for c in batch)
         lons = ",".join(str(c["lon"]) for c in batch)
         url = (
-            f"https://api.open-meteo.com/v1/forecast?"
+            "https://api.open-meteo.com/v1/forecast?"
             f"latitude={lats}&longitude={lons}"
-            f"&current=uv_index,direct_radiation"
+            "&current=uv_index,direct_radiation"
         )
         try:
             resp = requests.get(url, timeout=20)
@@ -703,10 +702,10 @@ def _render_live_world_overview():
     # ISS marker
     if iss["lat"] != 0 or iss["lon"] != 0:
         iss_popup = (
-            f"<b>International Space Station</b><br>"
+            "<b>International Space Station</b><br>"
             f"Lat: {iss['lat']:.4f}<br>"
             f"Lon: {iss['lon']:.4f}<br>"
-            f"Altitude: ~408 km"
+            "Altitude: ~408 km"
         )
         folium.CircleMarker(
             location=[iss["lat"], iss["lon"]],
@@ -746,7 +745,7 @@ def _render_live_world_overview():
             df_w = pd.DataFrame(valid_weather)
             df_w = df_w.sort_values("temp", ascending=False).reset_index(drop=True)
             st.dataframe(df_w[["name", "country", "temp", "windspeed", "weathercode"]],
-                         width="stretch")
+                         width='stretch')
 
     if quakes:
         with st.expander("Recent Earthquakes", expanded=False):
@@ -754,7 +753,7 @@ def _render_live_world_overview():
             df_q["time_str"] = pd.to_datetime(df_q["time"], unit="ms").dt.strftime("%Y-%m-%d %H:%M")
             df_q = df_q.sort_values("mag", ascending=False).reset_index(drop=True)
             st.dataframe(df_q[["place", "mag", "depth", "time_str", "lat", "lon"]],
-                         width="stretch")
+                         width='stretch')
 
 
 def _render_global_weather():
@@ -833,7 +832,7 @@ def _render_global_weather():
     ax.set_title("Global Temperature Distribution")
     ax.axvline(avg_temp, color="#f59e0b", linestyle="--", linewidth=1.5, label=f"Avg {avg_temp:.1f}C")
     ax.legend(facecolor="#111827", edgecolor="#2a3550", labelcolor="#e8ecf4")
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
     # ── Data table ──
     with st.expander("Full Weather Data", expanded=False):
@@ -842,7 +841,7 @@ def _render_global_weather():
         df = df.sort_values("temp", ascending=False).reset_index(drop=True)
         st.dataframe(
             df[["name", "country", "temp", "windspeed", "winddirection", "condition"]],
-            width="stretch",
+            width='stretch',
         )
 
     # ── Download ──
@@ -917,7 +916,7 @@ def _render_earthquake_volcano():
         )
         popup_text = (
             f"<b>{html.escape(v['title'])}</b><br>"
-            f"Status: Active<br>"
+            "Status: Active<br>"
             f"Last update: {html.escape(v.get('date', 'N/A')[:10])}"
         )
         folium.Marker(
@@ -950,7 +949,7 @@ def _render_earthquake_volcano():
         ax.set_xlabel("Magnitude")
         ax.set_ylabel("Count")
         ax.set_title("Earthquake Magnitude Distribution (Past 7 Days)")
-        st.image(_fig_to_buf(fig), use_container_width=True)
+        st.image(_fig_to_buf(fig), width='stretch')
 
     # ── Timeline ──
     if quakes:
@@ -965,13 +964,13 @@ def _render_earthquake_volcano():
                 "Location": q["place"],
                 "Depth (km)": f"{q['depth']:.1f}",
             })
-        st.dataframe(pd.DataFrame(timeline_data), width="stretch")
+        st.dataframe(pd.DataFrame(timeline_data), width='stretch')
 
     # ── Data tables ──
     if volcanoes:
         with st.expander("Active Volcanoes List", expanded=False):
             df_v = pd.DataFrame(volcanoes)
-            st.dataframe(df_v[["title", "lat", "lon", "date"]], width="stretch")
+            st.dataframe(df_v[["title", "lat", "lon", "date"]], width='stretch')
 
     # ── Download ──
     if quakes:
@@ -1062,7 +1061,7 @@ def _render_air_quality_world():
     ax.set_xlabel("European AQI")
     ax.set_title("Air Quality Index by City")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
     # ── Ranking table ──
     with st.expander("Detailed AQI Data", expanded=False):
@@ -1073,7 +1072,7 @@ def _render_air_quality_world():
         df.index.name = "Rank"
         st.dataframe(
             df[["name", "country", "aqi", "label", "pm2_5", "pm10", "no2", "ozone", "co"]],
-            width="stretch",
+            width='stretch',
         )
 
     # ── Download ──
@@ -1197,7 +1196,7 @@ def _render_ocean_conditions():
             "Stars": stars,
         })
     df_surf = pd.DataFrame(surf_data).sort_values("Stars", ascending=False).reset_index(drop=True)
-    st.dataframe(df_surf, width="stretch")
+    st.dataframe(df_surf, width='stretch')
 
     # ── Wave height chart ──
     st.markdown("#### Wave Height Comparison")
@@ -1211,7 +1210,7 @@ def _render_ocean_conditions():
     ax.set_xticklabels(names, rotation=45, ha="right", fontsize=7, color="#8b97b0")
     ax.set_ylabel("Wave Height (m)")
     ax.set_title("Ocean Wave Heights")
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
     # ── Download ──
     csv_buf = io.StringIO()
@@ -1302,7 +1301,7 @@ def _render_solar_uv():
     ax.set_xlabel("UV Index")
     ax.set_title("UV Index by City")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
     # ── Solar radiation stats ──
     if rad_vals:
@@ -1315,7 +1314,7 @@ def _render_solar_uv():
         ax2.axvline(avg_rad, color="#06b6d4", linestyle="--", linewidth=1.5,
                      label=f"Avg {avg_rad:.0f} W/m2")
         ax2.legend(facecolor="#111827", edgecolor="#2a3550", labelcolor="#e8ecf4")
-        st.image(_fig_to_buf(fig2), use_container_width=True)
+        st.image(_fig_to_buf(fig2), width='stretch')
 
     # ── Data table ──
     with st.expander("Full UV/Solar Data", expanded=False):
@@ -1324,7 +1323,7 @@ def _render_solar_uv():
         df = df.sort_values("uv_index", ascending=False).reset_index(drop=True)
         st.dataframe(
             df[["name", "country", "uv_index", "risk", "direct_radiation"]],
-            width="stretch",
+            width='stretch',
         )
 
     # ── Download ──
@@ -1342,6 +1341,9 @@ def _render_solar_uv():
 
 def render_realtime_dashboard_tab():
     """Main render function for the Real-Time Global Dashboard tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""

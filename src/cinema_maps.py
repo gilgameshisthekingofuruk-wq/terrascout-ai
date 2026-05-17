@@ -18,6 +18,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -162,7 +163,7 @@ def _render_studios():
 
     m = _base_map(zoom=2)
     cluster = MarkerCluster().add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['studio'])}</b><br>"
             f"City: {escape(row['city'])}, {escape(row['country'])}<br>"
@@ -181,7 +182,7 @@ def _render_studios():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["studio", "city", "country", "founded", "notes"]], width="stretch")
+    st.dataframe(df[["studio", "city", "country", "founded", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "film_studios.csv", "text/csv",
                        key="dl_studios")
 
@@ -240,7 +241,7 @@ def _render_lotr():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[-41.5, 173.0], zoom=6)
-    for idx, row in df.iterrows():
+    for idx, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['location'])}</b><br>"
             f"Region: {escape(row['region'])}<br>"
@@ -259,7 +260,7 @@ def _render_lotr():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["location", "region", "scene", "film"]], width="stretch")
+    st.dataframe(df[["location", "region", "scene", "film"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "lotr_locations.csv", "text/csv",
                        key="dl_lotr")
 
@@ -330,7 +331,7 @@ def _render_got():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[48, 0], zoom=4)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = country_colors.get(row["country"], "#888")
         popup_html = (
             f"<b>{escape(row['location'])}</b><br>"
@@ -350,7 +351,7 @@ def _render_got():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["location", "country", "scene", "season"]], width="stretch")
+    st.dataframe(df[["location", "country", "scene", "season"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "got_locations.csv", "text/csv",
                        key="dl_got")
 
@@ -410,7 +411,7 @@ def _render_star_wars():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[30, 10], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['location'])}</b><br>"
             f"Country: {escape(row['country'])}<br>"
@@ -429,7 +430,7 @@ def _render_star_wars():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["location", "country", "scene", "film"]], width="stretch")
+    st.dataframe(df[["location", "country", "scene", "film"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "star_wars_locations.csv", "text/csv",
                        key="dl_starwars")
 
@@ -499,7 +500,7 @@ def _render_bond():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[30, 10], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['location'])}</b><br>"
             f"City: {escape(row['city'])}, {escape(row['country'])}<br>"
@@ -518,7 +519,7 @@ def _render_bond():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["location", "city", "country", "film", "scene"]], width="stretch")
+    st.dataframe(df[["location", "city", "country", "film", "scene"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "bond_locations.csv", "text/csv",
                        key="dl_bond")
 
@@ -586,7 +587,7 @@ def _render_festivals():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['festival'])}</b><br>"
             f"City: {escape(row['city'])}, {escape(row['country'])}<br>"
@@ -607,7 +608,7 @@ def _render_festivals():
     _show_map(m)
 
     st.dataframe(df[["festival", "city", "country", "founded", "month", "award"]],
-                 width="stretch")
+                 width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "film_festivals.csv", "text/csv",
                        key="dl_festivals")
 
@@ -686,7 +687,7 @@ def _render_famous_scenes():
 
     m = _base_map(zoom=2)
     cluster = MarkerCluster().add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['movie'])} ({row['year']})</b><br>"
             f"Location: {escape(row['location'])}<br>"
@@ -706,7 +707,7 @@ def _render_famous_scenes():
     _show_map(m)
 
     st.dataframe(df[["movie", "year", "location", "city", "country", "scene"]],
-                 width="stretch")
+                 width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "famous_movie_scenes.csv", "text/csv",
                        key="dl_famous")
 
@@ -772,7 +773,7 @@ def _render_animation_studios():
     }
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = country_colors.get(row["country"], "#888")
         popup_html = (
             f"<b>{escape(row['studio'])}</b><br>"
@@ -794,7 +795,7 @@ def _render_animation_studios():
     _show_map(m)
 
     st.dataframe(df[["studio", "city", "country", "founded", "parent", "notable"]],
-                 width="stretch")
+                 width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "animation_studios.csv", "text/csv",
                        key="dl_animation")
 
@@ -860,7 +861,7 @@ def _render_cinema_capitals():
 
     m = _base_map(zoom=2)
     max_films = df["annual_films"].max()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         radius = max(6, min(20, row["annual_films"] / max_films * 20))
         popup_html = (
             f"<b>{escape(row['city'])}</b>, {escape(row['country'])}<br>"
@@ -883,7 +884,7 @@ def _render_cinema_capitals():
 
     st.dataframe(
         df[["city", "country", "industry", "annual_films", "notable_genre", "iconic_film"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "cinema_capitals.csv", "text/csv",
                        key="dl_cinema_capitals")
@@ -947,7 +948,7 @@ def _render_horror():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['movie'])} ({row['year']})</b><br>"
             f"Location: {escape(row['location'])}<br>"
@@ -967,7 +968,7 @@ def _render_horror():
     _show_map(m)
 
     st.dataframe(df[["movie", "year", "location", "city", "country", "scene"]],
-                 width="stretch")
+                 width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "horror_locations.csv", "text/csv",
                        key="dl_horror")
 
@@ -994,6 +995,9 @@ MAP_OPTIONS = {
 # =====================================================================
 def render_cinema_maps_tab():
     """Main entry point for the Cinema & Film Locations Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink">'
         "<h4>Cinema &amp; Film Maps</h4>"

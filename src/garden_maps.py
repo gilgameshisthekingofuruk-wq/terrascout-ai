@@ -395,21 +395,21 @@ def _add_legend(m: folium.Map, title: str, color: str, items: list[tuple[str, st
         List of (label, color_hex) pairs.
     """
     legend_items = "".join(
-        f"<li style='margin:2px 0'>"
-        f"<span style='display:inline-block;width:12px;height:12px;"
+        "<li style='margin:2px 0'>"
+        "<span style='display:inline-block;width:12px;height:12px;"
         f"border-radius:50%;background:{c};margin-right:6px;vertical-align:middle'></span>"
         f"<span style='color:#ddd;font-size:12px'>{html_module.escape(label)}</span>"
-        f"</li>"
+        "</li>"
         for label, c in items
     )
     legend_html = (
-        f"<div style='position:fixed;bottom:40px;left:40px;z-index:1000;"
-        f"background:rgba(15,23,42,0.85);padding:12px 16px;border-radius:8px;"
-        f"border:1px solid #2a3550;max-width:220px'>"
+        "<div style='position:fixed;bottom:40px;left:40px;z-index:1000;"
+        "background:rgba(15,23,42,0.85);padding:12px 16px;border-radius:8px;"
+        "border:1px solid #2a3550;max-width:220px'>"
         f"<div style='color:{color};font-weight:700;font-size:13px;"
         f"margin-bottom:6px'>{html_module.escape(title)}</div>"
         f"<ul style='list-style:none;padding:0;margin:0'>{legend_items}</ul>"
-        f"</div>"
+        "</div>"
     )
     m.get_root().html.add_child(folium.Element(legend_html))
 
@@ -438,14 +438,14 @@ def _build_royal_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[35.0, 15.0], zoom_start=3, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Style:</b> {html_module.escape(g['style'])}<br>"
             f"<b>Area:</b> {g['area_ha']} ha<br>"
             f"<b>Created:</b> {g['year_created']}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -480,14 +480,14 @@ def _build_japanese_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[36.0, 138.0], zoom_start=4, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Type:</b> {html_module.escape(g['type'])}<br>"
             f"<b>Area:</b> {g['area_ha']} ha<br>"
             f"<b>Period:</b> {html_module.escape(g['period'])}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -521,14 +521,14 @@ def _build_urban_parks_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[30.0, 0.0], zoom_start=2, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Area:</b> {g['area_ha']} ha<br>"
             f"<b>Opened:</b> {g['year_opened']}<br>"
             f"<b>Annual Visitors:</b> ~{g['annual_visitors_m']}M<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -557,14 +557,14 @@ def _build_flower_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[35.0, 10.0], zoom_start=2, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Type:</b> {html_module.escape(g['type'])}<br>"
             f"<b>Area:</b> {g['area_ha']} ha<br>"
             f"<b>Season:</b> {html_module.escape(g['season'])}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -597,13 +597,13 @@ def _build_ancient_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[32.0, 50.0], zoom_start=3, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Era:</b> {html_module.escape(g['era'])}<br>"
             f"<b>Style:</b> {html_module.escape(g['style'])}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -638,13 +638,13 @@ def _build_zen_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[36.0, 136.0], zoom_start=5, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Type:</b> {html_module.escape(g['type'])}<br>"
             f"<b>Period:</b> {html_module.escape(g['period'])}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -667,13 +667,13 @@ def _build_tropical_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[5.0, 40.0], zoom_start=2, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Area:</b> {g['area_ha']} ha<br>"
             f"<b>Founded:</b> {g['year_founded']}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -697,14 +697,14 @@ def _build_sculpture_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[40.0, 0.0], zoom_start=2, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Area:</b> {g['area_ha']} ha<br>"
             f"<b>Founded:</b> {g['year_founded']}<br>"
             f"<b>Artists:</b> {html_module.escape(g['artists'])}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -728,14 +728,14 @@ def _build_maze_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[40.0, 0.0], zoom_start=2, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Type:</b> {html_module.escape(g['type'])}<br>"
             f"<b>Area:</b> {g['area_m2']:,} m&sup2;<br>"
             f"<b>Created:</b> {g['year_created']}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -759,13 +759,13 @@ def _build_rooftop_gardens_map() -> tuple[folium.Map, pd.DataFrame]:
     m = folium.Map(location=[25.0, 30.0], zoom_start=2, tiles="CartoDB dark_matter")
     for g in data:
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{color}'>{html_module.escape(g['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(g['city'])}, {html_module.escape(g['country'])}<br>"
             f"<b>Type:</b> {html_module.escape(g['type'])}<br>"
             f"<b>Opened:</b> {g['year_opened']}<br>"
             f"<b>Notable:</b> {html_module.escape(g['notable'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[g["lat"], g["lon"]],
@@ -961,6 +961,9 @@ _RENDER_STATS = {
 
 def render_garden_maps_tab():
     """Render the Gardens & Parks Maps tab in the Streamlit app."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header emerald">'
@@ -1018,7 +1021,7 @@ def render_garden_maps_tab():
     st.markdown("---")
     st.subheader("Data Table")
     if not df.empty:
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
     else:
         st.warning("No data to display.")
 

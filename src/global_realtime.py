@@ -13,7 +13,7 @@ import requests
 import pandas as pd
 try:
     import folium
-    from folium.plugins import MarkerCluster, HeatMap
+    from folium.plugins import HeatMap
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -29,7 +29,7 @@ FIRMS_CSV_URL = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.
 FIRMS_AREA_URL = "https://firms.modaps.eosdis.nasa.gov/api/area/csv/FIRMS_OPEN/VIIRS_SNPP_NRT/-180,-90,180,90/1"
 OPENSKY_API = "https://opensky-network.org/api/states/all"
 GDACS_RSS = "https://www.gdacs.org/xml/rss.xml"
-ISS_API = "http://api.open-notify.org/iss-now.json"
+ISS_API = "https://api.wheretheiss.at/v1/satellites/25544"
 SWPC_KP_URL = "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"
 SWPC_ALERTS_URL = "https://services.swpc.noaa.gov/products/alerts.json"
 
@@ -307,11 +307,11 @@ def fetch_iss_position() -> dict:
         resp = requests.get(ISS_API, timeout=10)
         resp.raise_for_status()
         data = resp.json()
-        if data.get("message") == "success":
-            pos = data.get("iss_position", {})
+        # wheretheiss.at returns lat/lon at top level (no nested iss_position dict)
+        if isinstance(data, dict) and "latitude" in data and "longitude" in data:
             return {
-                "lat": float(pos.get("latitude", 0)),
-                "lon": float(pos.get("longitude", 0)),
+                "lat": float(data.get("latitude", 0)),
+                "lon": float(data.get("longitude", 0)),
                 "timestamp": data.get("timestamp", 0),
             }
     except Exception:
@@ -403,11 +403,11 @@ def _add_earthquakes_to_map(m: folium.Map, features: list, use_heatmap: bool = F
                     eq_time = "Unknown"
 
             popup_text = (
-                f"<div style='min-width:160px;'>"
+                "<div style='min-width:160px;'>"
                 f"<b>M{mag:.1f}</b> &mdash; {place}<br/>"
                 f"<small>Depth: {depth:.1f} km</small><br/>"
                 f"<small>{html_module.escape(eq_time)}</small>"
-                f"</div>"
+                "</div>"
             )
 
             folium.CircleMarker(
@@ -472,7 +472,7 @@ def _add_fires_to_map(m: folium.Map, df: pd.DataFrame, use_heatmap: bool = False
             bright = float(row[bright_col]) if bright_col and pd.notna(row.get(bright_col)) else 300
 
             # Build popup with available info
-            popup_parts = [f"<div style='min-width:140px;'><b>Fire Detection</b><br/>"]
+            popup_parts = ["<div style='min-width:140px;'><b>Fire Detection</b><br/>"]
             popup_parts.append(f"<small>Lat: {lat:.4f}, Lon: {lon:.4f}</small><br/>")
             if bright_col and pd.notna(row.get(bright_col)):
                 popup_parts.append(f"<small>Brightness: {bright:.1f}</small><br/>")
@@ -532,13 +532,13 @@ def _add_aircraft_to_map(m: folium.Map, states: list, max_points: int = 1500):
         status = "On Ground" if on_ground else "Airborne"
 
         popup_text = (
-            f"<div style='min-width:150px;'>"
+            "<div style='min-width:150px;'>"
             f"<b>{callsign}</b><br/>"
             f"<small>Origin: {origin}</small><br/>"
             f"<small>Alt: {alt_str}</small><br/>"
             f"<small>Speed: {vel_str}</small><br/>"
             f"<small>Status: {status}</small>"
-            f"</div>"
+            "</div>"
         )
 
         folium.CircleMarker(
@@ -586,13 +586,13 @@ def _add_disasters_to_map(m: folium.Map, alerts: list):
             icon_color = "green"
 
         popup_text = (
-            f"<div style='min-width:180px; max-width:280px;'>"
+            "<div style='min-width:180px; max-width:280px;'>"
             f"<b>{title}</b><br/>"
             f"<small>Type: {event_type}</small><br/>"
             f"<small>Severity: {severity}</small><br/>"
             f"<small>Alert: {html_module.escape(alert.get('alertlevel', 'Green'))}</small><br/>"
             f"<small>{desc}</small>"
-            f"</div>"
+            "</div>"
         )
 
         # Use pulsing marker effect via larger semi-transparent circle + inner circle
@@ -637,11 +637,11 @@ def _add_iss_to_map(m: folium.Map, iss_data: dict):
             time_str = "Unknown"
 
     popup_text = (
-        f"<div style='min-width:160px;'>"
-        f"<b>International Space Station</b><br/>"
+        "<div style='min-width:160px;'>"
+        "<b>International Space Station</b><br/>"
         f"<small>Lat: {lat:.4f}, Lon: {lon:.4f}</small><br/>"
         f"<small>Updated: {html_module.escape(time_str)}</small>"
-        f"</div>"
+        "</div>"
     )
 
     # Outer glow
@@ -825,6 +825,9 @@ def _build_disaster_dataframe(alerts: list) -> pd.DataFrame:
 
 def render_global_realtime_tab():
     """Main render function for the Global Real-Time Intelligence Dashboard."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -893,7 +896,7 @@ def render_global_realtime_tab():
     with layer_cols[5]:
         show_solar = st.checkbox("Solar", value=defaults[5], key="grt_solar")
     with layer_cols[6]:
-        if st.button("Refresh Now", key="grt_refresh", width="stretch"):
+        if st.button("Refresh Now", key="grt_refresh", width='stretch'):
             # Clear cached data to force refresh
             fetch_earthquakes.clear()
             fetch_active_fires.clear()
@@ -1094,10 +1097,10 @@ def render_global_realtime_tab():
                 # Top events
                 st.markdown("##### Strongest Events")
                 top_eq = eq_df.nlargest(10, "Magnitude")
-                st.dataframe(top_eq, use_container_width=True)
+                st.dataframe(top_eq, width='stretch')
 
                 st.markdown("##### All Events")
-                st.dataframe(eq_df, use_container_width=True)
+                st.dataframe(eq_df, width='stretch')
 
                 # Magnitude distribution
                 st.markdown("##### Magnitude Distribution")
@@ -1135,7 +1138,7 @@ def render_global_realtime_tab():
         with st.expander(f"Active Fire Data ({fire_stats['count']:,} detections)", expanded=False):
             fire_display = _build_fire_dataframe(fire_df)
             if not fire_display.empty:
-                st.dataframe(fire_display.head(500), use_container_width=True)
+                st.dataframe(fire_display.head(500), width='stretch')
 
                 # Download
                 csv_buf = io.StringIO()
@@ -1158,7 +1161,7 @@ def render_global_realtime_tab():
                 st.bar_chart(country_counts)
 
                 st.markdown("##### Aircraft Details (sample)")
-                st.dataframe(ac_df.head(500), use_container_width=True)
+                st.dataframe(ac_df.head(500), width='stretch')
 
                 # Download
                 csv_buf = io.StringIO()
@@ -1175,7 +1178,7 @@ def render_global_realtime_tab():
         with st.expander(f"Disaster Alerts ({len(disaster_alerts)} alerts)", expanded=False):
             dis_df = _build_disaster_dataframe(disaster_alerts)
             if not dis_df.empty:
-                st.dataframe(dis_df, use_container_width=True)
+                st.dataframe(dis_df, width='stretch')
 
                 # Individual alert details
                 st.markdown("##### Alert Details")
@@ -1186,13 +1189,13 @@ def render_global_realtime_tab():
                     )
                     st.markdown(
                         f'<div style="border-left:3px solid {color};padding-left:0.75rem;'
-                        f'margin-bottom:0.5rem;">'
+                        'margin-bottom:0.5rem;">'
                         f'<b>{html_module.escape(alert.get("title", ""))}</b><br/>'
                         f'<small style="color:#8b97b0;">{html_module.escape(alert.get("eventtype", ""))} '
                         f'| {html_module.escape(alert.get("severity", ""))} '
                         f'| Alert: {html_module.escape(level)}</small><br/>'
                         f'<small>{html_module.escape(alert.get("description", "")[:300])}</small>'
-                        f'</div>',
+                        '</div>',
                         unsafe_allow_html=True,
                     )
 
@@ -1217,7 +1220,7 @@ def render_global_realtime_tab():
                 f'<div style="border-left:3px solid {kp_color};padding-left:0.75rem;">'
                 f'<b>Planetary Kp Index: {kp_val:.1f}</b><br/>'
                 f'<small>Activity Level: {html_module.escape(space_data.get("level", "Unknown"))}</small>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -1238,11 +1241,11 @@ def render_global_realtime_tab():
                         msg = alert_item.get("message", "")
                         issue_time = alert_item.get("issue_datetime", "")
                         st.markdown(
-                            f'<div style="background:rgba(30,41,59,0.5);padding:0.5rem;'
-                            f'border-radius:6px;margin-bottom:0.4rem;">'
+                            '<div style="background:rgba(30,41,59,0.5);padding:0.5rem;'
+                            'border-radius:6px;margin-bottom:0.4rem;">'
                             f'<small style="color:#8b97b0;">{html_module.escape(str(issue_time))}</small><br/>'
                             f'<small>{html_module.escape(str(msg)[:500])}</small>'
-                            f'</div>',
+                            '</div>',
                             unsafe_allow_html=True,
                         )
 

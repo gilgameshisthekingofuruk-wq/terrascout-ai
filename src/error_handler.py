@@ -7,7 +7,7 @@ import streamlit as st
 import time
 import functools
 import traceback
-from typing import Callable, Optional, Any, List, Type
+from typing import Callable, Optional, Any, List
 import requests
 from urllib.error import URLError, HTTPError
 import socket
@@ -15,17 +15,14 @@ import socket
 
 class APIError(Exception):
     """Base exception for API-related errors."""
-    pass
 
 
 class RetryableError(APIError):
     """Error that can be retried (temporary network issues, rate limits, etc.)."""
-    pass
 
 
 class FatalError(APIError):
     """Error that should not be retried (invalid credentials, bad requests, etc.)."""
-    pass
 
 
 # Retryable error types
@@ -316,8 +313,8 @@ def handle_api_error(error: Exception, api_name: str) -> str:
     if isinstance(error, ValueError) and "JSON" in str(error):
         return f"📄 Invalid response from {api_name}. The data format may have changed."
 
-    # Generic fallback
-    return f"❌ {api_name} error: {str(error)}"
+    # Generic fallback (includes the exception type for diagnosability)
+    return f"❌ {api_name} error ({error_type}): {str(error)}"
 
 
 @st.cache_data(ttl=3600, show_spinner=False)

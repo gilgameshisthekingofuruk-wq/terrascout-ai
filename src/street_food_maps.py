@@ -28,20 +28,20 @@ def _popup(name, details):
         safe_key = html_module.escape(str(k))
         safe_val = html_module.escape(str(v))
         rows += (
-            f"<tr>"
-            f"<td style='padding:4px 10px;color:#f472b6;font-weight:600;"
+            "<tr>"
+            "<td style='padding:4px 10px;color:#f472b6;font-weight:600;"
             f"white-space:nowrap;vertical-align:top;'>{safe_key}</td>"
             f"<td style='padding:4px 10px;color:#e8ecf4;'>{safe_val}</td>"
-            f"</tr>"
+            "</tr>"
         )
     return (
         f"<div style=\"font-family:'Segoe UI',Arial,sans-serif;"
-        f"background:#1a1a2e;border:1px solid #f472b6;border-radius:10px;"
+        "background:#1a1a2e;border:1px solid #f472b6;border-radius:10px;"
         f"padding:12px 14px;min-width:240px;max-width:360px;\">"
         f"<h4 style=\"margin:0 0 8px 0;color:#f472b6;font-size:14px;\">"
         f"{safe_name}</h4>"
         f"<table style=\"border-collapse:collapse;width:100%;\">{rows}</table>"
-        f"</div>"
+        "</div>"
     )
 
 
@@ -86,7 +86,7 @@ def _show_map_and_data(locations, zoom=3, center=None, csv_prefix="street_food")
     st.markdown("#### Data Table")
     df = pd.DataFrame(locations)
     display_cols = [c for c in df.columns if c != "color"]
-    st.dataframe(df[display_cols], use_container_width=True)
+    st.dataframe(df[display_cols], width='stretch')
 
     csv = df[display_cols].to_csv(index=False).encode("utf-8")
     st.download_button(
@@ -325,6 +325,9 @@ SEOUL_POJANGMACHA = [
 
 def render_street_food_maps_tab():
     """Render the Street Food World Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink"><h4>\U0001f35c Street Food World Explorer</h4>'
         '<p>Explore legendary street food destinations, hawker centres, night markets &amp; food alleys across the globe</p></div>',

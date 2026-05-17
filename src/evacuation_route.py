@@ -15,7 +15,6 @@ import streamlit as st
 import requests
 try:
     import folium
-    from streamlit_folium import st_folium
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -110,7 +109,7 @@ def _dim_card_html(name, score, detail, color):
     return (f'<div style="background:{CLR_CARD};border-radius:10px;padding:14px 12px;'
             f'border:1px solid {color}44;margin-bottom:8px;min-height:130px;">'
             f'<div style="font-size:12px;color:{color};font-weight:600;'
-            f'text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">'
+            'text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">'
             f'{escape(name)}</div>'
             f'<div style="font-size:28px;font-weight:800;color:{sc};">'
             f'{score:.1f}<span style="font-size:12px;color:{CLR_TEXT_SEC};">/10</span></div>'
@@ -563,15 +562,21 @@ def _build_evacuation_map(results):
 # =============================================================================
 def render_evacuation_route_tab():
     """Entry point: render the Evacuation Route Planning tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{CLR_CARD},{CLR_SURFACE});'
-        f'border-radius:12px;padding:18px 22px;margin-bottom:16px;'
+        'border-radius:12px;padding:18px 22px;margin-bottom:16px;'
         f'border:1px solid {CLR_BORDER};">'
         f'<h4 style="margin:0;color:{CLR_GREEN};">Evacuation Route Planning</h4>'
         f'<p style="margin:4px 0 0;color:{CLR_TEXT_SEC};font-size:13px;">'
-        f'Identify escape routes, safe zones, and evacuation infrastructure. '
-        f'Evaluate readiness across 7 dimensions for multiple disaster scenarios.</p>'
-        f'</div>', unsafe_allow_html=True)
+        'Identify escape routes, safe zones, and evacuation infrastructure. '
+        'Evaluate readiness across 7 dimensions for multiple disaster scenarios.</p>'
+        '</div>', unsafe_allow_html=True)
 
     # -- Controls --
     c1, c2, c3 = st.columns([1, 1, 1])
@@ -586,7 +591,7 @@ def render_evacuation_route_tab():
                                      list(SCENARIO_WEIGHTS.keys()), key="evac_scenario")
 
     if st.button("Analyze Evacuation Readiness", type="primary",
-                 use_container_width=True, key="evac_run"):
+                 width='stretch', key="evac_run"):
         with st.spinner("Analyzing evacuation routes and safe zones..."):
             st.session_state["evac_results"] = _compute_evacuation_scores(
                 evac_lat, evac_lon, evac_scenario)
@@ -610,7 +615,7 @@ def render_evacuation_route_tab():
         f'{overall:.0f}<span style="font-size:20px;color:{CLR_TEXT_SEC};">/100</span></div>'
         f'<div style="font-size:16px;color:{color};font-weight:700;">{label}</div>'
         f'<div style="font-size:12px;color:{CLR_TEXT_SEC};margin-top:4px;">{desc}</div>'
-        f'</div>', unsafe_allow_html=True)
+        '</div>', unsafe_allow_html=True)
 
     # -- Key Metrics --
     m1, m2, m3, m4 = st.columns(4)
@@ -634,19 +639,19 @@ def render_evacuation_route_tab():
                        angularaxis=dict(gridcolor="#334155"), bgcolor=CLR_BG),
             showlegend=False, height=380, margin=dict(l=60, r=60, t=30, b=30),
             paper_bgcolor=CLR_BG, font=dict(color=CLR_TEXT))
-        st.plotly_chart(fig, use_container_width=True, key="evac_radar")
+        st.plotly_chart(fig, width='stretch', key="evac_radar")
     with col_w:
         st.markdown(f"#### Scenario Weights -- {scenario}")
         sw = SCENARIO_WEIGHTS[scenario]
         for dim, sc in scores.items():
             bc = _score_color(sc)
             st.markdown(
-                f'<div style="margin-bottom:6px;">'
+                '<div style="margin-bottom:6px;">'
                 f'<span style="color:{CLR_TEXT};font-size:12px;">{dim}</span>'
                 f'<span style="float:right;color:{bc};font-weight:700;">{sc:.1f}/10</span>'
                 f'<div style="background:{CLR_BORDER};border-radius:4px;height:8px;'
                 f'margin-top:2px;"><div style="background:{bc};width:{sc*10:.0f}%;'
-                f'height:100%;border-radius:4px;"></div></div>'
+                'height:100%;border-radius:4px;"></div></div>'
                 f'<span style="color:{CLR_TEXT_SEC};font-size:10px;">'
                 f'Weight: {sw.get(dim,0)*100:.0f}%</span></div>', unsafe_allow_html=True)
     st.markdown("---")
@@ -687,7 +692,7 @@ def render_evacuation_route_tab():
                          "Suitability": "High" if d < 3 else "Medium" if d < 6 else "Low"})
     if rows:
         rows.sort(key=lambda x: x["Distance (km)"])
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+        st.dataframe(rows, width='stretch', hide_index=True)
     else:
         st.warning("No safe zone distance data available.")
     st.markdown("---")
@@ -727,7 +732,7 @@ def render_evacuation_route_tab():
                             xaxis=dict(tickangle=-30), paper_bgcolor=CLR_BG,
                             plot_bgcolor=CLR_BG, font=dict(color=CLR_TEXT, size=11),
                             legend=dict(orientation="h", y=1.12))
-        st.plotly_chart(fig_c, use_container_width=True, key="evac_comp_chart")
+        st.plotly_chart(fig_c, width='stretch', key="evac_comp_chart")
     st.markdown("---")
 
     # -- Recommendations --

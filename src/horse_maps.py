@@ -5,7 +5,6 @@ Famous racetracks, horse breeds, polo clubs, equestrian heritage worldwide.
 All data is curated (no external API required).
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
@@ -404,7 +403,7 @@ def _render_racetracks():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Racetracks CSV", csv, "racetracks.csv", "text/csv")
 
@@ -434,7 +433,7 @@ def _render_breeds():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Horse Breeds CSV", csv, "horse_breeds.csv", "text/csv")
 
@@ -462,7 +461,7 @@ def _render_polo():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Polo Clubs CSV", csv, "polo_clubs.csv", "text/csv")
 
@@ -491,7 +490,7 @@ def _render_cavalry():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Cavalry Sites CSV", csv, "cavalry_sites.csv", "text/csv")
 
@@ -518,7 +517,7 @@ def _render_olympics():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Olympic Venues CSV", csv, "olympic_equestrian.csv", "text/csv")
 
@@ -546,7 +545,7 @@ def _render_wild_horses():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Wild Horses CSV", csv, "wild_horses.csv", "text/csv")
 
@@ -577,7 +576,7 @@ def _render_triple_crowns():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Triple Crowns CSV", csv, "triple_crowns.csv", "text/csv")
 
@@ -605,7 +604,7 @@ def _render_stud_farms():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Stud Farms CSV", csv, "stud_farms.csv", "text/csv")
 
@@ -633,7 +632,7 @@ def _render_museums():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Horse Museums CSV", csv, "horse_museums.csv", "text/csv")
 
@@ -660,7 +659,7 @@ def _render_nomadic():
     m = _build_map(data, popup_fn, zoom=2)
     st_html(m._repr_html_(), height=500)
     df = pd.DataFrame(data).drop(columns=["lat", "lon"])
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download Nomadic Cultures CSV", csv, "nomadic_horse_cultures.csv", "text/csv")
 
@@ -670,6 +669,9 @@ def _render_nomadic():
 # ═══════════════════════════════════════════════════════════════
 def render_horse_maps_tab():
     """Main entry point for the Horses & Equestrian Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header emerald">'
         '<h4>Horses & Equestrian Explorer</h4>'

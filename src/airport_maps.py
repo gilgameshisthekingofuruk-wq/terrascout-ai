@@ -7,10 +7,8 @@ and air traffic control zones using curated datasets and the Overpass API.
 All data sources are free and require no API key.
 """
 
-import io
 import logging
 import streamlit as st
-import requests
 import pandas as pd
 try:
     import folium
@@ -587,7 +585,7 @@ def _render_busiest_airports():
     df = pd.DataFrame(data)
     df = df[["rank", "name", "iata", "city", "country", "pax_millions"]]
     df.columns = ["Rank", "Airport", "IATA", "City", "Country", "Passengers (M)"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "busiest_airports.csv", "text/csv", key="dl_busiest")
@@ -643,7 +641,7 @@ def _render_longest_runways():
     df = pd.DataFrame(data)
     df = df[["name", "iata", "country", "length_m", "length_ft", "elevation_m", "notes"]]
     df.columns = ["Airport", "IATA", "Country", "Length (m)", "Length (ft)", "Elevation (m)", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "longest_runways.csv", "text/csv", key="dl_runways")
@@ -700,7 +698,7 @@ def _render_extreme_airports():
     df = pd.DataFrame(data)
     df = df[["name", "iata", "country", "category", "elevation_m", "notes"]]
     df.columns = ["Airport", "IATA", "Country", "Category", "Elevation (m)", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "extreme_airports.csv", "text/csv", key="dl_extreme")
@@ -752,7 +750,7 @@ def _render_aviation_history():
     df = pd.DataFrame(data)
     df = df[["year", "event", "location", "notes"]]
     df.columns = ["Year", "Event", "Location", "Details"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "aviation_history.csv", "text/csv", key="dl_history")
@@ -798,7 +796,7 @@ def _render_military_airbases():
 
     # Overpass search
     st.markdown("---")
-    st.markdown(f"**Search Military Airfields via OSM (Overpass API)**")
+    st.markdown("**Search Military Airfields via OSM (Overpass API)**")
     col_a, col_b, col_c = st.columns(3)
     search_lat = col_a.number_input("Latitude", -90.0, 90.0, 51.0, key="mil_lat")
     search_lon = col_b.number_input("Longitude", -180.0, 180.0, -1.0, key="mil_lon")
@@ -829,7 +827,7 @@ def _render_military_airbases():
                 _render_map(osm_map)
                 if rows:
                     osm_df = pd.DataFrame(rows)
-                    st.dataframe(osm_df, width="stretch")
+                    st.dataframe(osm_df, width='stretch')
         else:
             err = result.get("_error", "Unknown error") if isinstance(result, dict) else "No response"
             st.warning(f"No results or error: {err}")
@@ -838,7 +836,7 @@ def _render_military_airbases():
     df = pd.DataFrame(data)
     df = df[["name", "country", "branch", "notes"]]
     df.columns = ["Base", "Country", "Branch", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "military_airbases.csv", "text/csv", key="dl_military")
@@ -909,7 +907,7 @@ def _render_abandoned_airfields():
 
     # Overpass search for abandoned airfields
     st.markdown("---")
-    st.markdown(f"**Search Abandoned Airfields via OSM (Overpass API)**")
+    st.markdown("**Search Abandoned Airfields via OSM (Overpass API)**")
     col_a, col_b, col_c = st.columns(3)
     s_lat = col_a.number_input("Latitude", -90.0, 90.0, 52.0, key="abn_lat")
     s_lon = col_b.number_input("Longitude", -180.0, 180.0, 13.0, key="abn_lon")
@@ -940,7 +938,7 @@ def _render_abandoned_airfields():
                 _render_map(osm_map)
                 if rows:
                     osm_df = pd.DataFrame(rows)
-                    st.dataframe(osm_df, width="stretch")
+                    st.dataframe(osm_df, width='stretch')
         else:
             err = result.get("_error", "Unknown error") if isinstance(result, dict) else "No response"
             st.warning(f"No results or error: {err}")
@@ -949,7 +947,7 @@ def _render_abandoned_airfields():
     df = pd.DataFrame(data)
     df = df[["name", "city", "country", "closed", "status", "notes"]]
     df.columns = ["Airport", "City", "Country", "Closed", "Status", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "abandoned_airfields.csv", "text/csv", key="dl_abandoned")
@@ -1037,7 +1035,7 @@ def _render_airline_hubs():
             "Notes": hub["notes"],
         })
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "airline_hubs.csv", "text/csv", key="dl_hubs")
@@ -1091,7 +1089,7 @@ def _render_heliports():
 
     # Overpass search for heliports
     st.markdown("---")
-    st.markdown(f"**Search Heliports/Helipads via OSM (Overpass API)**")
+    st.markdown("**Search Heliports/Helipads via OSM (Overpass API)**")
     col_a, col_b, col_c = st.columns(3)
     h_lat = col_a.number_input("Latitude", -90.0, 90.0, 40.7, key="heli_lat")
     h_lon = col_b.number_input("Longitude", -180.0, 180.0, -74.0, key="heli_lon")
@@ -1122,7 +1120,7 @@ def _render_heliports():
                 _render_map(osm_map)
                 if rows:
                     osm_df = pd.DataFrame(rows)
-                    st.dataframe(osm_df, width="stretch")
+                    st.dataframe(osm_df, width='stretch')
         else:
             err = result.get("_error", "Unknown error") if isinstance(result, dict) else "No response"
             st.warning(f"No results or error: {err}")
@@ -1131,7 +1129,7 @@ def _render_heliports():
     df = pd.DataFrame(data)
     df = df[["name", "city", "country", "type", "notes"]]
     df.columns = ["Heliport", "City", "Country", "Type", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "heliports.csv", "text/csv", key="dl_heliports")
@@ -1205,7 +1203,7 @@ def _render_spaceports():
     df = pd.DataFrame(data)
     df = df[["name", "operator", "country", "lat", "lon", "notes"]]
     df.columns = ["Launch Site", "Operator", "Country", "Lat", "Lon", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "spaceports.csv", "text/csv", key="dl_spaceports")
@@ -1311,7 +1309,7 @@ def _render_atc():
     df = pd.DataFrame(data)
     df = df[["name", "city", "country", "type", "notes"]]
     df.columns = ["ATC Center", "City", "Country", "Type", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv = _df_to_csv(df)
     st.download_button("Download CSV", csv, "atc_centers.csv", "text/csv", key="dl_atc")
@@ -1322,6 +1320,9 @@ def _render_atc():
 # ======================================================================
 def render_airport_maps_tab():
     """Main entry point for the Airports & Aviation Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header
     st.markdown(

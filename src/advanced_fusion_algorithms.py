@@ -62,6 +62,9 @@ def kriging_interpolation(points, values, grid_size=20, variogram_model="spheric
     y_min -= dy
     y_max += dy
 
+    # Kriging grid requires >=2 points per axis so (grid_size - 1) divisor stays non-zero.
+    if grid_size < 2:
+        grid_size = 2
     grid_x = [x_min + i * (x_max - x_min) / (grid_size - 1) for i in range(grid_size)]
     grid_y = [y_min + i * (y_max - y_min) / (grid_size - 1) for i in range(grid_size)]
 
@@ -345,11 +348,12 @@ def pca_domain_analysis(scores, analytics):
         row = [(data_matrix[r][c] - means[c]) / stds[c] for c in range(n_features)]
         Z.append(row)
 
-    # Covariance matrix
+    # Covariance matrix — sample covariance needs at least 2 observations.
     cov = [[0.0] * n_features for _ in range(n_features)]
+    cov_denom = max(n_obs - 1, 1)
     for i in range(n_features):
         for j in range(i, n_features):
-            val = sum(Z[r][i] * Z[r][j] for r in range(n_obs)) / (n_obs - 1)
+            val = sum(Z[r][i] * Z[r][j] for r in range(n_obs)) / cov_denom
             cov[i][j] = val
             cov[j][i] = val
 
@@ -738,8 +742,9 @@ def prepare_kriging_data(scores, details, raw_data, lat, lon):
     values.append(overall)
 
     # Create spatial points from elevation grid
+    # Note: details dict uses "center_elev" (canonical contract per unified_intelligence:2074)
     grid_elevs = details.get("grid_elevations", [])
-    center_elev = details.get("center_elevation", 0)
+    center_elev = details.get("center_elev", details.get("center_elevation", 0))
 
     if grid_elevs and len(grid_elevs) >= 5:
         # Generate spatial offsets (0.01 degree ~ 1.1km)
@@ -752,7 +757,7 @@ def prepare_kriging_data(scores, details, raw_data, lat, lon):
             if i < len(grid_elevs):
                 elev = grid_elevs[i]
                 # Create a score proxy based on elevation similarity to center
-                elev_diff = abs(elev - center_elev) if center_elev else 0
+                elev_diff = abs(elev - center_elev) if center_elev is not None else 0
                 score_proxy = max(0, overall - elev_diff * 0.1)
                 points.append((lon + dx, lat + dy))
                 values.append(score_proxy)

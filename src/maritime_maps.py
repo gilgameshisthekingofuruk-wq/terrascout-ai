@@ -447,14 +447,14 @@ def _render_lighthouses():
         fg = folium.FeatureGroup(name="Famous Lighthouses")
         for lh in LIGHTHOUSES:
             popup_html = (
-                f"<div style='min-width:220px;'>"
+                "<div style='min-width:220px;'>"
                 f"<b>{escape(lh['name'])}</b><br>"
                 f"<b>Country:</b> {escape(str(lh['country']))}<br>"
                 f"<b>Year Built:</b> {escape(str(lh['year']))}<br>"
                 f"<b>Height:</b> {lh['height_m']} m<br>"
                 f"<b>Range:</b> {lh['range_nm']} nm<br>"
                 f"<b>Notes:</b> {escape(lh['notes'])}"
-                f"</div>"
+                "</div>"
             )
             folium.Marker(
                 location=[lh["lat"], lh["lon"]],
@@ -479,9 +479,9 @@ def _render_lighthouses():
                     tags = el.get("tags", {})
                     name = tags.get("name", "Unnamed Lighthouse")
                     popup_html = (
-                        f"<div style='min-width:180px;'>"
+                        "<div style='min-width:180px;'>"
                         f"<b>{escape(name)}</b><br>"
-                        f"<b>Source:</b> OpenStreetMap<br>"
+                        "<b>Source:</b> OpenStreetMap<br>"
                     )
                     for k in ["description", "height", "start_date", "website"]:
                         if k in tags:
@@ -513,11 +513,11 @@ def _render_lighthouses():
     df = pd.DataFrame(LIGHTHOUSES)
     col_order = ["name", "country", "year", "height_m", "range_nm", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     if overpass_results:
         st.markdown("##### Regional Search Results")
-        st.dataframe(pd.DataFrame(overpass_results), width="stretch")
+        st.dataframe(pd.DataFrame(overpass_results), width='stretch')
 
     # Chart: Height distribution
     fig, ax = _dark_fig(figsize=(10, 4))
@@ -555,14 +555,14 @@ def _render_shipwrecks():
     for sw in filtered:
         cas_color = "red" if sw["casualties"] > 1000 else ("orange" if sw["casualties"] > 100 else "blue")
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(sw['name'])}</b><br>"
             f"<b>Year:</b> {sw['year']}<br>"
             f"<b>Depth:</b> {sw['depth_m']} m<br>"
             f"<b>Cause:</b> {escape(sw['cause'])}<br>"
             f"<b>Casualties:</b> {sw['casualties']:,}<br>"
             f"<b>Notes:</b> {escape(sw['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[sw["lat"], sw["lon"]],
@@ -580,7 +580,7 @@ def _render_shipwrecks():
     df = pd.DataFrame(filtered)
     col_order = ["name", "year", "depth_m", "cause", "casualties", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     # Chart: Top casualties
     fig, ax = _dark_fig(figsize=(10, 5))
@@ -610,12 +610,12 @@ def _render_straits():
         color = "#ef4444" if s["daily_ships"] > 200 else ("#f59e0b" if s["daily_ships"] > 50 else "#06b6d4")
         weight = max(2, min(8, s["daily_ships"] // 50))
         popup_html = (
-            f"<div style='min-width:200px;'>"
+            "<div style='min-width:200px;'>"
             f"<b>{escape(s['name'])}</b><br>"
             f"<b>Daily Ships:</b> ~{s['daily_ships']:,}<br>"
             f"<b>Width:</b> {s['width_km']} km<br>"
             f"<b>Notes:</b> {escape(s['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.PolyLine(
             locations=s["coords"],
@@ -643,7 +643,7 @@ def _render_straits():
     df = pd.DataFrame(STRAITS)
     df_display = df[["name", "daily_ships", "width_km", "notes"]].copy()
     df_display = df_display.sort_values("daily_ships", ascending=False)
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
 
     fig, ax = _dark_fig(figsize=(10, 5))
     sorted_s = sorted(STRAITS, key=lambda x: x["daily_ships"], reverse=True)[:15]
@@ -680,13 +680,13 @@ def _render_ocean_currents():
             continue
 
         popup_html = (
-            f"<div style='min-width:200px;'>"
+            "<div style='min-width:200px;'>"
             f"<b>{escape(c['name'])}</b><br>"
             f"<b>Temperature:</b> {escape(c['temp_c'])} C<br>"
             f"<b>Speed:</b> {c['speed_kts']} knots<br>"
             f"<b>Direction:</b> {escape(c['direction'])}<br>"
             f"<b>Notes:</b> {escape(c['notes'])}"
-            f"</div>"
+            "</div>"
         )
         weight = max(2, min(6, int(c["speed_kts"] * 2)))
         folium.PolyLine(
@@ -716,7 +716,7 @@ def _render_ocean_currents():
     st.markdown("##### Ocean Current Data")
     df = pd.DataFrame(OCEAN_CURRENTS)
     df_display = df[["name", "temp_c", "speed_kts", "direction", "notes"]].copy()
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
 
 
 def _render_naval_battles():
@@ -748,13 +748,13 @@ def _render_naval_battles():
         year_display = f"{abs(b['year'])} {'BC' if b['year'] < 0 else 'AD'}"
         color = "red" if b["year"] > 1900 else ("orange" if b["year"] > 1500 else "green")
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(b['name'])}</b><br>"
             f"<b>Year:</b> {year_display}<br>"
             f"<b>Forces:</b> {escape(b['forces'])}<br>"
             f"<b>Outcome:</b> {escape(b['outcome'])}<br>"
             f"<b>Notes:</b> {escape(b['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[b["lat"], b["lon"]],
@@ -772,7 +772,7 @@ def _render_naval_battles():
     for b in filtered:
         year_display = f"{abs(b['year'])} {'BC' if b['year'] < 0 else 'AD'}"
         rows.append({"name": b["name"], "year": year_display, "forces": b["forces"], "outcome": b["outcome"], "notes": b["notes"]})
-    st.dataframe(pd.DataFrame(rows), width="stretch")
+    st.dataframe(pd.DataFrame(rows), width='stretch')
 
 
 def _render_pirate_history():
@@ -796,12 +796,12 @@ def _render_pirate_history():
             continue
 
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(p['name'])}</b><br>"
             f"<b>Era:</b> {escape(p['era'])}<br>"
             f"<b>Famous Pirates:</b> {escape(p['pirates'])}<br>"
             f"<b>Notes:</b> {escape(p['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[p["lat"], p["lon"]],
@@ -817,7 +817,7 @@ def _render_pirate_history():
     st.markdown("##### Pirate Hotspot Data")
     df = pd.DataFrame(PIRATE_HOTSPOTS)
     df_display = df[["name", "era", "pirates", "notes"]].copy()
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
 
 
 def _render_exploration_voyages():
@@ -838,13 +838,13 @@ def _render_exploration_voyages():
         if v["name"] not in selected:
             continue
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(v['name'])}</b><br>"
             f"<b>Explorer:</b> {escape(v['explorer'])}<br>"
             f"<b>Dates:</b> {escape(v['year'])}<br>"
             f"<b>Ships:</b> {escape(v['ships'])}<br>"
             f"<b>Notes:</b> {escape(v['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.PolyLine(
             locations=v["coords"],
@@ -887,7 +887,7 @@ def _render_exploration_voyages():
             "ships": v["ships"],
             "notes": v["notes"],
         })
-    st.dataframe(pd.DataFrame(rows), width="stretch")
+    st.dataframe(pd.DataFrame(rows), width='stretch')
 
 
 def _render_marine_protected():
@@ -903,14 +903,14 @@ def _render_marine_protected():
         radius = max(8, min(30, int((mpa["area_km2"] / 50000) ** 0.5 * 8)))
         color = "#10b981" if "no-take" in mpa["level"].lower() else ("#f59e0b" if "zoned" in mpa["level"].lower() else "#3b82f6")
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(mpa['name'])}</b><br>"
             f"<b>Country:</b> {escape(mpa['country'])}<br>"
             f"<b>Area:</b> {mpa['area_km2']:,.0f} km2<br>"
             f"<b>Year Established:</b> {mpa['year']}<br>"
             f"<b>Protection Level:</b> {escape(mpa['level'])}<br>"
             f"<b>Notes:</b> {escape(mpa['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[mpa["lat"], mpa["lon"]],
@@ -930,7 +930,7 @@ def _render_marine_protected():
     df = pd.DataFrame(MARINE_PROTECTED)
     df = df.sort_values(sort_by, ascending=(sort_by == "name"))
     df_display = df[["name", "country", "area_km2", "year", "level", "notes"]].copy()
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
 
     fig, ax = _dark_fig(figsize=(10, 5))
     sorted_mpa = sorted(MARINE_PROTECTED, key=lambda x: x["area_km2"], reverse=True)[:12]
@@ -969,13 +969,13 @@ def _render_tidal_phenomena():
         radius = max(6, min(18, int(t["tidal_range_m"])))
         color = "#3b82f6" if t["tidal_range_m"] > 10 else ("#06b6d4" if t["tidal_range_m"] > 5 else "#8b5cf6")
         popup_html = (
-            f"<div style='min-width:200px;'>"
+            "<div style='min-width:200px;'>"
             f"<b>{escape(t['name'])}</b><br>"
             f"<b>Country:</b> {escape(t['country'])}<br>"
             f"<b>Tidal Range:</b> {t['tidal_range_m']} m<br>"
             f"<b>Type:</b> {escape(t['type'])}<br>"
             f"<b>Notes:</b> {escape(t['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[t["lat"], t["lon"]],
@@ -994,7 +994,7 @@ def _render_tidal_phenomena():
     df = pd.DataFrame(TIDAL_PHENOMENA)
     df = df.sort_values("tidal_range_m", ascending=False)
     df_display = df[["name", "country", "tidal_range_m", "type", "notes"]].copy()
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
 
     fig, ax = _dark_fig(figsize=(10, 4))
     sorted_t = sorted(TIDAL_PHENOMENA, key=lambda x: x["tidal_range_m"], reverse=True)
@@ -1031,12 +1031,12 @@ def _render_submarine_volcanoes():
         icon_name = "fire" if not is_vent else "tint"
 
         popup_html = (
-            f"<div style='min-width:200px;'>"
+            "<div style='min-width:200px;'>"
             f"<b>{escape(f['name'])}</b><br>"
             f"<b>Type:</b> {escape(f['type'])}<br>"
             f"<b>Depth:</b> {f['depth_m']} m<br>"
             f"<b>Notes:</b> {escape(f['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[f["lat"], f["lon"]],
@@ -1055,7 +1055,7 @@ def _render_submarine_volcanoes():
     df = pd.DataFrame(filtered)
     df_display = df[["name", "type", "depth_m", "notes"]].copy()
     df_display = df_display.sort_values("depth_m")
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
 
     fig, ax = _dark_fig(figsize=(10, 5))
     sorted_f = sorted(filtered, key=lambda x: x["depth_m"], reverse=True)[:15]
@@ -1080,6 +1080,9 @@ def _render_submarine_volcanoes():
 
 def render_maritime_maps_tab():
     """Main entry point for the Maritime & Navigation Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header cyan">'
         "<h4>Maritime &amp; Navigation</h4>"

@@ -524,16 +524,16 @@ def _render_score_card(name, score, color, detail_text=""):
     """Render a single dimension score card as styled HTML."""
     bar_width = min(score, 100)
     return (
-        f'<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
-        f'border-radius:12px;padding:14px 16px;backdrop-filter:blur(16px);'
+        '<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
+        'border-radius:12px;padding:14px 16px;backdrop-filter:blur(16px);'
         f'border-left:4px solid {color};">'
-        f'<div style="display:flex;justify-content:space-between;align-items:center;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;">'
         f'<span style="color:#e8ecf4;font-size:13px;font-weight:600;">{name}</span>'
         f'<span style="color:{color};font-size:20px;font-weight:bold;">'
         f'{score:.0f}</span></div>'
-        f'<div style="background:#1a2235;border-radius:6px;height:8px;margin:8px 0 6px 0;">'
+        '<div style="background:#1a2235;border-radius:6px;height:8px;margin:8px 0 6px 0;">'
         f'<div style="width:{bar_width:.0f}%;background:{color};height:100%;'
-        f'border-radius:6px;transition:width 0.6s;"></div></div>'
+        'border-radius:6px;transition:width 0.6s;"></div></div>'
         f'<span style="color:#8b97b0;font-size:11px;">{detail_text}</span></div>'
     )
 
@@ -545,6 +545,9 @@ def _render_score_card(name, score, color, detail_text=""):
 def render_real_estate_ai_tab():
     """Render the Real Estate Intelligence AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # ── Header ──
     st.markdown(
         '<div class="tab-header violet">'
@@ -587,14 +590,14 @@ def render_real_estate_ai_tab():
         )
     with r2:
         st.markdown(
-            f"<p style='color:#8b97b0;margin-top:28px;'>Area: "
+            "<p style='color:#8b97b0;margin-top:28px;'>Area: "
             f"~{math.pi * (radius_m / 1000) ** 2:.2f} km&sup2;</p>",
             unsafe_allow_html=True,
         )
 
     run = st.button(
         "Run Real Estate Analysis", type="primary",
-        key="re_run", use_container_width=True,
+        key="re_run", width='stretch',
     )
 
     if not run:
@@ -738,18 +741,18 @@ def render_real_estate_ai_tab():
     st.markdown("---")
 
     st.markdown(
-        f'<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
-        f'border-radius:16px;padding:24px 28px;text-align:center;'
-        f'backdrop-filter:blur(16px);margin-bottom:16px;">'
-        f'<h2 style="color:#e8ecf4;margin:0 0 6px 0;">Real Estate Intelligence Score</h2>'
+        '<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
+        'border-radius:16px;padding:24px 28px;text-align:center;'
+        'backdrop-filter:blur(16px);margin-bottom:16px;">'
+        '<h2 style="color:#e8ecf4;margin:0 0 6px 0;">Real Estate Intelligence Score</h2>'
         f'<span style="color:{class_color};font-size:56px;font-weight:bold;'
         f'line-height:1.1;">{overall_score:.0f}</span>'
-        f'<span style="color:#8b97b0;font-size:18px;"> / 100</span><br/>'
+        '<span style="color:#8b97b0;font-size:18px;"> / 100</span><br/>'
         f'<span style="background:{class_color};color:#0a0e1a;padding:4px 16px;'
-        f'border-radius:20px;font-size:14px;font-weight:700;'
+        'border-radius:20px;font-size:14px;font-weight:700;'
         f'display:inline-block;margin-top:8px;">{classification}</span><br/>'
-        f'<span style="color:#8b97b0;font-size:12px;margin-top:8px;'
-        f'display:inline-block;">'
+        '<span style="color:#8b97b0;font-size:12px;margin-top:8px;'
+        'display:inline-block;">'
         f'{lat:.5f}, {lon:.5f} &mdash; radius {radius_m}m</span></div>',
         unsafe_allow_html=True,
     )
@@ -762,14 +765,14 @@ def render_real_estate_ai_tab():
     radar_col, gauge_col = st.columns([1.3, 0.7])
     with radar_col:
         fig_radar = _build_radar_chart(scores)
-        st.plotly_chart(fig_radar, use_container_width=True, key="rea_pchart1")
+        st.plotly_chart(fig_radar, width='stretch', key="rea_pchart1")
     with gauge_col:
         fig_gauge = _build_walkability_gauge(walkability)
-        st.plotly_chart(fig_gauge, use_container_width=True, key="rea_pchart2")
+        st.plotly_chart(fig_gauge, width='stretch', key="rea_pchart2")
         st.markdown(
-            f'<p style="color:#8b97b0;font-size:12px;text-align:center;">'
-            f'Walkability estimates how well daily needs can be met on foot '
-            f'based on amenity diversity &amp; density.</p>',
+            '<p style="color:#8b97b0;font-size:12px;text-align:center;">'
+            'Walkability estimates how well daily needs can be met on foot '
+            'based on amenity diversity &amp; density.</p>',
             unsafe_allow_html=True,
         )
 
@@ -851,7 +854,7 @@ def render_real_estate_ai_tab():
 
     st.markdown("### Amenity Density by Category")
     fig_bar = _build_amenity_bar_chart(cat_counts)
-    st.plotly_chart(fig_bar, use_container_width=True, key="rea_pchart3")
+    st.plotly_chart(fig_bar, width='stretch', key="rea_pchart3")
 
     # ═══════════════════════════════════════════════════════════════════
     # 8. CONSTRUCTION FEASIBILITY SUMMARY
@@ -954,12 +957,12 @@ def render_real_estate_ai_tab():
             cons_label = "Challenging"
             cons_color = "#ef4444"
         st.markdown(
-            f'<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
-            f'border-radius:10px;padding:10px;text-align:center;margin-top:10px;">'
+            '<div style="background:rgba(15,23,42,0.75);border:1px solid #2a3550;'
+            'border-radius:10px;padding:10px;text-align:center;margin-top:10px;">'
             f'<span style="color:{cons_color};font-size:18px;font-weight:bold;">'
             f'{cons_label}</span><br/>'
-            f'<span style="color:#8b97b0;font-size:11px;">Overall buildability</span>'
-            f'</div>',
+            '<span style="color:#8b97b0;font-size:11px;">Overall buildability</span>'
+            '</div>',
             unsafe_allow_html=True,
         )
 

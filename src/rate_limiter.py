@@ -28,10 +28,7 @@ class RateLimiter:
         self._call_counts: Dict[str, int] = defaultdict(int)
 
     def throttle(
-        self,
-        api_name: str,
-        min_interval: float = 1.0,
-        max_calls_per_minute: int = 60
+        self, api_name: str, min_interval: float = 1.0, max_calls_per_minute: int = 60
     ) -> Callable:
         """
         Decorator to rate limit API calls.
@@ -46,6 +43,7 @@ class RateLimiter:
             def fetch_nasa_data():
                 return requests.get(...)
         """
+
         def decorator(func: Callable) -> Callable:
             @functools.wraps(func)
             def wrapper(*args, **kwargs):
@@ -72,21 +70,24 @@ class RateLimiter:
                         raise
 
             return wrapper
+
         return decorator
 
     def get_stats(self) -> Dict:
         """Get rate limiter statistics."""
         return {
             "total_calls": sum(
-                count for api, count in self._call_counts.items()
+                count
+                for api, count in self._call_counts.items()
                 if not api.endswith("_errors")
             ),
             "total_errors": sum(
-                count for api, count in self._call_counts.items()
+                count
+                for api, count in self._call_counts.items()
                 if api.endswith("_errors")
             ),
             "api_breakdown": dict(self._call_counts),
-            "last_calls": dict(self._last_call)
+            "last_calls": dict(self._last_call),
         }
 
     def reset_stats(self):
@@ -105,30 +106,22 @@ API_RATE_LIMITS = {
     "nasa_neo": {"min_interval": 120.0, "max_calls_per_minute": 1},
     "nasa_apod": {"min_interval": 120.0, "max_calls_per_minute": 1},
     "nasa_firms": {"min_interval": 60.0, "max_calls_per_minute": 1},
-
     # iNaturalist (be respectful)
     "inaturalist": {"min_interval": 2.0, "max_calls_per_minute": 30},
-
     # GBIF (no strict limit but be respectful)
     "gbif": {"min_interval": 1.0, "max_calls_per_minute": 60},
-
     # USGS (be respectful)
     "usgs_earthquake": {"min_interval": 1.0, "max_calls_per_minute": 60},
-
     # Open-Meteo (generous but let's be nice)
     "openmeteo": {"min_interval": 0.5, "max_calls_per_minute": 120},
-
     # OpenAQ (1000/day documented limit)
     "openaq": {"min_interval": 2.0, "max_calls_per_minute": 30},
-
     # Nominatim OSM (STRICT: 1 request/second)
     "nominatim": {"min_interval": 1.0, "max_calls_per_minute": 60},
-
     # Overpass API (be very respectful)
     "overpass": {"min_interval": 3.0, "max_calls_per_minute": 20},
-
     # Default for unknown APIs (conservative)
-    "default": {"min_interval": 2.0, "max_calls_per_minute": 30}
+    "default": {"min_interval": 2.0, "max_calls_per_minute": 30},
 }
 
 
@@ -155,43 +148,49 @@ def display_rate_limit_dashboard():
         st.metric(
             "Total API Calls",
             f"{stats['total_calls']:,}",
-            help="Total number of API calls made this session"
+            help="Total number of API calls made this session",
         )
 
     with col2:
         st.metric(
             "Total Errors",
             f"{stats['total_errors']:,}",
-            delta="-" + str(stats['total_errors']) if stats['total_errors'] > 0 else "0",
-            delta_color="inverse"
+            delta=(
+                "-" + str(stats["total_errors"]) if stats["total_errors"] > 0 else "0"
+            ),
+            delta_color="inverse",
         )
 
     with col3:
         success_rate = (
-            (stats['total_calls'] - stats['total_errors']) / stats['total_calls'] * 100
-            if stats['total_calls'] > 0 else 100
+            (stats["total_calls"] - stats["total_errors"]) / stats["total_calls"] * 100
+            if stats["total_calls"] > 0
+            else 100
         )
-        st.metric(
-            "Success Rate",
-            f"{success_rate:.1f}%"
-        )
+        st.metric("Success Rate", f"{success_rate:.1f}%")
 
     # API breakdown
-    if stats['api_breakdown']:
+    if stats["api_breakdown"]:
         st.markdown("#### API Call Breakdown")
 
         api_data = {
-            api: count for api, count in stats['api_breakdown'].items()
+            api: count
+            for api, count in stats["api_breakdown"].items()
             if not api.endswith("_errors") and count > 0
         }
 
         if api_data:
             import pandas as pd
-            df = pd.DataFrame([
-                {"API": api, "Calls": count}
-                for api, count in sorted(api_data.items(), key=lambda x: x[1], reverse=True)
-            ])
-            st.dataframe(df, use_container_width=True, hide_index=True)
+
+            df = pd.DataFrame(
+                [
+                    {"API": api, "Calls": count}
+                    for api, count in sorted(
+                        api_data.items(), key=lambda x: x[1], reverse=True
+                    )
+                ]
+            )
+            st.dataframe(df, width='stretch', hide_index=True)
 
 
 # Usage examples for documentation
@@ -225,3 +224,98 @@ from src.rate_limiter import display_rate_limit_dashboard
 display_rate_limit_dashboard()
 ```
 """
+
+
+# =============================================================================
+# Token-Bucket Rate Limiter (Agent A11 design — used by src/http_client.py)
+# =============================================================================
+# Standard token-bucket: a bucket holds up to `capacity` tokens and refills at
+# `rate_per_sec` tokens per second. acquire(n) blocks until n tokens are
+# available, then consumes them. Thread-safe via a per-bucket Lock.
+#
+# The module-level `throttle(api_name, n=1)` function looks up a bucket by name
+# in `_BUCKETS` and calls .acquire(n). If no bucket is registered for that name
+# the call is a no-op (so callers can pass arbitrary api names without crash).
+#
+# Defaults are registered at module load — see bottom of this section.
+
+
+class TokenBucket:
+    """Thread-safe token bucket. acquire(n) blocks until n tokens are available."""
+
+    __slots__ = ("rate", "capacity", "_tokens", "_last", "_lock")
+
+    def __init__(self, rate_per_sec: float, capacity: int) -> None:
+        if rate_per_sec <= 0:
+            raise ValueError("rate_per_sec must be > 0")
+        if capacity < 1:
+            raise ValueError("capacity must be >= 1")
+        self.rate: float = float(rate_per_sec)
+        self.capacity: int = int(capacity)
+        self._tokens: float = float(capacity)  # start full (allow initial burst)
+        self._last: float = time.monotonic()
+        self._lock: Lock = Lock()
+
+    def _refill_locked(self) -> None:
+        now = time.monotonic()
+        elapsed = now - self._last
+        if elapsed > 0:
+            self._tokens = min(float(self.capacity), self._tokens + elapsed * self.rate)
+            self._last = now
+
+    def acquire(self, n: int = 1) -> None:
+        """Block until n tokens are available, then consume them."""
+        if n < 1:
+            return
+        if n > self.capacity:
+            # Cap at capacity rather than block forever — pathological caller.
+            n = self.capacity
+        while True:
+            with self._lock:
+                self._refill_locked()
+                if self._tokens >= n:
+                    self._tokens -= n
+                    return
+                deficit = n - self._tokens
+                wait = deficit / self.rate
+            # Sleep outside the lock so other threads can refill / progress.
+            time.sleep(max(0.001, wait))
+
+
+# Module-level registry, keyed by API name (case-sensitive).
+_BUCKETS: Dict[str, TokenBucket] = {}
+_BUCKETS_LOCK: Lock = Lock()
+
+
+def register_api(name: str, rate_per_sec: float, capacity: int) -> None:
+    """Register (or replace) a token bucket for `name`."""
+    bucket = TokenBucket(rate_per_sec=rate_per_sec, capacity=capacity)
+    with _BUCKETS_LOCK:
+        _BUCKETS[name] = bucket
+
+
+def throttle(api_name: str, n: int = 1) -> None:
+    """Look up the bucket for `api_name` and acquire n tokens. No-op if unregistered."""
+    if not api_name:
+        return
+    bucket = _BUCKETS.get(api_name)
+    if bucket is None:
+        return
+    bucket.acquire(n)
+
+
+# --- Default API budgets ----------------------------------------------------
+# Conservative defaults. capacity = burst allowance; rate = sustained req/sec.
+_DEFAULT_BUDGETS = (
+    ("NASA_FIRMS",     10.0, 50),
+    ("USGS",            5.0, 20),
+    ("GDACS",           2.0, 10),
+    ("EONET",           2.0, 10),
+    ("OVERPASS",        1.0,  5),
+    ("OPEN_TOPO_DATA",  2.0, 10),
+    ("SOILGRIDS",       1.0,  5),
+    ("GDELT",           2.0, 10),
+)
+for _name, _rate, _cap in _DEFAULT_BUDGETS:
+    register_api(_name, _rate, _cap)
+

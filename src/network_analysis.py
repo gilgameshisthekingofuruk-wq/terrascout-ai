@@ -98,7 +98,7 @@ def _elems(data):
 
 
 def _stat(label, value, color=CLR_TEXT):
-    return (f'<div style="display:flex;justify-content:space-between;padding:3px 0;'
+    return ('<div style="display:flex;justify-content:space-between;padding:3px 0;'
             f'border-bottom:1px solid {CLR_BORDER}33;">'
             f'<span style="color:{CLR_SEC};font-size:13px;">{label}</span>'
             f'<span style="color:{color};font-weight:600;font-size:13px;">{value}</span></div>')
@@ -378,7 +378,7 @@ def _bar(labels, values, colors, height=240, key=None, ytitle=""):
                       font=dict(color=CLR_TEXT, size=11),
                       xaxis=dict(gridcolor="rgba(51,51,85,0.2)"),
                       yaxis=dict(gridcolor="rgba(51,51,85,0.2)", title=ytitle))
-    st.plotly_chart(fig, use_container_width=True, key=key)
+    st.plotly_chart(fig, width='stretch', key=key)
 
 
 # ── Map ──────────────────────────────────────────────────────────────────────
@@ -542,6 +542,9 @@ def _detail_settle(d):
 
 def render_network_analysis_tab():
     """Render the Network & Connectivity Analysis tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Network & Connectivity Analysis")
     st.caption("Road network, transport links & reachability assessment")
 
@@ -552,7 +555,7 @@ def render_network_analysis_tab():
                           max_value=180.0, format="%.4f", key="netana_lon")
 
     if not st.button("Analyze Network", type="primary",
-                     use_container_width=True, key="netana_btn"):
+                     width='stretch', key="netana_btn"):
         st.info("Enter coordinates and click **Analyze Network** to begin.")
         return
 
@@ -566,18 +569,18 @@ def render_network_analysis_tab():
     ov, cls, ccol, cdesc = res["overall"], res["cls"], res["ccol"], res["cdesc"]
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{CLR_BG},{CLR_SURFACE});'
-        f'border-radius:14px;padding:22px;margin:10px 0 18px;'
+        'border-radius:14px;padding:22px;margin:10px 0 18px;'
         f'border:2px solid {ccol}66;text-align:center;">'
         f'<div style="font-size:13px;color:{CLR_SEC};text-transform:uppercase;'
-        f'letter-spacing:2px;margin-bottom:4px;">Network Connectivity Index</div>'
+        'letter-spacing:2px;margin-bottom:4px;">Network Connectivity Index</div>'
         f'<div style="font-size:52px;font-weight:bold;color:{ccol};">'
         f'{ov}<span style="font-size:18px;color:{CLR_SEC};">/10</span></div>'
         f'<div style="display:inline-block;background:{ccol}22;border:1px solid {ccol};'
-        f'border-radius:20px;padding:3px 16px;margin-top:6px;">'
+        'border-radius:20px;padding:3px 16px;margin-top:6px;">'
         f'<span style="color:{ccol};font-weight:bold;font-size:15px;'
         f'letter-spacing:1px;">{cls}</span></div>'
         f'<div style="color:{CLR_SEC};font-size:12px;margin-top:6px;">{cdesc}</div>'
-        f'</div>', unsafe_allow_html=True)
+        '</div>', unsafe_allow_html=True)
 
     # ── Score cards row ──
     cols = st.columns(6)
@@ -597,7 +600,7 @@ def render_network_analysis_tab():
 
     # ── Radar chart ──
     st.markdown("### Connectivity Profile")
-    st.plotly_chart(_radar(res["scores"], key="netana_pchart1"), use_container_width=True,
+    st.plotly_chart(_radar(res["scores"]), width='stretch',
                     key="netana_radar")
 
     # ── Dimension details ──

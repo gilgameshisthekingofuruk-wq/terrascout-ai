@@ -8,7 +8,6 @@ All free, no API key required.
 
 import streamlit as st
 import requests
-import json
 import math
 import logging
 try:
@@ -432,6 +431,9 @@ def _dim_desc(key, details):
 # RENDER TAB
 # =============================================================================
 def render_grazing_potential_tab():
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Grazing & Pastoral Potential")
     st.caption("Livestock suitability: pasture, water, terrain, climate & infrastructure")
 
@@ -450,7 +452,7 @@ def render_grazing_potential_tab():
                               min_value=-180.0, max_value=180.0, key="graze_lon")
 
     if not st.button("Analyze Grazing Potential", type="primary",
-                     use_container_width=True, key="graze_run"):
+                     width='stretch', key="graze_run"):
         st.info("Select a location and click **Analyze Grazing Potential** to evaluate "
                 "pasture, water, terrain, climate and infrastructure.")
         return
@@ -467,12 +469,12 @@ def render_grazing_potential_tab():
     # 1. Overall Grazing Index
     st.markdown(
         f'<div style="background:rgba(26,26,46,0.85);border:1px solid {class_color};'
-        f'border-radius:14px;padding:24px;text-align:center;margin-bottom:16px;">'
-        f'<div style="color:#8b97b0;font-size:13px;text-transform:uppercase;'
-        f'letter-spacing:1px;">Overall Grazing Index</div>'
+        'border-radius:14px;padding:24px;text-align:center;margin-bottom:16px;">'
+        '<div style="color:#8b97b0;font-size:13px;text-transform:uppercase;'
+        'letter-spacing:1px;">Overall Grazing Index</div>'
         f'<div style="color:{class_color};font-size:52px;font-weight:bold;margin:8px 0;">{overall}</div>'
         f'<div style="color:{class_color};font-size:18px;font-weight:600;">{classification}</div>'
-        f'<div style="color:#5a6580;font-size:12px;margin-top:6px;">'
+        '<div style="color:#5a6580;font-size:12px;margin-top:6px;">'
         f'Carrying capacity estimate: <b>{capacity}</b> AU/ha (animal units per hectare)</div></div>',
         unsafe_allow_html=True)
 
@@ -494,7 +496,7 @@ def render_grazing_potential_tab():
                    angularaxis=dict(gridcolor="#2a3550", tickfont=dict(color="#e8ecf4", size=11))),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         margin=dict(l=60, r=60, t=30, b=30), height=400, showlegend=False)
-    st.plotly_chart(fig, use_container_width=True, key="graze_radar_chart")
+    st.plotly_chart(fig, width='stretch', key="graze_radar_chart")
 
     # 3. Six Metric Cards (3x2)
     st.markdown("<h5 style='color:#e8ecf4;margin-bottom:4px;'>Dimension Scores</h5>",
@@ -518,10 +520,10 @@ def render_grazing_potential_tab():
             fit = lv["fit_score"]; fc = _sc_color(fit)
             st.markdown(
                 f'<div style="background:rgba(26,26,46,0.85);border:1px solid {fc};'
-                f'border-radius:10px;padding:14px;text-align:center;margin-bottom:8px;">'
+                'border-radius:10px;padding:14px;text-align:center;margin-bottom:8px;">'
                 f'<div style="color:#e8ecf4;font-size:16px;font-weight:600;">{lv["name"]}</div>'
                 f'<div style="color:{fc};font-size:28px;font-weight:bold;margin:6px 0;">{fit}</div>'
-                f'<div style="color:#5a6580;font-size:10px;">Fit Score</div>'
+                '<div style="color:#5a6580;font-size:10px;">Fit Score</div>'
                 f'<div style="color:#8b97b0;font-size:10px;margin-top:6px;">{lv["note"]}</div></div>',
                 unsafe_allow_html=True)
 
@@ -551,8 +553,8 @@ def render_grazing_potential_tab():
     st.markdown("<h5 style='color:#e8ecf4;margin-bottom:4px;'>Recommendations</h5>",
                 unsafe_allow_html=True)
     for rec in recs:
-        st.markdown(f'<div style="background:rgba(26,26,46,0.7);border-left:3px solid #22c55e;'
-                    f'padding:10px 14px;border-radius:6px;margin-bottom:8px;'
+        st.markdown('<div style="background:rgba(26,26,46,0.7);border-left:3px solid #22c55e;'
+                    'padding:10px 14px;border-radius:6px;margin-bottom:8px;'
                     f'color:#c5cdd8;font-size:13px;">{rec}</div>', unsafe_allow_html=True)
 
     # 7. Raw Data

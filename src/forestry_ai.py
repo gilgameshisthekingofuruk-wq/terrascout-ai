@@ -544,6 +544,9 @@ def compute_forestry_intelligence(lat, lon):
 def render_forestry_ai_tab():
     """Render the Forestry Intelligence AI tab in Streamlit."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div class="tab-header" style="border-left:4px solid #166534;'
         'background:rgba(22,101,52,0.08);padding:12px 18px;border-radius:8px;'
@@ -580,7 +583,7 @@ def render_forestry_ai_tab():
     run = st.button(
         "Analyze Forestry Potential",
         type="primary",
-        use_container_width=True,
+        width='stretch',
         key="forestry_ai_run",
     )
 
@@ -611,15 +614,15 @@ def render_forestry_ai_tab():
     # ====================================================================
     st.markdown(
         f'<div style="background:rgba(26,26,46,0.85);border:1px solid {class_color};'
-        f'border-radius:14px;padding:24px;text-align:center;margin-bottom:16px;">'
-        f'<div style="color:#8b97b0;font-size:13px;text-transform:uppercase;'
-        f'letter-spacing:1px;">Forestry Intelligence Score</div>'
+        'border-radius:14px;padding:24px;text-align:center;margin-bottom:16px;">'
+        '<div style="color:#8b97b0;font-size:13px;text-transform:uppercase;'
+        'letter-spacing:1px;">Forestry Intelligence Score</div>'
         f'<div style="color:{class_color};font-size:52px;font-weight:bold;'
         f'margin:8px 0;">{overall}</div>'
         f'<div style="color:{class_color};font-size:18px;font-weight:600;">'
         f'{classification}</div>'
-        f'<div style="color:#5a6580;font-size:12px;margin-top:6px;">'
-        f'Weighted composite of 6 forestry dimensions</div></div>',
+        '<div style="color:#5a6580;font-size:12px;margin-top:6px;">'
+        'Weighted composite of 6 forestry dimensions</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -668,7 +671,7 @@ def render_forestry_ai_tab():
         height=400,
         showlegend=False,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="forai_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="forai_pchart1")
 
     # ====================================================================
     # 3. SIX METRIC CARDS (3x2 grid)
@@ -701,18 +704,18 @@ def render_forestry_ai_tab():
             desc = desc_map.get(key, "")
 
             st.markdown(
-                f'<div style="background:rgba(26,26,46,0.85);'
+                '<div style="background:rgba(26,26,46,0.85);'
                 f'border:1px solid {meta["color"]};border-radius:10px;'
-                f'padding:14px;text-align:center;margin-bottom:8px;">'
-                f'<div style="color:#8b97b0;font-size:11px;text-transform:uppercase;'
+                'padding:14px;text-align:center;margin-bottom:8px;">'
+                '<div style="color:#8b97b0;font-size:11px;text-transform:uppercase;'
                 f'letter-spacing:0.5px;">{meta["name"]}</div>'
                 f'<div style="color:{score_color};font-size:32px;font-weight:bold;'
                 f'margin:6px 0;">{sc}</div>'
                 f'<div style="color:#5a6580;font-size:11px;">{desc}</div>'
-                f'<div style="background:#1a2235;border-radius:6px;height:8px;'
-                f'margin-top:8px;overflow:hidden;">'
+                '<div style="background:#1a2235;border-radius:6px;height:8px;'
+                'margin-top:8px;overflow:hidden;">'
                 f'<div style="width:{sc}%;background:{meta["color"]};height:100%;'
-                f'border-radius:6px;"></div></div></div>',
+                'border-radius:6px;"></div></div></div>',
                 unsafe_allow_html=True,
             )
 
@@ -736,18 +739,18 @@ def render_forestry_ai_tab():
             desc = desc_map.get(key, "")
 
             st.markdown(
-                f'<div style="background:rgba(26,26,46,0.85);'
+                '<div style="background:rgba(26,26,46,0.85);'
                 f'border:1px solid {meta["color"]};border-radius:10px;'
-                f'padding:14px;text-align:center;margin-bottom:8px;">'
-                f'<div style="color:#8b97b0;font-size:11px;text-transform:uppercase;'
+                'padding:14px;text-align:center;margin-bottom:8px;">'
+                '<div style="color:#8b97b0;font-size:11px;text-transform:uppercase;'
                 f'letter-spacing:0.5px;">{meta["name"]}</div>'
                 f'<div style="color:{score_color};font-size:32px;font-weight:bold;'
                 f'margin:6px 0;">{sc}</div>'
                 f'<div style="color:#5a6580;font-size:11px;">{desc}</div>'
-                f'<div style="background:#1a2235;border-radius:6px;height:8px;'
-                f'margin-top:8px;overflow:hidden;">'
+                '<div style="background:#1a2235;border-radius:6px;height:8px;'
+                'margin-top:8px;overflow:hidden;">'
                 f'<div style="width:{sc}%;background:{meta["color"]};height:100%;'
-                f'border-radius:6px;"></div></div></div>',
+                'border-radius:6px;"></div></div></div>',
                 unsafe_allow_html=True,
             )
 
@@ -788,7 +791,7 @@ def render_forestry_ai_tab():
             ),
             showlegend=True,
         )
-        st.plotly_chart(fig_pie, use_container_width=True, key="forai_pchart2")
+        st.plotly_chart(fig_pie, width='stretch', key="forai_pchart2")
     else:
         st.info("No distinct forest types identified in the search radius.")
 
@@ -875,7 +878,7 @@ def render_forestry_ai_tab():
         height=300,
         showlegend=False,
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="forai_pchart3")
+    st.plotly_chart(fig_bar, width='stretch', key="forai_pchart3")
 
     # ====================================================================
     # 8. RECOMMENDATIONS
@@ -887,10 +890,10 @@ def render_forestry_ai_tab():
     )
     for rec in recommendations:
         st.markdown(
-            f'<div style="background:rgba(22,101,52,0.07);'
-            f'border-left:3px solid #166534;padding:10px 14px;'
-            f'border-radius:0 8px 8px 0;margin-bottom:6px;'
-            f'color:#c8d0dc;font-size:13px;">'
+            '<div style="background:rgba(22,101,52,0.07);'
+            'border-left:3px solid #166534;padding:10px 14px;'
+            'border-radius:0 8px 8px 0;margin-bottom:6px;'
+            'color:#c8d0dc;font-size:13px;">'
             f'{rec}</div>',
             unsafe_allow_html=True,
         )

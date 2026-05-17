@@ -8,8 +8,6 @@ satellite ground stations, planetariums, astronomical clocks, and solar eclipses
 
 import html
 import io
-import json
-import datetime
 
 try:
     import folium
@@ -939,6 +937,9 @@ def _render_info_panel(selected_map):
 
 def render_astronomy_maps_tab():
     """Render the Astronomy & Sky Maps tab in the Streamlit app."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header violet">'
@@ -1086,7 +1087,7 @@ def render_astronomy_maps_tab():
     # ----- Data Table -----
     st.markdown("---")
     st.subheader("Data Table")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     # ----- Download CSV -----
     csv_buf = io.StringIO()

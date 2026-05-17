@@ -12,13 +12,21 @@ import os
 import streamlit as st
 import requests
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import streamlit.components.v1 as components
+
+# Optional folium import (graceful degradation)
+try:
+    import folium
+    HAS_FOLIUM = True
+except ImportError:
+    folium = None
+    HAS_FOLIUM = False
 
 # Rate limiting
 try:
@@ -30,7 +38,7 @@ except ImportError:
 
 
 # ── API Endpoints ──
-ISS_POSITION_API = "http://api.open-notify.org/iss-now.json"
+ISS_POSITION_API = "https://api.wheretheiss.at/v1/satellites/25544"
 ASTROS_API = "http://api.open-notify.org/astros.json"
 NASA_NEO_API = "https://api.nasa.gov/neo/rest/v1/feed"
 NASA_APOD_API = "https://api.nasa.gov/planetary/apod"
@@ -58,11 +66,11 @@ def fetch_iss_position() -> dict:
         resp = requests.get(ISS_POSITION_API, timeout=10)
         resp.raise_for_status()
         data = resp.json()
-        if data.get("message") == "success":
-            pos = data["iss_position"]
+        # wheretheiss.at returns lat/lon at top level (no nested iss_position dict)
+        if isinstance(data, dict) and "latitude" in data and "longitude" in data:
             return {
-                "latitude": float(pos["latitude"]),
-                "longitude": float(pos["longitude"]),
+                "latitude": float(data["latitude"]),
+                "longitude": float(data["longitude"]),
                 "timestamp": data.get("timestamp", 0),
             }
         return {"error": "Unexpected response format"}
@@ -188,7 +196,11 @@ def _format_km(value: float) -> str:
 
 def _render_iss_tracker():
     """Mode 1: ISS Live Tracker."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("#### ISS Live Position")
 
@@ -373,14 +385,14 @@ def _render_astronauts():
                     </div>
                     """, unsafe_allow_html=True)
 
-    st.caption(f"Data from Open Notify API. Last updated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}")
+    st.caption(f"Data from Open Notify API. Last updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
 
 
 def _render_neo():
     """Mode 3: Near-Earth Objects."""
     st.markdown("#### Near-Earth Objects (Asteroids)")
 
-    today = datetime.utcnow().date()
+    today = datetime.now(timezone.utc).date()
     end_date = today + timedelta(days=7)
 
     st.markdown(f"Showing NEOs from **{today}** to **{end_date}** (NASA DEMO_KEY, rate-limited).")
@@ -471,7 +483,7 @@ def _render_neo():
     df_display["Velocity (km/h)"] = df_display["Velocity (km/h)"].map(lambda x: f"{x:,.0f}")
     df_display["Miss Distance (km)"] = df_display["Miss Distance (km)"].map(lambda x: f"{x:,.0f}")
 
-    st.dataframe(df_display, width="stretch", hide_index=True)
+    st.dataframe(df_display, width='stretch', hide_index=True)
 
     # ── Scatter Plot: Diameter vs Miss Distance ──
     st.markdown("---")
@@ -562,7 +574,7 @@ def _render_apod():
 
     # ── Image or Video ──
     if media_type == "image" and url:
-        st.image(url, caption=title, use_container_width=True)
+        st.image(url, caption=title, width='stretch')
         if hdurl and hdurl != url:
             st.markdown(f"[View HD version]({hdurl})")
     elif media_type == "video" and url:
@@ -590,6 +602,9 @@ def _render_apod():
 
 def render_space_tracker_tab():
     """Main render function for the Space & ISS Tracker tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""

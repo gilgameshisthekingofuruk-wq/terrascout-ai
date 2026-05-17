@@ -932,6 +932,9 @@ def _render_stats_modern_marvels():
 
 def render_architecture_maps_tab():
     """Render the Architecture & Monuments tab in the Streamlit app."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header violet">'
@@ -1058,7 +1061,7 @@ def render_architecture_maps_tab():
     st.markdown("---")
     st.subheader("Data Table")
     if not df.empty:
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
     else:
         st.warning("No data to display.")
 

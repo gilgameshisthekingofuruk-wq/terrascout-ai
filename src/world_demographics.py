@@ -293,7 +293,11 @@ def _render_folium_map(m, height: int = 480):
 # MODE 1 -- Country Explorer
 # =====================================================================
 def _render_country_explorer():
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("#### Country Explorer")
     all_countries = fetch_all_countries()
@@ -429,7 +433,7 @@ def _render_population_stats():
         st.info("Select at least one country to compare.")
         return
 
-    if st.button("Fetch World Bank Statistics", key="dem_pop_fetch", width="stretch"):
+    if st.button("Fetch World Bank Statistics", key="dem_pop_fetch", width='stretch'):
         st.session_state.dem_pop_countries = selected
 
     if "dem_pop_countries" not in st.session_state:
@@ -496,7 +500,7 @@ def _render_population_stats():
 
     # Data table
     st.markdown("##### Full Data Table")
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # CSV download
     csv_buf = io.StringIO()
@@ -511,14 +515,18 @@ def _render_population_stats():
 # MODE 3 -- Languages & Religions Map
 # =====================================================================
 def _render_languages_religions():
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("#### Languages & Religions")
     mode = st.radio("View", ["Regional Language Map", "City Religion Breakdown"], horizontal=True, key="dem_lr_mode")
 
     if mode == "Regional Language Map":
         region = st.selectbox("Region", REGIONS, key="dem_lr_region")
-        if st.button("Load Region", key="dem_lr_load", width="stretch"):
+        if st.button("Load Region", key="dem_lr_load", width='stretch'):
             st.session_state.dem_lr_data = {"region": region}
 
         if "dem_lr_data" not in st.session_state:
@@ -591,7 +599,7 @@ def _render_languages_religions():
 
         # Table
         df_cl = pd.DataFrame(country_langs).sort_values("Population", ascending=False)
-        st.dataframe(df_cl, width="stretch", hide_index=True)
+        st.dataframe(df_cl, width='stretch', hide_index=True)
 
     else:
         # City religion breakdown
@@ -603,7 +611,7 @@ def _render_languages_religions():
 
         lat, lon = CITY_PRESETS[city]
 
-        if st.button("Analyze Religions", key="dem_rel_fetch", width="stretch"):
+        if st.button("Analyze Religions", key="dem_rel_fetch", width='stretch'):
             st.session_state.dem_rel_params = {"city": city, "lat": lat, "lon": lon, "radius": radius}
 
         if "dem_rel_params" not in st.session_state:
@@ -668,14 +676,18 @@ def _render_languages_religions():
         # Table
         df_rel = pd.DataFrame(sorted_rels, columns=["Religion", "Count"])
         df_rel["Pct"] = (df_rel["Count"] / df_rel["Count"].sum() * 100).round(1)
-        st.dataframe(df_rel, width="stretch", hide_index=True)
+        st.dataframe(df_rel, width='stretch', hide_index=True)
 
 
 # =====================================================================
 # MODE 4 -- Cultural Heritage Sites
 # =====================================================================
 def _render_cultural_heritage():
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("#### Cultural Heritage Sites")
 
@@ -687,7 +699,7 @@ def _render_cultural_heritage():
 
     lat, lon = CITY_PRESETS[city]
 
-    if st.button("Find Cultural Sites", key="dem_cult_fetch", width="stretch"):
+    if st.button("Find Cultural Sites", key="dem_cult_fetch", width='stretch'):
         st.session_state.dem_cult_params = {"city": city, "lat": lat, "lon": lon, "radius": radius}
 
     if "dem_cult_params" not in st.session_state:
@@ -745,8 +757,10 @@ def _render_cultural_heritage():
         if f["description"]:
             desc += f"<br/><em>{escape(f['description'][:120])}</em>"
         if f["wikipedia"]:
-            wiki_url = f"https://en.wikipedia.org/wiki/{f['wikipedia'].split(':',1)[-1]}"
-            desc += f'<br/><a href="{wiki_url}" target="_blank">Wikipedia</a>'
+            from urllib.parse import quote as _urlquote
+            _wiki_title = str(f["wikipedia"]).split(":", 1)[-1]
+            wiki_url = "https://en.wikipedia.org/wiki/" + _urlquote(_wiki_title, safe="")
+            desc += f'<br/><a href="{escape(wiki_url, quote=True)}" target="_blank" rel="noopener noreferrer">Wikipedia</a>'
         folium.CircleMarker(
             location=[f["lat"], f["lon"]], radius=5,
             color=f["color"], fill=True, fill_color=f["color"], fill_opacity=0.75, weight=1,
@@ -768,7 +782,7 @@ def _render_cultural_heritage():
         "Name": f["name"], "Type": f["type"].title(), "Lat": round(f["lat"], 5),
         "Lon": round(f["lon"], 5), "Wikipedia": f["wikipedia"], "Wikidata": f["wikidata"],
     } for f in features]).sort_values("Type")
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # Download
     csv_buf = io.StringIO()
@@ -784,11 +798,15 @@ def _render_cultural_heritage():
 # MODE 5 -- Regional Comparison
 # =====================================================================
 def _render_regional_comparison():
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("#### Regional Comparison")
 
-    if st.button("Load All Regions", key="dem_reg_load", width="stretch"):
+    if st.button("Load All Regions", key="dem_reg_load", width='stretch'):
         st.session_state.dem_reg_loaded = True
 
     if not st.session_state.get("dem_reg_loaded"):
@@ -900,7 +918,7 @@ def _render_regional_comparison():
     df_summary["Total Population"] = df_summary["Total Population"].apply(_fmt_pop)
     df_summary["Total Area (km2)"] = df_summary["Total Area (km2)"].apply(lambda x: f"{x:,.0f}")
     df_summary["Avg Density"] = df_summary["Avg Density"].apply(lambda x: f"{x:.1f}")
-    st.dataframe(df_summary, width="stretch", hide_index=True)
+    st.dataframe(df_summary, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df_summary.to_csv(csv_buf, index=False)

@@ -5,14 +5,12 @@ Uses weather forecasts, elevation, soil data, and seismic history.
 """
 
 import logging
-import math
 import numpy as np
 import pandas as pd
 import requests
 import streamlit as st
 try:
     import folium
-    from streamlit_folium import st_folium
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -29,7 +27,6 @@ from src.map_factory import MapFactory
 from src.deep_zone_analysis import (
     fetch_elevation_grid,
     fetch_soil_data,
-    fetch_weather_data,
     fetch_earthquakes,
     fetch_water_features,
     ANALYSIS_PRESETS,
@@ -239,12 +236,19 @@ def _risk_gauge(label, score, color):
 
 def render_predictive_risk_tab():
     """Main render function for Predictive Risk Model tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("""
     <div class="tab-header red">
         <h4>🔥 Predictive Risk Model</h4>
         <p>Fire, flood &amp; landslide risk prediction with 7-day forecast and heatmap visualization</p>
     </div>
     """, unsafe_allow_html=True)
+
+    if not HAS_PLOTLY:
+        st.warning("Plotly library is required for chart display. Install with: pip install plotly")
+        return
 
     col1, col2 = st.columns(2)
     with col1:
@@ -260,7 +264,7 @@ def render_predictive_risk_tab():
         with c2:
             lon = st.number_input("Longitude", -180.0, 180.0, d_lon, step=0.01, key="pr_lon", format="%.4f")
 
-    if st.button("Analyze Risk", type="primary", use_container_width=True):
+    if st.button("Analyze Risk", type="primary", width='stretch'):
         progress = st.progress(0)
 
         with st.spinner("Fetching weather forecast..."):
@@ -343,7 +347,7 @@ def render_predictive_risk_tab():
             height=350,
             margin=dict(t=30, b=30),
         )
-        st.plotly_chart(fig, use_container_width=True, key="prr_gauge")
+        st.plotly_chart(fig, width='stretch', key="prr_gauge")
 
         # 7-day forecast timeline
         if forecast:
@@ -363,7 +367,7 @@ def render_predictive_risk_tab():
                 if precip:
                     fig2.add_trace(go.Bar(x=dates, y=precip, name="Precip (mm)", marker_color="#06b6d4", opacity=0.5))
                 fig2.update_layout(height=350, margin=dict(t=30, b=30), barmode="overlay")
-                st.plotly_chart(fig2, use_container_width=True, key="prr_radar")
+                st.plotly_chart(fig2, width='stretch', key="prr_radar")
 
         # Heatmap
         st.markdown("### Risk Heatmap")
@@ -393,7 +397,7 @@ def render_predictive_risk_tab():
         }, {
             "Metric": "Landslide Risk", "Score": slide_score, "Level": "LOW" if slide_score < 3 else "MODERATE" if slide_score < 6 else "HIGH",
         }])
-        st.dataframe(risk_df, use_container_width=True, hide_index=True)
+        st.dataframe(risk_df, width='stretch', hide_index=True)
         csv_data = risk_df.to_csv(index=False)
         st.download_button("📥 Download Risk Assessment (CSV)", data=csv_data,
                            file_name=f"risk_assessment_{lat:.2f}_{lon:.2f}.csv", mime="text/csv")

@@ -1,0 +1,69 @@
+# Keep the build context small and the image free of secrets / dev cruft.
+
+# ─── VCS / IDE / OS ───
+.git/
+.github/
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+
+# ─── Python build & cache ───
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# ─── Virtual environments ───
+venv/
+.venv/
+env/
+
+# ─── Test caches & coverage ───
+.pytest_cache/
+.cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+
+# ─── Secrets / local config (NEVER ship these) ───
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# ─── Runtime artifacts ───
+logs/
+output/
+projects/
+installed.flag
+*.log
+
+# ─── Documentation / screenshots / large assets ───
+docs/
+screenshots/
+*.zip
+*.tif
+*.tiff
+
+# ─── Test reports & one-off scripts ───
+api_test_results.json
+test_25_sources_report.json
+TEST_REPORT_35_SOURCES.json
+FINAL_VERIFICATION_REPORT.json
+test_results.txt
+module_test_results.txt
+app_module_ids.txt
+streamlit_output.log
+app_log.txt
+test_full_system.py
+FORENSIC_MAPPING_2026_05_02.md
+
+# ─── Tests not needed at runtime ───
+tests/

@@ -610,7 +610,7 @@ def _add_markers(m: folium.Map, features: list, color: str,
         safe_desc = html.escape(str(f.get("description", ""))[:150])
         safe_species = html.escape(str(f.get("species", "")))
 
-        popup_parts = [f'<div style="max-width:220px;">']
+        popup_parts = ['<div style="max-width:220px;">']
         popup_parts.append(f"<strong>{safe_name}</strong><br/>")
         if safe_species:
             popup_parts.append(
@@ -628,7 +628,7 @@ def _add_markers(m: folium.Map, features: list, color: str,
             popup_parts.append(
                 f'<a href="https://{html.escape(lang)}.wikipedia.org/wiki/'
                 f'{safe_title}" target="_blank" style="font-size:0.75rem;">'
-                f"Wikipedia</a><br/>"
+                "Wikipedia</a><br/>"
             )
 
         website = f.get("website", "")
@@ -636,7 +636,7 @@ def _add_markers(m: folium.Map, features: list, color: str,
             safe_url = html.escape(website)
             popup_parts.append(
                 f'<a href="{safe_url}" target="_blank" '
-                f'style="font-size:0.75rem;">Website</a>'
+                'style="font-size:0.75rem;">Website</a>'
             )
 
         popup_parts.append("</div>")
@@ -678,7 +678,7 @@ def _render_data_table(features: list, columns: list, key_prefix: str):
         rows.append(row)
 
     df = pd.DataFrame(rows)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -947,10 +947,10 @@ def _render_endemic_hotspots(lat: float, lon: float, radius_km: float):
         safe_species = html.escape(str(rec.get("species", "Unknown")))
         safe_family = html.escape(str(rec.get("family", "")))
         popup_html = (
-            f'<div style="max-width:180px;">'
+            '<div style="max-width:180px;">'
             f'<strong style="color:#10b981;">{safe_species}</strong><br/>'
             f'<span style="font-size:0.8rem; color:#666;">{safe_family}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[rlat, rlon],
@@ -970,12 +970,12 @@ def _render_endemic_hotspots(lat: float, lon: float, radius_km: float):
             location=[hs["lat"], hs["lon"]],
             icon=folium.Icon(color="orange", icon="star", prefix="glyphicon"),
             popup=folium.Popup(
-                f'<div style="max-width:200px;">'
+                '<div style="max-width:200px;">'
                 f'<strong>{safe_name}</strong><br/>'
-                f'<span style="font-size:0.8rem;">'
+                '<span style="font-size:0.8rem;">'
                 f'Endemic plants: ~{hs["endemic_plants"]:,}<br/>'
                 f'Threat: {html.escape(hs["threat_level"])}'
-                f'</span></div>',
+                '</span></div>',
                 max_width=220,
             ),
         ).add_to(m)
@@ -1010,7 +1010,7 @@ def _render_endemic_hotspots(lat: float, lon: float, radius_km: float):
             })
 
         df_gbif = pd.DataFrame(gbif_rows)
-        st.dataframe(df_gbif, use_container_width=True, hide_index=True)
+        st.dataframe(df_gbif, width='stretch', hide_index=True)
 
         csv_buf = io.StringIO()
         df_gbif.to_csv(csv_buf, index=False)
@@ -1085,12 +1085,12 @@ def _render_cherry_blossom(lat: float, lon: float, radius_km: float):
         safe_peak = html.escape(cf.get("peak_month", ""))
         trees = cf.get("trees", 0)
         popup_html = (
-            f'<div style="max-width:200px;">'
+            '<div style="max-width:200px;">'
             f'<strong style="color:#ec4899;">{safe_name}</strong><br/>'
             f'<span style="font-size:0.8rem;">{safe_city}</span><br/>'
             f'<span style="font-size:0.75rem;">~{trees:,} trees</span><br/>'
             f'<span style="font-size:0.75rem;">Peak bloom: {safe_peak}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[cf["lat"], cf["lon"]],
@@ -1139,7 +1139,7 @@ def _render_cherry_blossom(lat: float, lon: float, radius_km: float):
                 "Trees": f"{s['trees']:,}",
             })
         df_cal = pd.DataFrame(cal_rows)
-        st.dataframe(df_cal, use_container_width=True, hide_index=True)
+        st.dataframe(df_cal, width='stretch', hide_index=True)
 
     # Full download
     st.markdown("---")
@@ -1224,7 +1224,7 @@ def _render_ancient_trees(lat: float, lon: float, radius_km: float):
         age = f.get("age_years", 0)
         circ = f.get("circumference_m", 0)
 
-        popup_parts = [f'<div style="max-width:220px;">']
+        popup_parts = ['<div style="max-width:220px;">']
         popup_parts.append(f'<strong style="color:#a855f7;">{safe_name}</strong><br/>')
         if safe_species:
             popup_parts.append(f'<em style="font-size:0.8rem;">{safe_species}</em><br/>')
@@ -1285,7 +1285,7 @@ def _render_ancient_trees(lat: float, lon: float, radius_km: float):
                 "Location": f.get("description", f.get("location_name", "")),
             })
         df_trees = pd.DataFrame(tree_rows)
-        st.dataframe(df_trees, use_container_width=True, hide_index=True)
+        st.dataframe(df_trees, width='stretch', hide_index=True)
 
     # Download
     st.markdown("---")
@@ -1358,13 +1358,13 @@ def _render_medicinal_gardens(lat: float, lon: float, radius_km: float):
         info_text = " | ".join(info_parts) if info_parts else "No details available"
 
         st.markdown(
-            f'<div style="display:flex; align-items:center; margin-bottom:0.5rem;">'
-            f'<div style="width:8px; height:40px; border-radius:4px; '
-            f'background:#14b8a6; margin-right:0.75rem; flex-shrink:0;"></div>'
-            f'<div>'
+            '<div style="display:flex; align-items:center; margin-bottom:0.5rem;">'
+            '<div style="width:8px; height:40px; border-radius:4px; '
+            'background:#14b8a6; margin-right:0.75rem; flex-shrink:0;"></div>'
+            '<div>'
             f'<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">{safe_name}</div>'
             f'<div style="color:#8b97b0; font-size:0.75rem;">{info_text}</div>'
-            f'</div></div>',
+            '</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -1442,13 +1442,13 @@ def _render_orchid_flower_gardens(lat: float, lon: float, radius_km: float):
                 safe_name = html.escape(str(f.get("name", "Unnamed")))
                 safe_desc = html.escape(str(f.get("description", ""))[:120])
                 st.markdown(
-                    f'<div style="display:flex; align-items:center; margin-bottom:0.4rem;">'
-                    f'<div style="width:8px; height:36px; border-radius:4px; '
-                    f'background:#f43f5e; margin-right:0.6rem; flex-shrink:0;"></div>'
-                    f'<div>'
+                    '<div style="display:flex; align-items:center; margin-bottom:0.4rem;">'
+                    '<div style="width:8px; height:36px; border-radius:4px; '
+                    'background:#f43f5e; margin-right:0.6rem; flex-shrink:0;"></div>'
+                    '<div>'
                     f'<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">{safe_name}</div>'
                     f'<div style="color:#8b97b0; font-size:0.7rem;">{safe_desc}</div>'
-                    f'</div></div>',
+                    '</div></div>',
                     unsafe_allow_html=True,
                 )
 
@@ -1513,13 +1513,13 @@ def _render_arboretums(lat: float, lon: float, radius_km: float):
         detail_text = " | ".join(detail_parts) if detail_parts else f"{f['lat']:.4f}, {f['lon']:.4f}"
 
         st.markdown(
-            f'<div style="display:flex; align-items:center; margin-bottom:0.5rem;">'
-            f'<div style="width:8px; height:40px; border-radius:4px; '
-            f'background:#22c55e; margin-right:0.75rem; flex-shrink:0;"></div>'
-            f'<div>'
+            '<div style="display:flex; align-items:center; margin-bottom:0.5rem;">'
+            '<div style="width:8px; height:40px; border-radius:4px; '
+            'background:#22c55e; margin-right:0.75rem; flex-shrink:0;"></div>'
+            '<div>'
             f'<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">{safe_name}</div>'
             f'<div style="color:#8b97b0; font-size:0.75rem;">{detail_text}</div>'
-            f'</div></div>',
+            '</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -1567,13 +1567,13 @@ def _render_biomes_hotspots(lat: float, lon: float, radius_km: float):
         threat = hs["threat_level"]
         color = threat_colors.get(threat, "#8b97b0")
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong style="color:{color};">{safe_name}</strong><br/>'
             f'<span style="font-size:0.8rem;">{safe_region}</span><br/>'
             f'<span style="font-size:0.75rem;">Area: {hs["area_km2"]:,} km&sup2;</span><br/>'
             f'<span style="font-size:0.75rem;">Endemic plants: ~{hs["endemic_plants"]:,}</span><br/>'
             f'<span style="font-size:0.75rem; color:{color};">Threat: {html.escape(threat)}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[hs["lat"], hs["lon"]],
@@ -1628,7 +1628,7 @@ def _render_biomes_hotspots(lat: float, lon: float, radius_km: float):
                 "Threat Level": h["threat_level"],
             })
         df_hs = pd.DataFrame(hs_rows)
-        st.dataframe(df_hs, use_container_width=True, hide_index=True)
+        st.dataframe(df_hs, width='stretch', hide_index=True)
 
     # Full download
     st.markdown("---")
@@ -1685,6 +1685,9 @@ _MODE_RENDERERS = {
 
 def render_botanical_maps_tab():
     """Main render function for the Botanical & Gardens Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(
@@ -1753,7 +1756,7 @@ def render_botanical_maps_tab():
         bot_radius = p["radius"]
 
     # Search button
-    if st.button("Explore Botanical Sites", key="bot_search", width="stretch"):
+    if st.button("Explore Botanical Sites", key="bot_search", width='stretch'):
         st.session_state.bot_params = {
             "lat": bot_lat,
             "lon": bot_lon,

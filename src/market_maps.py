@@ -18,7 +18,6 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import html as html_module
-import requests
 
 # ══════════════════════════════════════════════════════════════════════════════
 # THEME CONSTANTS  (TerraScout AI Glassmorphism)
@@ -931,7 +930,7 @@ def _show_stats(metrics: list):
 def _download_section(df: pd.DataFrame, filename: str, label: str, key: str):
     """Expander with dataframe and CSV download."""
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
@@ -959,8 +958,8 @@ def _popup_html(lines: list, color: str = ACCENT_AMBER) -> str:
         safe_value = html_module.escape(str(value))
         inner += f"<b>{safe_label}:</b> {safe_value}<br/>"
     return (
-        f'<div style="max-width:300px; font-size:0.85rem; '
-        f'color:#e8ecf4; background:#1a2235; padding:8px; border-radius:6px; '
+        '<div style="max-width:300px; font-size:0.85rem; '
+        'color:#e8ecf4; background:#1a2235; padding:8px; border-radius:6px; '
         f'border-left:3px solid {color};">'
         f'{inner}</div>'
     )
@@ -1451,6 +1450,9 @@ def _render_trading_posts():
 
 def render_market_maps_tab():
     """Main render function for the Markets & Bazaars Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # -- Header --
     st.markdown(
@@ -1475,10 +1477,10 @@ def render_market_maps_tab():
     desc = MODE_DESCRIPTIONS.get(mode, "")
     st.markdown(
         f'<div style="border-left:3px solid {color}; padding:0.5rem 0.75rem; '
-        f'margin:0.5rem 0 1rem; background:rgba(15,23,42,0.4); border-radius:0 6px 6px 0;">'
+        'margin:0.5rem 0 1rem; background:rgba(15,23,42,0.4); border-radius:0 6px 6px 0;">'
         f'<span style="color:{color}; font-weight:600;">{html_module.escape(mode)}</span><br/>'
         f'<span style="color:#8b97b0; font-size:0.85rem;">{html_module.escape(desc)}</span>'
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 

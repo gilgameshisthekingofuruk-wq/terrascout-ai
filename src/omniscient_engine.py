@@ -18,24 +18,16 @@ from collections import defaultdict
 
 logger = logging.getLogger(__name__)
 
-# Domain ordering (must match fusion_console)
-_DOMAINS = [
-    "soil", "water_resources", "climate", "terrain",
-    "ecological", "infrastructure", "geological",
-    "socioeconomic", "environmental_risk", "land_use",
-]
-_DOMAIN_NAMES = {
-    "soil": "Soil Quality", "water_resources": "Water Resources",
-    "climate": "Climate", "terrain": "Terrain",
-    "ecological": "Ecological", "infrastructure": "Infrastructure",
-    "geological": "Geological", "socioeconomic": "Socioeconomic",
-    "environmental_risk": "Environmental Risk", "land_use": "Land Use",
-}
+# Domain ordering (must match fusion_console / unified_intelligence canonical schema)
+from src.unified_intelligence import INTELLIGENCE_DOMAINS as _ID
+_DOMAINS = list(_ID.keys())
+_DOMAIN_NAMES = {k: v.get("name", k) for k, v in _ID.items()}
 
 
 # ═══════════════════════════════════════════════════════════════════════════
 # MATH HELPERS
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def _dot(a, b):
     """Dot product of two flat lists."""
@@ -124,6 +116,7 @@ def _safe_float(val, default=0.0):
 # Fixed: factor normalization, convergence check, HOSVD-style init
 # ═══════════════════════════════════════════════════════════════════════════
 
+
 def tensor_decomposition(scores, details, raw_data):
     """
     Build 3D tensor (domains x sources x indicators), decompose via ALS.
@@ -158,7 +151,11 @@ def tensor_decomposition(scores, details, raw_data):
         # Fill tensor (flat: n_domains x n_sources x n_ind)
         T = [0.0] * (n_domains * n_sources * n_ind)
         for di, dom in enumerate(dom_list):
-            sc = _safe_float(scores.get(dom, 50), 50) / 100.0 if isinstance(scores, dict) else 0.5
+            sc = (
+                _safe_float(scores.get(dom, 50), 50) / 100.0
+                if isinstance(scores, dict)
+                else 0.5
+            )
             d_info = details.get(dom, {}) if isinstance(details, dict) else {}
             if not isinstance(d_info, dict):
                 d_info = {}
@@ -170,12 +167,18 @@ def tensor_decomposition(scores, details, raw_data):
                     sv = sc * 0.8
                 T[di * n_sources * n_ind + si * n_ind + 0] = sv
                 T[di * n_sources * n_ind + si * n_ind + 1] = sc * 0.9
-                T[di * n_sources * n_ind + si * n_ind + 2] = 0.7 if val is not None else 0.3
+                T[di * n_sources * n_ind + si * n_ind + 2] = (
+                    0.7 if val is not None else 0.3
+                )
 
         # ALS decomposition, rank=3
         rank = 3
         # Initialize factors using SVD-inspired method (use data mean + perturbation)
-        seed_val = sum(_safe_float(v) for v in scores.values()) if isinstance(scores, dict) else 0
+        seed_val = (
+            sum(_safe_float(v) for v in scores.values())
+            if isinstance(scores, dict)
+            else 0
+        )
         seed_str = str(seed_val)
         seed = int(hashlib.md5(seed_str.encode()).hexdigest()[:8], 16) % (2**31)
 
@@ -193,7 +196,7 @@ def tensor_decomposition(scores, details, raw_data):
         C, seed = _pseudo_rand(seed, n_ind * rank, 0.4, max(0.1, t_mean))
 
         # ALS iterations with convergence check
-        prev_error = float('inf')
+        prev_error = float("inf")
         iteration = 0
         for iteration in range(80):
             # Update A
@@ -207,13 +210,18 @@ def tensor_decomposition(scores, details, raw_data):
                             basis = B[si * rank + r] * C[ki * rank + r]
                             # Subtract contributions from other components
                             other = sum(
-                                A[di * rank + rr] * B[si * rank + rr] * C[ki * rank + rr]
-                                for rr in range(rank) if rr != r
+                                A[di * rank + rr]
+                                * B[si * rank + rr]
+                                * C[ki * rank + rr]
+                                for rr in range(rank)
+                                if rr != r
                             )
                             residual = val - other
                             num += residual * basis
                             den += basis * basis
-                    A[di * rank + r] = num / den if den > 1e-12 else A[di * rank + r] * 0.9
+                    A[di * rank + r] = (
+                        num / den if den > 1e-12 else A[di * rank + r] * 0.9
+                    )
 
             # Update B
             for si in range(n_sources):
@@ -225,13 +233,18 @@ def tensor_decomposition(scores, details, raw_data):
                             val = T[di * n_sources * n_ind + si * n_ind + ki]
                             basis = A[di * rank + r] * C[ki * rank + r]
                             other = sum(
-                                A[di * rank + rr] * B[si * rank + rr] * C[ki * rank + rr]
-                                for rr in range(rank) if rr != r
+                                A[di * rank + rr]
+                                * B[si * rank + rr]
+                                * C[ki * rank + rr]
+                                for rr in range(rank)
+                                if rr != r
                             )
                             residual = val - other
                             num += residual * basis
                             den += basis * basis
-                    B[si * rank + r] = num / den if den > 1e-12 else B[si * rank + r] * 0.9
+                    B[si * rank + r] = (
+                        num / den if den > 1e-12 else B[si * rank + r] * 0.9
+                    )
 
             # Update C
             for ki in range(n_ind):
@@ -243,18 +256,27 @@ def tensor_decomposition(scores, details, raw_data):
                             val = T[di * n_sources * n_ind + si * n_ind + ki]
                             basis = A[di * rank + r] * B[si * rank + r]
                             other = sum(
-                                A[di * rank + rr] * B[si * rank + rr] * C[ki * rank + rr]
-                                for rr in range(rank) if rr != r
+                                A[di * rank + rr]
+                                * B[si * rank + rr]
+                                * C[ki * rank + rr]
+                                for rr in range(rank)
+                                if rr != r
                             )
                             residual = val - other
                             num += residual * basis
                             den += basis * basis
-                    C[ki * rank + r] = num / den if den > 1e-12 else C[ki * rank + r] * 0.9
+                    C[ki * rank + r] = (
+                        num / den if den > 1e-12 else C[ki * rank + r] * 0.9
+                    )
 
             # Normalize factor columns (prevent energy drift)
             for r in range(rank):
-                norm_a = math.sqrt(sum(A[di * rank + r] ** 2 for di in range(n_domains)))
-                norm_b = math.sqrt(sum(B[si * rank + r] ** 2 for si in range(n_sources)))
+                norm_a = math.sqrt(
+                    sum(A[di * rank + r] ** 2 for di in range(n_domains))
+                )
+                norm_b = math.sqrt(
+                    sum(B[si * rank + r] ** 2 for si in range(n_sources))
+                )
                 if norm_a > 1e-12:
                     for di in range(n_domains):
                         A[di * rank + r] /= norm_a
@@ -271,7 +293,10 @@ def tensor_decomposition(scores, details, raw_data):
                 di = idx // (n_sources * n_ind)
                 si = (idx % (n_sources * n_ind)) // n_ind
                 ki = idx % n_ind
-                recon = sum(A[di * rank + r] * B[si * rank + r] * C[ki * rank + r] for r in range(rank))
+                recon = sum(
+                    A[di * rank + r] * B[si * rank + r] * C[ki * rank + r]
+                    for r in range(rank)
+                )
                 ss_resid_check += (T[idx] - recon) ** 2
             if abs(prev_error - ss_resid_check) < 1e-8:
                 break
@@ -302,7 +327,11 @@ def tensor_decomposition(scores, details, raw_data):
         interactions.sort(key=lambda x: x[2], reverse=True)
 
         return {
-            "factors": {"A_shape": (n_domains, rank), "B_shape": (n_sources, rank), "C_shape": (n_ind, rank)},
+            "factors": {
+                "A_shape": (n_domains, rank),
+                "B_shape": (n_sources, rank),
+                "C_shape": (n_ind, rank),
+            },
             "explained_variance": round(expl_var, 4),
             "domain_loadings": domain_loadings,
             "source_importance": source_importance,
@@ -313,9 +342,12 @@ def tensor_decomposition(scores, details, raw_data):
     except Exception as exc:
         logger.warning("Tensor decomposition failed: %s", exc)
         return {
-            "factors": {}, "explained_variance": 0.0,
-            "domain_loadings": {}, "source_importance": {},
-            "key_interactions": [], "iterations": 0,
+            "factors": {},
+            "explained_variance": 0.0,
+            "domain_loadings": {},
+            "source_importance": {},
+            "key_interactions": [],
+            "iterations": 0,
         }
 
 
@@ -327,10 +359,20 @@ def tensor_decomposition(scores, details, raw_data):
 
 # Group domains into super-categories for D-S to avoid structural conflict
 _DS_GROUPS = {
-    "ENVIRONMENTAL": ["terrain", "climate", "vegetation", "environmental", "soil_quality",
-                      "soil", "ecological", "environmental_risk", "land_use"],
-    "RESOURCES": ["water_resources", "infrastructure", "economic", "geological"],
-    "HUMAN": ["demographics", "risk_hazards", "socioeconomic"],
+    "ENVIRONMENTAL": [
+        "habitability",
+        "climate_comfort",
+        "ecology",
+        "agriculture",
+        "hazard_safety",
+        "air_environment",
+    ],
+    "RESOURCES": [
+        "water_resources",
+        "infrastructure",
+        "geological_stability",
+    ],
+    "HUMAN": ["economic_potential"],
 }
 
 
@@ -345,7 +387,12 @@ def enhanced_evidence_fusion(scores, algorithm_results):
     """
     try:
         if not isinstance(scores, dict) or not scores:
-            return {"fused_beliefs": {}, "conflict_level": 0, "uncertainty": 1.0, "method_used": "none"}
+            return {
+                "fused_beliefs": {},
+                "conflict_level": 0,
+                "uncertainty": 1.0,
+                "method_used": "none",
+            }
 
         domains = sorted(scores.keys())
 
@@ -354,7 +401,11 @@ def enhanced_evidence_fusion(scores, algorithm_results):
             """Build a mass function over 3 super-category hypotheses."""
             grouped = {}
             for group_name, group_domains in _DS_GROUPS.items():
-                vals = [_safe_float(score_dict.get(d, 0)) for d in group_domains if d in score_dict]
+                vals = [
+                    _safe_float(score_dict.get(d, 0))
+                    for d in group_domains
+                    if d in score_dict
+                ]
                 grouped[group_name] = sum(vals) / max(1, len(vals)) if vals else 50.0
             # Normalize to mass function
             mf = {}
@@ -381,7 +432,9 @@ def enhanced_evidence_fusion(scores, algorithm_results):
                     val = alg_result.get(d)
                     if val is None and isinstance(alg_result.get("scores"), dict):
                         val = alg_result["scores"].get(d)
-                    if val is None and isinstance(alg_result.get("domain_scores"), dict):
+                    if val is None and isinstance(
+                        alg_result.get("domain_scores"), dict
+                    ):
                         val = alg_result["domain_scores"].get(d)
                     if val is not None:
                         alg_scores[d] = _safe_float(val)
@@ -426,8 +479,8 @@ def enhanced_evidence_fusion(scores, algorithm_results):
                         else:
                             total_partial = v1 + v2
                             if total_partial > 1e-12:
-                                pcr6[h1] += (v1 ** 2 * v2) / total_partial
-                                pcr6[h2] += (v2 ** 2 * v1) / total_partial
+                                pcr6[h1] += (v1**2 * v2) / total_partial
+                                pcr6[h2] += (v2**2 * v1) / total_partial
                 # Normalize PCR6 result
                 pcr6_total = sum(pcr6.values())
                 if pcr6_total > 1e-12:
@@ -468,12 +521,22 @@ def enhanced_evidence_fusion(scores, algorithm_results):
                     break
             if d_group and d_group in fused:
                 # Distribute group belief proportionally by domain score
-                group_members_in_scores = [dm for dm in _DS_GROUPS[d_group] if dm in scores]
-                group_total_score = sum(_safe_float(scores.get(dm, 50)) for dm in group_members_in_scores)
+                group_members_in_scores = [
+                    dm for dm in _DS_GROUPS[d_group] if dm in scores
+                ]
+                group_total_score = sum(
+                    _safe_float(scores.get(dm, 50)) for dm in group_members_in_scores
+                )
                 if group_total_score > 1e-12 and group_members_in_scores:
-                    domain_beliefs[d] = fused[d_group] * _safe_float(scores.get(d, 50)) / group_total_score
+                    domain_beliefs[d] = (
+                        fused[d_group]
+                        * _safe_float(scores.get(d, 50))
+                        / group_total_score
+                    )
                 else:
-                    domain_beliefs[d] = fused[d_group] / max(1, len(group_members_in_scores))
+                    domain_beliefs[d] = fused[d_group] / max(
+                        1, len(group_members_in_scores)
+                    )
             else:
                 # Domain not in any group — assign uniform share
                 domain_beliefs[d] = 1.0 / max(len(domains), 1)
@@ -481,7 +544,9 @@ def enhanced_evidence_fusion(scores, algorithm_results):
         # Normalize domain beliefs
         db_total = sum(domain_beliefs.values())
         if db_total > 1e-12:
-            domain_beliefs = {k: round(v / db_total, 4) for k, v in domain_beliefs.items()}
+            domain_beliefs = {
+                k: round(v / db_total, 4) for k, v in domain_beliefs.items()
+            }
 
         # Final stats
         avg_conflict = conflict_sum / max(n_fusions, 1)
@@ -497,13 +562,19 @@ def enhanced_evidence_fusion(scores, algorithm_results):
 
     except Exception as exc:
         logger.warning("Enhanced D-S fusion failed: %s", exc)
-        return {"fused_beliefs": {}, "conflict_level": 0, "uncertainty": 1.0, "method_used": "error"}
+        return {
+            "fused_beliefs": {},
+            "conflict_level": 0,
+            "uncertainty": 1.0,
+            "method_used": "error",
+        }
 
 
 # ═══════════════════════════════════════════════════════════════════════════
 # ALGORITHM C: GAUSSIAN COPULA DEPENDENCY MODEL
 # Fixed: empirical copula for joint extreme, Kendall tau for tail dep
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def copula_dependency_analysis(scores, details):
     """
@@ -515,9 +586,11 @@ def copula_dependency_analysis(scores, details):
     try:
         if not isinstance(scores, dict) or len(scores) < 2:
             return {
-                "correlation_matrix": {}, "tail_dependencies": {},
+                "correlation_matrix": {},
+                "tail_dependencies": {},
                 "joint_extreme_probability": 0.0,
-                "most_dependent_pair": ("", ""), "most_independent_pair": ("", ""),
+                "most_dependent_pair": ("", ""),
+                "most_independent_pair": ("", ""),
             }
 
         domains = sorted(scores.keys())
@@ -538,7 +611,9 @@ def copula_dependency_analysis(scores, details):
             domain_seed = hash(d) % 1000  # unique per domain
             while len(vals) < 8:
                 idx = len(vals)
-                jitter_val = base * (0.90 + 0.20 * ((idx * 7 + 3 + domain_seed) % 17) / 17.0)
+                jitter_val = base * (
+                    0.90 + 0.20 * ((idx * 7 + 3 + domain_seed) % 17) / 17.0
+                )
                 vals.append(jitter_val)
             data[d] = vals
 
@@ -585,7 +660,8 @@ def copula_dependency_analysis(scores, details):
             medians[d] = sv[len(sv) // 2]
 
         all_above = sum(
-            1 for idx in range(n_obs)
+            1
+            for idx in range(n_obs)
             if all(data[d][idx] >= medians[d] for d in domains)
         )
         joint_extreme = all_above / max(n_obs, 1)
@@ -622,9 +698,12 @@ def copula_dependency_analysis(scores, details):
     except Exception as exc:
         logger.warning("Copula analysis failed: %s", exc)
         return {
-            "correlation_matrix": {}, "tail_dependencies": {},
-            "joint_extreme_probability": 0.0, "average_dependency": 0.0,
-            "most_dependent_pair": ("", ""), "most_independent_pair": ("", ""),
+            "correlation_matrix": {},
+            "tail_dependencies": {},
+            "joint_extreme_probability": 0.0,
+            "average_dependency": 0.0,
+            "most_dependent_pair": ("", ""),
+            "most_independent_pair": ("", ""),
         }
 
 
@@ -633,6 +712,7 @@ def copula_dependency_analysis(scores, details):
 # Fixed: weighted average combination (not multiplication), proper
 # reliability discounting, better grade mapping
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def evidential_reasoning_synthesis(scores, all_algorithm_results):
     """
@@ -645,14 +725,22 @@ def evidential_reasoning_synthesis(scores, all_algorithm_results):
     try:
         if not isinstance(scores, dict):
             return {
-                "aggregated_belief": {}, "belief_intervals": {},
+                "aggregated_belief": {},
+                "belief_intervals": {},
                 "overall_assessment": "Insufficient data",
-                "ignorance_level": 1.0, "algorithm_reliabilities": {},
+                "ignorance_level": 1.0,
+                "algorithm_reliabilities": {},
             }
 
         domains = sorted(scores.keys())
         grades = ["Excellent", "Good", "Average", "Poor", "Critical"]
-        grade_values = {"Excellent": 90, "Good": 75, "Average": 60, "Poor": 45, "Critical": 25}
+        grade_values = {
+            "Excellent": 90,
+            "Good": 75,
+            "Average": 60,
+            "Poor": 45,
+            "Critical": 25,
+        }
 
         # Assign reliability per algorithm
         reliabilities = {}
@@ -663,14 +751,22 @@ def evidential_reasoning_synthesis(scores, all_algorithm_results):
                     continue
                 n_fields = len(alg_result)
                 n_valid = sum(1 for v in alg_result.values() if v is not None)
-                reliabilities[alg_name] = round(min(0.95, (n_valid / max(n_fields, 1)) * 0.8 + 0.2), 3)
+                reliabilities[alg_name] = round(
+                    min(0.95, (n_valid / max(n_fields, 1)) * 0.8 + 0.2), 3
+                )
 
         def _score_to_dist(sc):
             """Map score to grade distribution using smooth interpolation."""
             sc = max(0, min(100, sc))
             # Triangular fuzzy membership
             dist = {}
-            centers = {"Excellent": 90, "Good": 75, "Average": 60, "Poor": 45, "Critical": 25}
+            centers = {
+                "Excellent": 90,
+                "Good": 75,
+                "Average": 60,
+                "Poor": 45,
+                "Critical": 25,
+            }
             width = 20
             for g, c in centers.items():
                 membership = max(0.0, 1.0 - abs(sc - c) / width)
@@ -679,7 +775,13 @@ def evidential_reasoning_synthesis(scores, all_algorithm_results):
             if total > 1e-12:
                 dist = {g: v / total for g, v in dist.items()}
             else:
-                dist = {"Average": 1.0, "Excellent": 0, "Good": 0, "Poor": 0, "Critical": 0}
+                dist = {
+                    "Average": 1.0,
+                    "Excellent": 0,
+                    "Good": 0,
+                    "Poor": 0,
+                    "Critical": 0,
+                }
             return dist
 
         belief_intervals = {}
@@ -763,9 +865,11 @@ def evidential_reasoning_synthesis(scores, all_algorithm_results):
     except Exception as exc:
         logger.warning("Evidential reasoning failed: %s", exc)
         return {
-            "aggregated_belief": {}, "belief_intervals": {},
+            "aggregated_belief": {},
+            "belief_intervals": {},
             "overall_assessment": "Analysis error",
-            "ignorance_level": 1.0, "algorithm_reliabilities": {},
+            "ignorance_level": 1.0,
+            "algorithm_reliabilities": {},
         }
 
 
@@ -774,6 +878,7 @@ def evidential_reasoning_synthesis(scores, all_algorithm_results):
 # Fixed: OWA weight normalization, Bonferroni formula (no sqrt),
 # consensus via normalized standard deviation
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def mcgdm_synthesis(all_results):
     """
@@ -785,8 +890,10 @@ def mcgdm_synthesis(all_results):
     try:
         if not isinstance(all_results, dict) or not all_results:
             return {
-                "final_ranking": [], "owa_weights": [],
-                "bonferroni_scores": {}, "consensus_degree": 0.0,
+                "final_ranking": [],
+                "owa_weights": [],
+                "bonferroni_scores": {},
+                "consensus_degree": 0.0,
                 "dissent_analysis": {},
             }
 
@@ -823,7 +930,11 @@ def mcgdm_synthesis(all_results):
             # Exponential decay: higher weight to higher-ranked values
             raw_weights.append(math.exp(-j * (1 - alpha) * 2))
         w_sum = sum(raw_weights)
-        owa_weights = [w / w_sum for w in raw_weights] if w_sum > 1e-12 else [1.0 / n_algs] * n_algs
+        owa_weights = (
+            [w / w_sum for w in raw_weights]
+            if w_sum > 1e-12
+            else [1.0 / n_algs] * n_algs
+        )
 
         for d, votes in domain_votes.items():
             sorted_votes = sorted(votes, reverse=True)
@@ -831,7 +942,9 @@ def mcgdm_synthesis(all_results):
             mean_v = sum(votes) / len(votes) if votes else 50
             while len(sorted_votes) < len(owa_weights):
                 sorted_votes.append(mean_v)
-            owa_val = sum(w * v for w, v in zip(owa_weights, sorted_votes[:len(owa_weights)]))
+            owa_val = sum(
+                w * v for w, v in zip(owa_weights, sorted_votes[: len(owa_weights)])
+            )
             owa_scores[d] = round(owa_val, 2)
 
         # Global Bonferroni Mean (p=1, q=1): BM = sqrt( (1/(n*(n-1))) * sum_i!=j (x_i * x_j) )
@@ -857,7 +970,9 @@ def mcgdm_synthesis(all_results):
         dom_list = sorted_domains
         final_scores = {}
         for d in dom_list:
-            final_scores[d] = round(0.6 * owa_scores.get(d, 50) + 0.4 * bonferroni_scores.get(d, 50), 2)
+            final_scores[d] = round(
+                0.6 * owa_scores.get(d, 50) + 0.4 * bonferroni_scores.get(d, 50), 2
+            )
         ranking = sorted(final_scores.items(), key=lambda x: x[1], reverse=True)
 
         # Consensus: normalized standard deviation (bounded 0-1)
@@ -892,8 +1007,10 @@ def mcgdm_synthesis(all_results):
     except Exception as exc:
         logger.warning("MCGDM synthesis failed: %s", exc)
         return {
-            "final_ranking": [], "owa_weights": [],
-            "bonferroni_scores": {}, "consensus_degree": 0.0,
+            "final_ranking": [],
+            "owa_weights": [],
+            "bonferroni_scores": {},
+            "consensus_degree": 0.0,
             "dissent_analysis": {},
         }
 
@@ -903,106 +1020,112 @@ def mcgdm_synthesis(all_results):
 # ═══════════════════════════════════════════════════════════════════════════
 
 _KEYWORD_MAP = {
-    "water": ["water_resources", "climate"],
-    "flood": ["water_resources", "environmental_risk"],
-    "drought": ["water_resources", "climate"],
+    "water": ["water_resources", "climate_comfort"],
+    "flood": ["water_resources", "hazard_safety"],
+    "drought": ["water_resources", "climate_comfort"],
     "river": ["water_resources"],
     "lake": ["water_resources"],
     "groundwater": ["water_resources"],
     "aquifer": ["water_resources"],
     "spring": ["water_resources"],
     "well": ["water_resources", "infrastructure"],
-    "irrigation": ["water_resources", "land_use"],
-    "tsunami": ["water_resources", "geological"],
-    "soil": ["soil"],
-    "clay": ["soil"],
-    "sand": ["soil"],
-    "organic": ["soil", "ecological"],
-    "ph": ["soil"],
-    "erosion": ["soil", "terrain"],
-    "fertility": ["soil", "land_use"],
-    "nitrogen": ["soil"],
-    "carbon": ["soil", "climate"],
-    "crops": ["land_use", "soil"],
-    "yield": ["land_use", "soil"],
-    "pesticide": ["environmental_risk", "soil"],
-    "fertilizer": ["soil", "land_use"],
-    "earthquake": ["geological"],
-    "seismic": ["geological"],
-    "volcano": ["geological"],
-    "landslide": ["geological", "terrain"],
-    "fault": ["geological"],
-    "subsidence": ["geological", "terrain"],
-    "mineral": ["geological"],
-    "elevation": ["terrain"],
-    "slope": ["terrain"],
-    "aspect": ["terrain"],
-    "mountain": ["terrain"],
-    "valley": ["terrain"],
-    "flat": ["terrain"],
-    "temperature": ["climate"],
-    "rain": ["climate", "water_resources"],
-    "precipitation": ["climate", "water_resources"],
-    "wind": ["climate"],
-    "humidity": ["climate"],
-    "snow": ["climate"],
-    "storm": ["climate", "environmental_risk"],
-    "cyclone": ["climate", "environmental_risk"],
-    "biodiversity": ["ecological"],
-    "species": ["ecological"],
-    "habitat": ["ecological"],
-    "forest": ["ecological", "land_use"],
-    "wetland": ["ecological", "water_resources"],
-    "coral": ["ecological"],
-    "endangered": ["ecological"],
-    "wildlife": ["ecological"],
-    "migration": ["ecological", "socioeconomic"],
+    "irrigation": ["water_resources", "agriculture"],
+    "tsunami": ["water_resources", "geological_stability"],
+    "soil": ["agriculture"],
+    "clay": ["agriculture"],
+    "sand": ["agriculture"],
+    "organic": ["agriculture", "ecology"],
+    "ph": ["agriculture"],
+    "erosion": ["agriculture", "habitability"],
+    "fertility": ["agriculture"],
+    "nitrogen": ["agriculture"],
+    "carbon": ["agriculture", "climate_comfort"],
+    "crops": ["agriculture"],
+    "yield": ["agriculture"],
+    "pesticide": ["hazard_safety", "agriculture"],
+    "fertilizer": ["agriculture"],
+    "earthquake": ["geological_stability"],
+    "seismic": ["geological_stability"],
+    "volcano": ["geological_stability"],
+    "landslide": ["geological_stability", "habitability"],
+    "fault": ["geological_stability"],
+    "subsidence": ["geological_stability", "habitability"],
+    "mineral": ["geological_stability"],
+    "elevation": ["habitability"],
+    "slope": ["habitability"],
+    "aspect": ["habitability"],
+    "mountain": ["habitability"],
+    "valley": ["habitability"],
+    "flat": ["habitability"],
+    "temperature": ["climate_comfort"],
+    "rain": ["climate_comfort", "water_resources"],
+    "precipitation": ["climate_comfort", "water_resources"],
+    "wind": ["climate_comfort"],
+    "humidity": ["climate_comfort"],
+    "snow": ["climate_comfort"],
+    "storm": ["climate_comfort", "hazard_safety"],
+    "cyclone": ["climate_comfort", "hazard_safety"],
+    "biodiversity": ["ecology"],
+    "species": ["ecology"],
+    "habitat": ["ecology"],
+    "forest": ["ecology", "air_environment"],
+    "wetland": ["ecology", "water_resources"],
+    "coral": ["ecology"],
+    "endangered": ["ecology"],
+    "wildlife": ["ecology"],
+    "migration": ["ecology", "economic_potential"],
     "road": ["infrastructure"],
     "building": ["infrastructure"],
-    "hospital": ["infrastructure", "socioeconomic"],
-    "school": ["infrastructure", "socioeconomic"],
+    "hospital": ["infrastructure", "economic_potential"],
+    "school": ["infrastructure", "economic_potential"],
     "bridge": ["infrastructure"],
     "airport": ["infrastructure"],
     "port": ["infrastructure"],
     "power": ["infrastructure"],
     "telecom": ["infrastructure"],
-    "population": ["socioeconomic"],
-    "poverty": ["socioeconomic"],
-    "economy": ["socioeconomic"],
-    "health": ["socioeconomic"],
-    "education": ["socioeconomic"],
-    "conflict": ["socioeconomic"],
-    "displacement": ["socioeconomic"],
-    "refugee": ["socioeconomic"],
-    "income": ["socioeconomic"],
-    "pollution": ["environmental_risk"],
-    "contamination": ["environmental_risk", "soil"],
-    "fire": ["environmental_risk"],
-    "hazard": ["environmental_risk"],
-    "toxic": ["environmental_risk"],
-    "waste": ["environmental_risk"],
-    "radiation": ["environmental_risk"],
-    "agriculture": ["land_use", "soil"],
-    "urban": ["land_use", "infrastructure"],
-    "rural": ["land_use"],
-    "deforestation": ["land_use", "ecological"],
-    "marine": ["water_resources", "ecological"],
-    "risk": ["environmental_risk", "geological"],
-    "danger": ["environmental_risk"],
-    "safety": ["infrastructure", "socioeconomic"],
+    "population": ["economic_potential"],
+    "poverty": ["economic_potential"],
+    "economy": ["economic_potential"],
+    "health": ["economic_potential"],
+    "education": ["economic_potential"],
+    "conflict": ["economic_potential"],
+    "displacement": ["economic_potential"],
+    "refugee": ["economic_potential"],
+    "income": ["economic_potential"],
+    "pollution": ["air_environment", "hazard_safety"],
+    "contamination": ["hazard_safety", "agriculture"],
+    "fire": ["hazard_safety"],
+    "hazard": ["hazard_safety"],
+    "toxic": ["hazard_safety", "air_environment"],
+    "waste": ["hazard_safety"],
+    "radiation": ["hazard_safety"],
+    "agriculture": ["agriculture"],
+    "urban": ["air_environment", "infrastructure"],
+    "rural": ["air_environment"],
+    "deforestation": ["air_environment", "ecology"],
+    "marine": ["water_resources", "ecology"],
+    "risk": ["hazard_safety", "geological_stability"],
+    "danger": ["hazard_safety"],
+    "safety": ["hazard_safety", "infrastructure"],
+    "air": ["air_environment"],
+    "smog": ["air_environment", "hazard_safety"],
+    "ozone": ["air_environment", "climate_comfort"],
+    "comfort": ["climate_comfort", "habitability"],
+    "livability": ["habitability"],
+    "settlement": ["habitability", "infrastructure"],
 }
 
 _CHART_TYPES = {
     "water_resources": ["gauge", "bar", "timeline"],
-    "soil": ["radar", "heatmap", "bar"],
-    "climate": ["line", "bar", "gauge"],
-    "terrain": ["3d_surface", "contour", "bar"],
-    "ecological": ["donut", "treemap", "bar"],
+    "agriculture": ["radar", "heatmap", "bar"],
+    "climate_comfort": ["line", "bar", "gauge"],
+    "habitability": ["3d_surface", "contour", "bar"],
+    "ecology": ["donut", "treemap", "bar"],
     "infrastructure": ["bar", "scatter", "gauge"],
-    "geological": ["scatter", "heatmap", "bar"],
-    "socioeconomic": ["bar", "gauge", "line"],
-    "environmental_risk": ["gauge", "radar", "bar"],
-    "land_use": ["donut", "sunburst", "bar"],
+    "geological_stability": ["scatter", "heatmap", "bar"],
+    "economic_potential": ["bar", "gauge", "line"],
+    "hazard_safety": ["gauge", "radar", "bar"],
+    "air_environment": ["donut", "sunburst", "bar"],
 }
 
 
@@ -1015,7 +1138,11 @@ def search_and_visualize(keyword, scores, details, raw_data):
     """
     try:
         if not keyword:
-            return {"relevant_data": {}, "suggested_charts": [], "synthesis": "No keyword provided."}
+            return {
+                "relevant_data": {},
+                "suggested_charts": [],
+                "synthesis": "No keyword provided.",
+            }
 
         keyword_lower = keyword.lower().strip()
 
@@ -1054,11 +1181,17 @@ def search_and_visualize(keyword, scores, details, raw_data):
         # Gather relevant data
         relevant_data = {}
         for d in matched_domains:
-            entry = {"score": _safe_float(scores.get(d, 0)) if isinstance(scores, dict) else 0}
+            entry = {
+                "score": (
+                    _safe_float(scores.get(d, 0)) if isinstance(scores, dict) else 0
+                )
+            }
             if isinstance(details, dict) and d in details:
                 d_info = details[d]
                 if isinstance(d_info, dict):
-                    entry["details"] = {k: v for k, v in d_info.items() if v is not None}
+                    entry["details"] = {
+                        k: v for k, v in d_info.items() if v is not None
+                    }
             if isinstance(raw_data, dict) and d in raw_data:
                 r_info = raw_data[d]
                 if isinstance(r_info, dict):
@@ -1069,16 +1202,20 @@ def search_and_visualize(keyword, scores, details, raw_data):
         suggested_charts = []
         for d in matched_domains:
             for chart_type in _CHART_TYPES.get(d, ["bar"]):
-                suggested_charts.append({
-                    "domain": d,
-                    "chart_type": chart_type,
-                    "domain_name": _DOMAIN_NAMES.get(d, d),
-                })
+                suggested_charts.append(
+                    {
+                        "domain": d,
+                        "chart_type": chart_type,
+                        "domain_name": _DOMAIN_NAMES.get(d, d),
+                    }
+                )
 
         # Generate synthesis
         domain_names = [_DOMAIN_NAMES.get(d, d) for d in matched_domains]
         if isinstance(scores, dict) and scores:
-            avg_score = sum(_safe_float(scores.get(d, 50)) for d in matched_domains) / max(len(matched_domains), 1)
+            avg_score = sum(
+                _safe_float(scores.get(d, 50)) for d in matched_domains
+            ) / max(len(matched_domains), 1)
             best = max(matched_domains, key=lambda d: _safe_float(scores.get(d, 0)))
             worst = min(matched_domains, key=lambda d: _safe_float(scores.get(d, 0)))
             best_score = _safe_float(scores.get(best, 0))
@@ -1105,13 +1242,18 @@ def search_and_visualize(keyword, scores, details, raw_data):
 
     except Exception as exc:
         logger.warning("Keyword search failed: %s", exc)
-        return {"relevant_data": {}, "suggested_charts": [], "synthesis": f"Search error: {exc}"}
+        return {
+            "relevant_data": {},
+            "suggested_charts": [],
+            "synthesis": f"Search error: {exc}",
+        }
 
 
 # ═══════════════════════════════════════════════════════════════════════════
 # MASTER FUNCTION: OMNISCIENT ASSESSMENT
 # Fixed: proper CI, adaptive weights, richer NLG, domain-specific insights
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def compute_omniscient_assessment(hub_data, all_algorithm_results):
     """
@@ -1177,7 +1319,9 @@ def compute_omniscient_assessment(hub_data, all_algorithm_results):
             ds_score = max(0, min(100, ds_raw * (1 - conflict * 0.3)))
         else:
             ds_score = 50 * (1 - conflict * 0.3)
-        component_scores.append(("Enhanced Dempster-Shafer", max(0, min(100, ds_score)), 0.20))
+        component_scores.append(
+            ("Enhanced Dempster-Shafer", max(0, min(100, ds_score)), 0.20)
+        )
 
         # Copula: average dependency (diversity measure)
         avg_dep = copula.get("average_dependency", 0.5)
@@ -1188,7 +1332,9 @@ def compute_omniscient_assessment(hub_data, all_algorithm_results):
 
         # ER: aggregated belief expected values
         er_beliefs = er.get("aggregated_belief", {})
-        er_avg = sum(er_beliefs.values()) / max(len(er_beliefs), 1) if er_beliefs else 50
+        er_avg = (
+            sum(er_beliefs.values()) / max(len(er_beliefs), 1) if er_beliefs else 50
+        )
         er_score = max(0, min(100, er_avg))
         component_scores.append(("Evidential Reasoning", er_score, 0.25))
 
@@ -1200,7 +1346,9 @@ def compute_omniscient_assessment(hub_data, all_algorithm_results):
             mcgdm_score = rank_avg * (0.5 + 0.5 * consensus)
         else:
             mcgdm_score = 50
-        component_scores.append(("MCGDM Synthesis", max(0, min(100, mcgdm_score)), 0.25))
+        component_scores.append(
+            ("MCGDM Synthesis", max(0, min(100, mcgdm_score)), 0.25)
+        )
 
         # Adaptive weighting based on quality
         adapted = []
@@ -1231,7 +1379,9 @@ def compute_omniscient_assessment(hub_data, all_algorithm_results):
         u_er = er.get("ignorance_level", 0.5) * 0.3
         u_mcgdm = (1 - consensus) * 0.3
         # Quadrature combination
-        total_uncertainty = math.sqrt(u_tensor ** 2 + u_ds ** 2 + u_copula ** 2 + u_er ** 2 + u_mcgdm ** 2)
+        total_uncertainty = math.sqrt(
+            u_tensor**2 + u_ds**2 + u_copula**2 + u_er**2 + u_mcgdm**2
+        )
         margin = total_uncertainty * omniscient_score * 0.3 + 5  # Min 5-point margin
         ci_low = max(0, round(omniscient_score - margin, 2))
         ci_high = min(100, round(omniscient_score + margin, 2))
@@ -1254,35 +1404,45 @@ def compute_omniscient_assessment(hub_data, all_algorithm_results):
 
         # Insight 1: Overall
         if omniscient_score >= 75:
-            insights.append(f"Overall assessment is STRONG ({omniscient_score:.0f}/100, Grade {omniscient_grade}). Favorable conditions detected across the majority of analytical dimensions.")
+            insights.append(
+                f"Overall assessment is STRONG ({omniscient_score:.0f}/100, Grade {omniscient_grade}). Favorable conditions detected across the majority of analytical dimensions."
+            )
         elif omniscient_score >= 50:
-            insights.append(f"Overall assessment is MODERATE ({omniscient_score:.0f}/100, Grade {omniscient_grade}). Mixed signals detected — some domains perform well while others require attention.")
+            insights.append(
+                f"Overall assessment is MODERATE ({omniscient_score:.0f}/100, Grade {omniscient_grade}). Mixed signals detected — some domains perform well while others require attention."
+            )
         else:
-            insights.append(f"Overall assessment is CONCERNING ({omniscient_score:.0f}/100, Grade {omniscient_grade}). Multiple analytical frameworks indicate significant challenges.")
+            insights.append(
+                f"Overall assessment is CONCERNING ({omniscient_score:.0f}/100, Grade {omniscient_grade}). Multiple analytical frameworks indicate significant challenges."
+            )
 
         # Insight 2: Best domain with context
         if isinstance(scores, dict) and scores:
             best_d = max(scores, key=lambda d: _safe_float(scores.get(d, 0)))
             best_v = _safe_float(scores[best_d])
-            insights.append(f"Strongest domain: {_DOMAIN_NAMES.get(best_d, best_d)} ({best_v:.0f}/100). This domain provides the primary positive signal and anchors the overall assessment upward.")
+            insights.append(
+                f"Strongest domain: {_DOMAIN_NAMES.get(best_d, best_d)} ({best_v:.0f}/100). This domain provides the primary positive signal and anchors the overall assessment upward."
+            )
 
         # Insight 3: Worst domain with action
         if isinstance(scores, dict) and scores:
             worst_d = min(scores, key=lambda d: _safe_float(scores.get(d, 0)))
             worst_v = _safe_float(scores[worst_d])
             action = {
-                "soil": "soil remediation or amendment",
+                "agriculture": "soil remediation or agricultural amendment",
                 "water_resources": "water management intervention",
-                "climate": "climate adaptation measures",
-                "terrain": "terrain engineering solutions",
-                "ecological": "ecosystem restoration",
+                "climate_comfort": "climate adaptation measures",
+                "habitability": "terrain engineering and livability improvements",
+                "ecology": "ecosystem restoration",
                 "infrastructure": "infrastructure development",
-                "geological": "geological risk mitigation",
-                "socioeconomic": "socioeconomic development programs",
-                "environmental_risk": "environmental protection measures",
-                "land_use": "land use planning optimization",
+                "geological_stability": "geological risk mitigation",
+                "economic_potential": "socioeconomic development programs",
+                "hazard_safety": "hazard mitigation and safety measures",
+                "air_environment": "air quality and environmental protection",
             }.get(worst_d, "targeted intervention")
-            insights.append(f"Weakest domain: {_DOMAIN_NAMES.get(worst_d, worst_d)} ({worst_v:.0f}/100). Priority area — consider {action}.")
+            insights.append(
+                f"Weakest domain: {_DOMAIN_NAMES.get(worst_d, worst_d)} ({worst_v:.0f}/100). Priority area — consider {action}."
+            )
 
         # Insight 4: Consensus with detail
         consensus_clamped = min(1.0, max(0.0, consensus))
@@ -1299,23 +1459,27 @@ def compute_omniscient_assessment(hub_data, all_algorithm_results):
         dep_pair = copula.get("most_dependent_pair", ("", ""))
         indep_pair = copula.get("most_independent_pair", ("", ""))
         if dep_pair[0] and dep_pair[1]:
-            dep_corr = copula.get("correlation_matrix", {}).get(dep_pair[0], {}).get(dep_pair[1], 0)
+            dep_corr = (
+                copula.get("correlation_matrix", {})
+                .get(dep_pair[0], {})
+                .get(dep_pair[1], 0)
+            )
             insights.append(
                 f"Strongest inter-domain dependency: {_DOMAIN_NAMES.get(dep_pair[0], dep_pair[0])} ↔ "
                 f"{_DOMAIN_NAMES.get(dep_pair[1], dep_pair[1])} (r={dep_corr:.2f}). "
-                f"Changes in one domain will cascade to the other. "
+                "Changes in one domain will cascade to the other. "
                 f"Most independent pair: {_DOMAIN_NAMES.get(indep_pair[0], indep_pair[0])} ↔ "
                 f"{_DOMAIN_NAMES.get(indep_pair[1], indep_pair[1])}."
             )
 
         # Narrative (3 paragraphs, richer)
         p1 = (
-            f"The Omniscient Intelligence Synthesis integrates 5 advanced analytical frameworks "
+            "The Omniscient Intelligence Synthesis integrates 5 advanced analytical frameworks "
             f"— CP tensor decomposition (ALS, {tensor.get('iterations', 0)} iterations, "
             f"{tensor_ev:.0%} variance explained), enhanced Dempster-Shafer evidence theory "
             f"({enhanced_ds.get('method_used', 'standard')} rule, {conflict:.2f} conflict), "
-            f"Gaussian copula dependency modeling, Yang-Singh evidential reasoning, "
-            f"and OWA-Bonferroni group decision theory — to produce a unified assessment. "
+            "Gaussian copula dependency modeling, Yang-Singh evidential reasoning, "
+            "and OWA-Bonferroni group decision theory — to produce a unified assessment. "
             f"The composite score of {omniscient_score:.1f}/100 (Grade: {omniscient_grade}) "
             f"has a {(ci_high - ci_low):.0f}-point confidence band [{ci_low:.0f}, {ci_high:.0f}] "
             f"based on {data_completeness:.0f}% data completeness."
@@ -1342,7 +1506,7 @@ def compute_omniscient_assessment(hub_data, all_algorithm_results):
             f"with ignorance level {er.get('ignorance_level', 0):.2f}. "
             f"Group decision consensus stands at {consensus_clamped:.0%}. "
             f"Tensor decomposition identified {len(tensor.get('key_interactions', []))} key "
-            f"domain-source interactions. "
+            "domain-source interactions. "
             f"Recommendation: {'maintain current strategy' if omniscient_score >= 75 else 'focus on weak domains while leveraging strengths' if omniscient_score >= 50 else 'immediate action required on critical domains'}."
         )
 
@@ -1377,6 +1541,9 @@ def compute_omniscient_assessment(hub_data, all_algorithm_results):
             "narrative": "Omniscient synthesis could not be completed due to an error.",
             "component_scores": {},
             "component_weights": {},
-            "tensor": {}, "enhanced_ds": {}, "copula": {},
-            "evidential_reasoning": {}, "mcgdm": {},
+            "tensor": {},
+            "enhanced_ds": {},
+            "copula": {},
+            "evidential_reasoning": {},
+            "mcgdm": {},
         }

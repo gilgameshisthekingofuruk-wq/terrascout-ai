@@ -596,7 +596,7 @@ def _render_michelin():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["city", "country", "three_star", "two_star", "one_star", "total_stars", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["city", "country", "three_star", "two_star", "one_star", "total_stars", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "michelin_cities.csv", "gm_dl_mich")
 
 
@@ -647,7 +647,7 @@ def _render_cuisines():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["cuisine", "region", "family", "signature_dish", "year_origin", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["cuisine", "region", "family", "signature_dish", "year_origin", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "cuisine_origins.csv", "gm_dl_cuis")
 
 
@@ -707,7 +707,7 @@ def _render_coffee():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["name", "type", "variety", "annual_tons", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["name", "type", "variety", "annual_tons", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "coffee_culture.csv", "gm_dl_coff")
 
 
@@ -762,7 +762,7 @@ def _render_beer():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["city", "country", "style", "breweries", "famous_beer", "annual_liters_pc", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["city", "country", "style", "breweries", "famous_beer", "annual_liters_pc", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "beer_capitals.csv", "gm_dl_beer")
 
 
@@ -817,7 +817,7 @@ def _render_wine():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["region", "country", "type", "grapes", "area_ha", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["region", "country", "type", "grapes", "area_ha", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "wine_regions.csv", "gm_dl_wine")
 
 
@@ -872,7 +872,7 @@ def _render_street_food():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["city", "country", "region", "signature_dish", "stalls_est", "avg_price_usd", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["city", "country", "region", "signature_dish", "stalls_est", "avg_price_usd", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "street_food_capitals.csv", "gm_dl_sf")
 
 
@@ -924,7 +924,7 @@ def _render_unesco():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["name", "country", "category", "year_inscribed", "elements", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["name", "country", "category", "year_inscribed", "elements", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "unesco_food_heritage.csv", "gm_dl_un")
 
 
@@ -984,7 +984,7 @@ def _render_chocolate():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["name", "type", "variety", "annual_tons", "pct_world", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["name", "type", "variety", "annual_tons", "pct_world", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "chocolate_cacao.csv", "gm_dl_choc")
 
 
@@ -1044,7 +1044,7 @@ def _render_tea():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["name", "type", "variety", "annual_tons", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["name", "type", "variety", "annual_tons", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "tea_cultures.csv", "gm_dl_tea")
 
 
@@ -1113,7 +1113,7 @@ def _render_spice():
         ).add_to(m)
     _render_map(m)
 
-    st.dataframe(df[["spice", "origin", "category", "annual_tons", "top_producers", "notes"]], width="stretch", hide_index=True)
+    st.dataframe(df[["spice", "origin", "category", "annual_tons", "top_producers", "notes"]], width='stretch', hide_index=True)
     _download_csv(df, "spice_trade.csv", "gm_dl_sp")
 
 
@@ -1136,6 +1136,9 @@ _MODE_DISPATCH = {
 
 def render_gastronomy_maps_tab():
     """Render the Gastronomy & Food Culture Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header emerald">'
         "<h4>Gastronomy &amp; Food Culture</h4>"

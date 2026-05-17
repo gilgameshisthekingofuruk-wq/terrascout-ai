@@ -443,9 +443,7 @@ def scenario_stress_test(scores, confidence, scenarios):
         modified = dict(scores)
         modified[domain] = max(0.0, min(100.0, modified[domain] + delta))
 
-        mc_result = monte_carlo_risk_simulation(
-            modified, confidence, n_iterations=2000
-        )
+        mc_result = monte_carlo_risk_simulation(modified, confidence, n_iterations=2000)
 
         results.append(
             {
@@ -573,9 +571,7 @@ def convergence_check(scores, confidence):
             }
         )
 
-    logger.info(
-        "Convergence check complete. Mean at 10k = %.2f", results[-1]["mean"]
-    )
+    logger.info("Convergence check complete. Mean at 10k = %.2f", results[-1]["mean"])
     return results
 
 
@@ -631,9 +627,7 @@ def generate_mc_summary(mc_result):
     elif ov["probability_above_40"] > 0:
         sentences.append(
             "The site has only a {pct:.1f}% chance of exceeding the "
-            "marginal-viability threshold of 40.".format(
-                pct=ov["probability_above_40"]
-            )
+            "marginal-viability threshold of 40.".format(pct=ov["probability_above_40"])
         )
     else:
         sentences.append(
@@ -648,9 +642,7 @@ def generate_mc_summary(mc_result):
         )
         top_uncertain = sorted_domains[:2]
         names = " and ".join(d[0] for d in top_uncertain)
-        spreads = ", ".join(
-            "{:.1f}".format(d[1]["spread"]) for d in top_uncertain
-        )
+        spreads = ", ".join("{:.1f}".format(d[1]["spread"]) for d in top_uncertain)
         sentences.append(
             "The domains contributing most uncertainty are {names} "
             "(90% spreads of {spreads} points respectively).".format(

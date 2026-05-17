@@ -12,12 +12,11 @@ statistical interpolation and data triangulation from free APIs:
 All free, no API key required.
 """
 
-import io
 import json
 import logging
 import math
 import html as html_module
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
@@ -520,7 +519,7 @@ def fetch_earthquakes(lat: float, lon: float, radius_km: int = 100,
                       days: int = 365) -> dict:
     """Fetch recent earthquakes from USGS."""
     try:
-        end = datetime.utcnow()
+        end = datetime.now(timezone.utc)
         start = end - timedelta(days=days)
         params = {
             "format": "geojson",
@@ -724,7 +723,7 @@ def _render_radar_chart_html(risk_data: dict) -> str:
             ring_pts.append(f"{px:.1f},{py:.1f}")
         grid_rings.append(
             f'<polygon points="{" ".join(ring_pts)}" fill="none" '
-            f'stroke="#2a3550" stroke-width="0.5"/>'
+            'stroke="#2a3550" stroke-width="0.5"/>'
         )
 
     for i in range(n):
@@ -733,7 +732,7 @@ def _render_radar_chart_html(risk_data: dict) -> str:
         ay = cy + r * math.sin(angle)
         axis_lines.append(
             f'<line x1="{cx}" y1="{cy}" x2="{ax:.1f}" y2="{ay:.1f}" '
-            f'stroke="#2a3550" stroke-width="0.5"/>'
+            'stroke="#2a3550" stroke-width="0.5"/>'
         )
 
         lx = cx + (r + 22) * math.cos(angle)
@@ -741,7 +740,7 @@ def _render_radar_chart_html(risk_data: dict) -> str:
         color = RISK_COLORS.get(categories[i], "#8b97b0")
         labels.append(
             f'<text x="{lx:.1f}" y="{ly:.1f}" fill="{color}" '
-            f'font-size="11" text-anchor="middle" dominant-baseline="middle" '
+            'font-size="11" text-anchor="middle" dominant-baseline="middle" '
             f'font-family="sans-serif">{html_module.escape(categories[i])} '
             f'({values[i]:.1f})</text>'
         )
@@ -753,20 +752,20 @@ def _render_radar_chart_html(risk_data: dict) -> str:
 
     polygon = (
         f'<polygon points="{" ".join(data_points)}" '
-        f'fill="rgba(6,182,212,0.25)" stroke="#06b6d4" stroke-width="2"/>'
+        'fill="rgba(6,182,212,0.25)" stroke="#06b6d4" stroke-width="2"/>'
     )
     dots = ""
     for pt in data_points:
         px, py = pt.split(",")
         dots += (
             f'<circle cx="{px}" cy="{py}" r="4" fill="#06b6d4" '
-            f'stroke="#0a0e1a" stroke-width="1.5"/>'
+            'stroke="#0a0e1a" stroke-width="1.5"/>'
         )
 
     svg = (
-        f'<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" '
-        f'style="max-width:340px;background:rgba(15,23,42,0.65);border-radius:12px;'
-        f'border:1px solid #2a3550;padding:10px;">'
+        '<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" '
+        'style="max-width:340px;background:rgba(15,23,42,0.65);border-radius:12px;'
+        'border:1px solid #2a3550;padding:10px;">'
         f'{"".join(grid_rings)}{"".join(axis_lines)}{polygon}{dots}'
         f'{"".join(labels)}</svg>'
     )
@@ -792,20 +791,20 @@ def _render_gauge_html(value: float, max_val: float, label: str,
     safe_unit = html_module.escape(unit)
 
     svg = (
-        f'<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" '
-        f'style="max-width:220px;">'
+        '<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" '
+        'style="max-width:220px;">'
         f'<path d="M {cx - r},{cy} A {r},{r} 0 0,1 {cx + r},{cy}" '
-        f'fill="none" stroke="#2a3550" stroke-width="12" stroke-linecap="round"/>'
+        'fill="none" stroke="#2a3550" stroke-width="12" stroke-linecap="round"/>'
         f'<path d="{arc_path}" fill="none" stroke="{color}" '
-        f'stroke-width="12" stroke-linecap="round"/>'
+        'stroke-width="12" stroke-linecap="round"/>'
         f'<text x="{cx}" y="{cy - 10}" text-anchor="middle" '
-        f'fill="#e8ecf4" font-size="20" font-weight="bold" '
+        'fill="#e8ecf4" font-size="20" font-weight="bold" '
         f'font-family="sans-serif">{value:.1f}</text>'
         f'<text x="{cx}" y="{cy + 10}" text-anchor="middle" '
         f'fill="#8b97b0" font-size="10" font-family="sans-serif">{safe_unit}</text>'
         f'<text x="{cx}" y="{cy + 28}" text-anchor="middle" '
         f'fill="#5a6580" font-size="9" font-family="sans-serif">{safe_label}</text>'
-        f'</svg>'
+        '</svg>'
     )
     return svg
 
@@ -825,23 +824,23 @@ def _render_bar_chart_html(data: dict, title: str, max_val: float = 0,
         color = colors[idx % len(colors)]
         safe_label = html_module.escape(str(label))
         bars_html += (
-            f'<div style="display:flex;align-items:center;margin:3px 0;">'
-            f'<span style="color:#8b97b0;font-size:11px;width:100px;'
-            f'text-align:right;padding-right:8px;white-space:nowrap;'
+            '<div style="display:flex;align-items:center;margin:3px 0;">'
+            '<span style="color:#8b97b0;font-size:11px;width:100px;'
+            'text-align:right;padding-right:8px;white-space:nowrap;'
             f'overflow:hidden;text-overflow:ellipsis;">{safe_label}</span>'
-            f'<div style="flex:1;background:#1a2235;border-radius:4px;height:18px;'
-            f'overflow:hidden;">'
+            '<div style="flex:1;background:#1a2235;border-radius:4px;height:18px;'
+            'overflow:hidden;">'
             f'<div style="width:{pct:.1f}%;background:{color};height:100%;'
-            f'border-radius:4px;transition:width 0.5s;"></div></div>'
-            f'<span style="color:#e8ecf4;font-size:11px;width:40px;'
+            'border-radius:4px;transition:width 0.5s;"></div></div>'
+            '<span style="color:#e8ecf4;font-size:11px;width:40px;'
             f'text-align:right;padding-left:6px;">{value}</span></div>'
         )
 
     safe_title = html_module.escape(title)
     return (
-        f'<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
-        f'border-radius:12px;padding:14px;backdrop-filter:blur(16px);">'
-        f'<h5 style="color:#e8ecf4;margin:0 0 10px 0;font-size:13px;">'
+        '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
+        'border-radius:12px;padding:14px;backdrop-filter:blur(16px);">'
+        '<h5 style="color:#e8ecf4;margin:0 0 10px 0;font-size:13px;">'
         f'{safe_title}</h5>{bars_html}</div>'
     )
 
@@ -883,26 +882,26 @@ def _render_donut_html(data: dict, title: str) -> str:
         )
         safe_label = html_module.escape(str(label)[:20])
         legend += (
-            f'<div style="display:flex;align-items:center;margin:1px 0;">'
-            f'<span style="width:8px;height:8px;border-radius:50%;'
+            '<div style="display:flex;align-items:center;margin:1px 0;">'
+            '<span style="width:8px;height:8px;border-radius:50%;'
             f'background:{color};margin-right:5px;flex-shrink:0;"></span>'
             f'<span style="color:#8b97b0;font-size:10px;">{safe_label} ({value})</span>'
-            f'</div>'
+            '</div>'
         )
         cum_angle += angle
 
     safe_title = html_module.escape(title)
     return (
-        f'<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
-        f'border-radius:12px;padding:14px;backdrop-filter:blur(16px);">'
+        '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
+        'border-radius:12px;padding:14px;backdrop-filter:blur(16px);">'
         f'<h5 style="color:#e8ecf4;margin:0 0 8px 0;font-size:13px;">{safe_title}</h5>'
-        f'<div style="display:flex;align-items:flex-start;gap:12px;">'
+        '<div style="display:flex;align-items:flex-start;gap:12px;">'
         f'<svg viewBox="0 0 160 160" style="max-width:140px;">{segments}'
         f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" fill="#e8ecf4" '
         f'font-size="16" font-weight="bold" font-family="sans-serif">{total}</text>'
-        f'</svg>'
+        '</svg>'
         f'<div style="flex:1;max-height:140px;overflow-y:auto;">{legend}</div>'
-        f'</div></div>'
+        '</div></div>'
     )
 
 
@@ -912,6 +911,9 @@ def _render_donut_html(data: dict, title: str) -> str:
 
 def render_deep_zone_analysis_tab():
     """Render the Deep Zone Analysis tab UI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab header ──
     st.markdown(
@@ -950,7 +952,7 @@ def render_deep_zone_analysis_tab():
                                       key="dza_depth")
 
     run_analysis = st.button("Run Deep Zone Analysis", type="primary",
-                             key="dza_run", use_container_width=True)
+                             key="dza_run", width='stretch')
 
     # ── Map display (always shown) ──
     m = folium.Map(location=[lat, lon], zoom_start=12, tiles="CartoDB dark_matter")
@@ -1110,9 +1112,9 @@ def render_deep_zone_analysis_tab():
             ew_df = pd.DataFrame({
                 "E-W Profile": [p["elevation"] for p in ew_prof],
             }, index=[f"{p['lon']:.3f}" for p in ew_prof])
-            st.line_chart(ns_df, use_container_width=True)
+            st.line_chart(ns_df, width='stretch')
             st.caption("North-South elevation cross-section (latitude)")
-            st.line_chart(ew_df, use_container_width=True)
+            st.line_chart(ew_df, width='stretch')
             st.caption("East-West elevation cross-section (longitude)")
         else:
             st.warning("Elevation profile data not available.")
@@ -1154,13 +1156,13 @@ def render_deep_zone_analysis_tab():
                 ordered_depths = [d for d in depth_order if d in pivot.index]
                 if ordered_depths:
                     pivot = pivot.loc[ordered_depths]
-                st.bar_chart(pivot, use_container_width=True)
+                st.bar_chart(pivot, width='stretch')
                 st.caption("Soil texture (Clay / Sand / Silt %) by depth layer")
 
             # Other properties table
             other_df = soil_df[~soil_df["property"].isin(["Clay", "Sand", "Silt"])]
             if not other_df.empty:
-                st.dataframe(other_df, use_container_width=True, hide_index=True)
+                st.dataframe(other_df, width='stretch', hide_index=True)
 
         with soil_c2:
             # Top-layer pie (0-5cm)
@@ -1207,14 +1209,14 @@ def render_deep_zone_analysis_tab():
                 "Max Temp (C)": daily_max,
                 "Min Temp (C)": daily_min,
             }, index=dates[:len(daily_max)])
-            st.line_chart(temp_df, use_container_width=True)
+            st.line_chart(temp_df, width='stretch')
             st.caption("7-day temperature forecast")
 
         if daily_precip:
             precip_df = pd.DataFrame({
                 "Precipitation (mm)": daily_precip,
             }, index=dates[:len(daily_precip)] if dates else None)
-            st.bar_chart(precip_df, use_container_width=True)
+            st.bar_chart(precip_df, width='stretch')
             st.caption("7-day precipitation forecast")
 
     with wx_c2:
@@ -1249,7 +1251,7 @@ def render_deep_zone_analysis_tab():
             clim_df = pd.DataFrame({
                 "Mean Temp (C)": sampled_temps,
             }, index=sampled_dates)
-            st.line_chart(clim_df, use_container_width=True)
+            st.line_chart(clim_df, width='stretch')
             st.caption("Historical & projected mean temperature (1950-2050)")
 
     # ═══════════════════════════════════════════════════════════════
@@ -1272,7 +1274,7 @@ def render_deep_zone_analysis_tab():
         if top_sp:
             sp_df = pd.DataFrame(top_sp, columns=["Scientific Name", "Count",
                                                     "Common Name"])
-            st.dataframe(sp_df, use_container_width=True, hide_index=True)
+            st.dataframe(sp_df, width='stretch', hide_index=True)
         bm1, bm2, bm3 = st.columns(3)
         bm1.metric("iNaturalist Total", species_info["inat_total"])
         bm2.metric("GBIF Records", species_info["gbif_total"])
@@ -1386,13 +1388,13 @@ def render_deep_zone_analysis_tab():
             bar_pct = min(val / 10.0 * 100, 100)
             level = "Low" if val < 3 else ("Moderate" if val < 6 else "High")
             st.markdown(
-                f'<div style="margin:6px 0;">'
+                '<div style="margin:6px 0;">'
                 f'<span style="color:{color};font-weight:bold;font-size:13px;">'
                 f'{html_module.escape(cat)}: {val:.1f}/10 ({level})</span>'
-                f'<div style="background:#1a2235;border-radius:6px;height:14px;'
-                f'margin-top:3px;">'
+                '<div style="background:#1a2235;border-radius:6px;height:14px;'
+                'margin-top:3px;">'
                 f'<div style="width:{bar_pct:.0f}%;background:{color};height:100%;'
-                f'border-radius:6px;"></div></div></div>',
+                'border-radius:6px;"></div></div></div>',
                 unsafe_allow_html=True,
             )
         avg_risk = np.mean(list(risks.values()))
@@ -1413,23 +1415,23 @@ def render_deep_zone_analysis_tab():
             safe_age = html_module.escape(str(unit.get("age", "?")))
 
             st.markdown(
-                f'<div style="background:rgba(15,23,42,0.65);border-left:4px solid '
+                '<div style="background:rgba(15,23,42,0.65);border-left:4px solid '
                 f'{unit_color};padding:10px 14px;margin:6px 0;border-radius:0 8px 8px 0;'
-                f'backdrop-filter:blur(16px);">'
-                f'<span style="color:#e8ecf4;font-weight:bold;font-size:14px;">'
+                'backdrop-filter:blur(16px);">'
+                '<span style="color:#e8ecf4;font-weight:bold;font-size:14px;">'
                 f'{safe_name}</span><br/>'
-                f'<span style="color:#8b97b0;font-size:12px;">'
+                '<span style="color:#8b97b0;font-size:12px;">'
                 f'Period: {safe_period} | Age: {safe_age} Ma</span><br/>'
-                f'<span style="color:#06b6d4;font-size:12px;">'
+                '<span style="color:#06b6d4;font-size:12px;">'
                 f'Lithology: {safe_lith}</span>'
                 f'{"<br/><span style=color:#5a6580;font-size:11px;>" + safe_env + "</span>" if safe_env and safe_env != "Unknown" else ""}'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
         if len(geo_units) > 0:
             geo_df = pd.DataFrame(geo_units)
             st.dataframe(geo_df[["name", "period", "age", "lithology"]],
-                         use_container_width=True, hide_index=True)
+                         width='stretch', hide_index=True)
     else:
         st.info("No geological unit data available from Macrostrat for this location.")
 
@@ -1471,7 +1473,7 @@ def render_deep_zone_analysis_tab():
             mag_df = pd.DataFrame({
                 "Count": list(mag_bins.values()),
             }, index=list(mag_bins.keys()))
-            st.bar_chart(mag_df, use_container_width=True)
+            st.bar_chart(mag_df, width='stretch')
             st.caption("Earthquake magnitude distribution (past year)")
 
         with eq_c2:
@@ -1490,7 +1492,7 @@ def render_deep_zone_analysis_tab():
                 })
             if eq_rows:
                 eq_df = pd.DataFrame(eq_rows)
-                st.dataframe(eq_df, use_container_width=True, hide_index=True)
+                st.dataframe(eq_df, width='stretch', hide_index=True)
     else:
         st.info("No earthquakes recorded within the search area in the past year.")
 
@@ -1501,16 +1503,16 @@ def render_deep_zone_analysis_tab():
     cl_c1, cl_c2 = st.columns([1, 1])
     with cl_c1:
         st.markdown(
-            f'<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
-            f'border-radius:12px;padding:18px;backdrop-filter:blur(16px);'
-            f'text-align:center;">'
-            f'<span style="color:#06b6d4;font-size:36px;font-weight:bold;">'
+            '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
+            'border-radius:12px;padding:18px;backdrop-filter:blur(16px);'
+            'text-align:center;">'
+            '<span style="color:#06b6d4;font-size:36px;font-weight:bold;">'
             f'{html_module.escape(koppen_code)}</span><br/>'
-            f'<span style="color:#e8ecf4;font-size:16px;">'
+            '<span style="color:#e8ecf4;font-size:16px;">'
             f'{html_module.escape(koppen_desc)}</span><br/>'
-            f'<span style="color:#8b97b0;font-size:12px;margin-top:6px;'
-            f'display:inline-block;">'
-            f'Based on temperature and precipitation analysis</span></div>',
+            '<span style="color:#8b97b0;font-size:12px;margin-top:6px;'
+            'display:inline-block;">'
+            'Based on temperature and precipitation analysis</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -1537,7 +1539,7 @@ def render_deep_zone_analysis_tab():
     folium.Marker(
         [lat, lon],
         popup=folium.Popup(
-            f"<b>Target Point</b><br/>"
+            "<b>Target Point</b><br/>"
             f"Lat: {lat:.5f}<br/>Lon: {lon:.5f}<br/>"
             f"Elev: {elev_data['center_elevation']:.0f}m<br/>"
             f"Koppen: {html_module.escape(koppen_code)}",
@@ -1644,7 +1646,7 @@ def render_deep_zone_analysis_tab():
     st.markdown("### Download Full Analysis Report")
 
     report = {
-        "analysis_timestamp": datetime.utcnow().isoformat(),
+        "analysis_timestamp": datetime.now(timezone.utc).isoformat(),
         "target": {"latitude": lat, "longitude": lon,
                     "search_radius_km": search_radius_km},
         "elevation": {
@@ -1718,7 +1720,7 @@ def render_deep_zone_analysis_tab():
         data=report_json,
         file_name=f"deep_zone_{lat:.4f}_{lon:.4f}.json",
         mime="application/json",
-        use_container_width=True,
+        width='stretch',
     )
 
     # Summary table
@@ -1754,5 +1756,5 @@ def render_deep_zone_analysis_tab():
                    f"P:{risks['Pollution']:.0f}"},
     ]
     st.markdown("### Analysis Summary Table")
-    st.dataframe(pd.DataFrame(summary_rows), use_container_width=True,
+    st.dataframe(pd.DataFrame(summary_rows), width='stretch',
                  hide_index=True)

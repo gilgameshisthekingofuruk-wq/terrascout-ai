@@ -293,7 +293,7 @@ def _popup(f: dict) -> str:
     hist = html_module.escape(str(f.get("historic", "")))
     bld = html_module.escape(str(f.get("building", "")))
     lines = f"<b style='color:#ef4444;'>{name}</b><br>"
-    lines += (f"<span style='color:#fca5a5;font-weight:bold;'>"
+    lines += ("<span style='color:#fca5a5;font-weight:bold;'>"
               f"Isolation: {iso:.2f} km</span><br>")
     if hist:
         lines += f"<span style='color:{_TEXT2};'>Historic: </span>{hist}<br>"
@@ -301,10 +301,10 @@ def _popup(f: dict) -> str:
         lines += f"<span style='color:{_TEXT2};'>Type: </span>{bld}<br>"
     if desc:
         lines += f"<span style='color:{_TEXT2};font-size:0.8em;'>{desc}</span><br>"
-    lines += (f"<span style='color:#5a6580;font-size:0.75em;'>"
+    lines += ("<span style='color:#5a6580;font-size:0.75em;'>"
               f"{f['lat']:.5f}, {f['lon']:.5f}</span>")
     return (f"<div style='min-width:220px;background:{_CARD};color:{_TEXT};"
-            f"padding:10px;border-radius:8px;border:1px solid #ef4444;'>"
+            "padding:10px;border-radius:8px;border:1px solid #ef4444;'>"
             f"{lines}</div>")
 
 
@@ -344,6 +344,9 @@ def _build_map(features: list, center: list, zoom: int, roads: list = None):
 # =====================================================================
 def render_isolated_buildings_maps_tab():
     """Render the Regional Isolated Buildings Scanner tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     header_html = (
         '<div class="tab-header pink">'
@@ -392,7 +395,7 @@ def render_isolated_buildings_maps_tab():
         lat, lon, radius = p["lat"], p["lon"], p["radius"]
 
     if st.button("🔍 Scan for Isolated Buildings", key="local_iso_go", type="primary",
-                 use_container_width=True):
+                 width='stretch'):
         st.session_state.local_iso_params = {
             "lat": lat, "lon": lon, "radius": radius,
             "mode": mode, "min_iso": min_iso,
@@ -431,7 +434,7 @@ def render_isolated_buildings_maps_tab():
     # ── Map ──
     st.markdown("---")
     st.markdown(
-        f"<span style='color:#ef4444;font-weight:600;'>"
+        "<span style='color:#ef4444;font-weight:600;'>"
         f"● {html_module.escape(hp['mode'])}</span>"
         f" — <span style='color:{_TEXT2};'>larger markers = more isolated</span>",
         unsafe_allow_html=True,
@@ -451,22 +454,22 @@ def render_isolated_buildings_maps_tab():
     for i, f in enumerate(features[:10]):
         badge = ""
         if f.get("historic"):
-            badge = f" <span style='color:#f59e0b;font-size:0.7rem;'>HISTORIC</span>"
+            badge = " <span style='color:#f59e0b;font-size:0.7rem;'>HISTORIC</span>"
         if f.get("heritage"):
-            badge += f" <span style='color:#a855f7;font-size:0.7rem;'>HERITAGE</span>"
+            badge += " <span style='color:#a855f7;font-size:0.7rem;'>HERITAGE</span>"
         st.markdown(
-            f'<div style="display:flex;align-items:center;margin:6px 0;'
+            '<div style="display:flex;align-items:center;margin:6px 0;'
             f'background:{_CARD};border:1px solid #ef4444;border-radius:8px;padding:8px;">'
-            f'<span style="color:#ef4444;font-weight:bold;font-size:1.2em;'
+            '<span style="color:#ef4444;font-weight:bold;font-size:1.2em;'
             f'min-width:30px;text-align:center;">{i+1}</span>'
-            f'<div style="margin-left:10px;">'
+            '<div style="margin-left:10px;">'
             f'<div style="color:{_TEXT};font-weight:600;">'
             f'{html_module.escape(f["name"])}{badge}</div>'
-            f'<div style="color:#fca5a5;font-size:0.85em;">'
+            '<div style="color:#fca5a5;font-size:0.85em;">'
             f'Isolation: {f["isolation_km"]:.2f} km</div>'
             f'<div style="color:{_TEXT2};font-size:0.75em;">'
             f'{f["lat"]:.5f}, {f["lon"]:.5f}</div>'
-            f'</div></div>',
+            '</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -484,7 +487,7 @@ def render_isolated_buildings_maps_tab():
     } for f in features]
     df = pd.DataFrame(rows)
     with st.expander(f"Full Data Table ({len(df)} structures)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Isolation histogram ──
     st.markdown("#### Isolation Distance Distribution")

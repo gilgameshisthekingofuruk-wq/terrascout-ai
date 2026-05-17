@@ -434,14 +434,14 @@ def _render_famous():
     cluster = MarkerCluster(name="Famous Lighthouses")
     for lh in filtered:
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(lh['name'])}</b><br>"
             f"<b>Country:</b> {escape(str(lh['country']))}<br>"
             f"<b>Year Built:</b> {escape(str(lh['year']))}<br>"
             f"<b>Height:</b> {lh['height_m']} m<br>"
             f"<b>Range:</b> {lh['range_nm']} nm<br>"
             f"<b>Notes:</b> {escape(lh['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[lh["lat"], lh["lon"]],
@@ -458,7 +458,7 @@ def _render_famous():
     df = pd.DataFrame(filtered)
     col_order = ["name", "country", "year", "height_m", "range_nm", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "famous_lighthouses.csv")
 
     # Chart: heights
@@ -498,15 +498,15 @@ def _render_ancient():
     for lh in ANCIENT_LIGHTHOUSES:
         color = "green" if "Active" in lh["status"] else ("red" if "Destroyed" in lh["status"] else "gray")
         popup_html = (
-            f"<div style='min-width:240px;'>"
+            "<div style='min-width:240px;'>"
             f"<b>{escape(lh['name'])}</b><br>"
             f"<b>Country:</b> {escape(lh['country'])}<br>"
             f"<b>Built:</b> {escape(lh['year'])}<br>"
             f"<b>Height:</b> {lh['height_m']} m<br>"
             f"<b>Status:</b> {escape(lh['status'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{escape(lh['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[lh["lat"], lh["lon"]],
@@ -522,7 +522,7 @@ def _render_ancient():
     df = pd.DataFrame(ANCIENT_LIGHTHOUSES)
     col_order = ["name", "country", "year", "height_m", "status", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "ancient_lighthouses.csv")
 
     # Timeline chart
@@ -610,7 +610,7 @@ def _render_by_country():
                 cluster = MarkerCluster(name="Lighthouses (OSM)")
                 for f in features:
                     popup_html = (
-                        f"<div style='min-width:200px;'>"
+                        "<div style='min-width:200px;'>"
                         f"<b>{escape(f['name'])}</b><br>"
                         f"<b>Type:</b> {escape(f['seamark_type'])}<br>"
                         f"<b>Height:</b> {escape(str(f['height']))}<br>"
@@ -638,7 +638,7 @@ def _render_by_country():
                 # Table
                 st.markdown("##### Search Results")
                 df = pd.DataFrame(features)
-                st.dataframe(df, width="stretch")
+                st.dataframe(df, width='stretch')
                 _csv_download(df, f"lighthouses_{region.replace(' ', '_').lower()}.csv")
             elif data and "_error" in data:
                 st.warning(f"Overpass error: {data['_error']}")
@@ -687,14 +687,14 @@ def _render_tallest():
         # Scale marker radius by height
         radius = max(5, lh["height_m"] / 5)
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(lh['name'])}</b><br>"
             f"<b>Country:</b> {escape(str(lh['country']))}<br>"
             f"<b>Year:</b> {lh['year']}<br>"
             f"<b>Height:</b> <span style='color:#f59e0b;font-weight:bold;'>{lh['height_m']} m</span><br>"
             f"<b>Range:</b> {lh['range_nm']} nm<br>"
             f"<b>Notes:</b> {escape(lh['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[lh["lat"], lh["lon"]],
@@ -714,7 +714,7 @@ def _render_tallest():
     df = pd.DataFrame(filtered)
     col_order = ["name", "country", "year", "height_m", "range_nm", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "tallest_lighthouses.csv")
 
     # Chart
@@ -753,14 +753,14 @@ def _render_haunted():
     m = _make_base_map(lat=45.0, lon=-30.0, zoom=3)
     for lh in HAUNTED_LIGHTHOUSES:
         popup_html = (
-            f"<div style='min-width:260px;'>"
+            "<div style='min-width:260px;'>"
             f"<b>{escape(lh['name'])}</b><br>"
             f"<b>Country:</b> {escape(lh['country'])}<br>"
             f"<b>Year Built:</b> {lh['year']}<br>"
             f"<b>Legend:</b> <i>{escape(lh['legend'])}</i><br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"{escape(lh['notes'][:300])}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[lh["lat"], lh["lon"]],
@@ -782,7 +782,7 @@ def _render_haunted():
     df = pd.DataFrame(HAUNTED_LIGHTHOUSES)
     col_order = ["name", "country", "year", "legend", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "haunted_lighthouses.csv")
 
 
@@ -820,12 +820,12 @@ def _render_architecture():
             radius = 10 if is_selected else 5
             opacity = 0.9 if is_selected else 0.4
             popup_html = (
-                f"<div style='min-width:200px;'>"
+                "<div style='min-width:200px;'>"
                 f"<b>{escape(ex['name'])}</b><br>"
                 f"<b>Style:</b> {escape(s['name'])}<br>"
                 f"<b>Country:</b> {escape(ex['country'])}<br>"
                 f"<b>Notes:</b> {escape(ex['notes'])}"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[ex["lat"], ex["lon"]],
@@ -859,7 +859,7 @@ def _render_architecture():
                 "notes": ex["notes"],
             })
     df = pd.DataFrame(all_data)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "lighthouse_architecture.csv")
 
     # Chart: count per style
@@ -912,14 +912,14 @@ def _render_decommissioned():
             icon_name = "exclamation-triangle"
 
         popup_html = (
-            f"<div style='min-width:240px;'>"
+            "<div style='min-width:240px;'>"
             f"<b>{escape(lh['name'])}</b><br>"
             f"<b>Country:</b> {escape(lh['country'])}<br>"
             f"<b>Year Built:</b> {lh['year']}<br>"
             f"<b>Status:</b> {escape(lh['status'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{escape(lh['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[lh["lat"], lh["lon"]],
@@ -935,7 +935,7 @@ def _render_decommissioned():
     df = pd.DataFrame(DECOMMISSIONED)
     col_order = ["name", "country", "year", "status", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "decommissioned_lighthouses.csv")
 
 
@@ -961,15 +961,15 @@ def _render_remote():
     m = _make_base_map(lat=30.0, lon=-10.0, zoom=2)
     for lh in REMOTE_LIGHTHOUSES:
         popup_html = (
-            f"<div style='min-width:260px;'>"
+            "<div style='min-width:260px;'>"
             f"<b>{escape(lh['name'])}</b><br>"
             f"<b>Country:</b> {escape(lh['country'])}<br>"
             f"<b>Year Built:</b> {lh['year']}<br>"
             f"<b>Isolation:</b> {escape(lh['isolation'])}<br>"
             f"<b>Danger:</b> <span style='color:#ef4444;'>{escape(lh['danger'])}</span><br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{escape(lh['notes'][:300])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[lh["lat"], lh["lon"]],
@@ -992,7 +992,7 @@ def _render_remote():
     df = pd.DataFrame(REMOTE_LIGHTHOUSES)
     col_order = ["name", "country", "year", "isolation", "danger", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "remote_lighthouses.csv")
 
 
@@ -1018,14 +1018,14 @@ def _render_keepers():
     m = _make_base_map(lat=48.0, lon=-20.0, zoom=3)
     for story in KEEPER_STORIES:
         popup_html = (
-            f"<div style='min-width:260px;'>"
+            "<div style='min-width:260px;'>"
             f"<b>{escape(story['name'])}</b><br>"
             f"<b>Keeper:</b> {escape(story['keeper'])}<br>"
             f"<b>Period:</b> {escape(story['year_range'])}<br>"
             f"<b>Story:</b> <i>{escape(story['story'])}</i><br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"{escape(story['notes'][:250])}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[story["lat"], story["lon"]],
@@ -1049,7 +1049,7 @@ def _render_keepers():
     df = pd.DataFrame(KEEPER_STORIES)
     col_order = ["keeper", "name", "country", "year_range", "story", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "lighthouse_keepers.csv")
 
 
@@ -1118,13 +1118,13 @@ def _render_modern():
     for nav in filtered:
         color = type_colors.get(nav["type"], "#06b6d4")
         popup_html = (
-            f"<div style='min-width:240px;'>"
+            "<div style='min-width:240px;'>"
             f"<b>{escape(nav['name'])}</b><br>"
             f"<b>Country:</b> {escape(nav['country'])}<br>"
             f"<b>Type:</b> {escape(nav['type'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{escape(nav['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[nav["lat"], nav["lon"]],
@@ -1154,7 +1154,7 @@ def _render_modern():
                     name = tags.get("name", tags.get("seamark:name", "Unnamed"))
                     sm_type = tags.get("seamark:type", tags.get("man_made", "unknown"))
                     popup_html = (
-                        f"<div style='min-width:180px;'>"
+                        "<div style='min-width:180px;'>"
                         f"<b>{escape(name)}</b><br>"
                         f"<b>Type:</b> {escape(sm_type)}<br>"
                     )
@@ -1184,14 +1184,14 @@ def _render_modern():
     if osm_features:
         st.markdown("##### OSM Navigation Aids Found")
         osm_df = pd.DataFrame(osm_features)
-        st.dataframe(osm_df, width="stretch")
+        st.dataframe(osm_df, width='stretch')
 
     # Data table
     st.markdown("##### Modern Navigation Systems Data")
     df = pd.DataFrame(filtered)
     col_order = ["name", "country", "type", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "modern_navigation.csv")
 
     # Chart: types breakdown
@@ -1222,6 +1222,9 @@ def _render_modern():
 
 def render_lighthouse_maps_tab():
     """Main entry point for the Lighthouses & Beacons of the World tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header cyan">'
         '<h4>\U0001f3e0 Lighthouses &amp; Beacons of the World</h4>'

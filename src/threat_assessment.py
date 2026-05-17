@@ -7,8 +7,9 @@ APIs: USGS, Open-Meteo, Open-Meteo AQ, Open Topo Data, Overpass (all free).
 """
 
 import math
+from html import escape as _esc
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import streamlit as st
@@ -443,20 +444,20 @@ def _card_html(cat: dict, score: float, detail: dict) -> str:
         if k in _SKIP_DETAIL_KEYS:
             continue
         nice = k.replace("_", " ").title()
-        lines += (f"<div style='display:flex;justify-content:space-between'>"
-                  f"<span style='color:#9ca3af;font-size:.82rem'>{nice}</span>"
-                  f"<span style='color:#e5e7eb;font-size:.82rem;font-weight:600'>{v}</span>"
-                  f"</div>")
+        lines += ("<div style='display:flex;justify-content:space-between'>"
+                  f"<span style='color:#9ca3af;font-size:.82rem'>{_esc(str(nice))}</span>"
+                  f"<span style='color:#e5e7eb;font-size:.82rem;font-weight:600'>{_esc(str(v))}</span>"
+                  "</div>")
     return (
-        f"<div style='background:linear-gradient(135deg,#1e1e2e,#2a2a3e);"
+        "<div style='background:linear-gradient(135deg,#1e1e2e,#2a2a3e);"
         f"border-left:4px solid {col};border-radius:10px;padding:16px;margin-bottom:12px'>"
-        f"<div style='display:flex;justify-content:space-between;align-items:center;"
-        f"margin-bottom:8px'>"
-        f"<span style='font-size:1.1rem;font-weight:700;color:#f1f5f9'>"
+        "<div style='display:flex;justify-content:space-between;align-items:center;"
+        "margin-bottom:8px'>"
+        "<span style='font-size:1.1rem;font-weight:700;color:#f1f5f9'>"
         f"{cat['icon']} {cat['name']}</span>"
         f"<span style='background:{col};color:#fff;padding:3px 10px;border-radius:12px;"
         f"font-size:.78rem;font-weight:700'>{lbl} ({score}/10)</span></div>"
-        f"<div style='background:#374151;border-radius:6px;height:8px;margin-bottom:10px'>"
+        "<div style='background:#374151;border-radius:6px;height:8px;margin-bottom:10px'>"
         f"<div style='background:{col};width:{pct}%;height:100%;border-radius:6px'></div>"
         f"</div>{lines}</div>"
     )
@@ -466,14 +467,14 @@ def _banner_html(avg: float) -> str:
     """Render the overall threat level banner as styled HTML."""
     lbl, col = _severity_label(avg)
     return (
-        f"<div style='background:linear-gradient(135deg,#0f0f1a,#1a1a2e);"
+        "<div style='background:linear-gradient(135deg,#0f0f1a,#1a1a2e);"
         f"border:2px solid {col};border-radius:14px;padding:24px;text-align:center;"
-        f"margin-bottom:20px'>"
-        f"<div style='font-size:.85rem;color:#9ca3af;text-transform:uppercase;"
-        f"letter-spacing:2px;margin-bottom:6px'>Overall Threat Level</div>"
+        "margin-bottom:20px'>"
+        "<div style='font-size:.85rem;color:#9ca3af;text-transform:uppercase;"
+        "letter-spacing:2px;margin-bottom:6px'>Overall Threat Level</div>"
         f"<div style='font-size:2.6rem;font-weight:800;color:{col};"
         f"margin-bottom:4px'>{lbl}</div>"
-        f"<div style='font-size:1.3rem;color:#e5e7eb'>Composite Score: "
+        "<div style='font-size:1.3rem;color:#e5e7eb'>Composite Score: "
         f"<strong style='color:{col}'>{avg:.1f}</strong> / 10</div></div>"
     )
 
@@ -530,13 +531,13 @@ def _build_threat_map(lat: float, lon: float, res: dict) -> folium.Map:
         c = "#ef4444" if mg >= 5 else "#f59e0b" if mg >= 3 else "#22c55e"
         folium.CircleMarker([ev["lat"], ev["lon"]], radius=max(mg * 3, 4),
                             color=c, fill=True, fill_opacity=0.6,
-                            popup=f"<b>M{mg}</b><br>{ev.get('place', '')}").add_to(m)
+                            popup=f"<b>M{_esc(str(mg))}</b><br>{_esc(str(ev.get('place', '')))}").add_to(m)
 
     # Water features (flood)
     for wf in res.get("flood", {}).get("detail", {}).get("water_features", [])[:10]:
         folium.CircleMarker([wf["lat"], wf["lon"]], radius=5, color="#3b82f6",
                             fill=True, fill_opacity=0.5,
-                            popup=f"<b>{wf['name']}</b> (water)").add_to(m)
+                            popup=f"<b>{_esc(str(wf['name']))}</b> (water)").add_to(m)
 
     # Industrial hazards
     _ic = {"power_plant": ("bolt", "orange"), "chemical": ("flask", "darkred"),
@@ -546,7 +547,7 @@ def _build_threat_map(lat: float, lon: float, res: dict) -> folium.Map:
     for hz in res.get("industrial", {}).get("detail", {}).get("hazards", [])[:10]:
         icn, icc = _ic.get(hz["type"], ("industry", "cadetblue"))
         folium.Marker([hz["lat"], hz["lon"]],
-                      popup=f"<b>{hz['name']}</b><br>{hz['type']} ({hz['distance_km']} km)",
+                      popup=f"<b>{_esc(str(hz['name']))}</b><br>{_esc(str(hz['type']))} ({hz['distance_km']} km)",
                       icon=folium.Icon(color=icc, icon=icn, prefix="fa")).add_to(m)
 
     # Emergency services (isolation)
@@ -555,7 +556,7 @@ def _build_threat_map(lat: float, lon: float, res: dict) -> folium.Map:
     for sv in res.get("isolation", {}).get("detail", {}).get("nearest_services", [])[:8]:
         icn, icc = _sc.get(sv["type"], ("info", "blue"))
         folium.Marker([sv["lat"], sv["lon"]],
-                      popup=f"<b>{sv['name']}</b><br>{sv['distance_km']} km",
+                      popup=f"<b>{_esc(str(sv['name']))}</b><br>{sv['distance_km']} km",
                       icon=folium.Icon(color=icc, icon=icn, prefix="fa")).add_to(m)
     return m
 
@@ -653,8 +654,15 @@ def _build_recommendations(results: dict) -> list:
 # ---------------------------------------------------------------------------
 def render_threat_assessment_tab():
     """Single entry point for the Comprehensive Threat Assessment tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("## Comprehensive Threat Assessment")
     st.caption("Unified natural & man-made threat analysis across 8 categories")
+
+    if not HAS_PLOTLY:
+        st.warning("Plotly library is required for chart display. Install with: pip install plotly")
+        return
 
     # Coordinate inputs
     c1, c2 = st.columns(2)
@@ -665,7 +673,7 @@ def render_threat_assessment_tab():
     st.markdown("---")
 
     if not st.button("Assess All Threats", key="threat_btn", type="primary",
-                     use_container_width=True):
+                     width='stretch'):
         st.info(
             "Enter coordinates and click **Assess All Threats** to begin the comprehensive "
             "analysis. The assessment covers seismic activity, extreme weather, flood risk, "
@@ -721,8 +729,8 @@ def render_threat_assessment_tab():
     with rcol:
         st.markdown("#### Threat Radar Profile")
         score_map = {c["name"]: results[c["id"]]["score"] for c in CATS}
-        st.plotly_chart(_build_radar(score_map, key="thrass_pchart1"), use_container_width=True,
-                        key="threat_radar_chart")
+        st.plotly_chart(_build_radar(score_map), width='stretch',
+                        key="thrass_pchart1")
     with pcol:
         st.markdown("#### Threat Priority Ranking")
         ranked = sorted(CATS, key=lambda c: -results[c["id"]]["score"])
@@ -731,15 +739,15 @@ def render_threat_assessment_tab():
             lbl, col = _severity_label(sc)
             pct = min(sc * 10, 100)
             st.markdown(
-                f"<div style='display:flex;align-items:center;gap:10px;padding:6px 0;"
-                f"border-bottom:1px solid rgba(75,85,99,0.3)'>"
+                "<div style='display:flex;align-items:center;gap:10px;padding:6px 0;"
+                "border-bottom:1px solid rgba(75,85,99,0.3)'>"
                 f"<span style='font-size:1.1rem;font-weight:700;color:{col};"
                 f"width:24px'>#{rk}</span>"
-                f"<span style='flex:1;color:#e5e7eb;font-size:.92rem'>"
+                "<span style='flex:1;color:#e5e7eb;font-size:.92rem'>"
                 f"{cat['icon']} {cat['name']}</span>"
-                f"<div style='width:100px;background:#374151;border-radius:4px;height:6px'>"
+                "<div style='width:100px;background:#374151;border-radius:4px;height:6px'>"
                 f"<div style='width:{pct}%;background:{col};height:100%;"
-                f"border-radius:4px'></div></div>"
+                "border-radius:4px'></div></div>"
                 f"<span style='color:{col};font-weight:700;font-size:.9rem;width:45px;"
                 f"text-align:right'>{sc}/10</span></div>",
                 unsafe_allow_html=True,
@@ -783,7 +791,7 @@ def render_threat_assessment_tab():
         row[2].markdown(f"<span style='background:{col};color:#fff;padding:2px 8px;"
                         f"border-radius:8px;font-size:.75rem'>{lbl}</span>",
                         unsafe_allow_html=True)
-        row[3].markdown(f"<span style='color:#9ca3af;font-size:.85rem'>{kf}</span>",
+        row[3].markdown(f"<span style='color:#9ca3af;font-size:.85rem'>{_esc(str(kf))}</span>",
                         unsafe_allow_html=True)
     st.markdown("---")
 
@@ -793,7 +801,7 @@ def render_threat_assessment_tab():
         _, rc = _severity_label(rec["severity"])
         st.markdown(
             f"<div style='background:rgba(30,30,46,0.8);border-left:3px solid {rc};"
-            f"padding:10px 14px;border-radius:6px;margin-bottom:8px'>"
+            "padding:10px 14px;border-radius:6px;margin-bottom:8px'>"
             f"<span style='color:{rc};font-weight:700'>{rec['icon']} {rec['title']}</span>"
             f"<br/><span style='color:#d1d5db;font-size:.88rem'>{rec['text']}</span></div>",
             unsafe_allow_html=True,
@@ -801,7 +809,7 @@ def render_threat_assessment_tab():
 
     # ── Footer ──
     st.caption(
-        f"Assessment completed at {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')} "
+        f"Assessment completed at {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} "
         f"| Coordinates: {lat:.4f}, {lon:.4f} | "
-        f"Data: USGS, Open-Meteo, OpenTopoData, Overpass"
+        "Data: USGS, Open-Meteo, OpenTopoData, Overpass"
     )

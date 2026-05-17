@@ -5,9 +5,7 @@ data into probability-scored threat matrices with cross-correlation analysis.
 Uses: Open-Meteo, USGS, Open Topo Data, ISRIC SoilGrids, Overpass, Macrostrat.
 """
 
-import math
 import logging
-from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -25,11 +23,7 @@ from src.deep_zone_analysis import (
     fetch_weather_data,
     fetch_water_features,
     fetch_earthquakes,
-    fetch_geology,
-    fetch_landuse_infrastructure,
-    compute_risk_assessment,
 )
-from src.overpass_client import query_overpass
 
 logger = logging.getLogger(__name__)
 
@@ -202,11 +196,13 @@ def _score_geological(elev_data: dict, soil: dict, geology: list) -> dict:
         scores["slope_steepness"] = 0
 
     # Clay content increases landslide risk
-    layers = soil.get("properties", {}) if isinstance(soil, dict) else {}
+    raw_props = (soil if isinstance(soil, dict) else {}).get("properties", {})
+    soil_layers = (raw_props if isinstance(raw_props, dict) else {}).get("layers", [])
+    _layer_map = {l.get("name", ""): l for l in soil_layers if isinstance(l, dict) and l.get("name")}
     clay_vals = []
-    clay_prop = layers.get("clay", {})
-    if isinstance(clay_prop, dict):
-        for depth in clay_prop.get("depths", []):
+    clay_layer = _layer_map.get("clay", {})
+    if isinstance(clay_layer, dict):
+        for depth in clay_layer.get("depths", []):
             vals = depth.get("values", {})
             mean_val = vals.get("mean")
             if mean_val is not None:
@@ -256,11 +252,13 @@ def _score_environmental(soil: dict, water: dict) -> dict:
     scores = {}
 
     # Soil degradation from SOC & pH
-    layers = soil.get("properties", {}) if isinstance(soil, dict) else {}
+    raw_props_env = (soil if isinstance(soil, dict) else {}).get("properties", {})
+    soil_layers_env = (raw_props_env if isinstance(raw_props_env, dict) else {}).get("layers", [])
+    _layer_map_env = {l.get("name", ""): l for l in soil_layers_env if isinstance(l, dict) and l.get("name")}
     soc_vals = []
-    soc_prop = layers.get("soc", {})
-    if isinstance(soc_prop, dict):
-        for depth in soc_prop.get("depths", []):
+    soc_layer = _layer_map_env.get("soc", {})
+    if isinstance(soc_layer, dict):
+        for depth in soc_layer.get("depths", []):
             vals = depth.get("values", {})
             mean_val = vals.get("mean")
             if mean_val is not None:
@@ -411,6 +409,10 @@ def render_threat_matrix_tab():
     st.markdown("## Threat Matrix AI")
     st.caption("Multi-domain unified threat assessment with cross-correlation analysis")
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library is required for chart display. Install with: pip install plotly")
+        return
+
     col1, col2 = st.columns(2)
     with col1:
         preset = st.selectbox("Location", list(ANALYSIS_PRESETS.keys()), key="tm_preset")
@@ -426,7 +428,7 @@ def render_threat_matrix_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="tm_lon", format="%.4f")
 
-    if st.button("Generate Threat Matrix", type="primary", use_container_width=True):
+    if st.button("Generate Threat Matrix", type="primary", width='stretch'):
         with st.spinner("Scanning 6 threat domains across 8 data sources..."):
             result = compute_threat_matrix(lat, lon)
 
@@ -480,7 +482,7 @@ def render_threat_matrix_tab():
             height=380,
             margin=dict(t=30, b=30, l=60, r=60),
         )
-        st.plotly_chart(fig, use_container_width=True, key="thrmat_pchart1")
+        st.plotly_chart(fig, width='stretch', key="thrmat_pchart1")
 
         # ── Domain cards ──
         st.markdown("### Domain Breakdown")
@@ -562,7 +564,7 @@ def render_threat_matrix_tab():
             xaxis_title="",
             yaxis_title="",
         )
-        st.plotly_chart(fig2, use_container_width=True, key="thrmat_pchart2")
+        st.plotly_chart(fig2, width='stretch', key="thrmat_pchart2")
 
         # ── Cross-correlations ──
         correlations = result["correlations"]

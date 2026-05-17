@@ -18,8 +18,7 @@ except ImportError:
 import requests
 from datetime import datetime
 import concurrent.futures
-from typing import Dict, List, Optional, Tuple
-import json
+from typing import Dict
 import html as html_module
 
 # Import UI components
@@ -28,7 +27,7 @@ try:
         hero_section, category_header, info_card,
         stats_grid, success_banner, warning_banner, module_card
     )
-except:
+except ImportError:
     # Fallback if imports fail
     def hero_section(*args, **kwargs): pass
     def category_header(*args, **kwargs): pass
@@ -65,7 +64,7 @@ def fetch_elevation(lat: float, lon: float) -> Dict:
 def fetch_weather(lat: float, lon: float) -> Dict:
     """Get current weather from Open-Meteo API."""
     try:
-        url = f"https://api.open-meteo.com/v1/forecast"
+        url = "https://api.open-meteo.com/v1/forecast"
         params = {
             "latitude": lat,
             "longitude": lon,
@@ -733,7 +732,7 @@ def display_results(results: Dict, lat: float, lon: float):
                         st.markdown(f"- {t}")
 
             if cats['landuse']:
-                with st.expander(f"🌍 Land Use Types"):
+                with st.expander("🌍 Land Use Types"):
                     for lu, count in sorted(cats['landuse'].items(), key=lambda x: x[1], reverse=True):
                         st.markdown(f"- {lu}: {count}")
 
@@ -816,6 +815,9 @@ def display_results(results: Dict, lat: float, lon: float):
 
 def render_location_intelligence_tab():
     """Main render function for Location Intelligence module."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Hero section
     hero_section(
@@ -896,13 +898,13 @@ def render_location_intelligence_tab():
         )
 
     with col3:
-        if st.button("🔍 Analyze", type="primary", use_container_width=True):
+        if st.button("🔍 Analyze", type="primary", width='stretch'):
             st.session_state.loc_intel_lat = manual_lat
             st.session_state.loc_intel_lon = manual_lon
             st.rerun()
 
     # Analyze button
-    if st.button("🚀 Analyze Location", type="primary", use_container_width=True, key="analyze_main"):
+    if st.button("🚀 Analyze Location", type="primary", width='stretch', key="analyze_main"):
         with st.spinner("🔄 Fetching data from 20+ sources..."):
             results = analyze_location(
                 st.session_state.loc_intel_lat,

@@ -11,6 +11,7 @@ from datetime import datetime
 
 try:
     import plotly.graph_objects as go
+
     HAS_PLOTLY = True
 except ImportError:
     HAS_PLOTLY = False
@@ -108,9 +109,17 @@ def _generate_assessment(lat: float, lon: float) -> dict:
     # Water
     w_elements = water.get("elements", []) if isinstance(water, dict) else []
     springs = sum(1 for e in w_elements if e.get("tags", {}).get("natural") == "spring")
-    wells = sum(1 for e in w_elements if e.get("tags", {}).get("man_made") == "water_well")
-    rivers = sum(1 for e in w_elements if e.get("tags", {}).get("waterway") in ("river", "canal"))
-    streams = sum(1 for e in w_elements if e.get("tags", {}).get("waterway") in ("stream", "ditch"))
+    wells = sum(
+        1 for e in w_elements if e.get("tags", {}).get("man_made") == "water_well"
+    )
+    rivers = sum(
+        1 for e in w_elements if e.get("tags", {}).get("waterway") in ("river", "canal")
+    )
+    streams = sum(
+        1
+        for e in w_elements
+        if e.get("tags", {}).get("waterway") in ("stream", "ditch")
+    )
 
     # Infrastructure
     i_elements = infra.get("elements", []) if isinstance(infra, dict) else []
@@ -128,7 +137,9 @@ def _generate_assessment(lat: float, lon: float) -> dict:
     landslide_risk = risk.get("Landslide", 0) if isinstance(risk, dict) else 0
 
     # Biodiversity
-    total_species = species.get("gbif_unique_species", 0) + len(species.get("top_species", []))
+    total_species = species.get("gbif_unique_species", 0) + len(
+        species.get("top_species", [])
+    )
     total_obs = species.get("inat_total", 0) + species.get("gbif_total", 0)
     kingdoms = species.get("kingdom_counts", {})
 
@@ -208,41 +219,53 @@ def _generate_assessment(lat: float, lon: float) -> dict:
     # SECTION 7: Opportunities
     opportunities = []
     if total_precip < 3 and avg_high > 25 and avg_wind < 15:
-        opportunities.append({
-            "type": "Solar Energy",
-            "score": 8,
-            "detail": "High solar potential: clear skies, warm temps, low wind.",
-        })
+        opportunities.append(
+            {
+                "type": "Solar Energy",
+                "score": 8,
+                "detail": "High solar potential: clear skies, warm temps, low wind.",
+            }
+        )
     if 5.5 <= ph <= 7.5 and soc > 10 and clay <= 40:
-        opportunities.append({
-            "type": "Agriculture",
-            "score": 7 + min(2, soc / 15),
-            "detail": f"Good soil conditions: pH {ph:.1f}, SOC {soc:.1f}g/kg, {_classify_soil(clay, sand, silt)}.",
-        })
+        opportunities.append(
+            {
+                "type": "Agriculture",
+                "score": 7 + min(2, soc / 15),
+                "detail": f"Good soil conditions: pH {ph:.1f}, SOC {soc:.1f}g/kg, {_classify_soil(clay, sand, silt)}.",
+            }
+        )
     if total_species > 20 and protected_count > 0:
-        opportunities.append({
-            "type": "Ecotourism",
-            "score": 7,
-            "detail": f"Rich biodiversity ({total_species} species) with {protected_count} protected areas.",
-        })
+        opportunities.append(
+            {
+                "type": "Ecotourism",
+                "score": 7,
+                "detail": f"Rich biodiversity ({total_species} species) with {protected_count} protected areas.",
+            }
+        )
     if springs > 0 or wells > 0:
-        opportunities.append({
-            "type": "Water Resource",
-            "score": 6 + springs + wells,
-            "detail": f"{springs} springs, {wells} wells. Active groundwater resources.",
-        })
+        opportunities.append(
+            {
+                "type": "Water Resource",
+                "score": 6 + springs + wells,
+                "detail": f"{springs} springs, {wells} wells. Active groundwater resources.",
+            }
+        )
     if buildings < 5 and roads < 3 and max_elev - min_elev > 100:
-        opportunities.append({
-            "type": "Wilderness Research",
-            "score": 8,
-            "detail": "Remote, undeveloped terrain ideal for scientific field research.",
-        })
+        opportunities.append(
+            {
+                "type": "Wilderness Research",
+                "score": 8,
+                "detail": "Remote, undeveloped terrain ideal for scientific field research.",
+            }
+        )
     if avg_wind > 20:
-        opportunities.append({
-            "type": "Wind Energy",
-            "score": min(9, 5 + avg_wind / 8),
-            "detail": f"Average peak wind {avg_wind:.1f} km/h. Viable wind energy site.",
-        })
+        opportunities.append(
+            {
+                "type": "Wind Energy",
+                "score": min(9, 5 + avg_wind / 8),
+                "detail": f"Average peak wind {avg_wind:.1f} km/h. Viable wind energy site.",
+            }
+        )
 
     for opp in opportunities:
         opp["score"] = round(min(10, opp["score"]), 1)
@@ -252,36 +275,46 @@ def _generate_assessment(lat: float, lon: float) -> dict:
     # SECTION 8: Strategic Recommendations
     recommendations = []
     if overall_risk > 5:
-        recommendations.append({
-            "priority": "HIGH",
-            "area": "Risk Mitigation",
-            "action": f"Overall risk {overall_risk:.1f}/10. Implement monitoring for "
-                      f"{max(risk_scores, key=risk_scores.get)} (highest: {max(risk_scores.values())}/10).",
-        })
+        recommendations.append(
+            {
+                "priority": "HIGH",
+                "area": "Risk Mitigation",
+                "action": f"Overall risk {overall_risk:.1f}/10. Implement monitoring for "
+                f"{max(risk_scores, key=risk_scores.get)} (highest: {max(risk_scores.values())}/10).",
+            }
+        )
     if flood_risk > 5 and buildings > 20:
-        recommendations.append({
-            "priority": "HIGH",
-            "area": "Flood Protection",
-            "action": "Dense urbanization in flood zone. Assess drainage infrastructure and emergency plans.",
-        })
+        recommendations.append(
+            {
+                "priority": "HIGH",
+                "area": "Flood Protection",
+                "action": "Dense urbanization in flood zone. Assess drainage infrastructure and emergency plans.",
+            }
+        )
     if soc < 5:
-        recommendations.append({
-            "priority": "MEDIUM",
-            "area": "Soil Restoration",
-            "action": f"Low organic carbon ({soc:.1f} g/kg). Consider organic amendments or reforestation.",
-        })
+        recommendations.append(
+            {
+                "priority": "MEDIUM",
+                "area": "Soil Restoration",
+                "action": f"Low organic carbon ({soc:.1f} g/kg). Consider organic amendments or reforestation.",
+            }
+        )
     if total_species < 5 and protected_count == 0:
-        recommendations.append({
-            "priority": "MEDIUM",
-            "area": "Conservation",
-            "action": "Low biodiversity detected. Assess habitat degradation causes.",
-        })
+        recommendations.append(
+            {
+                "priority": "MEDIUM",
+                "area": "Conservation",
+                "action": "Low biodiversity detected. Assess habitat degradation causes.",
+            }
+        )
     if len(w_elements) < 3 and total_precip < 5:
-        recommendations.append({
-            "priority": "MEDIUM",
-            "area": "Water Security",
-            "action": "Limited water resources in dry conditions. Plan water storage/conservation.",
-        })
+        recommendations.append(
+            {
+                "priority": "MEDIUM",
+                "area": "Water Security",
+                "action": "Limited water resources in dry conditions. Plan water storage/conservation.",
+            }
+        )
 
     sections["recommendations"] = recommendations
 
@@ -358,27 +391,47 @@ def _classify_biodiversity(species, observations):
 
 # ── Rendering ───────────────────────────────────────────────────────────────
 
+
 def render_strategic_report_tab():
     """Render the Strategic Assessment Report AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Strategic Assessment Report AI")
     st.caption("Intelligence-grade comprehensive location assessment")
 
     col1, col2 = st.columns(2)
     with col1:
-        preset = st.selectbox("Location", list(ANALYSIS_PRESETS.keys()), key="sr_preset")
+        preset = st.selectbox(
+            "Location", list(ANALYSIS_PRESETS.keys()), key="sr_preset"
+        )
     p = ANALYSIS_PRESETS.get(preset)
     with col2:
         c1, c2 = st.columns(2)
         with c1:
-            lat = st.number_input("Lat", -90.0, 90.0,
-                                  p.get("lat", 41.90) if p else 41.90,
-                                  step=0.01, key="sr_lat", format="%.4f")
+            lat = st.number_input(
+                "Lat",
+                -90.0,
+                90.0,
+                p.get("lat", 41.90) if p else 41.90,
+                step=0.01,
+                key="sr_lat",
+                format="%.4f",
+            )
         with c2:
-            lon = st.number_input("Lon", -180.0, 180.0,
-                                  p.get("lon", 12.50) if p else 12.50,
-                                  step=0.01, key="sr_lon", format="%.4f")
+            lon = st.number_input(
+                "Lon",
+                -180.0,
+                180.0,
+                p.get("lon", 12.50) if p else 12.50,
+                step=0.01,
+                key="sr_lon",
+                format="%.4f",
+            )
 
-    if st.button("Generate Strategic Assessment", type="primary", use_container_width=True):
+    if st.button(
+        "Generate Strategic Assessment", type="primary", width='stretch'
+    ):
         with st.spinner("Compiling intelligence from 10+ data sources..."):
             report = _generate_assessment(lat, lon)
 
@@ -392,10 +445,16 @@ def render_strategic_report_tab():
         profile = report["profile"]
         risk_data = report["risk"]
         risk_class = risk_data["classification"]
-        risk_colors = {"CRITICAL": "#ef4444", "HIGH": "#f59e0b", "MODERATE": "#3b82f6", "LOW": "#10b981"}
+        risk_colors = {
+            "CRITICAL": "#ef4444",
+            "HIGH": "#f59e0b",
+            "MODERATE": "#3b82f6",
+            "LOW": "#10b981",
+        }
         rc = risk_colors.get(risk_class, "#888")
 
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div style="background:linear-gradient(135deg, #1a1a2e, #16213e);
                     border:1px solid #333; border-radius:12px; padding:20px; margin:10px 0;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -418,7 +477,9 @@ def render_strategic_report_tab():
                 </div>
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
         # ── Section 1: Location Profile ──
         st.markdown("### 1. Location Profile")
@@ -445,7 +506,9 @@ def render_strategic_report_tab():
             soil = env["soil"]
             sc = st.columns(4)
             sc[0].metric("Classification", soil["classification"])
-            sc[1].metric("Clay/Sand/Silt", f"{soil['clay']}/{soil['sand']}/{soil['silt']}%")
+            sc[1].metric(
+                "Clay/Sand/Silt", f"{soil['clay']}/{soil['sand']}/{soil['silt']}%"
+            )
             sc[2].metric("pH", soil["ph"])
             sc[3].metric("SOC", f"{soil['soc']} g/kg")
 
@@ -465,22 +528,26 @@ def render_strategic_report_tab():
         fig = go.Figure()
         r_names = list(risk_scores.keys())
         r_values = list(risk_scores.values())
-        r_colors = ["#10b981" if v < 3 else "#f59e0b" if v < 6 else "#ef4444" for v in r_values]
+        r_colors = [
+            "#10b981" if v < 3 else "#f59e0b" if v < 6 else "#ef4444" for v in r_values
+        ]
 
-        fig.add_trace(go.Bar(
-            x=r_values,
-            y=r_names,
-            orientation="h",
-            marker_color=r_colors,
-            text=[f"{v}/10" for v in r_values],
-            textposition="auto",
-        ))
+        fig.add_trace(
+            go.Bar(
+                x=r_values,
+                y=r_names,
+                orientation="h",
+                marker_color=r_colors,
+                text=[f"{v}/10" for v in r_values],
+                textposition="auto",
+            )
+        )
         fig.update_layout(
             height=200,
             margin=dict(t=10, b=20, l=100),
             xaxis=dict(range=[0, 10], title="Risk Score"),
         )
-        st.plotly_chart(fig, use_container_width=True, key="strrep_pchart1")
+        st.plotly_chart(fig, width='stretch', key="strrep_pchart1")
 
         rc2 = st.columns(3)
         rc2[0].metric("Overall Risk", f"{risk_data['overall']}/10")
@@ -497,13 +564,17 @@ def render_strategic_report_tab():
         ec[3].metric("Bio Class", eco["biodiversity_class"])
 
         if eco["kingdoms"]:
-            fig2 = go.Figure(data=[go.Pie(
-                labels=list(eco["kingdoms"].keys()),
-                values=list(eco["kingdoms"].values()),
-                hole=0.4,
-            )])
+            fig2 = go.Figure(
+                data=[
+                    go.Pie(
+                        labels=list(eco["kingdoms"].keys()),
+                        values=list(eco["kingdoms"].values()),
+                        hole=0.4,
+                    )
+                ]
+            )
             fig2.update_layout(height=300, margin=dict(t=20, b=20))
-            st.plotly_chart(fig2, use_container_width=True, key="strrep_pchart2")
+            st.plotly_chart(fig2, width='stretch', key="strrep_pchart2")
 
         # ── Section 5: Geology ──
         if report["geology"]:
@@ -527,7 +598,8 @@ def render_strategic_report_tab():
                 else:
                     oc = "#888"
 
-                st.markdown(f"""
+                st.markdown(
+                    f"""
                 <div style="background:#1a1a2e; border-left:4px solid {oc};
                             border-radius:8px; padding:10px 14px; margin:6px 0;">
                     <div style="display:flex; justify-content:space-between;">
@@ -536,7 +608,9 @@ def render_strategic_report_tab():
                     </div>
                     <div style="color:#aaa; font-size:13px; margin-top:4px;">{opp['detail']}</div>
                 </div>
-                """, unsafe_allow_html=True)
+                """,
+                    unsafe_allow_html=True,
+                )
 
         # ── Section 7: Strategic Recommendations ──
         recs = report.get("recommendations", [])
@@ -551,11 +625,14 @@ def render_strategic_report_tab():
                 else:
                     pc_color = "#3b82f6"
 
-                st.markdown(f"""
+                st.markdown(
+                    f"""
                 <div style="background:#1a1a2e; border-left:4px solid {pc_color};
                             border-radius:8px; padding:10px 14px; margin:6px 0;">
                     <span style="color:{pc_color}; font-weight:bold;">[{pri}]</span>
                     <span style="color:#ddd; font-weight:bold; margin-left:6px;">{rec['area']}</span>
                     <div style="color:#aaa; font-size:13px; margin-top:4px;">{rec['action']}</div>
                 </div>
-                """, unsafe_allow_html=True)
+                """,
+                    unsafe_allow_html=True,
+                )

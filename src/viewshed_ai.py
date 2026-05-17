@@ -14,7 +14,6 @@ Five scored dimensions (0-100):
 """
 
 import logging
-import math
 from statistics import mean
 
 import requests
@@ -625,6 +624,9 @@ def _scenic_feature_list(scenic_data):
 def render_viewshed_ai_tab():
     """Render the Viewshed & Panorama AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # ── Header ──
     st.markdown(
         '<div class="tab-header violet">'
@@ -675,7 +677,7 @@ def render_viewshed_ai_tab():
         "Analyze Viewshed & Panorama",
         type="primary",
         key="vs_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -734,13 +736,13 @@ def render_viewshed_ai_tab():
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{class_color}22,{class_color}11);'
         f'border:1px solid {class_color}44;border-radius:12px;padding:18px 24px;'
-        f'margin:10px 0 18px 0;text-align:center;">'
+        'margin:10px 0 18px 0;text-align:center;">'
         f'<h2 style="margin:0;color:{class_color};">{composite}/100</h2>'
-        f'<p style="margin:4px 0 0 0;font-size:1.1rem;color:#d1d5db;">'
+        '<p style="margin:4px 0 0 0;font-size:1.1rem;color:#d1d5db;">'
         f'{classification}</p>'
-        f'<p style="margin:2px 0 0 0;font-size:0.85rem;color:#9ca3af;">'
+        '<p style="margin:2px 0 0 0;font-size:0.85rem;color:#9ca3af;">'
         f'{lat:.5f}, {lon:.5f} &mdash; Elevation: {center_elev:.0f}m</p>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -748,25 +750,25 @@ def render_viewshed_ai_tab():
     col_radar, col_heat = st.columns([1, 1])
     with col_radar:
         radar_fig = build_radar_chart(scores, composite)
-        st.plotly_chart(radar_fig, use_container_width=True, key="vs_radar")
+        st.plotly_chart(radar_fig, width='stretch', key="vs_radar")
     with col_heat:
         if elev_grid:
             heat_fig = build_viewshed_heatmap(elev_grid, grid_size, center_elev)
-            st.plotly_chart(heat_fig, use_container_width=True, key="vs_heatmap")
+            st.plotly_chart(heat_fig, width='stretch', key="vs_heatmap")
         else:
             st.warning("No elevation data available for heatmap.")
 
     # ── Viewshed Coverage Metric ──
     vis_ratio = d2.get("visibility_ratio", 0.0)
     st.markdown(
-        f'<div style="background:#1e293b;border-radius:10px;padding:14px 20px;'
-        f'margin:8px 0 14px 0;border-left:4px solid #3b82f6;">'
-        f'<span style="font-size:1.3rem;font-weight:700;color:#60a5fa;">'
+        '<div style="background:#1e293b;border-radius:10px;padding:14px 20px;'
+        'margin:8px 0 14px 0;border-left:4px solid #3b82f6;">'
+        '<span style="font-size:1.3rem;font-weight:700;color:#60a5fa;">'
         f'{vis_ratio:.1f}%</span>'
-        f'<span style="color:#9ca3af;margin-left:10px;">Viewshed Coverage</span>'
-        f'<span style="color:#6b7280;margin-left:6px;font-size:0.85rem;">'
+        '<span style="color:#9ca3af;margin-left:10px;">Viewshed Coverage</span>'
+        '<span style="color:#6b7280;margin-left:6px;font-size:0.85rem;">'
         f'({visible_count} of {total_count} grid points visible from observer)</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -781,17 +783,17 @@ def render_viewshed_ai_tab():
             icon = DIMENSION_ICONS.get(dim, "circle")
             bar_w = max(5, int(sc))
             st.markdown(
-                f'<div style="background:#1e293b;border-radius:8px;padding:12px;'
+                '<div style="background:#1e293b;border-radius:8px;padding:12px;'
                 f'text-align:center;border-top:3px solid {col};min-height:110px;">'
-                f'<div style="font-size:0.75rem;color:#9ca3af;margin-bottom:4px;">'
+                '<div style="font-size:0.75rem;color:#9ca3af;margin-bottom:4px;">'
                 f'<i class="fa fa-{icon}" style="margin-right:4px;"></i>{dim}</div>'
                 f'<div style="font-size:1.4rem;font-weight:700;color:{col};">'
                 f'{sc:.0f}</div>'
-                f'<div style="background:#374151;border-radius:4px;height:6px;'
-                f'margin-top:6px;">'
+                '<div style="background:#374151;border-radius:4px;height:6px;'
+                'margin-top:6px;">'
                 f'<div style="background:{col};width:{bar_w}%;height:6px;'
-                f'border-radius:4px;"></div></div>'
-                f'</div>',
+                'border-radius:4px;"></div></div>'
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -846,7 +848,7 @@ def render_viewshed_ai_tab():
                 st.markdown("**Notable features:**")
                 for f in named[:15]:
                     st.markdown(
-                        f'<span style="color:#9ca3af;font-size:0.85rem;">'
+                        '<span style="color:#9ca3af;font-size:0.85rem;">'
                         f'[{f["type"]}]</span> {f["name"]}',
                         unsafe_allow_html=True,
                     )
@@ -880,7 +882,7 @@ def render_viewshed_ai_tab():
             oc3.metric("Industrial", ol.get("industrial_nearby", 0))
             st.caption(
                 f"Total obstruction features: {ol.get('total_obstructions', 0)} "
-                f"(fewer = better view)"
+                "(fewer = better view)"
             )
         else:
             st.info("No obstruction data.")
@@ -940,13 +942,13 @@ def render_viewshed_ai_tab():
         summary_lines.append("Dense obstructions (urban or forest) limiting panoramic views.")
 
     summary_html = "".join(
-        f'<div style="padding:4px 0;color:#d1d5db;font-size:0.92rem;">'
+        '<div style="padding:4px 0;color:#d1d5db;font-size:0.92rem;">'
         f'<span style="color:{DIMENSION_COLORS[DIMENSION_LABELS[i]]};'
         f'margin-right:6px;">&#9679;</span>{line}</div>'
         for i, line in enumerate(summary_lines)
     )
     st.markdown(
-        f'<div style="background:#1e293b;border-radius:10px;padding:16px 20px;'
+        '<div style="background:#1e293b;border-radius:10px;padding:16px 20px;'
         f'margin:4px 0 10px 0;">{summary_html}</div>',
         unsafe_allow_html=True,
     )

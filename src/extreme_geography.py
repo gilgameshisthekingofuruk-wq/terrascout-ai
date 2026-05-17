@@ -17,6 +17,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -624,7 +625,7 @@ def _render_highest_peaks():
 
     # Map
     m = _build_map(30, 80, zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _altitude_color(row["altitude_m"])
         radius = max(4, row["altitude_m"] / 1000)
         popup = (
@@ -639,7 +640,7 @@ def _render_highest_peaks():
     components.html(m._repr_html_(), height=550)
 
     # Table
-    st.dataframe(df.sort_values("altitude_m", ascending=False), width="stretch", hide_index=True)
+    st.dataframe(df.sort_values("altitude_m", ascending=False), width='stretch', hide_index=True)
 
     # Download
     csv_buf = io.BytesIO()
@@ -667,7 +668,7 @@ def _render_deepest_points():
     st.image(chart_buf, width=900)
 
     m = _build_map(20, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _depth_color(row["depth_m"])
         radius = max(4, abs(row["depth_m"]) / 1500)
         popup = (
@@ -680,7 +681,7 @@ def _render_deepest_points():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df.sort_values("depth_m"), width="stretch", hide_index=True)
+    st.dataframe(df.sort_values("depth_m"), width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -706,7 +707,7 @@ def _render_largest_deserts():
     st.image(chart_buf, width=900)
 
     m = _build_map(20, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _desert_color(row["type"])
         radius = max(5, row["area_km2"] / 1000000)
         popup = (
@@ -719,7 +720,7 @@ def _render_largest_deserts():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df.sort_values("area_km2", ascending=False), width="stretch", hide_index=True)
+    st.dataframe(df.sort_values("area_km2", ascending=False), width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -774,7 +775,7 @@ def _render_extreme_temperatures():
     st.image(buf, width=900)
 
     m = _build_map(20, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _temp_color(row["category"])
         radius = 7
         popup = (
@@ -787,7 +788,7 @@ def _render_extreme_temperatures():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -814,7 +815,7 @@ def _render_longest_rivers():
     st.image(chart_buf, width=900)
 
     m = _build_map(20, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _river_color(row["length_km"])
         radius = max(4, row["length_km"] / 800)
         popup = (
@@ -828,7 +829,7 @@ def _render_longest_rivers():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df.sort_values("length_km", ascending=False), width="stretch", hide_index=True)
+    st.dataframe(df.sort_values("length_km", ascending=False), width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -855,7 +856,7 @@ def _render_largest_lakes():
     st.image(chart_buf, width=900)
 
     m = _build_map(30, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _lake_color(row["area_km2"])
         radius = max(4, min(15, row["area_km2"] / 20000))
         popup = (
@@ -869,7 +870,7 @@ def _render_largest_lakes():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df.sort_values("area_km2", ascending=False), width="stretch", hide_index=True)
+    st.dataframe(df.sort_values("area_km2", ascending=False), width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -896,7 +897,7 @@ def _render_largest_islands():
     st.image(chart_buf, width=900)
 
     m = _build_map(20, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _island_color(row["area_km2"])
         radius = max(4, min(14, row["area_km2"] / 100000))
         popup = (
@@ -909,7 +910,7 @@ def _render_largest_islands():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df.sort_values("area_km2", ascending=False), width="stretch", hide_index=True)
+    st.dataframe(df.sort_values("area_km2", ascending=False), width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -938,7 +939,7 @@ def _render_active_volcanoes():
     st.image(chart_buf, width=900)
 
     m = _build_map(20, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _volcano_color(row["vei_max"])
         radius = max(4, row["vei_max"] + 3)
         popup = (
@@ -952,7 +953,7 @@ def _render_active_volcanoes():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df.sort_values("vei_max", ascending=False), width="stretch", hide_index=True)
+    st.dataframe(df.sort_values("vei_max", ascending=False), width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -979,7 +980,7 @@ def _render_waterfalls():
     st.image(chart_buf, width=900)
 
     m = _build_map(20, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _waterfall_color(row["height_m"])
         radius = max(4, min(12, row["height_m"] / 80))
         popup = (
@@ -992,7 +993,7 @@ def _render_waterfalls():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df.sort_values("height_m", ascending=False), width="stretch", hide_index=True)
+    st.dataframe(df.sort_values("height_m", ascending=False), width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -1020,7 +1021,7 @@ def _render_geological_formations():
     st.image(chart_buf, width=900)
 
     m = _build_map(20, 0, zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _formation_color(row["type"])
         radius = 7
         popup = (
@@ -1033,7 +1034,7 @@ def _render_geological_formations():
                            popup, escape(str(row["name"])))
     components.html(m._repr_html_(), height=550)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False)
@@ -1063,6 +1064,9 @@ _RENDERERS = {
 # ═══════════════════════════════════════════════════════════════
 def render_extreme_geography_tab():
     """Main entry point for the Extreme Geography tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header emerald">'
         "<h4>Extreme Geography</h4>"

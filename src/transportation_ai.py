@@ -876,7 +876,6 @@ def _build_transport_map(lat: float, lon: float, result: dict) -> object:
     """
     try:
         import folium
-        from folium.plugins import MarkerCluster
     except ImportError:
         logger.warning("Folium not available -- skipping map.")
         return None
@@ -951,6 +950,9 @@ def _build_transport_map(lat: float, lon: float, result: dict) -> object:
 def render_transportation_ai_tab():
     """Render the Transportation & Logistics Intelligence tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ----------------------------------------------------------------
     st.markdown(
         f"""
@@ -984,7 +986,7 @@ def render_transportation_ai_tab():
         "Analyze Transport Infrastructure",
         type="primary",
         key="transport_btn",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -1038,7 +1040,7 @@ def render_transportation_ai_tab():
 
     # -- Gauge chart -----------------------------------------------------------
     gauge_fig = _build_gauge_chart(overall, "Overall Transport Score")
-    st.plotly_chart(gauge_fig, use_container_width=True, key="transport_gauge")
+    st.plotly_chart(gauge_fig, width='stretch', key="transport_gauge")
 
     # -- Dimension score cards -------------------------------------------------
     st.markdown(
@@ -1097,7 +1099,7 @@ def render_transportation_ai_tab():
     # -- Radar chart -----------------------------------------------------------
     st.markdown("<div style='margin-top:20px;'></div>", unsafe_allow_html=True)
     radar_fig = _build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="transport_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="transport_radar")
 
     # -- Detailed breakdown tabs -----------------------------------------------
     st.markdown(
@@ -1126,8 +1128,8 @@ def render_transportation_ai_tab():
                 st.metric(rtype.title(), rcount)
         st.markdown(
             f"<p style='color:{CLR_TEXT_SEC};font-size:13px;'>"
-            f"Score is weighted by road class: motorways (x5), trunks (x4), "
-            f"primary (x3), secondary (x2), tertiary (x1).</p>",
+            "Score is weighted by road class: motorways (x5), trunks (x4), "
+            "primary (x3), secondary (x2), tertiary (x1).</p>",
             unsafe_allow_html=True,
         )
 
@@ -1151,7 +1153,7 @@ def render_transportation_ai_tab():
                 iata_str = f" ({airport['iata']})" if airport.get("iata") else ""
                 st.markdown(
                     f"<div style='background:{CLR_BG};padding:10px 14px;"
-                    f"border-radius:8px;margin:6px 0;"
+                    "border-radius:8px;margin:6px 0;"
                     f"border-left:3px solid {DIMENSIONS['Airport Proximity']['color']};'>"
                     f"<span style='color:{CLR_TEXT};font-weight:600;'>"
                     f"{escape(airport['name'])}{escape(iata_str)}</span>"
@@ -1175,7 +1177,7 @@ def render_transportation_ai_tab():
             for fac in pt["facilities"]:
                 st.markdown(
                     f"<div style='background:{CLR_BG};padding:10px 14px;"
-                    f"border-radius:8px;margin:6px 0;"
+                    "border-radius:8px;margin:6px 0;"
                     f"border-left:3px solid {DIMENSIONS['Port & Maritime Access']['color']};'>"
                     f"<span style='color:{CLR_TEXT};font-weight:600;'>"
                     f"{escape(fac['name'])}</span>"
@@ -1207,7 +1209,7 @@ def render_transportation_ai_tab():
     # -- Infrastructure bar chart ----------------------------------------------
     st.markdown("<div style='margin-top:16px;'></div>", unsafe_allow_html=True)
     bar_fig = _build_infrastructure_bar_chart(result)
-    st.plotly_chart(bar_fig, use_container_width=True, key="transport_bar")
+    st.plotly_chart(bar_fig, width='stretch', key="transport_bar")
 
     # -- Map -------------------------------------------------------------------
     st.markdown(
@@ -1250,7 +1252,7 @@ def render_transportation_ai_tab():
         for note in result["terrain_notes"]:
             st.markdown(
                 f"<div style='background:{CLR_BG};padding:12px 16px;"
-                f"border-radius:8px;margin:6px 0;"
+                "border-radius:8px;margin:6px 0;"
                 f"border-left:3px solid {CLR_MODERATE};'>"
                 f"<p style='color:{CLR_TEXT};margin:0;'>{escape(note)}</p></div>",
                 unsafe_allow_html=True,
@@ -1271,7 +1273,7 @@ def render_transportation_ai_tab():
     for rec in result["recommendations"]:
         st.markdown(
             f"<div style='background:{CLR_BG};padding:12px 16px;"
-            f"border-radius:8px;margin:6px 0;"
+            "border-radius:8px;margin:6px 0;"
             f"border-left:3px solid {CLR_ACCENT};'>"
             f"<p style='color:{CLR_TEXT};margin:0;'>{escape(rec)}</p></div>",
             unsafe_allow_html=True,
@@ -1329,7 +1331,7 @@ def render_transportation_ai_tab():
             margin=dict(t=20, b=40, l=60, r=20),
             showlegend=False,
         )
-        st.plotly_chart(elev_fig, use_container_width=True, key="transport_elev")
+        st.plotly_chart(elev_fig, width='stretch', key="transport_elev")
 
     # -- Footer ----------------------------------------------------------------
     st.markdown(

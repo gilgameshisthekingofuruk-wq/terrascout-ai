@@ -968,7 +968,7 @@ def _render_mode(mode: str, data: list):
     # --- DataFrame ---
     df = pd.DataFrame(data)
     st.markdown(f"### Data Table ({len(df)} entries)")
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
 
     # --- CSV download ---
     csv = df.to_csv(index=False).encode("utf-8")
@@ -1196,6 +1196,9 @@ def _get_popup_fields(mode: str, item: dict) -> dict:
 # ===========================================================================
 def render_robot_maps_tab():
     """Render the Robotics & AI Centers Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header cyan">'
         "<h4>Robotics & AI Centers Explorer</h4>"

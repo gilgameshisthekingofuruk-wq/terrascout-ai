@@ -392,7 +392,7 @@ def _render_world_major_marathons():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(d['city'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Founded:</b> {d['founded']}<br>"
@@ -407,7 +407,7 @@ def _render_world_major_marathons():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "world_major_marathons.csv")
 
 
@@ -421,7 +421,7 @@ def _render_ultramarathon_trails():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>Location:</b> {html_module.escape(d['location'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Distance:</b> {d['distance_km']} km<br>"
@@ -435,7 +435,7 @@ def _render_ultramarathon_trails():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "ultramarathon_trails.csv")
 
 
@@ -449,7 +449,7 @@ def _render_olympic_running_venues():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(d['city'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Year:</b> {d['year']}<br>"
@@ -460,7 +460,7 @@ def _render_olympic_running_venues():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "olympic_running_venues.csv")
 
 
@@ -476,7 +476,7 @@ def _render_trail_running_paradises():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>Location:</b> {html_module.escape(d['location'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Terrain:</b> {html_module.escape(d['terrain'])}<br>"
@@ -488,7 +488,7 @@ def _render_trail_running_paradises():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "trail_running_paradises.csv")
 
 
@@ -503,7 +503,7 @@ def _render_parkrun_locations():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(d['city'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Founded:</b> {d['founded']}<br>"
@@ -514,7 +514,7 @@ def _render_parkrun_locations():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "parkrun_locations.csv")
 
 
@@ -530,7 +530,7 @@ def _render_ancient_olympic_sites():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>Location:</b> {html_module.escape(d['location'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Period:</b> {html_module.escape(d['period'])}<br>"
@@ -541,7 +541,7 @@ def _render_ancient_olympic_sites():
     m = _build_map(data, popup_fn=popup_fn, zoom=4, center=[38.0, 25.0])
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "ancient_olympic_sites.csv")
 
 
@@ -557,7 +557,7 @@ def _render_ironman_venues():
     def popup_fn(d):
         total = d['swim_km'] + d['bike_km'] + d['run_km']
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(d['city'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Founded:</b> {d['founded']}<br>"
@@ -570,7 +570,7 @@ def _render_ironman_venues():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "ironman_venues.csv")
 
 
@@ -585,7 +585,7 @@ def _render_mountain_running_races():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>Location:</b> {html_module.escape(d['location'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Distance:</b> {d['distance_km']} km<br>"
@@ -598,7 +598,7 @@ def _render_mountain_running_races():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "mountain_running_races.csv")
 
 
@@ -613,7 +613,7 @@ def _render_city_running_routes():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(d['city'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Distance:</b> {d['distance_km']} km<br>"
@@ -625,7 +625,7 @@ def _render_city_running_routes():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "city_running_routes.csv")
 
 
@@ -641,7 +641,7 @@ def _render_running_museums():
 
     def popup_fn(d):
         return (
-            f"<div style='font-family:sans-serif;min-width:260px;'>"
+            "<div style='font-family:sans-serif;min-width:260px;'>"
             f"<b style='font-size:14px;'>{html_module.escape(d['name'])}</b><br>"
             f"<b>City:</b> {html_module.escape(d['city'])}, {html_module.escape(d['country'])}<br>"
             f"<b>Founded:</b> {html_module.escape(str(d['founded']))}<br>"
@@ -653,7 +653,7 @@ def _render_running_museums():
     m = _build_map(data, popup_fn=popup_fn, zoom=2)
     _show_map(m)
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "running_museums.csv")
 
 
@@ -663,6 +663,9 @@ def _render_running_museums():
 
 def render_marathon_maps_tab():
     """Main entry point for the Marathon & Running Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink"><h4>Marathon & Running Explorer</h4>'
         '<p>World marathons, ultramarathons, historic running routes & athletic heritage</p></div>',

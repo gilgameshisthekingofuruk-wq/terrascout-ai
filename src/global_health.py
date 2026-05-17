@@ -162,7 +162,7 @@ def _render_disease_tracker():
     """COVID-19 tracking with global stats, world map, and historical trends."""
     st.markdown("#### Disease Tracker")
     st.caption("COVID-19 statistics from disease.sh with per-country map and historical trends.")
-    if st.button("Load Disease Data", key="gh_load_disease", use_container_width=True):
+    if st.button("Load Disease Data", key="gh_load_disease", width='stretch'):
         st.session_state["gh_disease_go"] = True
     if not st.session_state.get("gh_disease_go"):
         st.info("Click Load to fetch the latest global disease data.")
@@ -229,7 +229,7 @@ def _render_disease_tracker():
             "Cases/1M": f"{c.get('casesPerOneMillion', 0):,.0f}",
             "Deaths/1M": f"{c.get('deathsPerOneMillion', 0):,.0f}",
         })
-    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+    st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True)
     # Bar chart: top 10 active
     st.markdown("##### Top 10 by Active Cases")
     top10 = sorted(countries, key=lambda x: x.get("active", 0), reverse=True)[:10]
@@ -314,7 +314,7 @@ def _render_health_indicators():
     if len(selected) < 2:
         st.warning("Please select at least 2 countries.")
         return
-    if st.button("Load Indicator Data", key="gh_ind_btn", use_container_width=True):
+    if st.button("Load Indicator Data", key="gh_ind_btn", width='stretch'):
         st.session_state["gh_ind_go"] = selected
     if "gh_ind_go" not in st.session_state:
         st.info("Select countries and click Load to view WHO indicator data.")
@@ -387,7 +387,7 @@ def _render_health_indicators():
                            "Unit": ind_meta["unit"], "Year": r.get("year", ""),
                            "Region": r.get("region", "")})
     df_table = pd.DataFrame(table_rows)
-    st.dataframe(df_table, width="stretch", hide_index=True)
+    st.dataframe(df_table, width='stretch', hide_index=True)
     buf = io.StringIO()
     df_table.to_csv(buf, index=False)
     st.download_button("Download Indicator Data (CSV)", data=buf.getvalue(),
@@ -413,7 +413,7 @@ def _render_healthcare_map():
         radius = st.slider("Radius (m)", 1000, 20000, 5000, step=1000, key="gh_map_rad")
     if preset != "Custom" and preset in CITY_PRESETS:
         lat, lon = CITY_PRESETS[preset]["lat"], CITY_PRESETS[preset]["lon"]
-    if st.button("Find Healthcare Facilities", key="gh_map_btn", use_container_width=True):
+    if st.button("Find Healthcare Facilities", key="gh_map_btn", width='stretch'):
         st.session_state["gh_map_params"] = {"lat": lat, "lon": lon, "radius": radius}
     if "gh_map_params" not in st.session_state:
         st.info("Select a location and click Find to map nearby healthcare facilities.")
@@ -493,7 +493,7 @@ def _render_healthcare_map():
     if all_fac:
         df_fac = pd.DataFrame(all_fac)
         with st.expander(f"Facility Data ({len(df_fac)} facilities)", expanded=False):
-            st.dataframe(df_fac, width="stretch", hide_index=True)
+            st.dataframe(df_fac, width='stretch', hide_index=True)
         buf = io.StringIO()
         df_fac.to_csv(buf, index=False)
         st.download_button(f"Download {len(df_fac)} Facilities (CSV)", data=buf.getvalue(),
@@ -502,6 +502,9 @@ def _render_healthcare_map():
 # ── Main render ──────────────────────────────────────────
 def render_global_health_tab():
     """Main entry point for the Global Health Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink">'
         "<h4>Global Health Explorer</h4>"

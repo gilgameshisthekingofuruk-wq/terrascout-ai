@@ -20,10 +20,10 @@ APIs used (all free, no keys):
 
 import io
 import logging
-import math
 import html as html_mod
 import concurrent.futures
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import streamlit as st
 import requests
@@ -31,7 +31,6 @@ import pandas as pd
 import numpy as np
 try:
     import folium
-    from folium.plugins import MarkerCluster
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -55,7 +54,7 @@ USGS_EQ_API = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 EONET_API = "https://eonet.gsfc.nasa.gov/api/v3/events"
 DISEASE_SH = "https://disease.sh/v3/covid-19"
 GBIF_API = "https://api.gbif.org/v1"
-ISS_API = "https://api.open-notify.org/iss-now.json"
+ISS_API = "https://api.wheretheiss.at/v1/satellites/25544"
 GEOCODING_API = "https://geocoding-api.open-meteo.com/v1/search"
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -398,7 +397,7 @@ def _fetch_aq_batch(cities: list) -> list:
 @st.cache_data(ttl=3600)
 def _fetch_earthquakes(days: int = 30, min_mag: float = 4.0) -> pd.DataFrame:
     """Fetch recent earthquakes from USGS."""
-    end = datetime.utcnow()
+    end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     params = {
         "format": "geojson", "starttime": start.strftime("%Y-%m-%d"),
@@ -500,8 +499,8 @@ def _fetch_iss_position() -> dict:
         resp = requests.get(ISS_API, timeout=10)
         resp.raise_for_status()
         data = resp.json()
-        pos = data.get("iss_position", {})
-        return {"lat": float(pos.get("latitude", 0)), "lon": float(pos.get("longitude", 0))}
+        # wheretheiss.at returns lat/lon at top level
+        return {"lat": float(data.get("latitude", 0)), "lon": float(data.get("longitude", 0))}
     except Exception:
         return {"lat": 0, "lon": 0}
 
@@ -802,19 +801,19 @@ def _render_livability():
     # Map
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
     fg = folium.FeatureGroup(name="Livability Index")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         score = row["livability_score"]
         color = _score_color(score)
         radius = _score_radius(score)
         popup = (
-            f"<div style='font-family:sans-serif;min-width:180px;'>"
+            "<div style='font-family:sans-serif;min-width:180px;'>"
             f"<b style='font-size:13px;'>{_safe(row['country'])}</b><br>"
             f"<span style='color:#06b6d4;'>Livability Score</span>: <b>{score:.1f}/100</b><br>"
             f"GDP/capita: ${row.get('gdp_per_capita', 0):,.0f}<br>"
             f"Life Expectancy: {row.get('life_expectancy', 'N/A')}<br>"
             f"Pop Density: {row.get('pop_density', 0):,.0f}/km2<br>"
             f"Region: {_safe(row.get('region', ''))}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lng"]], radius=radius,
@@ -837,7 +836,7 @@ def _render_livability():
     show_df = df[[c for c in display_cols if c in df.columns]].sort_values(
         "livability_score", ascending=False
     ).reset_index(drop=True)
-    st.dataframe(show_df, width="stretch")
+    st.dataframe(show_df, width='stretch')
     _make_csv_download(show_df, "livability_index.csv")
 
 
@@ -890,16 +889,16 @@ def _render_hazard_risk():
     # Earthquake layer
     fg_eq = folium.FeatureGroup(name="Earthquakes (USGS)", show=True)
     if not eq_df.empty:
-        for _, row in eq_df.iterrows():
+        for _, row in safe_iterrows(eq_df):
             mag = row.get("mag", 0) or 0
             popup = (
-                f"<div style='font-family:sans-serif;min-width:160px;'>"
+                "<div style='font-family:sans-serif;min-width:160px;'>"
                 f"<b>Earthquake M{mag:.1f}</b><br>"
                 f"Place: {_safe(row.get('place', ''))}<br>"
                 f"Time: {_safe(row.get('time', ''))}<br>"
                 f"Depth: {row.get('depth_km', 0):.1f} km<br>"
                 f"Tsunami: {'Yes' if row.get('tsunami') else 'No'}"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[row["lat"], row["lon"]], radius=_mag_radius(mag),
@@ -912,15 +911,15 @@ def _render_hazard_risk():
     # EONET layer
     fg_eonet = folium.FeatureGroup(name="Natural Events (NASA)", show=True)
     if not eonet_df.empty:
-        for _, row in eonet_df.iterrows():
+        for _, row in safe_iterrows(eonet_df):
             cat = row.get("category", "")
             color = EONET_COLORS.get(cat, "#f97316")
             popup = (
-                f"<div style='font-family:sans-serif;min-width:160px;'>"
+                "<div style='font-family:sans-serif;min-width:160px;'>"
                 f"<b>{_safe(row.get('title', ''))}</b><br>"
                 f"Category: {_safe(cat)}<br>"
                 f"Date: {_safe(row.get('date', ''))}"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[row["lat"], row["lon"]], radius=8,
@@ -933,7 +932,7 @@ def _render_hazard_risk():
     # Weather alerts layer
     fg_wx = folium.FeatureGroup(name="Extreme Weather (cities)", show=True)
     if not weather_df.empty:
-        for _, row in weather_df.iterrows():
+        for _, row in safe_iterrows(weather_df):
             wcode = row.get("weather_code", 0) or 0
             wind = row.get("wind_speed", 0) or 0
             is_extreme = wind > 40 or wcode >= 80
@@ -945,12 +944,12 @@ def _render_hazard_risk():
                 radius = 5
             desc = WMO_DESC.get(int(wcode), "Unknown")
             popup = (
-                f"<div style='font-family:sans-serif;min-width:160px;'>"
+                "<div style='font-family:sans-serif;min-width:160px;'>"
                 f"<b>{_safe(row.get('city', ''))}</b><br>"
                 f"Temp: {row.get('temp_c', 'N/A')}C<br>"
                 f"Wind: {wind:.0f} km/h<br>"
                 f"Weather: {_safe(desc)}"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[row["lat"], row["lon"]], radius=radius,
@@ -966,10 +965,10 @@ def _render_hazard_risk():
     # Data tables
     if not eq_df.empty:
         st.markdown("**Recent Earthquakes**")
-        st.dataframe(eq_df.head(50), width="stretch")
+        st.dataframe(eq_df.head(50), width='stretch')
     if not eonet_df.empty:
         st.markdown("**NASA EONET Events**")
-        st.dataframe(eonet_df.head(50), width="stretch")
+        st.dataframe(eonet_df.head(50), width='stretch')
 
     # Combined download
     combined = pd.DataFrame()
@@ -1047,19 +1046,19 @@ def _render_environmental_health():
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
 
     fg_env = folium.FeatureGroup(name="Environmental Quality")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         score = row.get("env_quality_index", 50)
         color = _score_color(score)
         radius = _score_radius(score)
         popup = (
-            f"<div style='font-family:sans-serif;min-width:180px;'>"
+            "<div style='font-family:sans-serif;min-width:180px;'>"
             f"<b>{_safe(row.get('city', ''))}</b><br>"
             f"<span style='color:#06b6d4;'>Env Quality Index</span>: <b>{score:.1f}/100</b><br>"
             f"US AQI: {row.get('us_aqi', 'N/A')}<br>"
             f"PM2.5: {row.get('pm2_5', 'N/A')} ug/m3<br>"
             f"Temp: {row.get('temp_c', 'N/A')}C | Humidity: {row.get('humidity', 'N/A')}%<br>"
             f"NO2: {row.get('no2', 'N/A')} | CO: {row.get('co', 'N/A')}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]], radius=radius,
@@ -1071,7 +1070,7 @@ def _render_environmental_health():
 
     # AQ heatmap layer
     fg_aqi = folium.FeatureGroup(name="AQI Readings", show=False)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         aqi_val = row.get("us_aqi", 0) or 0
         color = _aqi_color(aqi_val)
         folium.CircleMarker(
@@ -1094,7 +1093,7 @@ def _render_environmental_health():
     show_df = df[[c for c in show_cols if c in df.columns]].sort_values(
         "env_quality_index", ascending=False
     ).reset_index(drop=True)
-    st.dataframe(show_df, width="stretch")
+    st.dataframe(show_df, width='stretch')
     _make_csv_download(show_df, "environmental_health.csv")
 
 
@@ -1162,19 +1161,19 @@ def _render_connectivity():
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
     fg = folium.FeatureGroup(name="Connectivity Score")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         score = row["connectivity_score"]
         color = _value_to_hex(score, 0, 100, "viridis")
         radius = _score_radius(score, 0, 100, 4, 16)
         popup = (
-            f"<div style='font-family:sans-serif;min-width:180px;'>"
+            "<div style='font-family:sans-serif;min-width:180px;'>"
             f"<b>{_safe(row['country'])}</b><br>"
             f"<span style='color:#8b5cf6;'>Connectivity Score</span>: <b>{score:.1f}/100</b><br>"
             f"Internet: {row.get('internet_pct', 0):.1f}%<br>"
             f"GDP/capita: ${row.get('gdp_per_capita', 0):,.0f}<br>"
             f"Pop Density: {row.get('pop_density', 0):,.0f}/km2<br>"
             f"Region: {_safe(row.get('region', ''))}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lng"]], radius=radius,
@@ -1219,7 +1218,7 @@ def _render_connectivity():
     show_df = df[[c for c in show_cols if c in df.columns]].sort_values(
         "connectivity_score", ascending=False
     ).reset_index(drop=True)
-    st.dataframe(show_df, width="stretch")
+    st.dataframe(show_df, width='stretch')
     _make_csv_download(show_df, "connectivity_development.csv")
 
 
@@ -1279,19 +1278,19 @@ def _render_climate_vulnerability():
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
     fg = folium.FeatureGroup(name="Climate Vulnerability")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         score = row["vulnerability_index"]
         color = _score_color_inverse(score)
         radius = _score_radius(score, 0, 100, 5, 18)
         popup = (
-            f"<div style='font-family:sans-serif;min-width:180px;'>"
+            "<div style='font-family:sans-serif;min-width:180px;'>"
             f"<b>{_safe(row.get('city', ''))}</b> ({_safe(row.get('country', ''))})<br>"
             f"<span style='color:#f59e0b;'>Vulnerability Index</span>: <b>{score:.1f}/100</b><br>"
             f"Temperature: {row.get('temp_c', 'N/A')}C<br>"
             f"US AQI: {row.get('us_aqi', 'N/A')}<br>"
             f"Wind: {row.get('wind_speed', 'N/A')} km/h<br>"
             f"Coastal: {'Yes' if row.get('coastal') else 'No'}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]], radius=radius,
@@ -1312,7 +1311,7 @@ def _render_climate_vulnerability():
     show_df = df[[c for c in show_cols if c in df.columns]].sort_values(
         "vulnerability_index", ascending=False
     ).reset_index(drop=True)
-    st.dataframe(show_df, width="stretch")
+    st.dataframe(show_df, width='stretch')
     _make_csv_download(show_df, "climate_vulnerability.csv")
 
 
@@ -1388,19 +1387,19 @@ def _render_biodiversity_development():
     vmin_sp = df["species_density"].min()
     vmax_sp = df["species_density"].max()
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         # Biodiversity layer
         sp_d = row.get("species_density", 0) or 0
         bio_color = _value_to_hex(sp_d, vmin_sp, vmax_sp, "YlGn")
         bio_radius = _score_radius(sp_d, vmin_sp, vmax_sp, 4, 15)
         popup_bio = (
-            f"<div style='font-family:sans-serif;min-width:180px;'>"
+            "<div style='font-family:sans-serif;min-width:180px;'>"
             f"<b>{_safe(row['country'])}</b><br>"
             f"Species Records: {row.get('species_count', 0):,.0f}<br>"
             f"Species/km2: {sp_d:,.2f}<br>"
             f"GDP/capita: ${row.get('gdp_per_capita', 0):,.0f}<br>"
             f"Pop Density: {row.get('pop_density', 0):,.0f}/km2"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lng"]], radius=bio_radius,
@@ -1432,7 +1431,7 @@ def _render_biodiversity_development():
     show_df = df[[c for c in show_cols if c in df.columns]].sort_values(
         "pressure_index", ascending=False
     ).reset_index(drop=True)
-    st.dataframe(show_df, width="stretch")
+    st.dataframe(show_df, width='stretch')
     _make_csv_download(show_df, "biodiversity_pressure.csv")
 
 
@@ -1492,16 +1491,16 @@ def _render_historical_fusion():
         "Tibetan Empire": "#8b5cf6",
     }
 
-    for _, row in hist_df.iterrows():
+    for _, row in safe_iterrows(hist_df):
         empire = row.get("empire", "")
         color = empire_colors.get(empire, "#f97316")
         popup = (
-            f"<div style='font-family:sans-serif;min-width:200px;'>"
+            "<div style='font-family:sans-serif;min-width:200px;'>"
             f"<b style='font-size:13px;color:{color};'>{_safe(row['name'])}</b><br>"
             f"<b>Era:</b> {_safe(row['era'])}<br>"
             f"<b>Empire:</b> {_safe(empire)}<br>"
             f"<i>{_safe(row.get('desc', ''))}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[row["lat"], row["lon"]],
@@ -1513,18 +1512,18 @@ def _render_historical_fusion():
 
     # Modern capitals layer
     fg_modern = folium.FeatureGroup(name="Modern Capitals", show=True)
-    for _, row in df_modern.iterrows():
+    for _, row in safe_iterrows(df_modern):
         cap = row.get("capital", "")
         if not cap:
             continue
         pop = row.get("population", 0)
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{_safe(row['country'])}</b><br>"
             f"Capital: {_safe(cap)}<br>"
             f"Population: {pop:,.0f}<br>"
             f"Region: {_safe(row.get('region', ''))}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lng"]], radius=max(3, min(12, pop / 50_000_000)),
@@ -1538,7 +1537,7 @@ def _render_historical_fusion():
     _render_map_html(m, height=550)
 
     st.markdown("**Historical Sites Database**")
-    st.dataframe(hist_df, width="stretch")
+    st.dataframe(hist_df, width='stretch')
     _make_csv_download(hist_df, "historical_sites.csv")
 
 
@@ -1611,15 +1610,15 @@ def _render_resource_conflict():
         "Diamonds": "#38bdf8", "Silver/Tin": "#8b97b0", "Rare Earths": "#ec4899",
         "Copper": "#f97316", "Iron Ore": "#ef4444",
     }
-    for _, row in resource_df.iterrows():
+    for _, row in safe_iterrows(resource_df):
         res = row.get("resource", "")
         color = resource_colors.get(res, "#f59e0b")
         popup = (
-            f"<div style='font-family:sans-serif;min-width:160px;'>"
+            "<div style='font-family:sans-serif;min-width:160px;'>"
             f"<b>{_safe(row['name'])}</b><br>"
             f"Resource: {_safe(res)}<br>"
             f"Country: {_safe(row.get('country', ''))}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=[row["lat"], row["lon"]],
@@ -1634,17 +1633,17 @@ def _render_resource_conflict():
     mil_countries = df[df["military_pct_gdp"].notna()]
     vmin = mil_countries["military_pct_gdp"].min() if not mil_countries.empty else 0
     vmax = mil_countries["military_pct_gdp"].max() if not mil_countries.empty else 10
-    for _, row in mil_countries.iterrows():
+    for _, row in safe_iterrows(mil_countries):
         mil_pct = row.get("military_pct_gdp", 0)
         color = _value_to_hex(mil_pct, vmin, vmax, "OrRd")
         radius = _score_radius(mil_pct, vmin, vmax, 4, 14)
         popup = (
-            f"<div style='font-family:sans-serif;'>"
+            "<div style='font-family:sans-serif;'>"
             f"<b>{_safe(row['country'])}</b><br>"
             f"Military: {mil_pct:.2f}% GDP<br>"
             f"GDP/capita: ${row.get('gdp_per_capita', 0):,.0f}<br>"
             f"Conflict Pressure: {row.get('conflict_pressure', 0):.1f}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lng"]], radius=radius,
@@ -1667,7 +1666,7 @@ def _render_resource_conflict():
     show_df = df[[c for c in show_cols if c in df.columns]].sort_values(
         "conflict_pressure", ascending=False
     ).reset_index(drop=True)
-    st.dataframe(show_df.head(100), width="stretch")
+    st.dataframe(show_df.head(100), width='stretch')
     _make_csv_download(show_df, "resource_conflict.csv")
 
 
@@ -1759,12 +1758,12 @@ def _render_tourism_potential():
                 weather_info = f"<br>Current: {wr['temp_c']}C, {WMO_DESC.get(int(wr.get('weather_code', 0)), 'N/A')}"
 
         popup = (
-            f"<div style='font-family:sans-serif;min-width:180px;'>"
+            "<div style='font-family:sans-serif;min-width:180px;'>"
             f"<b style='color:{color};'>{_safe(site['name'])}</b><br>"
             f"Country: {_safe(site['country'])}<br>"
             f"Type: {_safe(site['type'])}"
             f"{weather_info}"
-            f"</div>"
+            "</div>"
         )
         icon_name = "landmark" if site["type"] == "Cultural" else "tree"
         folium.Marker(
@@ -1782,16 +1781,16 @@ def _render_tourism_potential():
     if not tour_countries.empty:
         tvmin = tour_countries["tourism_arrivals"].min()
         tvmax = tour_countries["tourism_arrivals"].max()
-        for _, row in tour_countries.iterrows():
+        for _, row in safe_iterrows(tour_countries):
             arr = row.get("tourism_arrivals", 0)
             color = _value_to_hex(arr, tvmin, tvmax, "YlGnBu")
             radius = _score_radius(arr, tvmin, tvmax, 4, 16)
             popup = (
-                f"<div style='font-family:sans-serif;'>"
+                "<div style='font-family:sans-serif;'>"
                 f"<b>{_safe(row['country'])}</b><br>"
                 f"Arrivals: {arr:,.0f}<br>"
                 f"GDP/capita: ${row.get('gdp_per_capita', 0):,.0f}"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[row["lat"], row["lng"]], radius=radius,
@@ -1805,7 +1804,7 @@ def _render_tourism_potential():
     _render_map_html(m, height=550)
 
     st.markdown("**UNESCO World Heritage Sites**")
-    st.dataframe(unesco_df, width="stretch")
+    st.dataframe(unesco_df, width='stretch')
     _make_csv_download(unesco_df, "unesco_sites.csv")
 
     if not tour_countries.empty:
@@ -1871,14 +1870,14 @@ def _render_realtime_dashboard():
     # Earthquakes layer
     fg_eq = folium.FeatureGroup(name="Earthquakes (24h)", show=True)
     if not eq_df.empty:
-        for _, row in eq_df.iterrows():
+        for _, row in safe_iterrows(eq_df):
             mag = row.get("mag", 0) or 0
             popup = (
-                f"<div style='font-family:sans-serif;'>"
+                "<div style='font-family:sans-serif;'>"
                 f"<b>M{mag:.1f}</b> - {_safe(row.get('place', ''))}<br>"
                 f"Time: {_safe(row.get('time', ''))}<br>"
                 f"Depth: {row.get('depth_km', 0):.1f} km"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[row["lat"], row["lon"]], radius=_mag_radius(mag),
@@ -1891,7 +1890,7 @@ def _render_realtime_dashboard():
     # Weather layer
     fg_wx = folium.FeatureGroup(name="City Weather", show=True)
     if not wx_df.empty:
-        for _, row in wx_df.iterrows():
+        for _, row in safe_iterrows(wx_df):
             temp = row.get("temp_c")
             if temp is None:
                 continue
@@ -1899,13 +1898,13 @@ def _render_realtime_dashboard():
             desc = WMO_DESC.get(wcode, "Unknown")
             color = _temp_color(temp)
             popup = (
-                f"<div style='font-family:sans-serif;'>"
+                "<div style='font-family:sans-serif;'>"
                 f"<b>{_safe(row.get('city', ''))}</b><br>"
                 f"Temp: {temp}C (feels {row.get('feels_like', 'N/A')}C)<br>"
                 f"Weather: {_safe(desc)}<br>"
                 f"Wind: {row.get('wind_speed', 0):.0f} km/h<br>"
                 f"Humidity: {row.get('humidity', 0)}%"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[row["lat"], row["lon"]], radius=7,
@@ -1918,19 +1917,19 @@ def _render_realtime_dashboard():
     # Air quality layer
     fg_aq = folium.FeatureGroup(name="Air Quality", show=False)
     if not aq_df.empty:
-        for _, row in aq_df.iterrows():
+        for _, row in safe_iterrows(aq_df):
             aqi = row.get("us_aqi")
             if aqi is None:
                 continue
             color = _aqi_color(aqi)
             label = _aqi_label(aqi)
             popup = (
-                f"<div style='font-family:sans-serif;'>"
+                "<div style='font-family:sans-serif;'>"
                 f"<b>{_safe(row.get('city', ''))}</b><br>"
                 f"US AQI: {aqi} ({_safe(label)})<br>"
                 f"PM2.5: {row.get('pm2_5', 'N/A')} ug/m3<br>"
                 f"PM10: {row.get('pm10', 'N/A')} ug/m3"
-                f"</div>"
+                "</div>"
             )
             folium.CircleMarker(
                 location=[row["lat"], row["lon"]], radius=8,
@@ -1960,15 +1959,15 @@ def _render_realtime_dashboard():
     with col_l:
         if not wx_df.empty:
             st.markdown("**City Weather**")
-            st.dataframe(wx_df[["city", "temp_c", "humidity", "wind_speed"]].dropna(), width="stretch")
+            st.dataframe(wx_df[["city", "temp_c", "humidity", "wind_speed"]].dropna(), width='stretch')
     with col_r:
         if not aq_df.empty:
             st.markdown("**Air Quality**")
-            st.dataframe(aq_df[["city", "us_aqi", "pm2_5", "pm10"]].dropna(), width="stretch")
+            st.dataframe(aq_df[["city", "us_aqi", "pm2_5", "pm10"]].dropna(), width='stretch')
 
     if not eq_df.empty:
         st.markdown("**Earthquakes (last 24 hours)**")
-        st.dataframe(eq_df, width="stretch")
+        st.dataframe(eq_df, width='stretch')
 
     # Combined download
     combined_parts = []
@@ -1995,6 +1994,9 @@ def _render_realtime_dashboard():
 
 def render_composite_maps_tab():
     """Main entry point for the Composite Data Aggregator tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header cyan">'
         '<h4>\U0001f504 Composite Data Aggregator</h4>'
@@ -2021,12 +2023,12 @@ def render_composite_maps_tab():
     # Show mode description
     mode_info = MAP_MODES[selected_mode]
     st.markdown(
-        f"<div style='background:#111827;padding:12px 16px;border-radius:8px;"
+        "<div style='background:#111827;padding:12px 16px;border-radius:8px;"
         f"border-left:4px solid {mode_info['color']};margin-bottom:16px;'>"
         f"<b style='color:{mode_info['color']};'>{selected_mode}</b><br>"
         f"<span style='color:#8b97b0;'>{mode_info['desc']}</span><br>"
         f"<span style='color:#5a6580;font-size:0.85em;'>Sources: {', '.join(mode_info['sources'])}</span>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 

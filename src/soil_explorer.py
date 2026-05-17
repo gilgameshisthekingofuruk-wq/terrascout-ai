@@ -19,7 +19,6 @@ import streamlit.components.v1 as components
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
 
 SOILGRIDS_API = "https://rest.isric.org/soilgrids/v2.0/properties/query"
 
@@ -137,6 +136,9 @@ def _soil_classification(parsed: dict) -> str:
 
 def render_soil_explorer_tab():
     """Main render function for the Soil Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -178,7 +180,7 @@ def render_soil_explorer_tab():
         key="soil_props",
     )
 
-    if st.button("Query Soil Data", key="soil_search", width="stretch"):
+    if st.button("Query Soil Data", key="soil_search", width='stretch'):
         st.session_state.soil_params = {
             "lat": soil_lat, "lon": soil_lon, "props": selected_props,
         }
@@ -380,7 +382,7 @@ def render_soil_explorer_tab():
 
         if rows:
             df_tex = pd.DataFrame(rows)
-            st.dataframe(df_tex, width="stretch", hide_index=True)
+            st.dataframe(df_tex, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # SECTION 7: Download
@@ -408,12 +410,12 @@ def render_soil_explorer_tab():
     df_export = pd.DataFrame(export_rows)
 
     with st.expander(f"Full Data Table ({len(df_export)} values)", expanded=False):
-        st.dataframe(df_export, width="stretch", hide_index=True)
+        st.dataframe(df_export, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df_export.to_csv(csv_buf, index=False)
     st.download_button(
-        f"Download Soil Data (CSV)",
+        "Download Soil Data (CSV)",
         data=csv_buf.getvalue(),
         file_name="soil_data.csv",
         mime="text/csv",

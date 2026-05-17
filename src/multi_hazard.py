@@ -5,10 +5,8 @@ drought+fire) with cascading effect analysis and impact assessment.
 Uses: Open-Meteo, USGS, Open Topo Data, ISRIC SoilGrids, Overpass.
 """
 
-import math
 import logging
 
-import numpy as np
 try:
     import plotly.graph_objects as go
     HAS_PLOTLY = True
@@ -307,6 +305,9 @@ def _impact_assessment(score: float, buildings: int) -> dict:
 
 def render_multi_hazard_tab():
     """Render the Multi-Hazard Scenario AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Multi-Hazard Scenario AI")
     st.caption("Compound disaster scenario modeling with cascading effect analysis")
 
@@ -325,7 +326,7 @@ def render_multi_hazard_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="mh_lon", format="%.4f")
 
-    if st.button("Model Scenarios", type="primary", use_container_width=True):
+    if st.button("Model Scenarios", type="primary", width='stretch'):
         with st.spinner("Modeling 5 compound disaster scenarios..."):
             result = model_scenarios(lat, lon)
 
@@ -378,7 +379,7 @@ def render_multi_hazard_tab():
             height=400,
             margin=dict(t=30, b=30, l=80, r=80),
         )
-        st.plotly_chart(fig, use_container_width=True, key="mulhaz_pchart1")
+        st.plotly_chart(fig, width='stretch', key="mulhaz_pchart1")
 
         # ── Scenario cards ──
         st.markdown("### Scenario Details")
@@ -433,4 +434,4 @@ def render_multi_hazard_tab():
                     margin=dict(t=10, b=20, l=150),
                     xaxis=dict(range=[0, 10]),
                 )
-                st.plotly_chart(fig2, use_container_width=True, key="mulhaz_pchart2")
+                st.plotly_chart(fig2, width='stretch', key="mulhaz_pchart2")

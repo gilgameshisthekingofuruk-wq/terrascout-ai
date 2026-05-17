@@ -542,6 +542,9 @@ def _card(label, score, detail, color):
 def render_geological_risk_tab():
     """Render the Geological Risk & Ground Stability analysis tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Geological Risk & Ground Stability")
     st.caption("Deep geological analysis: seismic, slope, soil, bedrock & geohazards")
 
@@ -635,11 +638,11 @@ def render_geological_risk_tab():
     # ---- Charts ----
     ch1, ch2 = st.columns(2)
     with ch1:
-        st.plotly_chart(_radar_chart(dim_scores, key="georis_pchart1"), use_container_width=True, key="georisk_radar")
+        st.plotly_chart(_radar_chart(dim_scores, key="georis_pchart1"), width='stretch', key="georisk_radar")
     with ch2:
-        st.plotly_chart(_seismic_scatter(quakes, key="georis_pchart2"), use_container_width=True, key="georisk_scatter")
+        st.plotly_chart(_seismic_scatter(quakes, key="georis_pchart2"), width='stretch', key="georisk_scatter")
 
-    st.plotly_chart(_precip_chart(precip_data, key="georis_pchart3"), use_container_width=True, key="georisk_precip")
+    st.plotly_chart(_precip_chart(precip_data, key="georis_pchart3"), width='stretch', key="georisk_precip")
     st.markdown("---")
 
     # ---- Folium map ----
@@ -700,7 +703,7 @@ def render_geological_risk_tab():
                 xaxis=dict(gridcolor="rgba(255,255,255,0.1)", title="Grid Point"),
                 yaxis=dict(gridcolor="rgba(255,255,255,0.1)", title="Elevation (m)"),
             )
-            st.plotly_chart(efig, use_container_width=True, key="georisk_elev_chart")
+            st.plotly_chart(efig, width='stretch', key="georisk_elev_chart")
         else:
             st.warning("Elevation data unavailable.")
 
@@ -726,7 +729,7 @@ def render_geological_risk_tab():
                                   margin=dict(l=30, r=30, t=50, b=30),
                                   paper_bgcolor="rgba(0,0,0,0)",
                                   legend=dict(font=dict(color=_C["text"])))
-                st.plotly_chart(pie, use_container_width=True, key="georisk_soil_pie")
+                st.plotly_chart(pie, width='stretch', key="georisk_soil_pie")
                 if clay_v > 40:
                     st.warning("High clay: significant shrink-swell risk.")
                 if sand_v > 75:
@@ -797,12 +800,12 @@ def render_geological_risk_tab():
     for nm, (sc, dt) in dim_scores.items():
         clr = _scol(sc)
         rows += (f'<tr><td style="padding:8px;color:{_C["text"]};font-weight:600;">{nm}</td>'
-                 f'<td style="padding:8px;text-align:center;">'
+                 '<td style="padding:8px;text-align:center;">'
                  f'<span style="color:{clr};font-weight:700;font-size:1.1em;">{sc}</span></td>'
-                 f'<td style="padding:8px;width:35%;"><div style="background:rgba(255,255,255,0.1);'
-                 f'border-radius:4px;height:18px;overflow:hidden;">'
+                 '<td style="padding:8px;width:35%;"><div style="background:rgba(255,255,255,0.1);'
+                 'border-radius:4px;height:18px;overflow:hidden;">'
                  f'<div style="background:{clr};width:{sc * 10}%;height:100%;'
-                 f'border-radius:4px;"></div></div></td>'
+                 'border-radius:4px;"></div></div></td>'
                  f'<td style="padding:8px;color:{_C["muted"]};font-size:0.82em;">'
                  f'{dt[:80]}</td></tr>')
     st.markdown(f"""

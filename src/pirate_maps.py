@@ -7,7 +7,6 @@ privateers, maritime museums, and smuggling routes.
 No API keys required -- all data is curated/embedded.
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
@@ -443,6 +442,9 @@ def _build_map(data, field_keys, center=None, zoom=3):
 
 def render_pirate_maps_tab():
     """Render the Pirates & Maritime History Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header amber">'
@@ -491,7 +493,7 @@ def render_pirate_maps_tab():
             "Name": d["name"], "Country": d["country"], "Era": d["era"],
             "Famous Pirates": d["famous_pirates"], "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "pirate_havens.csv", "text/csv", key="dl_havens")
         with st.expander("Historical Context: The Golden Age of Piracy"):
@@ -524,7 +526,7 @@ def render_pirate_maps_tab():
             "Name": d["name"], "Year": d.get("year", ""), "Captain/Fleet": d.get("captain", ""),
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "pirate_shipwrecks.csv", "text/csv", key="dl_wrecks")
         with st.expander("Historical Context: Pirate Ship Archaeology"):
@@ -556,7 +558,7 @@ def render_pirate_maps_tab():
             "Battle": d["name"], "Year": d["year"], "Forces": d.get("forces", ""),
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "naval_battles.csv", "text/csv", key="dl_battles")
         with st.expander("Historical Context: Naval Warfare Through the Ages"):
@@ -588,7 +590,7 @@ def render_pirate_maps_tab():
             "Name": d["name"], "Legend": d.get("legend", ""), "Era": d.get("era", d.get("year", "")),
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "treasure_legends.csv", "text/csv", key="dl_treasure")
         with st.expander("Historical Context: The Allure of Pirate Treasure"):
@@ -620,7 +622,7 @@ def render_pirate_maps_tab():
         df = pd.DataFrame([{
             "Name": d["name"], "Year": d["year"], "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "viking_routes.csv", "text/csv", key="dl_viking")
         with st.expander("Historical Context: The Viking Age"):
@@ -653,7 +655,7 @@ def render_pirate_maps_tab():
             "Name": d["name"], "Era": d.get("era", ""), "Famous Pirates": d.get("famous_pirates", ""),
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "barbary_pirates.csv", "text/csv", key="dl_barbary")
         with st.expander("Historical Context: The Barbary Corsairs"):
@@ -686,7 +688,7 @@ def render_pirate_maps_tab():
             "Name": d["name"], "Era": d.get("era", ""), "Famous Pirates": d.get("famous_pirates", ""),
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "east_asian_pirates.csv", "text/csv", key="dl_eastasia")
         with st.expander("Historical Context: East Asian Piracy"):
@@ -719,7 +721,7 @@ def render_pirate_maps_tab():
             "Name": d["name"], "Era": d.get("era", ""), "Famous Figures": d.get("famous_pirates", ""),
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "privateers_corsairs.csv", "text/csv", key="dl_privateers")
         with st.expander("Historical Context: Privateering"):
@@ -752,7 +754,7 @@ def render_pirate_maps_tab():
             "Museum": d["name"], "City": d.get("city", ""), "Highlights": d.get("highlights", ""),
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "maritime_museums.csv", "text/csv", key="pirm_dl_museums")
         with st.expander("Visitor Tips: Maritime Museums"):
@@ -790,7 +792,7 @@ def render_pirate_maps_tab():
             "Name": d["name"], "Era": d.get("era", ""), "Goods": d.get("goods", ""),
             "Lat": d["lat"], "Lon": d["lon"],
         } for d in data])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "smuggling_routes.csv", "text/csv", key="dl_smuggling")
         with st.expander("Historical Context: The Economics of Smuggling"):

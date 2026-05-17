@@ -19,7 +19,6 @@ try:
 except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
-from datetime import datetime, timedelta
 
 import matplotlib
 matplotlib.use("Agg")
@@ -519,7 +518,7 @@ def _render_ocean_plastic_gyres():
 
     df = pd.DataFrame(OCEAN_GYRES)[["name", "estimated_mass_tons", "size_km2", "discovery_year", "description"]]
     df.columns = ["Name", "Est. Mass (tons)", "Size (km\u00b2)", "Year Discovered", "Description"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     fig, ax = _dark_chart("Estimated Plastic Mass by Gyre (tons)")
     names = [g["name"].replace("Garbage Patch", "GP").replace("Patch", "P") for g in OCEAN_GYRES]
@@ -576,7 +575,7 @@ def _render_oil_spills():
     df = pd.DataFrame(OIL_SPILLS)[["name", "year", "volume_barrels", "affected_area_km2", "country", "cause"]]
     df.columns = ["Name", "Year", "Volume (barrels)", "Affected Area (km\u00b2)", "Location", "Cause"]
     df = df.sort_values("Volume (barrels)", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     top15 = sorted(OIL_SPILLS, key=lambda x: x["volume_barrels"], reverse=True)[:15]
     fig, ax = _dark_chart("Top 15 Oil Spills by Volume (barrels)", figsize=(9, 5))
@@ -633,7 +632,7 @@ def _render_endangered_species():
         df = pd.DataFrame(filtered)[["name", "population", "habitat", "iucn"]]
         df.columns = ["Species", "Est. Population", "Habitat", "IUCN Status"]
         df = df.sort_values("Est. Population").reset_index(drop=True)
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
     low_pop = sorted(filtered, key=lambda x: x["population"])[:20]
     if low_pop:
@@ -686,7 +685,7 @@ def _render_deforestation():
     df = pd.DataFrame(DEFORESTATION_HOTSPOTS)[["name", "annual_loss_km2", "primary_cause"]]
     df.columns = ["Region", "Annual Loss (km\u00b2)", "Primary Cause"]
     df = df.sort_values("Annual Loss (km\u00b2)", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     fig, ax = _dark_chart("Annual Deforestation Rate by Region (km\u00b2/year)", figsize=(9, 6))
     sorted_zones = sorted(DEFORESTATION_HOTSPOTS, key=lambda x: x["annual_loss_km2"], reverse=True)
@@ -748,7 +747,7 @@ def _render_nuclear_disasters():
     df = pd.DataFrame(NUCLEAR_DISASTERS)[["name", "year", "ines_level", "exclusion_radius_km", "country", "status"]]
     df.columns = ["Site", "Year", "INES Level", "Exclusion Radius (km)", "Country", "Status"]
     df = df.sort_values("INES Level", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     fig, ax = _dark_chart("Nuclear Incidents by INES Level")
     ines_counts = {}
@@ -829,7 +828,7 @@ def _render_polluted_cities():
     df = pd.DataFrame(POLLUTED_CITIES)[["name", "country", "avg_pm25", "rank"]]
     df.columns = ["City", "Country", "Avg PM2.5 (\u00b5g/m\u00b3)", "Rank"]
     df = df.sort_values("Rank").reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     fig, ax = _dark_chart("Top 20 Most Polluted Cities (Avg PM2.5)", figsize=(9, 6))
     top20 = sorted(POLLUTED_CITIES, key=lambda x: x["avg_pm25"], reverse=True)[:20]
@@ -883,7 +882,7 @@ def _render_acid_rain():
     df = pd.DataFrame(ACID_RAIN_REGIONS)[["name", "avg_ph", "primary_pollutant", "severity"]]
     df.columns = ["Region", "Avg pH", "Primary Pollutant", "Severity"]
     df = df.sort_values("Avg pH").reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     fig, ax = _dark_chart("Acid Rain Severity by Region (pH)", figsize=(9, 5))
     sorted_regions = sorted(ACID_RAIN_REGIONS, key=lambda x: x["avg_ph"])
@@ -975,7 +974,7 @@ def _render_plastic_waste_exporters():
     df = pd.DataFrame(PLASTIC_EXPORTERS)[["from_country", "to_country", "volume_tons_yr"]]
     df.columns = ["Exporter", "Importer", "Volume (tons/yr)"]
     df = df.sort_values("Volume (tons/yr)", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
     fig.patch.set_facecolor("#0a0e1a")
@@ -1044,7 +1043,7 @@ def _render_ewaste():
     df = pd.DataFrame(EWASTE_SITES)[["name", "city", "country", "annual_tons", "workers", "health_risks"]]
     df.columns = ["Site", "City", "Country", "Annual Tons", "Workers", "Health Risks"]
     df = df.sort_values("Annual Tons", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     fig, ax = _dark_chart("E-Waste Processing Sites by Volume (tons/year)", figsize=(9, 6))
     sorted_sites = sorted(EWASTE_SITES, key=lambda x: x["annual_tons"], reverse=True)
@@ -1097,7 +1096,7 @@ def _render_dead_zones():
     df = pd.DataFrame(DEAD_ZONES)[["name", "area_km2", "cause", "severity"]]
     df.columns = ["Dead Zone", "Area (km\u00b2)", "Cause", "Severity"]
     df = df.sort_values("Area (km\u00b2)", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     fig, ax = _dark_chart("Dead Zones by Area (km\u00b2)", figsize=(9, 7))
     sorted_dz = sorted(DEAD_ZONES, key=lambda x: x["area_km2"], reverse=True)[:15]
@@ -1121,6 +1120,9 @@ def _render_dead_zones():
 
 def render_pollution_maps_tab():
     """Main entry point for the Pollution & Environment tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header red">'
         "<h4>Pollution &amp; Environment</h4>"

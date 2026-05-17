@@ -26,6 +26,7 @@ except ImportError:
 from streamlit.components.v1 import html as st_html
 import html as html_module
 import pandas as pd
+from src._safe_row import safe_iterrows  # noqa: E402
 
 # ============================================================================
 # CONSTANTS
@@ -442,7 +443,7 @@ def _render_detail_expanders(df, mode, color):
     icon = _MODE_ICONS.get(mode, "\U0001f5ff")
     skip_keys = {"lat", "lon"}
 
-    for idx, row in df.iterrows():
+    for idx, row in safe_iterrows(df):
         name = str(row.get("name", f"Site {idx + 1}"))
         country = str(row.get("country", ""))
         label = f"{icon} {name}"
@@ -454,9 +455,9 @@ def _render_detail_expanders(df, mode, color):
             with detail_cols[0]:
                 st.markdown(
                     f'<div style="background:{color}22;border-left:3px solid {color};'
-                    f'padding:8px 12px;border-radius:4px;">'
+                    'padding:8px 12px;border-radius:4px;">'
                     f'<b style="color:{color};">{html_module.escape(name)}</b>'
-                    f"</div>",
+                    "</div>",
                     unsafe_allow_html=True,
                 )
                 st.markdown(f"**Latitude:** {row['lat']:.4f}")
@@ -476,7 +477,7 @@ def _build_popup_html(row, mode):
     color = _MODE_COLORS.get(mode, "#06b6d4")
 
     lines = [
-        f'<div style="font-family:Arial,sans-serif;min-width:220px;max-width:300px;">',
+        '<div style="font-family:Arial,sans-serif;min-width:220px;max-width:300px;">',
         f'<h4 style="margin:0 0 6px 0;color:{color};font-size:14px;">{name}</h4>',
     ]
 
@@ -487,7 +488,7 @@ def _build_popup_html(row, mode):
         label = html_module.escape(str(key).replace("_", " ").title())
         value = html_module.escape(str(val))
         lines.append(
-            f'<div style="margin:2px 0;font-size:12px;">'
+            '<div style="margin:2px 0;font-size:12px;">'
             f'<b style="color:#ccc;">{label}:</b> '
             f'<span style="color:#eee;">{value}</span></div>'
         )
@@ -506,7 +507,7 @@ def _build_map(df, mode, color):
         tiles="CartoDB dark_matter",
     )
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = _build_popup_html(row.to_dict(), mode)
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -569,6 +570,9 @@ def _render_stats(df, mode):
 
 def render_sculpture_maps_tab():
     """Render the Sculpture & Statues Explorer tab in TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Header ----
     st.markdown(
@@ -674,7 +678,7 @@ def render_sculpture_maps_tab():
     # ---- Data table ----
     st.markdown("---")
     st.subheader(f"Data Table ({len(df)} sites)")
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
 
     # ---- CSV download ----
     csv_data = df.to_csv(index=False).encode("utf-8")

@@ -1,66 +1,66 @@
 <style>
 /* =================================================================
-   TERRASCOUT AI - PROFESSIONAL EDITION
-   Ultra-modern design inspired by Linear, Vercel, Stripe
-   Refined glassmorphism, subtle animations, premium feel
+   TERRASCOUT AI - PALANTIR INTELLIGENCE EDITION
+   Ops-center aesthetic inspired by Palantir Gotham/Foundry
+   Engineering-grade typography, dense data, signal-over-noise
    ================================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 /* =================================================================
-   CSS VARIABLES - Professional Palette
+   CSS VARIABLES - Palantir Operations Palette
    ================================================================= */
 :root {
-    /* Brand Colors - Refined cyan/blue palette */
-    --primary: #0ea5e9;
-    --primary-dark: #0284c7;
-    --primary-light: #38bdf8;
-    --primary-glow: rgba(14, 165, 233, 0.15);
+    /* Brand Colors - Palantir signal-cyan with tactical precision */
+    --primary: #00d4ff;
+    --primary-dark: #0091a8;
+    --primary-light: #5ce4ff;
+    --primary-glow: rgba(0, 212, 255, 0.18);
 
-    /* Accent Colors */
-    --accent-purple: #8b5cf6;
-    --accent-emerald: #10b981;
-    --accent-amber: #f59e0b;
-    --accent-pink: #ec4899;
-    --accent-red: #ef4444;
-    --accent-indigo: #6366f1;
+    /* Accent Colors - High-signal status palette */
+    --accent-purple: #b370ff;
+    --accent-emerald: #00ff9c;
+    --accent-amber: #ffb020;
+    --accent-pink: #ff4d8d;
+    --accent-red: #ff3850;
+    --accent-indigo: #4d7dff;
 
-    /* Backgrounds - Deeper, richer darks */
-    --bg-primary: #0a0a0f;
-    --bg-secondary: #0f0f14;
-    --bg-tertiary: #141419;
-    --bg-elevated: #1a1a1f;
+    /* Backgrounds - True ops-center blacks (Palantir Gotham) */
+    --bg-primary: #03060d;
+    --bg-secondary: #060a14;
+    --bg-tertiary: #0a0f1c;
+    --bg-elevated: #0f1525;
 
-    /* Glass surfaces with more subtlety */
-    --glass-bg: rgba(20, 20, 25, 0.7);
-    --glass-bg-hover: rgba(20, 20, 25, 0.85);
-    --glass-border: rgba(255, 255, 255, 0.06);
-    --glass-border-hover: rgba(255, 255, 255, 0.12);
+    /* Glass surfaces - tactical opacity with hairline edges */
+    --glass-bg: rgba(10, 16, 28, 0.78);
+    --glass-bg-hover: rgba(14, 22, 38, 0.92);
+    --glass-border: rgba(0, 212, 255, 0.10);
+    --glass-border-hover: rgba(0, 212, 255, 0.22);
 
-    /* Text - Higher contrast for readability */
-    --text-primary: #fafafa;
-    --text-secondary: #a1a1aa;
-    --text-tertiary: #8a8a93;
+    /* Text - Engineering contrast for dense readouts */
+    --text-primary: #e8eef8;
+    --text-secondary: #8b9bb4;
+    --text-tertiary: #5a6a82;
 
-    /* Borders */
-    --border-subtle: rgba(255, 255, 255, 0.04);
-    --border-DEFAULT: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.12);
+    /* Borders - Hairline grid lines */
+    --border-subtle: rgba(0, 212, 255, 0.05);
+    --border-DEFAULT: rgba(0, 212, 255, 0.10);
+    --border-strong: rgba(0, 212, 255, 0.18);
 
-    /* Shadows - More refined depth */
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6), 0 4px 8px rgba(0, 0, 0, 0.4);
-    --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.7), 0 8px 16px rgba(0, 0, 0, 0.5);
+    /* Shadows - Tactical depth with cyan rim-lighting */
+    --shadow-xs: 0 1px 0 rgba(0, 212, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.6);
+    --shadow-sm: 0 1px 0 rgba(0, 212, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.55);
+    --shadow-md: 0 1px 0 rgba(0, 212, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.65), 0 2px 4px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 1px 0 rgba(0, 212, 255, 0.10), 0 8px 32px rgba(0, 0, 0, 0.75), 0 4px 8px rgba(0, 0, 0, 0.5);
+    --shadow-xl: 0 1px 0 rgba(0, 212, 255, 0.12), 0 16px 48px rgba(0, 0, 0, 0.85), 0 8px 16px rgba(0, 0, 0, 0.6);
 
-    /* Radii - Softer, more refined */
-    --radius-sm: 6px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 16px;
-    --radius-2xl: 20px;
+    /* Radii - Sharp engineering corners (Palantir uses minimal radius) */
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 6px;
+    --radius-2xl: 8px;
 
     /* Spacing scale */
     --space-1: 0.25rem;
@@ -105,74 +105,135 @@
 }
 
 /* =================================================================
-   GLOBAL BASE
+   GLOBAL BASE - Palantir Ops-Center
    ================================================================= */
 .stApp {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-    background: radial-gradient(ellipse at top, #0f0f14 0%, #0a0a0f 100%) !important;
+    background:
+        linear-gradient(rgba(0, 212, 255, 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(0, 212, 255, 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+        radial-gradient(ellipse at top, #0a0f1c 0%, #03060d 60%, #02040a 100%) !important;
     color: var(--text-primary) !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11", "tnum";
 }
 
-/* Headings - More refined sizing and weight */
+/* Subtle scan-line texture for tactical feel */
+.stApp::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        180deg,
+        rgba(0, 212, 255, 0.012) 0px,
+        rgba(0, 212, 255, 0.012) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    z-index: 1;
+    mix-blend-mode: overlay;
+}
+
+/* Headings - Engineering precision, mono accents on small caps */
 .stApp h1 {
     font-size: var(--text-4xl) !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.025em !important;
-    line-height: 1.2 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.15 !important;
     color: var(--text-primary) !important;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', 'Inter', monospace !important;
+    border-left: 3px solid var(--primary);
+    padding-left: var(--space-4) !important;
+    background: linear-gradient(90deg, rgba(0, 212, 255, 0.08), transparent 60%);
 }
 
 .stApp h2 {
-    font-size: var(--text-3xl) !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.02em !important;
+    font-size: var(--text-2xl) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em !important;
     color: var(--text-primary) !important;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', 'Inter', monospace !important;
 }
 
 .stApp h3 {
-    font-size: var(--text-2xl) !important;
+    font-size: var(--text-xl) !important;
     font-weight: 600 !important;
-    letter-spacing: -0.015em !important;
-    color: var(--text-primary) !important;
+    letter-spacing: 0.04em !important;
+    color: var(--primary-light) !important;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', 'Inter', monospace !important;
 }
 
 .stApp h4 {
-    font-size: var(--text-xl) !important;
+    font-size: var(--text-base) !important;
     font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
     color: var(--text-primary) !important;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', 'Inter', monospace !important;
 }
 
-/* Code and monospace */
+.stApp h5, .stApp h6 {
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', 'Inter', monospace !important;
+    color: var(--text-secondary) !important;
+}
+
+/* Caption / small text - tactical readouts */
+.stApp [data-testid="stCaptionContainer"],
+.stApp .stCaption {
+    font-family: 'JetBrains Mono', monospace !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em !important;
+    font-size: 0.7rem !important;
+    color: var(--text-tertiary) !important;
+}
+
+/* Code and monospace - terminal style */
 .stApp code, .stApp pre {
     font-family: 'JetBrains Mono', 'Consolas', monospace !important;
     background: var(--bg-elevated) !important;
     border: 1px solid var(--border-DEFAULT) !important;
     border-radius: var(--radius-sm) !important;
+    color: var(--primary-light) !important;
 }
 
-/* Remove default padding */
+.stApp pre {
+    box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.04) !important;
+}
+
+/* Tighter, denser layout */
 .block-container {
-    padding-top: var(--space-6) !important;
+    padding-top: var(--space-4) !important;
     padding-bottom: var(--space-8) !important;
+    max-width: 100% !important;
+    position: relative;
+    z-index: 2;
 }
 
 
 /* =================================================================
-   CARDS - Ultra-refined glassmorphism
+   CARDS - Tactical panels with hairline grid
    ================================================================= */
 
-/* Tab Headers - Minimal with accent */
+/* Tab Headers - Engineering signal-strip */
 .tab-header {
-    background: var(--glass-bg);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background:
+        linear-gradient(180deg, rgba(0, 212, 255, 0.04) 0%, transparent 100%),
+        var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--glass-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
     margin-bottom: var(--space-4);
     position: relative;
+    box-shadow: var(--shadow-sm);
 }
 
 .tab-header::before {
@@ -181,42 +242,62 @@
     top: 0;
     left: 0;
     bottom: 0;
-    width: 3px;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    width: 2px;
+}
+
+/* Corner brackets for ops-center feel */
+.tab-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 14px;
+    height: 14px;
+    border-top: 1px solid var(--primary);
+    border-right: 1px solid var(--primary);
+    opacity: 0.4;
 }
 
 .tab-header.cyan::before { background: var(--primary); box-shadow: 0 0 12px var(--primary-glow); }
-.tab-header.violet::before { background: var(--accent-purple); box-shadow: 0 0 12px rgba(139, 92, 246, 0.3); }
-.tab-header.emerald::before { background: var(--accent-emerald); box-shadow: 0 0 12px rgba(16, 185, 129, 0.3); }
-.tab-header.amber::before { background: var(--accent-amber); box-shadow: 0 0 12px rgba(245, 158, 11, 0.3); }
-.tab-header.pink::before { background: #ec4899; box-shadow: 0 0 12px rgba(236, 72, 153, 0.3); }
-.tab-header.red::before { background: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.3); }
-.tab-header.indigo::before { background: #6366f1; box-shadow: 0 0 12px rgba(99, 102, 241, 0.3); }
+.tab-header.violet::before { background: var(--accent-purple); box-shadow: 0 0 12px rgba(179, 112, 255, 0.4); }
+.tab-header.emerald::before { background: var(--accent-emerald); box-shadow: 0 0 12px rgba(0, 255, 156, 0.4); }
+.tab-header.amber::before { background: var(--accent-amber); box-shadow: 0 0 12px rgba(255, 176, 32, 0.4); }
+.tab-header.pink::before { background: var(--accent-pink); box-shadow: 0 0 12px rgba(255, 77, 141, 0.4); }
+.tab-header.red::before { background: var(--accent-red); box-shadow: 0 0 12px rgba(255, 56, 80, 0.4); }
+.tab-header.indigo::before { background: var(--accent-indigo); box-shadow: 0 0 12px rgba(77, 125, 255, 0.4); }
 
 .tab-header h4 {
-    font-size: var(--text-lg) !important;
-    font-weight: 600 !important;
+    font-size: var(--text-sm) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
     margin: 0 0 var(--space-1) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    color: var(--primary-light) !important;
 }
 
 .tab-header p {
-    font-size: var(--text-sm) !important;
+    font-size: 0.78rem !important;
     color: var(--text-secondary) !important;
     margin: 0 !important;
-    line-height: 1.5 !important;
+    line-height: 1.45 !important;
+    letter-spacing: 0.01em !important;
 }
 
 /* =================================================================
-   BUTTONS - Refined with subtle animations
+   BUTTONS - Tactical action surfaces
    ================================================================= */
 .stApp button[kind="primary"],
 .stApp div.stButton > button {
-    background: var(--primary) !important;
-    color: white !important;
-    border: none !important;
-    border-radius: var(--radius-md) !important;
+    background: linear-gradient(180deg, rgba(0, 212, 255, 0.18) 0%, rgba(0, 212, 255, 0.08) 100%) !important;
+    color: var(--primary-light) !important;
+    border: 1px solid rgba(0, 212, 255, 0.30) !important;
+    border-radius: var(--radius-sm) !important;
     font-weight: 600 !important;
-    font-size: var(--text-sm) !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.10em !important;
+    font-family: 'JetBrains Mono', monospace !important;
     padding: 0.625rem 1.25rem !important;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
     transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1) !important;
@@ -225,46 +306,54 @@
 
 .stApp button[kind="primary"]:hover,
 .stApp div.stButton > button:hover {
-    background: var(--primary-dark) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.08) inset !important;
+    background: linear-gradient(180deg, rgba(0, 212, 255, 0.30) 0%, rgba(0, 212, 255, 0.15) 100%) !important;
+    border-color: var(--primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 1px var(--primary) inset, 0 0 18px rgba(0, 212, 255, 0.35) !important;
+    transform: translateY(-0.5px) !important;
 }
 
 .stApp button[kind="primary"]:active,
 .stApp div.stButton > button:active {
     transform: translateY(0) !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+    box-shadow: 0 0 0 1px var(--primary) inset !important;
 }
 
-/* Download button - Outlined style */
+/* Download button - tactical outlined */
 .stApp div.stDownloadButton > button {
     background: transparent !important;
-    color: var(--primary) !important;
-    border: 1px solid var(--border-DEFAULT) !important;
-    border-radius: var(--radius-md) !important;
+    color: var(--accent-emerald) !important;
+    border: 1px solid rgba(0, 255, 156, 0.30) !important;
+    border-radius: var(--radius-sm) !important;
     font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.10em !important;
+    font-size: 0.78rem !important;
+    font-family: 'JetBrains Mono', monospace !important;
     transition: all 0.15s ease !important;
 }
 
 .stApp div.stDownloadButton > button:hover {
-    background: rgba(14, 165, 233, 0.08) !important;
-    border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1) !important;
+    background: rgba(0, 255, 156, 0.10) !important;
+    border-color: var(--accent-emerald) !important;
+    box-shadow: 0 0 14px rgba(0, 255, 156, 0.25) !important;
+    color: var(--accent-emerald) !important;
 }
 
 /* =================================================================
-   INPUTS - Clean and focused
+   INPUTS - Terminal-style fields
    ================================================================= */
 .stApp input,
 .stApp textarea,
 .stApp [data-testid="stTextInput"] input,
 .stApp [data-testid="stNumberInput"] input {
-    background: var(--bg-tertiary) !important;
+    background: rgba(3, 6, 13, 0.85) !important;
     border: 1px solid var(--border-DEFAULT) !important;
-    border-radius: var(--radius-md) !important;
+    border-radius: var(--radius-sm) !important;
     color: var(--text-primary) !important;
-    font-size: var(--text-sm) !important;
-    padding: 0.625rem 0.875rem !important;
+    font-size: 0.85rem !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    padding: 0.55rem 0.75rem !important;
     transition: all 0.15s ease !important;
 }
 
@@ -273,77 +362,110 @@
 .stApp [data-testid="stTextInput"] input:focus,
 .stApp [data-testid="stNumberInput"] input:focus {
     border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1) !important;
+    box-shadow: 0 0 0 1px var(--primary), 0 0 12px rgba(0, 212, 255, 0.20) !important;
     outline: none !important;
+    background: rgba(0, 212, 255, 0.04) !important;
 }
 
 /* Selectbox */
 .stApp [data-testid="stSelectbox"] > div > div {
-    background: var(--bg-tertiary) !important;
+    background: rgba(3, 6, 13, 0.85) !important;
     border: 1px solid var(--border-DEFAULT) !important;
-    border-radius: var(--radius-md) !important;
+    border-radius: var(--radius-sm) !important;
+    font-family: 'JetBrains Mono', monospace !important;
 }
 
-/* Labels */
+/* Labels - mono uppercase ops style */
 .stApp label {
-    color: var(--text-secondary) !important;
-    font-size: var(--text-sm) !important;
-    font-weight: 500 !important;
-    margin-bottom: var(--space-2) !important;
+    color: var(--text-tertiary) !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.10em !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    margin-bottom: var(--space-1) !important;
 }
 
 /* =================================================================
-   METRICS - Sophisticated stat cards
+   METRICS - Engineering KPI panels
    ================================================================= */
 [data-testid="stMetric"] {
-    background: var(--glass-bg) !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
+    background:
+        linear-gradient(180deg, rgba(0, 212, 255, 0.04) 0%, transparent 60%),
+        rgba(10, 16, 28, 0.85) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
     border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-lg) !important;
-    padding: var(--space-4) var(--space-6) !important;
+    border-radius: var(--radius-sm) !important;
+    padding: var(--space-3) var(--space-4) !important;
     box-shadow: var(--shadow-sm) !important;
-    transition: all 0.2s ease !important;
+    transition: all 0.18s ease !important;
+    position: relative;
+    overflow: hidden;
+}
+
+[data-testid="stMetric"]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary) 30%, var(--primary) 70%, transparent);
+    opacity: 0.5;
 }
 
 [data-testid="stMetric"]:hover {
     border-color: var(--glass-border-hover) !important;
-    box-shadow: var(--shadow-md) !important;
+    box-shadow: var(--shadow-md), 0 0 0 1px rgba(0, 212, 255, 0.14) inset !important;
 }
 
 [data-testid="stMetricValue"] {
-    font-size: 2rem !important;
+    font-size: 1.6rem !important;
     font-weight: 700 !important;
-    color: var(--primary) !important;
-    letter-spacing: -0.02em !important;
+    color: var(--primary-light) !important;
+    letter-spacing: 0.01em !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-feature-settings: "tnum" !important;
+    text-shadow: 0 0 18px rgba(0, 212, 255, 0.30);
 }
 
 [data-testid="stMetricLabel"] {
     color: var(--text-tertiary) !important;
-    font-size: var(--text-xs) !important;
+    font-size: 0.65rem !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.08em !important;
+    letter-spacing: 0.14em !important;
     font-weight: 600 !important;
     margin-bottom: var(--space-2) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+}
+
+[data-testid="stMetricDelta"] {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
 }
 
 /* =================================================================
-   TABS - Refined pill style
+   TABS - Sharp tactical segmented control
    ================================================================= */
 .stTabs [data-baseweb="tab-list"] {
     background: var(--glass-bg) !important;
-    backdrop-filter: blur(20px) !important;
+    backdrop-filter: blur(8px) !important;
     border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-lg) !important;
-    padding: 4px !important;
-    gap: 4px !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 3px !important;
+    gap: 2px !important;
 }
 
 .stTabs [data-baseweb="tab"] {
-    border-radius: var(--radius-md) !important;
-    font-weight: 500 !important;
-    font-size: var(--text-sm) !important;
-    padding: 0.5rem 1rem !important;
+    border-radius: var(--radius-sm) !important;
+    font-weight: 600 !important;
+    font-size: 0.75rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.10em !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    padding: 0.5rem 0.95rem !important;
     color: var(--text-tertiary) !important;
     transition: all 0.15s ease !important;
     border: none !important;
@@ -468,51 +590,172 @@ section[data-testid="stSidebar"] > div {
 }
 
 /* =================================================================
-   DATAFRAME - Clean table styling
+   DATAFRAME - Tactical data grid
    ================================================================= */
 [data-testid="stDataFrame"] {
     border: 1px solid var(--border-DEFAULT) !important;
-    border-radius: var(--radius-lg) !important;
+    border-radius: var(--radius-sm) !important;
     overflow: hidden !important;
-    box-shadow: var(--shadow-sm) !important;
+    box-shadow: var(--shadow-sm), 0 0 0 1px rgba(0, 212, 255, 0.04) inset !important;
+    font-family: 'JetBrains Mono', monospace !important;
+}
+
+[data-testid="stDataFrame"] [role="columnheader"] {
+    background: rgba(0, 212, 255, 0.06) !important;
+    color: var(--primary-light) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.18) !important;
 }
 
 /* =================================================================
-   EXPANDER - Subtle and refined
+   EXPANDER - Collapsible ops panel
    ================================================================= */
 [data-testid="stExpander"] {
     border: 1px solid var(--border-DEFAULT) !important;
-    border-radius: var(--radius-lg) !important;
+    border-radius: var(--radius-sm) !important;
     background: var(--glass-bg) !important;
-    backdrop-filter: blur(20px) !important;
+    backdrop-filter: blur(8px) !important;
     box-shadow: var(--shadow-xs) !important;
+    transition: border-color 0.18s ease;
+}
+
+[data-testid="stExpander"]:hover {
+    border-color: var(--glass-border-hover) !important;
 }
 
 [data-testid="stExpander"] summary {
-    font-weight: 600 !important;
-    font-size: var(--text-sm) !important;
-    color: var(--text-primary) !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+    color: var(--primary-light) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.10em !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    padding: 0.6rem 0.85rem !important;
 }
 
 /* =================================================================
-   ALERTS - Modern notification style
+   ALERTS - Status-banner readouts
    ================================================================= */
 .stAlert {
     background: var(--glass-bg) !important;
-    backdrop-filter: blur(20px) !important;
+    backdrop-filter: blur(8px) !important;
     border: 1px solid var(--border-DEFAULT) !important;
-    border-radius: var(--radius-lg) !important;
-    font-size: var(--text-sm) !important;
-    padding: var(--space-4) !important;
+    border-left-width: 3px !important;
+    border-radius: var(--radius-sm) !important;
+    font-size: 0.85rem !important;
+    padding: var(--space-3) var(--space-4) !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.stAlert [data-testid="stMarkdownContainer"] {
+    font-family: 'Inter', sans-serif !important;
+}
+
+div[data-baseweb="notification"][kind="info"] { border-left-color: var(--primary) !important; }
+div[data-baseweb="notification"][kind="positive"] { border-left-color: var(--accent-emerald) !important; }
+div[data-baseweb="notification"][kind="warning"] { border-left-color: var(--accent-amber) !important; }
+div[data-baseweb="notification"][kind="negative"] { border-left-color: var(--accent-red) !important; }
+
+/* =================================================================
+   PROGRESS BAR - Engineering signal trace
+   ================================================================= */
+.stProgress {
+    background: rgba(0, 212, 255, 0.05) !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+}
+
+.stProgress > div > div {
+    background: linear-gradient(90deg, var(--primary), var(--primary-light)) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 0 16px rgba(0, 212, 255, 0.50), 0 0 4px rgba(0, 212, 255, 0.80) inset !important;
+    position: relative;
+}
+
+.stProgress > div > div::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 8px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6));
+    animation: scan-pulse 2s ease-in-out infinite;
+}
+
+@keyframes scan-pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
 }
 
 /* =================================================================
-   PROGRESS BAR - Smooth gradient
+   SLIDERS - Tactical track
    ================================================================= */
-.stProgress > div > div {
-    background: linear-gradient(90deg, var(--primary), var(--primary-light)) !important;
-    border-radius: var(--radius-sm) !important;
+.stSlider [data-baseweb="slider"] [role="slider"] {
+    background: var(--primary) !important;
+    border: 2px solid #ffffff !important;
     box-shadow: 0 0 12px var(--primary-glow) !important;
+}
+
+/* =================================================================
+   CHECKBOX / RADIO - Tactical inputs
+   ================================================================= */
+.stApp [data-baseweb="checkbox"] [data-checked="true"] > div:first-child {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+}
+
+/* =================================================================
+   SCROLLBAR - Stealth ops scrollbar
+   ================================================================= */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(3, 6, 13, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 212, 255, 0.18);
+    border-radius: 0;
+    border: 1px solid rgba(0, 212, 255, 0.10);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 212, 255, 0.32);
+}
+
+/* =================================================================
+   DIVIDER / HR
+   ================================================================= */
+.stApp hr {
+    border: none !important;
+    border-top: 1px solid var(--border-DEFAULT) !important;
+    background: linear-gradient(90deg, transparent, var(--primary) 50%, transparent) !important;
+    height: 1px !important;
+    opacity: 0.6;
+    margin: var(--space-4) 0 !important;
+}
+
+/* =================================================================
+   LINKS
+   ================================================================= */
+.stApp a {
+    color: var(--primary-light) !important;
+    text-decoration: none !important;
+    border-bottom: 1px dotted rgba(0, 212, 255, 0.30) !important;
+    transition: all 0.15s ease !important;
+}
+
+.stApp a:hover {
+    color: #ffffff !important;
+    border-bottom-color: var(--primary) !important;
+    text-shadow: 0 0 8px var(--primary-glow) !important;
 }
 
 /* =================================================================
@@ -2350,6 +2593,471 @@ footer,
     border: 1px solid rgba(255, 255, 255, 0.04);
     border-radius: 10px;
     padding: 8px;
+}
+
+/* =================================================================
+   PALANTIR FOUNDRY OVERLAY  (final overrides — intelligence look)
+   ─ sharper, denser, mono-typed, HUD accents, gold + cyan
+   ================================================================= */
+:root {
+    --pal-bg: #06080d;
+    --pal-bg-2: #0a0e15;
+    --pal-bg-panel: #0d1118;
+    --pal-bg-card: #11151d;
+    --pal-line: rgba(220, 230, 245, 0.06);
+    --pal-line-strong: rgba(220, 230, 245, 0.14);
+    --pal-cyan: #5ee0ff;
+    --pal-cyan-dim: rgba(94, 224, 255, 0.55);
+    --pal-gold: #ffb86b;
+    --pal-amber: #ff9f1a;
+    --pal-red: #ff4d5e;
+    --pal-green: #4ade80;
+    --pal-text: #e6ecf3;
+    --pal-text-mid: #9aa6b8;
+    --pal-text-dim: #5d6776;
+    --pal-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+    --pal-radius: 4px;
+    --pal-radius-lg: 6px;
+}
+
+.stApp {
+    background:
+        linear-gradient(rgba(94,224,255,0.012) 1px, transparent 1px) 0 0/40px 40px,
+        linear-gradient(90deg, rgba(94,224,255,0.012) 1px, transparent 1px) 0 0/40px 40px,
+        radial-gradient(ellipse at top, #0a0e15 0%, #06080d 60%, #04060a 100%) !important;
+    color: var(--pal-text) !important;
+    font-feature-settings: "ss01", "cv01", "tnum" !important;
+}
+
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5 {
+    font-family: var(--pal-mono) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    font-weight: 600 !important;
+    color: var(--pal-text) !important;
+}
+.stApp h1 { font-size: 1.55rem !important; letter-spacing: 0.1em !important; }
+.stApp h2 { font-size: 1.15rem !important; }
+.stApp h3 { font-size: 0.95rem !important; }
+.stApp h4 { font-size: 0.82rem !important; color: var(--pal-cyan) !important; }
+.stApp h5 { font-size: 0.72rem !important; color: var(--pal-text-mid) !important; }
+
+/* Dense block container */
+.block-container {
+    padding-top: 0.75rem !important;
+    padding-bottom: 1.25rem !important;
+    max-width: 1600px !important;
+}
+
+/* Tab headers — angular bracket style */
+.tab-header {
+    background: linear-gradient(180deg, var(--pal-bg-panel) 0%, var(--pal-bg-2) 100%) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-radius: var(--pal-radius-lg) !important;
+    padding: 0.7rem 1rem !important;
+    position: relative;
+    backdrop-filter: none !important;
+}
+.tab-header::after {
+    content: "";
+    position: absolute; right: 8px; top: 8px;
+    width: 14px; height: 14px;
+    border-top: 1px solid var(--pal-cyan-dim);
+    border-right: 1px solid var(--pal-cyan-dim);
+    opacity: 0.6;
+}
+.tab-header h4 {
+    font-family: var(--pal-mono) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.12em !important;
+    font-size: 0.85rem !important;
+    color: var(--pal-cyan) !important;
+}
+.tab-header p {
+    font-family: var(--pal-mono) !important;
+    font-size: 0.72rem !important;
+    color: var(--pal-text-mid) !important;
+    letter-spacing: 0.04em !important;
+}
+
+/* Buttons — flat, sharp, mono */
+.stApp div.stButton > button,
+.stApp button[kind="primary"],
+.stApp button[kind="secondary"] {
+    background: rgba(94, 224, 255, 0.04) !important;
+    border: 1px solid rgba(94, 224, 255, 0.22) !important;
+    color: var(--pal-cyan) !important;
+    border-radius: var(--pal-radius) !important;
+    font-family: var(--pal-mono) !important;
+    font-size: 0.74rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    font-weight: 500 !important;
+    padding: 0.45rem 0.9rem !important;
+    box-shadow: none !important;
+    transition: background 0.12s, border-color 0.12s !important;
+}
+.stApp div.stButton > button:hover,
+.stApp button[kind="primary"]:hover {
+    background: rgba(94, 224, 255, 0.1) !important;
+    border-color: var(--pal-cyan) !important;
+    color: #ffffff !important;
+    transform: none !important;
+}
+.stApp button[kind="primary"] {
+    background: linear-gradient(180deg, rgba(255,184,107,0.12), rgba(255,159,26,0.06)) !important;
+    border-color: rgba(255,184,107,0.4) !important;
+    color: var(--pal-gold) !important;
+}
+.stApp button[kind="primary"]:hover {
+    background: linear-gradient(180deg, rgba(255,184,107,0.22), rgba(255,159,26,0.12)) !important;
+    border-color: var(--pal-gold) !important;
+    color: #ffffff !important;
+}
+
+/* Inputs — terminal style */
+.stApp input,
+.stApp textarea,
+.stApp [data-testid="stTextInput"] input,
+.stApp [data-testid="stNumberInput"] input,
+.stApp [data-testid="stSelectbox"] > div > div {
+    background: var(--pal-bg-panel) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-radius: var(--pal-radius) !important;
+    color: var(--pal-text) !important;
+    font-family: var(--pal-mono) !important;
+    font-size: 0.78rem !important;
+}
+.stApp input:focus,
+.stApp textarea:focus {
+    border-color: var(--pal-cyan) !important;
+    box-shadow: 0 0 0 2px rgba(94,224,255,0.08) !important;
+}
+.stApp label {
+    font-family: var(--pal-mono) !important;
+    font-size: 0.68rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    color: var(--pal-text-dim) !important;
+    font-weight: 500 !important;
+}
+
+/* Metrics — telemetry block */
+[data-testid="stMetric"] {
+    background: var(--pal-bg-panel) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-left: 2px solid var(--pal-cyan-dim) !important;
+    border-radius: var(--pal-radius) !important;
+    padding: 0.6rem 0.9rem !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+[data-testid="stMetricLabel"] {
+    font-family: var(--pal-mono) !important;
+    font-size: 0.62rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.14em !important;
+    color: var(--pal-text-dim) !important;
+    font-weight: 500 !important;
+    margin-bottom: 4px !important;
+}
+[data-testid="stMetricValue"] {
+    font-family: var(--pal-mono) !important;
+    font-size: 1.45rem !important;
+    font-weight: 600 !important;
+    color: var(--pal-text) !important;
+    letter-spacing: -0.01em !important;
+    font-variant-numeric: tabular-nums !important;
+}
+[data-testid="stMetricDelta"] {
+    font-family: var(--pal-mono) !important;
+    font-size: 0.7rem !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    background: var(--pal-bg-panel) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-radius: var(--pal-radius) !important;
+    padding: 2px !important;
+    gap: 0 !important;
+    backdrop-filter: none !important;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 2px !important;
+    font-family: var(--pal-mono) !important;
+    font-size: 0.7rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    padding: 0.45rem 0.8rem !important;
+    color: var(--pal-text-dim) !important;
+}
+.stTabs [aria-selected="true"] {
+    background: rgba(94, 224, 255, 0.1) !important;
+    color: var(--pal-cyan) !important;
+    box-shadow: inset 0 -2px 0 var(--pal-cyan) !important;
+}
+
+/* Sidebar — command bar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #06080d 0%, #04060a 100%) !important;
+    border-right: 1px solid var(--pal-line-strong) !important;
+}
+[data-testid="stSidebar"] h1 {
+    font-family: var(--pal-mono) !important;
+    color: var(--pal-cyan) !important;
+    font-size: 0.85rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.16em !important;
+    border-bottom: 1px solid rgba(94,224,255,0.12) !important;
+}
+
+/* Expanders */
+[data-testid="stExpander"] {
+    background: var(--pal-bg-panel) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-radius: var(--pal-radius) !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+[data-testid="stExpander"] summary {
+    font-family: var(--pal-mono) !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: var(--pal-cyan) !important;
+}
+
+/* Alerts — minimal lined */
+.stAlert {
+    background: var(--pal-bg-panel) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-left: 3px solid var(--pal-cyan) !important;
+    border-radius: var(--pal-radius) !important;
+    backdrop-filter: none !important;
+    font-family: var(--pal-mono) !important;
+    font-size: 0.78rem !important;
+}
+.stAlert[data-baseweb="notification"][kind="error"] { border-left-color: var(--pal-red) !important; }
+.stAlert[data-baseweb="notification"][kind="warning"] { border-left-color: var(--pal-amber) !important; }
+.stAlert[data-baseweb="notification"][kind="success"] { border-left-color: var(--pal-green) !important; }
+
+/* DataFrame */
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--pal-line) !important;
+    border-radius: var(--pal-radius) !important;
+    box-shadow: none !important;
+    background: var(--pal-bg-panel) !important;
+}
+
+/* Glass / Module cards — flatten and squarify */
+.glass-card,
+.bio-card,
+.stats-card,
+.stat-card,
+.aurora-card,
+.catalog-card,
+.result-card,
+.module-card {
+    background: var(--pal-bg-panel) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-radius: var(--pal-radius) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+.glass-card:hover,
+.bio-card:hover,
+.stats-card:hover,
+.stat-card:hover,
+.aurora-card:hover,
+.catalog-card:hover,
+.result-card:hover,
+.module-card:hover {
+    border-color: var(--pal-cyan-dim) !important;
+    background: linear-gradient(180deg, rgba(94,224,255,0.04), var(--pal-bg-panel)) !important;
+    box-shadow: 0 0 0 1px rgba(94,224,255,0.05), 0 4px 16px rgba(0,0,0,0.5) !important;
+    transform: none !important;
+}
+
+.module-card {
+    padding: 0.85rem 0.75rem !important;
+    min-height: 110px !important;
+}
+.module-card .module-icon {
+    font-size: 1.6rem !important;
+    filter: none !important;
+    opacity: 0.85;
+}
+.module-card .module-name {
+    font-family: var(--pal-mono) !important;
+    font-size: 0.74rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: var(--pal-text) !important;
+    font-weight: 500 !important;
+}
+.module-card .module-desc {
+    font-family: var(--pal-mono) !important;
+    font-size: 0.62rem !important;
+    color: var(--pal-text-dim) !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.35 !important;
+}
+
+/* Stat values mono */
+.stat-value {
+    font-family: var(--pal-mono) !important;
+    color: var(--pal-cyan) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+.stat-label {
+    font-family: var(--pal-mono) !important;
+    color: var(--pal-text-dim) !important;
+}
+
+/* Catalog sections — bracketed header */
+.catalog-section {
+    background: var(--pal-bg-panel) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-radius: var(--pal-radius) !important;
+    backdrop-filter: none !important;
+}
+.catalog-section-title {
+    font-family: var(--pal-mono) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.12em !important;
+    font-size: 0.7rem !important;
+    border-radius: 2px !important;
+    padding: 0.2rem 0.5rem !important;
+}
+
+/* Counter badge */
+.counter-badge {
+    font-family: var(--pal-mono) !important;
+    background: var(--pal-cyan) !important;
+    color: #04060a !important;
+    box-shadow: none !important;
+    border-radius: 2px !important;
+    font-size: 0.65rem !important;
+    letter-spacing: 0.05em !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+    background: rgba(94,224,255,0.15);
+    border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(94,224,255,0.3); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Progress */
+.stProgress > div > div {
+    background: linear-gradient(90deg, var(--pal-cyan), var(--pal-gold)) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 0 8px rgba(94,224,255,0.4) !important;
+}
+
+/* File uploader */
+[data-testid="stFileUploader"] {
+    border: 1px dashed var(--pal-line-strong) !important;
+    border-radius: var(--pal-radius) !important;
+    background: var(--pal-bg-panel) !important;
+    backdrop-filter: none !important;
+}
+[data-testid="stFileUploader"]:hover {
+    border-color: var(--pal-cyan) !important;
+    background: rgba(94,224,255,0.03) !important;
+}
+
+/* Code blocks */
+.stApp code {
+    font-family: var(--pal-mono) !important;
+    background: var(--pal-bg-card) !important;
+    border: 1px solid var(--pal-line) !important;
+    border-radius: 2px !important;
+    color: var(--pal-cyan) !important;
+    font-size: 0.78rem !important;
+    padding: 0.1rem 0.35rem !important;
+}
+
+/* Plotly chart container — frame */
+.js-plotly-plot, [data-testid="stPlotlyChart"] {
+    border: 1px solid var(--pal-line) !important;
+    border-radius: var(--pal-radius) !important;
+    background: var(--pal-bg-panel) !important;
+}
+
+/* Chevron classification badge utility (used inline) */
+.pal-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: var(--pal-mono);
+    font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.12em;
+    padding: 2px 8px; border-radius: 2px;
+    border: 1px solid var(--pal-line-strong);
+    background: var(--pal-bg-panel);
+    color: var(--pal-text-mid);
+}
+.pal-chip.cyan { color: var(--pal-cyan); border-color: var(--pal-cyan-dim); }
+.pal-chip.gold { color: var(--pal-gold); border-color: rgba(255,184,107,0.4); }
+.pal-chip.red  { color: var(--pal-red);  border-color: rgba(255,77,94,0.4); }
+.pal-chip.green{ color: var(--pal-green);border-color: rgba(74,222,128,0.4); }
+
+/* HUD corner brackets utility */
+.pal-frame {
+    position: relative;
+    background: var(--pal-bg-panel);
+    border: 1px solid var(--pal-line);
+    border-radius: var(--pal-radius);
+    padding: 14px;
+}
+.pal-frame::before, .pal-frame::after {
+    content: "";
+    position: absolute;
+    width: 12px; height: 12px;
+    border-color: var(--pal-cyan-dim);
+}
+.pal-frame::before { top: -1px; left: -1px; border-top: 1px solid; border-left: 1px solid; }
+.pal-frame::after  { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; }
+
+/* Subtle scan-line ambient on body (very low opacity) */
+.stApp::before {
+    content: "";
+    pointer-events: none;
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+        180deg,
+        rgba(94,224,255,0.012) 0px,
+        rgba(94,224,255,0.012) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    z-index: 0;
+    opacity: 0.5;
+}
+
+/* WCAG 2.3.3 — respect OS-level motion sensitivity. */
+/* Neutralizes all 24 keyframes + 75 transitions for users who opt out. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Global focus-visible ring for keyboard a11y */
+*:focus-visible {
+    outline: 2px solid #5ee0ff;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+::selection {
+    background: rgba(94, 224, 255, 0.25);
+    color: #e6ecf3;
 }
 
 </style>

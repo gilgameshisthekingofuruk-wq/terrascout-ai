@@ -31,13 +31,12 @@ from datetime import datetime, timedelta
 import math
 import random
 import pandas as pd
-from typing import Dict, List, Optional
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import time
+from typing import Dict
+from concurrent.futures import ThreadPoolExecutor
 
 # Import UI components (separate try blocks so one failure doesn't break all)
 try:
-    from src.rate_limiter import rate_limiter, get_rate_limit_config
+    from src.rate_limiter import rate_limiter
     from src.app_logger import log_api_call, log_exception
 except Exception:
     rate_limiter = None
@@ -335,7 +334,7 @@ def fetch_marine_traffic() -> Dict:
 
         def fetch_region(region):
             url = (
-                f"https://meri.digitraffic.fi/api/ais/v1/locations"
+                "https://meri.digitraffic.fi/api/ais/v1/locations"
                 f"?latitude={region['lat']}&longitude={region['lon']}"
                 f"&radius={region['radius']}&from=0"
             )
@@ -477,19 +476,18 @@ def fetch_iss_location() -> Dict:
     Free API, no key required.
     """
     try:
-        url = "http://api.open-notify.org/iss-now.json"
+        url = "https://api.wheretheiss.at/v1/satellites/25544"
 
         response = requests.get(url, timeout=5)
         response.raise_for_status()
 
         data = response.json()
 
-        if data.get("message") == "success":
-            pos = data.get("iss_position", {})
-
+        # wheretheiss.at returns lat/lon at top level — no nested iss_position dict
+        if isinstance(data, dict) and "latitude" in data and "longitude" in data:
             iss_data = {
-                "latitude": float(pos.get("latitude", 0)),
-                "longitude": float(pos.get("longitude", 0)),
+                "latitude": float(data.get("latitude", 0)),
+                "longitude": float(data.get("longitude", 0)),
                 "timestamp": data.get("timestamp", 0)
             }
 
@@ -594,9 +592,9 @@ def fetch_air_pollution_detailed() -> Dict:
         lons = ",".join(str(c["lon"]) for c in cities_to_check)
 
         url = (
-            f"https://air-quality-api.open-meteo.com/v1/air-quality"
+            "https://air-quality-api.open-meteo.com/v1/air-quality"
             f"?latitude={lats}&longitude={lons}"
-            f"&current=pm2_5,pm10,nitrogen_dioxide,ozone"
+            "&current=pm2_5,pm10,nitrogen_dioxide,ozone"
         )
 
         response = requests.get(url, timeout=15)
@@ -687,6 +685,10 @@ def fetch_stock_indices() -> Dict:
                 if not hist.empty:
                     current_price = float(hist['Close'].iloc[-1])
                     open_price = float(hist['Open'].iloc[0])
+                    # Open=0 happens for halted/IPO/after-hours tickers — skip the
+                    # row entirely instead of silently emitting inf/NaN.
+                    if open_price == 0:
+                        continue
                     change_percent = ((current_price - open_price) / open_price) * 100
 
                     indices_data.append({
@@ -707,7 +709,7 @@ def fetch_stock_indices() -> Dict:
             }
 
         # Fallback if no indices fetched
-        raise Exception("No index data available")
+        raise RuntimeError("No index data available")
 
     except Exception as e:
         # Fallback to representative data
@@ -805,7 +807,7 @@ def fetch_oil_prices() -> Dict:
             }
 
         # Fallback if no data
-        raise Exception("No price data available")
+        raise RuntimeError("No price data available")
 
     except Exception as e:
         if log_exception:
@@ -981,8 +983,12 @@ def create_global_map(weather_data, earthquakes_data, fires_data=None, aircraft_
     # Add weather markers for cities
     if weather_data:
         for city in weather_data:
-            # Color based on temperature
-            temp = city.get("temperature", 20)
+            # Color based on temperature (None-safe — API may return null)
+            temp_raw = city.get("temperature")
+            try:
+                temp = float(temp_raw) if temp_raw is not None else 20.0
+            except (TypeError, ValueError):
+                temp = 20.0
             if temp < 0:
                 color = "blue"
             elif temp < 15:
@@ -1564,6 +1570,9 @@ def create_global_map(weather_data, earthquakes_data, fires_data=None, aircraft_
 
 def render_global_dashboard_realtime_tab():
     """Main render function for Global Real-Time Dashboard."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Hero section
     hero_section(
@@ -2122,7 +2131,7 @@ def render_global_dashboard_realtime_tab():
             df = df[["city", "country", "region", "temperature", "wind_speed"]]
             df.columns = ["City", "Country", "Region", "Temp (°C)", "Wind (km/h)"]
             df = df.sort_values("Temp (°C)", ascending=False)
-            st.dataframe(df, use_container_width=True, hide_index=True)
+            st.dataframe(df, width='stretch', hide_index=True)
 
             csv = df.to_csv(index=False)
             st.download_button("📥 Download Weather Data (CSV)", csv, "world_weather.csv", "text/csv", key="dl_weather_tab")
@@ -2146,7 +2155,7 @@ def render_global_dashboard_realtime_tab():
 
             if quake_list:
                 df_quakes = pd.DataFrame(quake_list)
-                st.dataframe(df_quakes, use_container_width=True, hide_index=True)
+                st.dataframe(df_quakes, width='stretch', hide_index=True)
                 csv_quakes = df_quakes.to_csv(index=False)
                 st.download_button("📥 Download Earthquakes (CSV)", csv_quakes, "earthquakes.csv", "text/csv", key="dl_quakes_tab")
 
@@ -2166,7 +2175,7 @@ def render_global_dashboard_realtime_tab():
                     "Satellite": f.get("satellite", "VIIRS"),
                 } for f in fires_list[:50]]
                 fire_df = pd.DataFrame(fire_rows)
-                st.dataframe(fire_df, use_container_width=True, hide_index=True)
+                st.dataframe(fire_df, width='stretch', hide_index=True)
                 csv_fires = fire_df.to_csv(index=False)
                 st.download_button("📥 Download Fires (CSV)", csv_fires, "active_fires.csv", "text/csv", key="dl_fires_tab")
 
@@ -2193,7 +2202,7 @@ def render_global_dashboard_realtime_tab():
                 alert_order = {"🔴 Red": 0, "🟠 Orange": 1, "🟢 Green": 2}
                 dis_df["_sort"] = dis_df["Alert"].map(alert_order).fillna(3)
                 dis_df = dis_df.sort_values("_sort").drop(columns=["_sort"])
-                st.dataframe(dis_df, use_container_width=True, hide_index=True)
+                st.dataframe(dis_df, width='stretch', hide_index=True)
                 csv_dis = dis_df.to_csv(index=False)
                 st.download_button("📥 Download Disasters (CSV)", csv_dis, "gdacs_disasters.csv", "text/csv", key="dl_disasters_tab")
 
@@ -2212,7 +2221,7 @@ def render_global_dashboard_realtime_tab():
                     "Lon": v.get("lon", 0)
                 } for v in volcs]
                 volc_df = pd.DataFrame(volc_rows)
-                st.dataframe(volc_df, use_container_width=True, hide_index=True)
+                st.dataframe(volc_df, width='stretch', hide_index=True)
 
         # Aurora Section
         if aurora_data.get("success"):
@@ -2246,7 +2255,7 @@ def render_global_dashboard_realtime_tab():
                 display_cols = [c for c in ["city", "country", "aqi", "pm25", "category"] if c in pollution_df.columns]
                 pollution_df = pollution_df[display_cols]
                 pollution_df.columns = [c.replace("city", "City").replace("country", "Country").replace("aqi", "AQI").replace("pm25", "PM2.5").replace("category", "Category") for c in display_cols]
-                st.dataframe(pollution_df, use_container_width=True, hide_index=True)
+                st.dataframe(pollution_df, width='stretch', hide_index=True)
 
     # === TAB 2: SPACE & AVIATION ===
     with tab2:
@@ -2280,7 +2289,7 @@ def render_global_dashboard_realtime_tab():
                     "Lon": round(a.get("lon", a.get("longitude", 0)) or 0, 3),
                 } for a in ac_list[:50]]
                 ac_df = pd.DataFrame(ac_rows)
-                st.dataframe(ac_df, use_container_width=True, hide_index=True)
+                st.dataframe(ac_df, width='stretch', hide_index=True)
 
         st.markdown("---")
 
@@ -2306,7 +2315,7 @@ def render_global_dashboard_realtime_tab():
             sats = satellites_data.get("satellites", [])
             if sats:
                 sat_df = pd.DataFrame(sats)
-                st.dataframe(sat_df, use_container_width=True, hide_index=True)
+                st.dataframe(sat_df, width='stretch', hide_index=True)
 
         # Solar Activity (X-ray flux from NOAA GOES)
         if solar_data.get("success"):
@@ -2380,7 +2389,7 @@ def render_global_dashboard_realtime_tab():
             })
 
             # Display line chart
-            st.line_chart(chart_data.set_index("Time"), use_container_width=True)
+            st.line_chart(chart_data.set_index("Time"), width='stretch')
 
             # Show stats (simulated trend based on current real price)
             st.caption("*Simulated trend based on current real-time price*")
@@ -2463,7 +2472,7 @@ def render_global_dashboard_realtime_tab():
                 c1.metric("Total Vessels", len(ship_rows))
                 c2.metric("Moving", len(moving))
                 c3.metric("Avg Speed", f"{moving['Speed (kn)'].mean():.1f} kn" if len(moving) > 0 else "0 kn")
-                st.dataframe(ship_df.head(50), use_container_width=True, hide_index=True)
+                st.dataframe(ship_df.head(50), width='stretch', hide_index=True)
 
         st.markdown("---")
 
@@ -2473,7 +2482,7 @@ def render_global_dashboard_realtime_tab():
             buoys = ocean_data.get("buoys", [])
             if buoys:
                 ocean_df = pd.DataFrame(buoys)
-                st.dataframe(ocean_df, use_container_width=True, hide_index=True)
+                st.dataframe(ocean_df, width='stretch', hide_index=True)
 
         st.markdown("---")
 
@@ -2516,7 +2525,7 @@ def render_global_dashboard_realtime_tab():
             stations = radiation_data.get("stations", [])
             if stations:
                 rad_df = pd.DataFrame(stations)
-                st.dataframe(rad_df, use_container_width=True, hide_index=True)
+                st.dataframe(rad_df, width='stretch', hide_index=True)
 
         st.markdown("---")
 
@@ -2538,7 +2547,7 @@ def render_global_dashboard_realtime_tab():
                 c1.metric("Grid Points", len(wind_rows))
                 c2.metric("Avg Wind Speed", f"{avg_speed:.1f} km/h")
                 c3.metric("Max Wind Speed", f"{max_speed:.1f} km/h")
-                st.dataframe(wind_df, use_container_width=True, hide_index=True)
+                st.dataframe(wind_df, width='stretch', hide_index=True)
             else:
                 st.info("Wind data temporarily unavailable")
 
@@ -2589,7 +2598,7 @@ def render_global_dashboard_realtime_tab():
                 rivers = phase5['rivers'].get('rivers', [])
                 if rivers:
                     river_df = pd.DataFrame(rivers)
-                    st.dataframe(river_df[['name', 'value', 'unit', 'parameter']], use_container_width=True, hide_index=True)
+                    st.dataframe(river_df[['name', 'value', 'unit', 'parameter']], width='stretch', hide_index=True)
 
             st.markdown("---")
 
@@ -2672,7 +2681,7 @@ def render_global_dashboard_realtime_tab():
                 soil_data = phase5['soil'].get('regions', phase5['soil'].get('data', []))
                 if isinstance(soil_data, list) and soil_data:
                     soil_df = pd.DataFrame(soil_data)
-                    st.dataframe(soil_df, use_container_width=True, hide_index=True)
+                    st.dataframe(soil_df, width='stretch', hide_index=True)
                 elif isinstance(soil_data, dict):
                     for k, v in soil_data.items():
                         st.metric(k, f"{v}")

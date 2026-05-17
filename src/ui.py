@@ -1,9 +1,11 @@
 import streamlit as st
-import geopandas as gpd
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None
 import pandas as pd
 import os
-from src.project_manager import ProjectManager
-from datetime import datetime
+import html as html_module
 
 # ─── SAMPLE LOCATIONS ───
 SAMPLE_LOCATIONS = {
@@ -38,7 +40,7 @@ def render_history_gallery(pm):
             with st.container():
                 thumb_path = project.get("thumbnail")
                 if thumb_path and os.path.exists(thumb_path):
-                    st.image(thumb_path, width="stretch")
+                    st.image(thumb_path, width='stretch')
                 else:
                     st.markdown("""
                     <div class="glass-card" style="height:150px; display:flex;
@@ -47,9 +49,9 @@ def render_history_gallery(pm):
                     </div>
                     """, unsafe_allow_html=True)
 
-                created = project.get("created_at", "")[:10]
-                prompt_text = project.get("prompt", project.get("settings", {}).get("prompt", "—"))
-                obj_count = project.get("object_count", 0)
+                created = html_module.escape(str(project.get("created_at", ""))[:10])
+                prompt_text = html_module.escape(str(project.get("prompt", project.get("settings", {}).get("prompt", "—"))))
+                obj_count = html_module.escape(str(project.get("object_count", 0)))
 
                 st.markdown(f"""
                 <div class="glass-card" style="padding:0.75rem 1rem; margin-top:0.5rem;">
@@ -120,7 +122,8 @@ def render_image_uploader():
     if uploaded_file is not None:
         save_dir = "output/uploads"
         os.makedirs(save_dir, exist_ok=True)
-        file_path = os.path.join(save_dir, uploaded_file.name)
+        safe_name = "".join(c for c in os.path.basename(uploaded_file.name) if c.isalnum() or c in "._- ")
+        file_path = os.path.join(save_dir, safe_name)
         with open(file_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
 
@@ -192,8 +195,12 @@ def render_sidebar():
 
 def render_map():
     """Renders the interactive map for ROI selection."""
-    import folium
-    from folium.plugins import Draw
+    try:
+        import folium
+        from folium.plugins import Draw
+    except ImportError:
+        st.warning("Folium is required for map rendering.")
+        return None
 
     # Get center from session state (set by Quick Navigate) or default
     center = st.session_state.get("map_center", [41.9028, 12.4964])
@@ -269,7 +276,11 @@ def render_map():
 
 def display_results(image_path, mask_path, vector_path, bbox=None):
     """Displays the analysis results with styled cards and map."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for result visualization.")
+        return
     import json
     import streamlit.components.v1 as components
 
@@ -330,7 +341,7 @@ def display_dataframe(csv_path):
     if csv_path and os.path.exists(csv_path):
         df = pd.read_csv(csv_path)
         with st.expander(f"Detected Coordinates ({len(df)} rows)", expanded=False):
-            st.dataframe(df, width="stretch", hide_index=True)
+            st.dataframe(df, width='stretch', hide_index=True)
             with open(csv_path, "rb") as f:
                 st.download_button(
                     label="Download CSV",

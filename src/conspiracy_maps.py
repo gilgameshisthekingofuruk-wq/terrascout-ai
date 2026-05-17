@@ -816,18 +816,18 @@ def _build_popup(loc):
     color = html_module.escape(str(loc.get("color", "#8b97b0")))
 
     return (
-        f'<div style="max-width:280px; font-family:Segoe UI,sans-serif; '
-        f'background:#1a1a2e; padding:10px 12px; border-radius:8px; '
+        '<div style="max-width:280px; font-family:Segoe UI,sans-serif; '
+        'background:#1a1a2e; padding:10px 12px; border-radius:8px; '
         f'border:1px solid {color}40;">'
         f'<div style="font-size:0.95rem; font-weight:700; color:{color}; '
         f'margin-bottom:4px;">{name}</div>'
-        f'<div style="font-size:0.72rem; color:#6b7280; '
+        '<div style="font-size:0.72rem; color:#6b7280; '
         f'margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">{mode}</div>'
-        f'<div style="font-size:0.82rem; color:#e5e7eb;">'
+        '<div style="font-size:0.82rem; color:#e5e7eb;">'
         f'{country} &middot; {year}</div>'
-        f'<div style="font-size:0.75rem; color:#9ca3af; margin-top:6px; '
+        '<div style="font-size:0.75rem; color:#9ca3af; margin-top:6px; '
         f'line-height:1.4;">{notes}</div>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -890,7 +890,7 @@ def _render_mode(mode_name):
     desc = html_module.escape(config.get("desc", ""))
     color = html_module.escape(config.get("color", "#8b97b0"))
     st.markdown(
-        f'<p style="color:#8b97b0; font-size:0.85rem; margin-bottom:1rem;">'
+        '<p style="color:#8b97b0; font-size:0.85rem; margin-bottom:1rem;">'
         f'{desc}</p>',
         unsafe_allow_html=True,
     )
@@ -936,12 +936,12 @@ def _render_mode(mode_name):
 
     # Color Legend
     st.markdown(
-        f'<div style="margin-bottom:8px;">'
+        '<div style="margin-bottom:8px;">'
         f'<span style="color:{color}; font-size:0.85rem; font-weight:600;">'
         f'&#9679; {mode_esc}</span>'
-        f' <span style="color:#5a6580; font-size:0.75rem;">'
+        ' <span style="color:#5a6580; font-size:0.75rem;">'
         f'({len(locations)} locations)</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -969,19 +969,19 @@ def _render_mode(mode_name):
                 loc_color = html_module.escape(str(loc.get("color", "#8b97b0")))
 
                 st.markdown(
-                    f'<div style="display:flex; align-items:flex-start; '
-                    f'margin-bottom:0.6rem; padding:0.35rem 0;">'
-                    f'<div style="width:5px; min-height:44px; border-radius:3px; '
+                    '<div style="display:flex; align-items:flex-start; '
+                    'margin-bottom:0.6rem; padding:0.35rem 0;">'
+                    '<div style="width:5px; min-height:44px; border-radius:3px; '
                     f'background:{loc_color}; margin-right:0.65rem; flex-shrink:0;">'
-                    f'</div>'
-                    f'<div style="flex:1;">'
-                    f'<div style="color:#e8ecf4; font-weight:600; font-size:0.82rem;">'
+                    '</div>'
+                    '<div style="flex:1;">'
+                    '<div style="color:#e8ecf4; font-weight:600; font-size:0.82rem;">'
                     f'{name_esc}</div>'
-                    f'<div style="color:#8b97b0; font-size:0.72rem;">'
+                    '<div style="color:#8b97b0; font-size:0.72rem;">'
                     f'{country_esc} &middot; {year_esc}</div>'
-                    f'<div style="color:#5a6580; font-size:0.68rem; line-height:1.35;">'
+                    '<div style="color:#5a6580; font-size:0.68rem; line-height:1.35;">'
                     f'{notes_esc}</div>'
-                    f'</div></div>',
+                    '</div></div>',
                     unsafe_allow_html=True,
                 )
 
@@ -1004,7 +1004,7 @@ def _render_mode(mode_name):
     )
 
     filtered_df = df[df["Country"].isin(selected_countries)]
-    st.dataframe(filtered_df, width="stretch", hide_index=True)
+    st.dataframe(filtered_df, width='stretch', hide_index=True)
 
     # -- CSV Download --
     csv_buf = io.StringIO()
@@ -1026,6 +1026,9 @@ def _render_mode(mode_name):
 
 def render_conspiracy_maps_tab():
     """Main render function for the Mystery & Conspiracy Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Tab Header ----
     st.markdown(
@@ -1068,14 +1071,14 @@ def render_conspiracy_maps_tab():
         badge_color = html_module.escape(config.get("color", "#8b97b0"))
         mode_esc = html_module.escape(mode_name[:28])
         badge_cols[col_idx].markdown(
-            f'<div style="background:rgba(26,34,53,0.8); '
+            '<div style="background:rgba(26,34,53,0.8); '
             f'border:1px solid {badge_color}55; '
-            f'border-radius:6px; padding:0.3rem 0.5rem; text-align:center; '
-            f'margin-bottom:0.4rem;">'
+            'border-radius:6px; padding:0.3rem 0.5rem; text-align:center; '
+            'margin-bottom:0.4rem;">'
             f'<span style="color:{badge_color}; font-size:0.72rem; font-weight:600;">'
             f'{mode_esc}</span><br/>'
             f'<span style="color:#5a6580; font-size:0.65rem;">{count} sites</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1114,11 +1117,11 @@ def render_conspiracy_maps_tab():
         mc = html_module.escape(config.get("color", "#8b97b0"))
         mn = html_module.escape(mode_name[:25])
         mode_summary_cols[col_idx].markdown(
-            f'<div style="text-align:center; margin-bottom:0.5rem;">'
+            '<div style="text-align:center; margin-bottom:0.5rem;">'
             f'<span style="color:{mc}; font-size:1.1rem; font-weight:700;">'
             f'{mode_count}</span><br/>'
             f'<span style="color:#5a6580; font-size:0.65rem;">{mn}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
     st.markdown('</div>', unsafe_allow_html=True)

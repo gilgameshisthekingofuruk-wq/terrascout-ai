@@ -12,17 +12,16 @@ import streamlit as st
 import pandas as pd
 try:
     import folium
-    import folium.plugins as plugins
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -445,7 +444,7 @@ def _make_chart_scatter(df, x_col, y_col, label_col, title, x_label, y_label,
 
     ax.scatter(x_vals, y_vals, c=color, s=60, alpha=0.8, edgecolors="white", linewidths=0.5)
 
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         ax.annotate(str(row[label_col])[:18], (row[x_col], row[y_col]),
                      fontsize=6, color=SECONDARY_COLOR, ha="left", va="bottom",
                      xytext=(4, 4), textcoords="offset points")
@@ -502,7 +501,7 @@ def _csv_download(df, filename, label="Download CSV"):
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(label, csv_buf.getvalue(), file_name=filename,
-                       mime="text/csv", use_container_width=True)
+                       mime="text/csv", width='stretch')
 
 
 def _stat_row(stats_dict):
@@ -561,13 +560,13 @@ def _render_largest_islands():
     st.markdown("##### Top 20 Islands by Area")
     fig = _make_chart_area_bar(df.reset_index(), "name", "area_km2",
                                "World's Largest Islands (km2)", ACCENT_CYAN, 20)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     st.markdown("##### Island Data Table")
     display_df = df[["name", "country", "area_km2", "population", "note"]].copy()
     display_df.columns = ["Island", "Country", "Area (km2)", "Population", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "largest_islands.csv")
 
@@ -615,13 +614,13 @@ def _render_volcanic_islands():
     fig = _make_chart_area_bar(df.sort_values("elevation_m", ascending=False).reset_index(drop=True),
                                "name", "elevation_m",
                                "Volcanic Island Elevations (meters)", ACCENT_RED, 20)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     st.markdown("##### Volcanic Island Data")
     display_df = df[["name", "country", "volcano", "status", "last_eruption", "elevation_m", "note"]].copy()
     display_df.columns = ["Island", "Country", "Volcano", "Status", "Last Eruption", "Elevation (m)", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "volcanic_islands.csv")
 
@@ -670,7 +669,7 @@ def _render_coral_atolls():
     fig = _make_chart_area_bar(df.sort_values("area_km2", ascending=False).reset_index(drop=True),
                                "name", "area_km2",
                                "Coral Atolls by Land Area (km2)", ACCENT_CYAN, 20)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     st.markdown("##### Maximum Elevation of Atolls")
@@ -678,13 +677,13 @@ def _render_coral_atolls():
                                 "name", "max_elev_m",
                                 "Atoll Maximum Elevations (meters) - Lower = More Vulnerable",
                                 ACCENT_RED, 20)
-    st.pyplot(fig2, use_container_width=True)
+    st.pyplot(fig2, width='stretch')
     plt.close(fig2)
 
     st.markdown("##### Atoll Data Table")
     display_df = df[["name", "country", "type", "area_km2", "max_elev_m", "islands", "note"]].copy()
     display_df.columns = ["Atoll", "Country", "Type", "Area (km2)", "Max Elev (m)", "Islets", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "coral_atolls.csv")
 
@@ -741,7 +740,7 @@ def _render_island_nations():
                               "Island Nations: Population vs GDP per Capita",
                               "Population", "GDP per Capita (USD)",
                               color=ACCENT_CYAN, log_x=True, log_y=True)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     st.markdown("##### Top Island Nations by Number of Islands")
@@ -749,7 +748,7 @@ def _render_island_nations():
         df.sort_values("islands_count", ascending=False).head(15).reset_index(drop=True),
         "name", "islands_count",
         "Island Nations by Number of Islands", ACCENT_VIOLET, 15)
-    st.pyplot(fig2, use_container_width=True)
+    st.pyplot(fig2, width='stretch')
     plt.close(fig2)
 
     st.markdown("##### Island Nations Data")
@@ -757,7 +756,7 @@ def _render_island_nations():
                       "gdp_per_capita", "note"]].copy()
     display_df.columns = ["Nation", "Capital", "Population", "Area (km2)",
                            "Islands", "GDP/Capita ($)", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "island_nations.csv")
 
@@ -808,20 +807,20 @@ def _render_uninhabited_islands():
         df.sort_values("area_km2", ascending=False).reset_index(drop=True),
         "name", "area_km2",
         "Uninhabited Islands by Area (km2)", ACCENT_VIOLET, 20)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # Reasons pie chart
     reason_counts = df["reason"].value_counts()
     fig2 = _make_pie_chart(reason_counts.index.tolist(), reason_counts.values.tolist(),
                            "Why Are These Islands Uninhabited?")
-    st.pyplot(fig2, use_container_width=True)
+    st.pyplot(fig2, width='stretch')
     plt.close(fig2)
 
     st.markdown("##### Uninhabited Island Data")
     display_df = df[["name", "country", "area_km2", "reason", "note"]].copy()
     display_df.columns = ["Island", "Country", "Area (km2)", "Reason", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "uninhabited_islands.csv")
 
@@ -874,7 +873,7 @@ def _render_biodiversity():
         df.sort_values("endemic_pct", ascending=False).reset_index(drop=True),
         "name", "endemic_pct",
         "Island Endemism Rates (% species found only here)", ACCENT_EMERALD, 18)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # Threats breakdown
@@ -885,13 +884,13 @@ def _render_biodiversity():
     threat_counts = pd.Series(all_threats).value_counts().head(8)
     fig2 = _make_pie_chart(threat_counts.index.tolist(), threat_counts.values.tolist(),
                            "Primary Threats to Island Biodiversity")
-    st.pyplot(fig2, use_container_width=True)
+    st.pyplot(fig2, width='stretch')
     plt.close(fig2)
 
     st.markdown("##### Biodiversity Hotspot Data")
     display_df = df[["name", "country", "endemic_pct", "key_species", "threats", "note"]].copy()
     display_df.columns = ["Island", "Country", "Endemism (%)", "Key Species", "Threats", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "island_biodiversity.csv")
 
@@ -943,20 +942,20 @@ def _render_artificial_islands():
         df.sort_values("area_km2", ascending=False).reset_index(drop=True),
         "name", "area_km2",
         "Artificial Islands by Area (km2)", ACCENT_AMBER, 18)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # Purpose pie chart
     purpose_counts = df["purpose"].value_counts()
     fig2 = _make_pie_chart(purpose_counts.index.tolist(), purpose_counts.values.tolist(),
                            "Artificial Island Purposes")
-    st.pyplot(fig2, use_container_width=True)
+    st.pyplot(fig2, width='stretch')
     plt.close(fig2)
 
     st.markdown("##### Artificial Island Data")
     display_df = df[["name", "country", "area_km2", "year_built", "cost_usd", "purpose", "note"]].copy()
     display_df.columns = ["Island", "Country", "Area (km2)", "Year Built", "Cost (USD)", "Purpose", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "artificial_islands.csv")
 
@@ -1008,7 +1007,7 @@ def _render_prison_islands():
     st.markdown("##### Current Status of Prison Islands")
     status_cats = {"Active Prison": 0, "Museum/Memorial": 0, "Park/Reserve": 0,
                    "Tourist Site": 0, "Other": 0}
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         s = row["status"].lower()
         if "active" in s and "prison" in s or "active" in s and "jail" in s or "active" in s and "security" in s:
             status_cats["Active Prison"] += 1
@@ -1024,13 +1023,13 @@ def _render_prison_islands():
     labels = [k for k, v in status_cats.items() if v > 0]
     values = [v for v in status_cats.values() if v > 0]
     fig = _make_pie_chart(labels, values, "Current Status of Historic Prison Islands")
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     st.markdown("##### Prison Island Data")
     display_df = df[["name", "country", "years_active", "famous_inmates", "status", "note"]].copy()
     display_df.columns = ["Island", "Country", "Years Active", "Famous Inmates", "Status", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "prison_islands.csv")
 
@@ -1084,7 +1083,7 @@ def _render_disappearing_islands():
     fig = _make_chart_area_bar(elev_df, "name", "max_elev_m",
                                "Maximum Elevation (meters) - Lower = More Critical",
                                ACCENT_RED, len(elev_df))
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     st.markdown("##### Populations at Risk")
@@ -1092,14 +1091,14 @@ def _render_disappearing_islands():
     fig2 = _make_chart_area_bar(pop_df, "name", "population",
                                 "Populations at Risk from Island Disappearance",
                                 ACCENT_ORANGE, 15)
-    st.pyplot(fig2, use_container_width=True)
+    st.pyplot(fig2, width='stretch')
     plt.close(fig2)
 
     st.markdown("##### Disappearing Island Data")
     display_df = df[["name", "country", "max_elev_m", "population", "threat", "timeline", "note"]].copy()
     display_df.columns = ["Island", "Country", "Max Elev (m)", "Population",
                            "Threat", "Timeline", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "disappearing_islands.csv")
 
@@ -1159,28 +1158,28 @@ def _render_island_mysteries():
     # Category breakdown
     fig = _make_pie_chart(category_counts.index.tolist(), category_counts.values.tolist(),
                           "Island Mysteries by Category")
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     st.markdown("##### Mystery Details")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         cat_color = category_colors.get(row["category"], ACCENT_CYAN)
         st.markdown(
             f'<div style="border-left: 3px solid {cat_color}; padding: 8px 12px; '
-            f'margin-bottom: 8px; background: rgba(17,24,39,0.5); border-radius: 4px;">'
+            'margin-bottom: 8px; background: rgba(17,24,39,0.5); border-radius: 4px;">'
             f'<b style="color:{TEXT_COLOR}">{escape(row["name"])}</b> '
             f'<span style="color:{SECONDARY_COLOR}">({escape(row["country"])})</span><br>'
             f'<span style="color:{cat_color}; font-size:0.85em;">{escape(row["category"])}: '
             f'{escape(row["mystery"])}</span><br>'
             f'<span style="color:{SECONDARY_COLOR}; font-size:0.85em;">{escape(row["note"])}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
     st.markdown("##### Mystery Island Data")
     display_df = df[["name", "country", "mystery", "category", "note"]].copy()
     display_df.columns = ["Island", "Country", "Mystery", "Category", "Notes"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     _csv_download(display_df, "island_mysteries.csv")
 
@@ -1191,6 +1190,9 @@ def _render_island_mysteries():
 
 def render_island_maps_tab():
     """Main entry point for the Islands & Archipelagos tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header cyan">'

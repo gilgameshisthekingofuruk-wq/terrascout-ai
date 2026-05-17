@@ -589,6 +589,9 @@ def _build_timeline_chart(timeline: dict) -> go.Figure:
 def render_climate_risk_tab():
     """Render the Climate Risk Intelligence tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # ── Header ────────────────────────────────────────────────────────────
     st.markdown(
         f"""
@@ -633,7 +636,7 @@ def render_climate_risk_tab():
         "Analyze Climate Risk",
         type="primary",
         key="cri_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -680,7 +683,7 @@ def render_climate_risk_tab():
 
     # ── Gauge chart ───────────────────────────────────────────────────────
     gauge_fig = _build_gauge_chart(overall, r_color)
-    st.plotly_chart(gauge_fig, use_container_width=True, key="cri_gauge")
+    st.plotly_chart(gauge_fig, width='stretch', key="cri_gauge")
 
     # ── Risk score cards ──────────────────────────────────────────────────
     st.markdown(
@@ -774,7 +777,7 @@ def render_climate_risk_tab():
     # ── 14-day timeline chart ─────────────────────────────────────────────
     st.markdown("<div style='margin-top:20px;'></div>", unsafe_allow_html=True)
     timeline_fig = _build_timeline_chart(timeline)
-    st.plotly_chart(timeline_fig, use_container_width=True, key="cri_timeline")
+    st.plotly_chart(timeline_fig, width='stretch', key="cri_timeline")
 
     # ── Recommendations ───────────────────────────────────────────────────
     st.markdown(

@@ -10,7 +10,7 @@ and priority decision cards.
 import html as html_module
 import logging
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 
 import streamlit as st
 
@@ -28,9 +28,6 @@ from src.location_context import (
 )
 from src.data_hub import get_hub_data
 from src.unified_intelligence import (
-    INTELLIGENCE_DOMAINS,
-    _classify_score,
-    _compute_overall_score,
     compute_advanced_analytics,
 )
 from src.next_gen_data_sources import fetch_all_next_gen_sources
@@ -180,7 +177,7 @@ def _generate_opportunity_paragraph(graph, fuzzy, next_gen):
         if influential:
             parts.append(
                 f"Network analysis identifies **{_DOMAIN_LABELS.get(influential, influential)}** "
-                f"as the most influential domain — improvements here cascade across the system."
+                "as the most influential domain — improvements here cascade across the system."
             )
 
     if isinstance(fuzzy, dict):
@@ -305,12 +302,12 @@ def _render_kpi_card(label, value, color, icon=""):
     return (
         f'<div class="exec-kpi-card" style="border-color:{color}33;">'
         f'<div style="font-size:1.5rem;margin-bottom:4px;">{icon}</div>'
-        f'<div style="font-family:JetBrains Mono,monospace;font-size:1.4rem;'
+        '<div style="font-family:JetBrains Mono,monospace;font-size:1.4rem;'
         f'font-weight:800;color:{color};">{val_str}</div>'
-        f'<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+        '<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
         f'color:{_DIM};text-transform:uppercase;letter-spacing:1.5px;'
         f'margin-top:4px;">{label_str}</div>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -321,18 +318,18 @@ def _render_domain_sparkbar(domain, score, fuzzy_level=""):
     pct = max(0, min(100, score))
     fl = html_module.escape(str(fuzzy_level)) if fuzzy_level else ""
     return (
-        f'<div style="display:flex;align-items:center;gap:10px;margin:4px 0;">'
+        '<div style="display:flex;align-items:center;gap:10px;margin:4px 0;">'
         f'<div style="width:130px;font-size:0.75rem;color:{_TEXT};font-weight:500;">'
         f'{html_module.escape(label)}</div>'
-        f'<div class="exec-sparkbar">'
-        f'<div class="exec-sparkbar-track">'
+        '<div class="exec-sparkbar">'
+        '<div class="exec-sparkbar-track">'
         f'<div class="exec-sparkbar-fill" style="width:{pct}%;background:{color};"></div>'
-        f'</div></div>'
-        f'<div style="width:35px;text-align:right;font-family:JetBrains Mono,monospace;'
+        '</div></div>'
+        '<div style="width:35px;text-align:right;font-family:JetBrains Mono,monospace;'
         f'font-size:0.78rem;font-weight:700;color:{color};">{pct:.0f}</div>'
         f'<div style="width:80px;font-size:0.6rem;color:{_DIM};text-transform:uppercase;'
         f'letter-spacing:0.5px;">{fl}</div>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -391,7 +388,7 @@ def _render_convergence_matrix(scores, analytics):
         xaxis=dict(tickfont=dict(size=9, color=_DIM)),
         yaxis=dict(tickfont=dict(size=9, color=_DIM)),
     )
-    st.plotly_chart(fig, use_container_width=True, key="exec_convergence_heatmap")
+    st.plotly_chart(fig, width='stretch', key="exec_convergence_heatmap")
 
 
 def _render_risk_opportunity_quadrant(scores, anomalies, fuzzy):
@@ -470,7 +467,7 @@ def _render_risk_opportunity_quadrant(scores, anomalies, fuzzy):
         yaxis=dict(title="Risk", range=[0, 105], gridcolor="rgba(255,255,255,0.03)",
                    tickfont=dict(size=9, color=_DIM)),
     )
-    st.plotly_chart(fig, use_container_width=True, key="exec_risk_opp_quad")
+    st.plotly_chart(fig, width='stretch', key="exec_risk_opp_quad")
 
 
 def _render_decision_cards(recs):
@@ -481,20 +478,20 @@ def _render_decision_cards(recs):
         color = impact_colors.get(rec.get("impact", "LOW"), _DIM)
         cards_html += (
             f'<div style="background:{_PANEL};border:1px solid {color}33;border-left:3px solid {color};'
-            f'border-radius:0 8px 8px 0;padding:12px 16px;margin:8px 0;">'
-            f'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            'border-radius:0 8px 8px 0;padding:12px 16px;margin:8px 0;">'
+            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'background:{color}22;color:{color};padding:2px 8px;border-radius:4px;'
             f'font-weight:700;">P{rec.get("priority", "?")}</span>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
             f'background:{color}15;color:{color};padding:2px 6px;border-radius:3px;'
             f'letter-spacing:0.5px;">{html_module.escape(str(rec.get("impact", "")))}</span>'
-            f'</div>'
+            '</div>'
             f'<div style="font-size:0.88rem;font-weight:600;color:{_TEXT};margin-bottom:4px;">'
             f'{html_module.escape(str(rec.get("action", "")))}</div>'
             f'<div style="font-size:0.75rem;color:{_DIM};line-height:1.4;">'
             f'{html_module.escape(str(rec.get("rationale", "")))}</div>'
-            f'</div>'
+            '</div>'
         )
     st.markdown(cards_html, unsafe_allow_html=True)
 
@@ -508,17 +505,17 @@ def render_executive_brief():
     init_location_context()
 
     # ───── CLASSIFIED HEADER ─────
-    timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     st.markdown(
         '<div class="exec-classified-header">'
         '<div class="exec-classification-badge">TOP SECRET // TERRASCOUT // NOFORN</div>'
         '<h1 style="color:#e0e8f0;font-size:1.5rem;font-weight:800;letter-spacing:3px;'
         'text-transform:uppercase;margin:12px 0 6px;position:relative;z-index:1;">'
         'EXECUTIVE INTELLIGENCE BRIEF</h1>'
-        f'<p style="color:#5a7090;font-size:0.75rem;font-family:JetBrains Mono,monospace;'
-        f'position:relative;z-index:1;">'
+        '<p style="color:#5a7090;font-size:0.75rem;font-family:JetBrains Mono,monospace;'
+        'position:relative;z-index:1;">'
         f'CLASSIFICATION: TS/SCI &bull; GENERATED: {timestamp} &bull; '
-        f'PALANTIR DECISION PLATFORM v2.0</p>'
+        'PALANTIR DECISION PLATFORM v2.0</p>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -579,7 +576,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_CYAN};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_CYAN}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[01]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[01]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_CYAN};letter-spacing:1.5px;">EXECUTIVE SUMMARY</span></div>',
         unsafe_allow_html=True,
     )
@@ -589,11 +586,11 @@ def render_executive_brief():
     )
 
     st.markdown(
-        f'<div class="exec-summary-panel">'
+        '<div class="exec-summary-panel">'
         f'<div style="margin-bottom:12px;">{situation}</div>'
         f'<div style="margin-bottom:12px;"><strong style="color:{_RED};">Risk Assessment:</strong> {risk_para}</div>'
         f'<div><strong style="color:{_GREEN};">Opportunities:</strong> {opp_para}</div>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -604,7 +601,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_AMBER};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_AMBER}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[02]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[02]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_AMBER};letter-spacing:1.5px;">KEY PERFORMANCE INDICATORS</span></div>',
         unsafe_allow_html=True,
     )
@@ -646,7 +643,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_PURPLE};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_PURPLE}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[03]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[03]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_PURPLE};letter-spacing:1.5px;">DOMAIN ASSESSMENT</span></div>',
         unsafe_allow_html=True,
     )
@@ -675,7 +672,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_RED};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_RED}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[04]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[04]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_RED};letter-spacing:1.5px;">CROSS-ALGORITHM CONVERGENCE</span></div>',
         unsafe_allow_html=True,
     )
@@ -688,7 +685,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_GREEN};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_GREEN}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[05]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[05]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_GREEN};letter-spacing:1.5px;">RISK-OPPORTUNITY QUADRANT</span></div>',
         unsafe_allow_html=True,
     )
@@ -703,7 +700,7 @@ def render_executive_brief():
             f'<div style="border-left:3px solid {_RED};padding:8px 16px;margin:1.2rem 0 0.6rem;'
             f'background:{_RED}08;border-radius:0 6px 6px 0;">'
             f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-            f'[05b]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+            '[05b]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
             f'font-weight:700;color:{_RED};letter-spacing:1.5px;">THREAT GEOGRAPHY</span></div>',
             unsafe_allow_html=True,
         )
@@ -719,7 +716,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_CYAN};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_CYAN}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[06]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[06]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_CYAN};letter-spacing:1.5px;">DOMAIN RADAR</span></div>',
         unsafe_allow_html=True,
     )
@@ -727,13 +724,13 @@ def render_executive_brief():
     with col_r1:
         radar_fig = create_radar_chart(scores, height=340)
         if radar_fig:
-            st.plotly_chart(radar_fig, use_container_width=True, key="exec_radar_spider")
+            st.plotly_chart(radar_fig, width='stretch', key="exec_radar_spider")
         else:
             st.info("Radar chart unavailable.")
     with col_r2:
         waterfall_fig = create_waterfall_chart(scores, height=340)
         if waterfall_fig:
-            st.plotly_chart(waterfall_fig, use_container_width=True, key="exec_waterfall")
+            st.plotly_chart(waterfall_fig, width='stretch', key="exec_waterfall")
         else:
             st.info("Waterfall chart unavailable.")
 
@@ -746,11 +743,11 @@ def render_executive_brief():
         with col_g1:
             globe_fig = create_3d_globe(lat, lon, scores, height=320)
             if globe_fig:
-                st.plotly_chart(globe_fig, use_container_width=True, key="exec_3d_globe")
+                st.plotly_chart(globe_fig, width='stretch', key="exec_3d_globe")
         with col_g2:
             gauge_fig = create_gauge_dashboard(scores, height=320)
             if gauge_fig:
-                st.plotly_chart(gauge_fig, use_container_width=True, key="exec_gauge_dash")
+                st.plotly_chart(gauge_fig, width='stretch', key="exec_gauge_dash")
     except Exception as exc:
         logger.warning("Globe/gauge section failed: %s", exc)
 
@@ -761,7 +758,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_PURPLE};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_PURPLE}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[07]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[07]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_PURPLE};letter-spacing:1.5px;">INFLUENCE FLOWS & HIERARCHY</span></div>',
         unsafe_allow_html=True,
     )
@@ -769,13 +766,13 @@ def render_executive_brief():
     with col_s1:
         sankey_fig = create_sankey_diagram(scores, height=380)
         if sankey_fig:
-            st.plotly_chart(sankey_fig, use_container_width=True, key="exec_sankey_flow")
+            st.plotly_chart(sankey_fig, width='stretch', key="exec_sankey_flow")
         else:
             st.info("Sankey diagram unavailable.")
     with col_s2:
         sunburst_fig = create_sunburst_chart(scores, details, height=380)
         if sunburst_fig:
-            st.plotly_chart(sunburst_fig, use_container_width=True, key="exec_sunburst")
+            st.plotly_chart(sunburst_fig, width='stretch', key="exec_sunburst")
         else:
             st.info("Sunburst chart unavailable.")
 
@@ -786,7 +783,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_BLUE};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_BLUE}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[08]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[08]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_BLUE};letter-spacing:1.5px;">INFLUENCE NETWORK ANALYSIS</span></div>',
         unsafe_allow_html=True,
     )
@@ -852,7 +849,7 @@ def render_executive_brief():
                 xaxis=dict(visible=False),
                 yaxis=dict(visible=False, scaleanchor="x"),
             )
-            st.plotly_chart(fig, use_container_width=True, key="exec_network_graph")
+            st.plotly_chart(fig, width='stretch', key="exec_network_graph")
     else:
         st.info("Graph centrality analysis unavailable.")
 
@@ -863,7 +860,7 @@ def render_executive_brief():
         f'<div style="border-left:3px solid {_AMBER};padding:8px 16px;margin:1.2rem 0 0.6rem;'
         f'background:{_AMBER}08;border-radius:0 6px 6px 0;">'
         f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;color:{_DIM};">'
-        f'[09]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '[09]</span>&nbsp;<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{_AMBER};letter-spacing:1.5px;">PRIORITY RECOMMENDATIONS</span></div>',
         unsafe_allow_html=True,
     )
@@ -876,19 +873,19 @@ def render_executive_brief():
     # ═══════════════════════════════════════════════════════════════
     st.markdown(
         f'<div style="border-top:2px solid {_PURPLE}33;padding-top:16px;margin-top:24px;'
-        f'text-align:center;">'
-        f'<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+        'text-align:center;">'
+        '<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
         f'color:{_DIM};letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">'
-        f'METHODOLOGY & CONFIDENCE</div>'
+        'METHODOLOGY & CONFIDENCE</div>'
         f'<div style="font-size:0.72rem;color:{_DIM};max-width:600px;margin:0 auto;line-height:1.6;">'
         f'This brief integrates <strong style="color:{_TEXT};">32+ data sources</strong> '
         f'and <strong style="color:{_TEXT};">30 analytical algorithms</strong> '
-        f'including Dempster-Shafer fusion, fuzzy logic, graph centrality, DBSCAN clustering, '
-        f'robust anomaly detection, VIKOR compromise, Markov chains, entropy analysis, '
-        f'Pareto optimization, Monte Carlo simulation, and Bayesian belief networks. '
+        'including Dempster-Shafer fusion, fuzzy logic, graph centrality, DBSCAN clustering, '
+        'robust anomaly detection, VIKOR compromise, Markov chains, entropy analysis, '
+        'Pareto optimization, Monte Carlo simulation, and Bayesian belief networks. '
         f'Data confidence: <strong style="color:{_CYAN};">{conf_pct:.0f}%</strong>.</div>'
-        f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+        '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
         f'color:{_DIM};margin-top:8px;">CLASSIFICATION: TOP SECRET // TERRASCOUT // NOFORN</div>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )

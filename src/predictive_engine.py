@@ -40,17 +40,26 @@ _DEFAULT_ANNUAL_TRENDS: dict = {}  # populated dynamically per call
 
 # Cross-domain influence weights used by the compound-effects model.
 _CROSS_INFLUENCE = {
-    "water_resources":    {"agriculture": 0.6, "ecology": 0.3, "habitability": 0.2},
-    "infrastructure":     {"economic_potential": 0.4, "habitability": 0.3},
-    "hazard_safety":      {"habitability": 0.3, "infrastructure": 0.2, "economic_potential": 0.15},
-    "ecology":            {"water_resources": 0.25, "air_environment": 0.2, "climate_comfort": 0.1},
-    "climate_comfort":    {"agriculture": 0.35, "habitability": 0.2},
-    "economic_potential":  {"infrastructure": 0.25, "habitability": 0.15},
+    "water_resources": {"agriculture": 0.6, "ecology": 0.3, "habitability": 0.2},
+    "infrastructure": {"economic_potential": 0.4, "habitability": 0.3},
+    "hazard_safety": {
+        "habitability": 0.3,
+        "infrastructure": 0.2,
+        "economic_potential": 0.15,
+    },
+    "ecology": {
+        "water_resources": 0.25,
+        "air_environment": 0.2,
+        "climate_comfort": 0.1,
+    },
+    "climate_comfort": {"agriculture": 0.35, "habitability": 0.2},
+    "economic_potential": {"infrastructure": 0.25, "habitability": 0.15},
 }
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _clamp(value: float, lo: float = 0.0, hi: float = 100.0) -> float:
     """Clamp *value* between *lo* and *hi*."""
@@ -101,6 +110,7 @@ def _extract_analytics_trend(analytics: dict, domain: str) -> float | None:
 # 2. Exponential Smoothing Forecast
 # ---------------------------------------------------------------------------
 
+
 def exponential_smoothing_forecast(
     values: list,
     alpha: float = 0.3,
@@ -146,6 +156,7 @@ def exponential_smoothing_forecast(
 # 3. Compound Effects
 # ---------------------------------------------------------------------------
 
+
 def compute_compound_effects(
     scores: dict,
     forecast_deltas: dict,
@@ -181,10 +192,14 @@ def compute_compound_effects(
     # --- Infrastructure -> Economic Potential (lag-2 factor 0.35) ---
     infra_delta = forecast_deltas.get("infrastructure", 0.0)
     if infra_delta > 0:
-        adjusted["economic_potential"] = adjusted.get("economic_potential", 0.0) + infra_delta * 0.35
+        adjusted["economic_potential"] = (
+            adjusted.get("economic_potential", 0.0) + infra_delta * 0.35
+        )
 
     # --- Hazard safety critical collapse ---
-    projected_hazard = scores.get("hazard_safety", 50) + forecast_deltas.get("hazard_safety", 0.0)
+    projected_hazard = scores.get("hazard_safety", 50) + forecast_deltas.get(
+        "hazard_safety", 0.0
+    )
     if projected_hazard < CRITICAL_THRESHOLD:
         for d in DOMAINS:
             adjusted[d] = adjusted.get(d, 0.0) - 5.0
@@ -208,6 +223,7 @@ def compute_compound_effects(
 # ---------------------------------------------------------------------------
 # 1. Main Prediction Engine
 # ---------------------------------------------------------------------------
+
 
 def _domain_annual_trend(
     domain: str,
@@ -260,12 +276,18 @@ def _domain_annual_trend(
         return -0.1  # slight warming pressure globally
 
     if domain == "agriculture":
-        water_trend = _domain_annual_trend("water_resources", scores.get("water_resources", 50), scores, analytics)
-        climate_trend = _domain_annual_trend("climate_comfort", scores.get("climate_comfort", 50), scores, analytics)
+        water_trend = _domain_annual_trend(
+            "water_resources", scores.get("water_resources", 50), scores, analytics
+        )
+        climate_trend = _domain_annual_trend(
+            "climate_comfort", scores.get("climate_comfort", 50), scores, analytics
+        )
         return (water_trend + climate_trend) / 2.0
 
     # Default: neighbor-influenced +-0.2/yr
-    neighbor_avg = _safe_mean([s for d, s in scores.items() if d != domain and isinstance(s, (int, float))])
+    neighbor_avg = _safe_mean(
+        [s for d, s in scores.items() if d != domain and isinstance(s, (int, float))]
+    )
     if neighbor_avg > score + 10:
         return 0.2
     if neighbor_avg < score - 10:
@@ -324,8 +346,11 @@ def compute_predictive_outlook(
         long_raw = current + annual_trend * 5.0 + noise_long
 
         # --- Compound effects for long-term ---
-        long_deltas = {d: _domain_annual_trend(d, float(scores.get(d, 50)), scores, analytics) * 5.0
-                       for d in DOMAINS}
+        long_deltas = {
+            d: _domain_annual_trend(d, float(scores.get(d, 50)), scores, analytics)
+            * 5.0
+            for d in DOMAINS
+        }
         compound = compute_compound_effects(scores, long_deltas)
         long_compound_adj = compound.get(domain, 0.0) - long_deltas.get(domain, 0.0)
         long_val = _clamp(long_raw + long_compound_adj)
@@ -378,23 +403,35 @@ def compute_predictive_outlook(
             ("LONG", long_val, 5.0),
         ]:
             # Crossing the viable threshold (60) from above or below.
-            if (current >= VIABLE_THRESHOLD > horizon_val) or (current < VIABLE_THRESHOLD <= horizon_val):
-                inflection_points.append({
-                    "domain": domain,
-                    "threshold": VIABLE_THRESHOLD,
-                    "direction": "below" if horizon_val < VIABLE_THRESHOLD else "above",
-                    "horizon": horizon_name,
-                    "projected_value": round(horizon_val, 2),
-                })
+            if (current >= VIABLE_THRESHOLD > horizon_val) or (
+                current < VIABLE_THRESHOLD <= horizon_val
+            ):
+                inflection_points.append(
+                    {
+                        "domain": domain,
+                        "threshold": VIABLE_THRESHOLD,
+                        "direction": (
+                            "below" if horizon_val < VIABLE_THRESHOLD else "above"
+                        ),
+                        "horizon": horizon_name,
+                        "projected_value": round(horizon_val, 2),
+                    }
+                )
             # Crossing the critical threshold (30).
-            if (current >= CRITICAL_THRESHOLD > horizon_val) or (current < CRITICAL_THRESHOLD <= horizon_val):
-                inflection_points.append({
-                    "domain": domain,
-                    "threshold": CRITICAL_THRESHOLD,
-                    "direction": "below" if horizon_val < CRITICAL_THRESHOLD else "above",
-                    "horizon": horizon_name,
-                    "projected_value": round(horizon_val, 2),
-                })
+            if (current >= CRITICAL_THRESHOLD > horizon_val) or (
+                current < CRITICAL_THRESHOLD <= horizon_val
+            ):
+                inflection_points.append(
+                    {
+                        "domain": domain,
+                        "threshold": CRITICAL_THRESHOLD,
+                        "direction": (
+                            "below" if horizon_val < CRITICAL_THRESHOLD else "above"
+                        ),
+                        "horizon": horizon_name,
+                        "projected_value": round(horizon_val, 2),
+                    }
+                )
 
     # --- Overall forecast (mean across domains) ---
     def _mean_forecast(key_path):
@@ -421,7 +458,9 @@ def compute_predictive_outlook(
         risk_trajectory = "STABLE"
 
     # --- Key projections (top 5 sentences) ---
-    key_projections = _build_key_projections(domain_forecasts, inflection_points, risk_trajectory)
+    key_projections = _build_key_projections(
+        domain_forecasts, inflection_points, risk_trajectory
+    )
 
     return {
         "domain_forecasts": domain_forecasts,
@@ -446,7 +485,9 @@ def _build_key_projections(
     projections: list = []
 
     # 1. Largest positive mover.
-    best_domain = max(domain_forecasts, key=lambda d: domain_forecasts[d]["annual_trend"])
+    best_domain = max(
+        domain_forecasts, key=lambda d: domain_forecasts[d]["annual_trend"]
+    )
     best = domain_forecasts[best_domain]
     if best["annual_trend"] > 0:
         projections.append(
@@ -456,7 +497,9 @@ def _build_key_projections(
         )
 
     # 2. Largest negative mover.
-    worst_domain = min(domain_forecasts, key=lambda d: domain_forecasts[d]["annual_trend"])
+    worst_domain = min(
+        domain_forecasts, key=lambda d: domain_forecasts[d]["annual_trend"]
+    )
     worst = domain_forecasts[worst_domain]
     if worst["annual_trend"] < 0:
         projections.append(
@@ -466,7 +509,11 @@ def _build_key_projections(
         )
 
     # 3. Critical inflection.
-    critical_inflections = [ip for ip in inflection_points if ip["threshold"] == CRITICAL_THRESHOLD and ip["direction"] == "below"]
+    critical_inflections = [
+        ip
+        for ip in inflection_points
+        if ip["threshold"] == CRITICAL_THRESHOLD and ip["direction"] == "below"
+    ]
     if critical_inflections:
         ci = critical_inflections[0]
         projections.append(
@@ -483,13 +530,15 @@ def _build_key_projections(
         names = ", ".join(d.replace("_", " ").title() for d in declining[:4])
         projections.append(
             f"Compound risk detected: {names} are declining simultaneously, "
-            f"which may amplify negative outcomes."
+            "which may amplify negative outcomes."
         )
     elif len(declining) == 0:
-        projections.append("No significant compound decline risks detected across domains.")
+        projections.append(
+            "No significant compound decline risks detected across domains."
+        )
     else:
         projections.append(
-            f"Moderate attention warranted for "
+            "Moderate attention warranted for "
             f"{', '.join(d.replace('_', ' ').title() for d in declining)}."
         )
 
@@ -499,6 +548,7 @@ def _build_key_projections(
 # ---------------------------------------------------------------------------
 # 4. Early Warnings
 # ---------------------------------------------------------------------------
+
 
 def generate_early_warnings(
     domain_forecasts: dict,
@@ -515,59 +565,69 @@ def generate_early_warnings(
     # --- THRESHOLD_BREACH ---
     for domain, fc in domain_forecasts.items():
         current = fc["current"]
-        for horizon_key, horizon_label in [("short_term", "SHORT"), ("medium_term", "MEDIUM"), ("long_term", "LONG")]:
+        for horizon_key, horizon_label in [
+            ("short_term", "SHORT"),
+            ("medium_term", "MEDIUM"),
+            ("long_term", "LONG"),
+        ]:
             proj = fc[horizon_key]["value"]
             # Viable threshold crossing downward.
             if current >= VIABLE_THRESHOLD > proj:
                 severity = "HIGH" if horizon_label == "SHORT" else "MODERATE"
-                warnings.append({
-                    "domain": domain,
-                    "warning_type": "THRESHOLD_BREACH",
-                    "severity": severity,
-                    "horizon": horizon_label,
-                    "message": (
-                        f"{domain.replace('_', ' ').title()} projected to drop below "
-                        f"viable threshold ({VIABLE_THRESHOLD}) to {proj:.1f} "
-                        f"in the {horizon_label.lower()}-term."
-                    ),
-                    "recommended_action": (
-                        f"Prioritize investment in {domain.replace('_', ' ')} to maintain viability."
-                    ),
-                })
+                warnings.append(
+                    {
+                        "domain": domain,
+                        "warning_type": "THRESHOLD_BREACH",
+                        "severity": severity,
+                        "horizon": horizon_label,
+                        "message": (
+                            f"{domain.replace('_', ' ').title()} projected to drop below "
+                            f"viable threshold ({VIABLE_THRESHOLD}) to {proj:.1f} "
+                            f"in the {horizon_label.lower()}-term."
+                        ),
+                        "recommended_action": (
+                            f"Prioritize investment in {domain.replace('_', ' ')} to maintain viability."
+                        ),
+                    }
+                )
             # Critical threshold crossing downward.
             if current >= CRITICAL_THRESHOLD > proj:
-                warnings.append({
-                    "domain": domain,
-                    "warning_type": "THRESHOLD_BREACH",
-                    "severity": "CRITICAL",
-                    "horizon": horizon_label,
-                    "message": (
-                        f"CRITICAL: {domain.replace('_', ' ').title()} projected to breach "
-                        f"critical threshold ({CRITICAL_THRESHOLD}) reaching {proj:.1f} "
-                        f"in the {horizon_label.lower()}-term."
-                    ),
-                    "recommended_action": (
-                        f"Immediate intervention required for {domain.replace('_', ' ')}."
-                    ),
-                })
+                warnings.append(
+                    {
+                        "domain": domain,
+                        "warning_type": "THRESHOLD_BREACH",
+                        "severity": "CRITICAL",
+                        "horizon": horizon_label,
+                        "message": (
+                            f"CRITICAL: {domain.replace('_', ' ').title()} projected to breach "
+                            f"critical threshold ({CRITICAL_THRESHOLD}) reaching {proj:.1f} "
+                            f"in the {horizon_label.lower()}-term."
+                        ),
+                        "recommended_action": (
+                            f"Immediate intervention required for {domain.replace('_', ' ')}."
+                        ),
+                    }
+                )
 
     # --- RAPID_DECLINE ---
     for domain, fc in domain_forecasts.items():
         if fc["annual_trend"] < -2.0:
-            warnings.append({
-                "domain": domain,
-                "warning_type": "RAPID_DECLINE",
-                "severity": "CRITICAL",
-                "horizon": "SHORT",
-                "message": (
-                    f"{domain.replace('_', ' ').title()} is declining at "
-                    f"{fc['annual_trend']:.1f} points/year -- classified as critical decline."
-                ),
-                "recommended_action": (
-                    f"Emergency assessment and remediation plan needed for "
-                    f"{domain.replace('_', ' ')}."
-                ),
-            })
+            warnings.append(
+                {
+                    "domain": domain,
+                    "warning_type": "RAPID_DECLINE",
+                    "severity": "CRITICAL",
+                    "horizon": "SHORT",
+                    "message": (
+                        f"{domain.replace('_', ' ').title()} is declining at "
+                        f"{fc['annual_trend']:.1f} points/year -- classified as critical decline."
+                    ),
+                    "recommended_action": (
+                        "Emergency assessment and remediation plan needed for "
+                        f"{domain.replace('_', ' ')}."
+                    ),
+                }
+            )
 
     # --- COMPOUND_RISK ---
     declining_domains = [
@@ -575,20 +635,22 @@ def generate_early_warnings(
     ]
     if len(declining_domains) >= 3:
         names = ", ".join(d.replace("_", " ").title() for d in declining_domains)
-        warnings.append({
-            "domain": "multiple",
-            "warning_type": "COMPOUND_RISK",
-            "severity": "HIGH",
-            "horizon": "MEDIUM",
-            "message": (
-                f"Compound risk: {len(declining_domains)} domains declining simultaneously "
-                f"({names}). Interdependencies may accelerate deterioration."
-            ),
-            "recommended_action": (
-                "Conduct cross-domain impact assessment and prioritize the domain "
-                "with the highest downstream influence."
-            ),
-        })
+        warnings.append(
+            {
+                "domain": "multiple",
+                "warning_type": "COMPOUND_RISK",
+                "severity": "HIGH",
+                "horizon": "MEDIUM",
+                "message": (
+                    f"Compound risk: {len(declining_domains)} domains declining simultaneously "
+                    f"({names}). Interdependencies may accelerate deterioration."
+                ),
+                "recommended_action": (
+                    "Conduct cross-domain impact assessment and prioritize the domain "
+                    "with the highest downstream influence."
+                ),
+            }
+        )
 
     # --- CRITICAL_CONVERGENCE ---
     converging_below_40: list = []
@@ -599,20 +661,22 @@ def generate_early_warnings(
     if len(converging_below_40) >= 2:
         names = ", ".join(d.replace("_", " ").title() for d in converging_below_40)
         severity = "CRITICAL" if len(converging_below_40) >= 4 else "HIGH"
-        warnings.append({
-            "domain": "multiple",
-            "warning_type": "CRITICAL_CONVERGENCE",
-            "severity": severity,
-            "horizon": "MEDIUM",
-            "message": (
-                f"Critical convergence: {len(converging_below_40)} domains converging "
-                f"below 40 ({names}). Systemic failure risk is elevated."
-            ),
-            "recommended_action": (
-                "Deploy coordinated intervention across converging domains; "
-                "single-domain fixes will be insufficient."
-            ),
-        })
+        warnings.append(
+            {
+                "domain": "multiple",
+                "warning_type": "CRITICAL_CONVERGENCE",
+                "severity": severity,
+                "horizon": "MEDIUM",
+                "message": (
+                    f"Critical convergence: {len(converging_below_40)} domains converging "
+                    f"below 40 ({names}). Systemic failure risk is elevated."
+                ),
+                "recommended_action": (
+                    "Deploy coordinated intervention across converging domains; "
+                    "single-domain fixes will be insufficient."
+                ),
+            }
+        )
 
     # Sort by severity (CRITICAL first).
     severity_order = {"CRITICAL": 0, "HIGH": 1, "MODERATE": 2}
@@ -624,6 +688,7 @@ def generate_early_warnings(
 # ---------------------------------------------------------------------------
 # 5. Opportunity Windows
 # ---------------------------------------------------------------------------
+
 
 def compute_opportunity_windows(
     domain_forecasts: dict,
@@ -645,91 +710,104 @@ def compute_opportunity_windows(
 
         # --- Near-threshold trending up: "act now to secure" ---
         if 55 <= current <= 65 and annual_trend > 0.2:
-            opportunities.append({
-                "opportunity": (
-                    f"{domain.replace('_', ' ').title()} is near the viability threshold "
-                    f"and trending upward -- secure gains now."
-                ),
-                "domain": domain,
-                "window": "NOW",
-                "confidence": min(0.85, 0.5 + annual_trend * 0.15),
-                "action": (
-                    f"Invest in {domain.replace('_', ' ')} to lock in the positive trend "
-                    f"before external factors shift."
-                ),
-            })
+            opportunities.append(
+                {
+                    "opportunity": (
+                        f"{domain.replace('_', ' ').title()} is near the viability threshold "
+                        "and trending upward -- secure gains now."
+                    ),
+                    "domain": domain,
+                    "window": "NOW",
+                    "confidence": min(0.85, 0.5 + annual_trend * 0.15),
+                    "action": (
+                        f"Invest in {domain.replace('_', ' ')} to lock in the positive trend "
+                        "before external factors shift."
+                    ),
+                }
+            )
 
         # --- Temporary improvement window ---
         if short_val > current and med_val < current:
-            opportunities.append({
-                "opportunity": (
-                    f"{domain.replace('_', ' ').title()} shows a short-term improvement "
-                    f"window that closes within a year."
-                ),
-                "domain": domain,
-                "window": "3_MONTHS",
-                "confidence": 0.55,
-                "action": (
-                    f"Exploit the temporary uptick in {domain.replace('_', ' ')} "
-                    f"for planning or resource allocation before the decline phase."
-                ),
-            })
+            opportunities.append(
+                {
+                    "opportunity": (
+                        f"{domain.replace('_', ' ').title()} shows a short-term improvement "
+                        "window that closes within a year."
+                    ),
+                    "domain": domain,
+                    "window": "3_MONTHS",
+                    "confidence": 0.55,
+                    "action": (
+                        f"Exploit the temporary uptick in {domain.replace('_', ' ')} "
+                        "for planning or resource allocation before the decline phase."
+                    ),
+                }
+            )
 
         # --- Cross-domain synergy: compound growth ---
         if annual_trend > 0.3:
             # Check if downstream domains also benefit.
             targets = _CROSS_INFLUENCE.get(domain, {})
             beneficiaries = [
-                t for t in targets
+                t
+                for t in targets
                 if domain_forecasts.get(t, {}).get("annual_trend", 0) > 0.1
             ]
             if beneficiaries:
                 names = ", ".join(b.replace("_", " ").title() for b in beneficiaries)
-                opportunities.append({
-                    "opportunity": (
-                        f"Growth in {domain.replace('_', ' ').title()} is catalysing "
-                        f"improvement in {names} -- leverage compound growth."
-                    ),
-                    "domain": domain,
-                    "window": "1_YEAR",
-                    "confidence": min(0.8, 0.4 + annual_trend * 0.1 * len(beneficiaries)),
-                    "action": (
-                        f"Coordinate investment in {domain.replace('_', ' ')} and its "
-                        f"downstream beneficiaries to maximise compound returns."
-                    ),
-                })
+                opportunities.append(
+                    {
+                        "opportunity": (
+                            f"Growth in {domain.replace('_', ' ').title()} is catalysing "
+                            f"improvement in {names} -- leverage compound growth."
+                        ),
+                        "domain": domain,
+                        "window": "1_YEAR",
+                        "confidence": min(
+                            0.8, 0.4 + annual_trend * 0.1 * len(beneficiaries)
+                        ),
+                        "action": (
+                            f"Coordinate investment in {domain.replace('_', ' ')} and its "
+                            "downstream beneficiaries to maximise compound returns."
+                        ),
+                    }
+                )
 
         # --- Recovery opportunity: domain below critical but trending up ---
         if current < CRITICAL_THRESHOLD and annual_trend > 0:
-            opportunities.append({
-                "opportunity": (
-                    f"{domain.replace('_', ' ').title()} is below critical but showing "
-                    f"early recovery signals -- support the recovery trajectory."
-                ),
-                "domain": domain,
-                "window": "NOW",
-                "confidence": 0.40 + annual_trend * 0.1,
-                "action": (
-                    f"Accelerate recovery efforts in {domain.replace('_', ' ')} "
-                    f"while momentum is positive."
-                ),
-            })
+            opportunities.append(
+                {
+                    "opportunity": (
+                        f"{domain.replace('_', ' ').title()} is below critical but showing "
+                        "early recovery signals -- support the recovery trajectory."
+                    ),
+                    "domain": domain,
+                    "window": "NOW",
+                    "confidence": 0.40 + annual_trend * 0.1,
+                    "action": (
+                        f"Accelerate recovery efforts in {domain.replace('_', ' ')} "
+                        "while momentum is positive."
+                    ),
+                }
+            )
 
         # --- High-value domains nearing peak: maintain ---
         if current > 80 and annual_trend >= 0:
-            opportunities.append({
-                "opportunity": (
-                    f"{domain.replace('_', ' ').title()} is high-performing -- "
-                    f"protect this asset to sustain overall location quality."
-                ),
-                "domain": domain,
-                "window": "1_YEAR",
-                "confidence": 0.75,
-                "action": (
-                    f"Maintain current practices for {domain.replace('_', ' ')}; "
-                    f"minimal intervention needed but monitoring should continue."
-                ),
-            })
+            opportunities.append(
+                {
+                    "opportunity": (
+                        f"{domain.replace('_', ' ').title()} is high-performing -- "
+                        "protect this asset to sustain overall location quality."
+                    ),
+                    "domain": domain,
+                    "window": "1_YEAR",
+                    "confidence": 0.75,
+                    "action": (
+                        f"Maintain current practices for {domain.replace('_', ' ')}; "
+                        "minimal intervention needed but monitoring should continue."
+                    ),
+                }
+            )
 
     # Sort by confidence descending.
     opportunities.sort(key=lambda o: o["confidence"], reverse=True)
@@ -739,6 +817,7 @@ def compute_opportunity_windows(
 # ---------------------------------------------------------------------------
 # 6. Prediction Narrative
 # ---------------------------------------------------------------------------
+
 
 def generate_prediction_narrative(predictive_result: dict) -> str:
     """Generate a 4-6 sentence narrative summarizing the predictive outlook.
@@ -770,17 +849,17 @@ def generate_prediction_narrative(predictive_result: dict) -> str:
     delta = ov_long - ov_current
     if trajectory == "IMPROVING":
         sentences.append(
-            f"The overall outlook is positive, with the composite score projected "
+            "The overall outlook is positive, with the composite score projected "
             f"to rise from {ov_current:.1f} to {ov_long:.1f} over the next five years."
         )
     elif trajectory == "WORSENING":
         sentences.append(
-            f"The location faces a deteriorating outlook, with the composite score "
+            "The location faces a deteriorating outlook, with the composite score "
             f"projected to decline from {ov_current:.1f} to {ov_long:.1f} over five years."
         )
     else:
         sentences.append(
-            f"The overall outlook is broadly stable, with the composite score "
+            "The overall outlook is broadly stable, with the composite score "
             f"remaining near {ov_current:.1f} (projected {ov_long:.1f} in 5 years)."
         )
 
@@ -815,21 +894,22 @@ def generate_prediction_narrative(predictive_result: dict) -> str:
 
     # 4. Key inflection point.
     critical_inflections = [
-        ip for ip in inflections
+        ip
+        for ip in inflections
         if ip["threshold"] == CRITICAL_THRESHOLD and ip["direction"] == "below"
     ]
     if critical_inflections:
         ci = critical_inflections[0]
         sentences.append(
-            f"A critical inflection point is anticipated: "
+            "A critical inflection point is anticipated: "
             f"{ci['domain'].replace('_', ' ').title()} may breach the critical "
             f"threshold of {CRITICAL_THRESHOLD} within the {ci['horizon'].lower()}-term horizon, "
-            f"requiring proactive mitigation."
+            "requiring proactive mitigation."
         )
     elif inflections:
         fi = inflections[0]
         sentences.append(
-            f"An inflection point is projected for "
+            "An inflection point is projected for "
             f"{fi['domain'].replace('_', ' ').title()}, crossing the "
             f"{fi['threshold']} threshold in the {fi['horizon'].lower()} term."
         )
@@ -841,12 +921,12 @@ def generate_prediction_narrative(predictive_result: dict) -> str:
     # 5. Recommended priority.
     if worst_trend < -1.0:
         sentences.append(
-            f"Recommended priority: focus resources on stabilizing "
+            "Recommended priority: focus resources on stabilizing "
             f"{worst_domain.replace('_', ' ')} before the decline becomes irreversible."
         )
     elif best_trend > 0.5:
         sentences.append(
-            f"Recommended priority: capitalize on the momentum in "
+            "Recommended priority: capitalize on the momentum in "
             f"{best_domain.replace('_', ' ')} to drive broader improvements."
         )
     else:
@@ -854,5 +934,11 @@ def generate_prediction_narrative(predictive_result: dict) -> str:
             "Recommended priority: maintain balanced monitoring across all domains "
             "and address any domain approaching a threshold crossing."
         )
+
+    # 6. Append the top 2 pre-built key projections (set in compute_predictive_outlook)
+    if projections:
+        for proj in projections[:2]:
+            if isinstance(proj, str) and proj not in sentences:
+                sentences.append(proj)
 
     return " ".join(sentences)

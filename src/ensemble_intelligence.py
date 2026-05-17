@@ -358,7 +358,7 @@ def generate_executive_verdict(ensemble_score, classification, agreement_label,
 
     s1 = (f"This location is classified as {classification} with an ensemble "
           f"score of {ensemble_score:.1f}/100 and {agreement_label} across "
-          f"7 analytical methods.")
+          "7 analytical methods.")
 
     dims = strategic.get("dimensions", {})
     if dims:
@@ -370,7 +370,7 @@ def generate_executive_verdict(ensemble_score, classification, agreement_label,
         bs, ws = _dim_score(best), _dim_score(worst)
         s2 = (f"Primary strength is {best} ({bs:.0f}/100), "
               f"while {worst} ({ws:.0f}/100) is the "
-              f"most significant constraint.")
+              "most significant constraint.")
     else:
         gl = dt_results.get("go_scenarios", [])
         nl = dt_results.get("no_go_scenarios", [])

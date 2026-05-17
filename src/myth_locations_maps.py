@@ -16,6 +16,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -920,7 +921,7 @@ def _render_mode(mode_name: str):
     # ── Description ──────────────────────────────────────────────────
     st.markdown(
         f'<div style="background:{SURFACE}; border:1px solid {BORDER}; '
-        f'border-radius:8px; padding:1rem; margin-bottom:1rem;">'
+        'border-radius:8px; padding:1rem; margin-bottom:1rem;">'
         f'<span style="color:{mode["color"]}; font-weight:700; font-size:1rem;">'
         f'{mode["icon"]} Mythology</span>'
         f'<p style="color:{TEXT_SECONDARY}; margin:0.4rem 0 0 0; font-size:0.9rem;">'
@@ -950,7 +951,7 @@ def _render_mode(mode_name: str):
         for t in df["Type"].unique()
     )
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
         f'{legend_html}</div>',
         unsafe_allow_html=True,
     )
@@ -964,20 +965,20 @@ def _render_mode(mode_name: str):
 
     with col_sites:
         st.markdown("#### Notable Sites")
-        for _, row in df.iterrows():
+        for _, row in safe_iterrows(df):
             color = TYPE_COLORS.get(row["Type"], mode["color"])
             st.markdown(
-                f'<div style="display:flex; align-items:center; margin-bottom:0.5rem;">'
+                '<div style="display:flex; align-items:center; margin-bottom:0.5rem;">'
                 f'<div style="width:10px; height:54px; border-radius:5px; background:{color};'
-                f' margin-right:0.75rem; flex-shrink:0;"></div>'
-                f'<div>'
+                ' margin-right:0.75rem; flex-shrink:0;"></div>'
+                '<div>'
                 f'<div style="color:{TEXT_PRIMARY}; font-weight:600; font-size:0.85rem;">'
                 f'{escape(str(row["Name"]))}</div>'
                 f'<div style="color:{TEXT_SECONDARY}; font-size:0.75rem;">'
                 f'{escape(str(row["Type"]))} &middot; {escape(str(row["Era"]))}</div>'
                 f'<div style="color:{TEXT_MUTED}; font-size:0.7rem;">'
                 f'{row["Latitude"]:.4f}, {row["Longitude"]:.4f}</div>'
-                f'</div></div>',
+                '</div></div>',
                 unsafe_allow_html=True,
             )
 
@@ -990,7 +991,7 @@ def _render_mode(mode_name: str):
     # ── Data Table ───────────────────────────────────────────────────
     st.markdown("---")
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ── CSV Download ─────────────────────────────────────────────────
     csv_buf = io.StringIO()
@@ -1010,6 +1011,9 @@ def _render_mode(mode_name: str):
 # ═══════════════════════════════════════════════════════════════════════
 def render_myth_locations_maps_tab():
     """Main entry point -- renders the Myth & Legend Locations Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab Header ───────────────────────────────────────────────────
     st.markdown(
@@ -1046,7 +1050,7 @@ def render_myth_locations_maps_tab():
                 "Description": mode["description"][:90] + "...",
             })
         overview_df = pd.DataFrame(overview_rows)
-        st.dataframe(overview_df, use_container_width=True, hide_index=True)
+        st.dataframe(overview_df, width='stretch', hide_index=True)
 
         # Summary stats
         total_all = sum(len(m["sites"]) for m in MAP_MODES.values())
@@ -1119,7 +1123,7 @@ def render_myth_locations_maps_tab():
         for n, c in MODE_MARKER_COLORS.items()
     )
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
         f'{global_legend}</div>',
         unsafe_allow_html=True,
     )
@@ -1130,7 +1134,7 @@ def render_myth_locations_maps_tab():
     all_df = pd.DataFrame(all_rows)
 
     with st.expander(f"Combined Data Table ({len(all_df)} sites across all traditions)", expanded=False):
-        st.dataframe(all_df, use_container_width=True, hide_index=True)
+        st.dataframe(all_df, width='stretch', hide_index=True)
 
     csv_all = io.StringIO()
     all_df.to_csv(csv_all, index=False)

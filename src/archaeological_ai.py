@@ -5,7 +5,6 @@ Uses: Overpass, Macrostrat, Open Topo Data, Open-Meteo, SoilGrids.
 """
 
 import logging
-import math
 from html import escape
 
 import requests
@@ -770,6 +769,9 @@ def _build_site_type_pie(site_types):
 def render_archaeological_ai_tab():
     """Render the Archaeological Potential AI tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ----------------------------------------------------------------
     st.markdown(
         f"""
@@ -815,7 +817,7 @@ def render_archaeological_ai_tab():
         "Assess Archaeological Potential",
         type="primary",
         key="archai_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -872,7 +874,7 @@ def render_archaeological_ai_tab():
 
     # -- Radar chart -----------------------------------------------------------
     radar_fig = _build_radar_chart(component_scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="archai_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="archai_radar")
 
     # -- Component metric cards (3x2 grid) -------------------------------------
     st.markdown(
@@ -965,7 +967,7 @@ def render_archaeological_ai_tab():
                 f'<td style="padding:8px 12px;color:{CLR_TEXT};font-size:13px;">{s_name}</td>'
                 f'<td style="padding:8px 12px;color:{CLR_TEXT_SEC};font-size:13px;">{s_type}</td>'
                 f'<td style="padding:8px 12px;color:{CLR_TEXT_SEC};font-size:13px;">{dist_str}</td>'
-                f'</tr>'
+                '</tr>'
             )
         st.markdown(
             f"""
@@ -1000,7 +1002,7 @@ def render_archaeological_ai_tab():
         with pie_col:
             pie_fig = _build_site_type_pie(site_types)
             if pie_fig is not None:
-                st.plotly_chart(pie_fig, use_container_width=True, key="archai_pie")
+                st.plotly_chart(pie_fig, width='stretch', key="archai_pie")
         with info_col:
             st.markdown(
                 f"""

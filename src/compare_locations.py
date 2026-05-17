@@ -5,7 +5,6 @@ Reuses data-fetching functions from deep_zone_analysis.
 """
 
 import logging
-import math
 import pandas as pd
 import streamlit as st
 try:
@@ -194,6 +193,9 @@ def _make_bar_chart(locations_data, metric_key, title, unit=""):
 
 def render_compare_locations_tab():
     """Main render function for Location Comparison tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("""
     <div class="tab-header cyan">
         <h4>📊 Location Comparison</h4>
@@ -225,7 +227,7 @@ def render_compare_locations_tab():
                                  key=f"cmp_lon_{i}", format="%.4f")
             locations.append({"name": name, "lat": la, "lon": lo})
 
-    if st.button("🔍 Compare Locations", type="primary", use_container_width=True):
+    if st.button("🔍 Compare Locations", type="primary", width='stretch', key="cmp_compare_btn"):
         all_data = []
         progress = st.progress(0)
         for idx, loc in enumerate(locations):
@@ -261,18 +263,18 @@ def render_compare_locations_tab():
         chart_cols = st.columns(2)
         with chart_cols[0]:
             fig_radar = _make_radar_chart(all_data)
-            st.plotly_chart(fig_radar, use_container_width=True, key="cml_radar")
+            st.plotly_chart(fig_radar, width='stretch', key="cml_radar")
         with chart_cols[1]:
             fig_elev = _make_bar_chart(all_data, "elevation", "Elevation (m)", " m")
-            st.plotly_chart(fig_elev, use_container_width=True, key="cml_elev")
+            st.plotly_chart(fig_elev, width='stretch', key="cml_elev")
 
         c1, c2 = st.columns(2)
         with c1:
             fig_temp = _make_bar_chart(all_data, "temp", "Temperature (°C)", " °C")
-            st.plotly_chart(fig_temp, use_container_width=True, key="cml_temp")
+            st.plotly_chart(fig_temp, width='stretch', key="cml_temp")
         with c2:
             fig_bio = _make_bar_chart(all_data, "species_total", "Species Count")
-            st.plotly_chart(fig_bio, use_container_width=True, key="cml_bio")
+            st.plotly_chart(fig_bio, width='stretch', key="cml_bio")
 
         # Soil comparison
         soil_keys = ["soil_clay", "soil_sand", "soil_silt", "soil_ph", "soil_organic_c"]
@@ -286,7 +288,7 @@ def render_compare_locations_tab():
                 for k, label in zip(soil_keys, soil_labels):
                     row[label] = loc.get(k, "N/A")
                 soil_rows.append(row)
-            st.dataframe(pd.DataFrame(soil_rows), use_container_width=True)
+            st.dataframe(pd.DataFrame(soil_rows), width='stretch')
 
         # Distance matrix
         if len(all_data) > 1:
@@ -303,7 +305,7 @@ def render_compare_locations_tab():
                         ), 1)
                 dist_data.append(row)
             st.dataframe(pd.DataFrame(dist_data).set_index("Location"),
-                         use_container_width=True)
+                         width='stretch')
 
         # Export
         st.markdown("---")

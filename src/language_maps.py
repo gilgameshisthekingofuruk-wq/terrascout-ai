@@ -15,11 +15,11 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 # ═══════════════════════════════════════════════════════════════
 # THEME CONSTANTS
@@ -442,17 +442,17 @@ def _mode_language_families():
 
     # Map
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = FAMILY_COLORS.get(row["family"], "#64748b")
         popup_html = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b>{escape(row['family'])}</b><br>"
             f"Languages: {row['languages']}<br>"
             f"Speakers: {row['speakers_b']}B<br>"
             f"Region: {escape(row['region'])}<br>"
             f"Branches: {escape(row['branches'])}<br>"
             f"Examples: {escape(row['example'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=(row["lat"], row["lon"]),
@@ -472,7 +472,7 @@ def _mode_language_families():
                      "languages": "Languages", "region": "Region",
                      "example": "Example Languages"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "language_families.csv", "text/csv")
@@ -507,17 +507,17 @@ def _mode_most_spoken():
 
     # Map
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = FAMILY_COLORS.get(row["family"], "#64748b")
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b>{escape(row['language'])}</b><br>"
             f"Family: {escape(row['family'])}<br>"
             f"Native: {row['native_m']}M<br>"
             f"Total: {row['total_m']}M<br>"
             f"Countries: {row['countries']}<br>"
             f"Script: {escape(row['script'])}"
-            f"</div>"
+            "</div>"
         )
         radius = max(5, min(25, row["total_m"] / 60))
         folium.CircleMarker(
@@ -538,7 +538,7 @@ def _mode_most_spoken():
                      "native_m": "Native (M)", "total_m": "Total (M)",
                      "countries": "Countries", "script": "Script"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "most_spoken_languages.csv", "text/csv")
@@ -566,18 +566,18 @@ def _mode_endangered():
 
     # Map
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = STATUS_COLORS.get(row["status"], "#64748b")
         speakers_str = f"{row['speakers']:,}" if row["speakers"] > 0 else "Extinct"
         popup_html = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b>{escape(row['language'])}</b><br>"
             f"Status: <span style='color:{color}'>{escape(row['status'])}</span><br>"
             f"Speakers: {speakers_str}<br>"
             f"Region: {escape(row['region'])}<br>"
             f"Family: {escape(row['family'])}<br>"
             f"<i>{escape(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         icon_color = "gray" if "Extinct" in row["status"] else "red"
         folium.Marker(
@@ -605,7 +605,7 @@ def _mode_endangered():
                      "speakers": "Speakers", "region": "Region",
                      "family": "Family", "note": "Note"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "endangered_languages.csv", "text/csv")
@@ -640,10 +640,10 @@ def _mode_writing_systems():
 
     # Map
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = SCRIPT_COLORS.get(row["script"], "#64748b")
         popup_html = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b>{escape(row['script'])}</b><br>"
             f"Type: {escape(row['type'])}<br>"
             f"Users: {row['users_b']}B<br>"
@@ -652,7 +652,7 @@ def _mode_writing_systems():
             f"Languages: {row['languages_using']}<br>"
             f"Example: {escape(row['example'])}<br>"
             f"Regions: {escape(row['regions'])}"
-            f"</div>"
+            "</div>"
         )
         radius = max(6, min(22, row["users_b"] * 6))
         folium.CircleMarker(
@@ -672,7 +672,7 @@ def _mode_writing_systems():
             columns={"script": "Script", "type": "Type", "users_b": "Users (B)",
                      "direction": "Direction", "origin": "Origin", "example": "Example"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "writing_systems.csv", "text/csv")
@@ -698,19 +698,19 @@ def _mode_isolates():
 
     # Map
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         speakers_str = f"{row['speakers']:,}" if row["speakers"] > 0 else "Extinct"
         color = "#06b6d4" if row["speakers"] > 100000 else (
             "#f59e0b" if row["speakers"] > 0 else "#6b7280"
         )
         popup_html = (
-            f"<div style='min-width:240px'>"
+            "<div style='min-width:240px'>"
             f"<b>{escape(row['language'])}</b><br>"
             f"Speakers: {speakers_str}<br>"
             f"Region: {escape(row['region'])}<br>"
             f"Status: {escape(row['status'])}<br>"
             f"<i>{escape(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=(row["lat"], row["lon"]),
@@ -729,7 +729,7 @@ def _mode_isolates():
             columns={"language": "Language", "speakers": "Speakers",
                      "region": "Region", "status": "Status", "note": "Note"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "language_isolates.csv", "text/csv")
@@ -754,19 +754,19 @@ def _mode_constructed():
 
     # Map
     m = _make_map(center=(30, 0), zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         is_fictional = "Fictional" in row["purpose"]
         color = "#8b5cf6" if is_fictional else "#06b6d4"
         speakers_str = f"{row['speakers']:,}" if row["speakers"] > 0 else "Study/fan only"
         popup_html = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b>{escape(row['language'])}</b><br>"
             f"Creator: {escape(row['creator'])}<br>"
             f"Year: {row['year']}<br>"
             f"Speakers: {speakers_str}<br>"
             f"Purpose: {escape(row['purpose'])}<br>"
             f"<i>{escape(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=(row["lat"], row["lon"]),
@@ -799,7 +799,7 @@ def _mode_constructed():
             columns={"language": "Language", "creator": "Creator", "year": "Year",
                      "speakers": "Speakers", "purpose": "Purpose", "region": "Region"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "constructed_languages.csv", "text/csv")
@@ -835,7 +835,7 @@ def _mode_diversity_index():
 
     # Map
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         di = row["diversity_index"]
         if di >= 0.9:
             color = "#dc2626"
@@ -848,14 +848,14 @@ def _mode_diversity_index():
         else:
             color = "#10b981"
         popup_html = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b>{escape(row['country'])}</b><br>"
             f"Languages: {row['languages']}<br>"
             f"Diversity Index: {row['diversity_index']}<br>"
             f"Population: {row['population_m']}M<br>"
             f"Top Languages: {escape(row['top_langs'])}<br>"
             f"<i>{escape(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         radius = max(6, min(22, row["languages"] / 40))
         folium.CircleMarker(
@@ -877,7 +877,7 @@ def _mode_diversity_index():
                      "population_m": "Population (M)",
                      "top_langs": "Top Languages"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "linguistic_diversity.csv", "text/csv")
@@ -903,17 +903,17 @@ def _mode_official_languages():
 
     # Map
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = "#f59e0b" if row["un_official"] else "#06b6d4"
         popup_html = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b>{escape(row['language'])}</b><br>"
             f"Type: {escape(row['type'])}<br>"
             f"Countries: {row['countries']}<br>"
             f"UN Official: {'Yes' if row['un_official'] else 'No'}<br>"
             f"Regions: {escape(row['regions'])}<br>"
             f"<i>{escape(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         radius = max(6, min(20, row["countries"]))
         icon_color = "orange" if row["un_official"] else "blue"
@@ -941,7 +941,7 @@ def _mode_official_languages():
                      "countries": "Countries", "un_official": "UN Official",
                      "regions": "Regions"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "official_languages.csv", "text/csv")
@@ -966,10 +966,10 @@ def _mode_dead_languages():
 
     # Map
     m = _make_map(center=(30, 30), zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = FAMILY_COLORS.get(row["family"], "#64748b")
         popup_html = (
-            f"<div style='min-width:250px'>"
+            "<div style='min-width:250px'>"
             f"<b>{escape(row['language'])}</b><br>"
             f"Family: {escape(row['family'])}<br>"
             f"Era: {escape(row['era'])}<br>"
@@ -977,7 +977,7 @@ def _mode_dead_languages():
             f"Center: {escape(row['center'])}<br>"
             f"Legacy: {escape(row['legacy'])}<br>"
             f"Influence: {escape(row['influence'])}"
-            f"</div>"
+            "</div>"
         )
         folium.Marker(
             location=(row["lat"], row["lon"]),
@@ -1021,7 +1021,7 @@ def _mode_dead_languages():
             columns={"language": "Language", "family": "Family", "era": "Era",
                      "center": "Center", "legacy": "Legacy"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "dead_languages.csv", "text/csv")
@@ -1071,11 +1071,11 @@ def _mode_pidgins_creoles():
         "Kikongo": "#14b8a6", "Russian/Norwegian": "#ef4444",
         "Chinook/French/English": "#a855f7",
     }
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = base_map_colors.get(row["base"], "#64748b")
         speakers_str = f"{row['speakers']:,}" if row["speakers"] > 0 else "Extinct"
         popup_html = (
-            f"<div style='min-width:220px'>"
+            "<div style='min-width:220px'>"
             f"<b>{escape(row['language'])}</b><br>"
             f"Type: {escape(row['type'])}<br>"
             f"Base: {escape(row['base'])}<br>"
@@ -1083,7 +1083,7 @@ def _mode_pidgins_creoles():
             f"Country: {escape(row['country'])}<br>"
             f"Example: <i>{escape(row['example'])}</i><br>"
             f"{escape(row['note'])}"
-            f"</div>"
+            "</div>"
         )
         radius = max(5, min(18, (row["speakers"] ** 0.25) if row["speakers"] > 0 else 5))
         folium.CircleMarker(
@@ -1103,7 +1103,7 @@ def _mode_pidgins_creoles():
             columns={"language": "Language", "type": "Type", "base": "Base Language",
                      "speakers": "Speakers", "country": "Country", "example": "Example"}
         ),
-        width="stretch",
+        width='stretch',
     )
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "pidgins_creoles.csv", "text/csv")
@@ -1131,6 +1131,9 @@ MAP_MODES = {
 # ═══════════════════════════════════════════════════════════════
 def render_language_maps_tab():
     """Render the Languages & Writing Systems tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header pink">'

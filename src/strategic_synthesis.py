@@ -25,9 +25,20 @@ logger = logging.getLogger(__name__)
 # STRATEGIC ASSESSMENT MATRIX
 # ═══════════════════════════════════════════════════════════════════════════
 
-def compute_strategic_assessment(scores, details, analytics, ds_fusion,
-                                  cascade, cvi, anomalies, trends,
-                                  topsis, bbn, raw_data):
+
+def compute_strategic_assessment(
+    scores,
+    details,
+    analytics,
+    ds_fusion,
+    cascade,
+    cvi,
+    anomalies,
+    trends,
+    topsis,
+    bbn,
+    raw_data,
+):
     """Master strategic assessment combining ALL subsystems.
 
     Returns a comprehensive assessment dict with:
@@ -59,7 +70,7 @@ def compute_strategic_assessment(scores, details, analytics, ds_fusion,
     total_w = 0
     for dim, weight in dim_weights.items():
         val = max(dims[dim]["score"], 1)  # avoid zero in geometric mean
-        weighted_product *= val ** weight
+        weighted_product *= val**weight
         total_w += weight
 
     strategic_score = min(100, max(0, weighted_product))
@@ -72,8 +83,17 @@ def compute_strategic_assessment(scores, details, analytics, ds_fusion,
 
     # ─── STEP 4: Narrative Intelligence Brief ───
     narrative = _generate_narrative(
-        strategic_score, strategic_grade, dims, scores, anomalies,
-        cascade, cvi, trends, details, ds_fusion, raw_data
+        strategic_score,
+        strategic_grade,
+        dims,
+        scores,
+        anomalies,
+        cascade,
+        cvi,
+        trends,
+        details,
+        ds_fusion,
+        raw_data,
     )
 
     # ─── STEP 5: Opportunity-Risk Matrix ───
@@ -90,7 +110,7 @@ def compute_strategic_assessment(scores, details, analytics, ds_fusion,
     # ─── STEP 8: Confidence ───
     belief = ds_fusion.get("fused_belief", 0.5) if ds_fusion else 0.5
     data_conf = raw_data.get("confidence", 0.5) if isinstance(raw_data, dict) else 0.5
-    confidence = (belief * 0.6 + data_conf * 0.4)
+    confidence = belief * 0.6 + data_conf * 0.4
 
     return {
         "strategic_score": round(strategic_score, 1),
@@ -110,15 +130,16 @@ def compute_strategic_assessment(scores, details, analytics, ds_fusion,
 # 5 STRATEGIC DIMENSIONS
 # ═══════════════════════════════════════════════════════════════════════════
 
+
 def _compute_strategic_dimensions(scores, details, analytics, cvi, cascade):
     """Compute 5 high-level strategic dimensions from domain scores."""
 
     # LIVABILITY: Can people live here comfortably?
     liv_score = (
-        scores.get("habitability", 50) * 0.35 +
-        scores.get("climate_comfort", 50) * 0.25 +
-        scores.get("air_environment", 50) * 0.20 +
-        scores.get("water_resources", 50) * 0.20
+        scores.get("habitability", 50) * 0.35
+        + scores.get("climate_comfort", 50) * 0.25
+        + scores.get("air_environment", 50) * 0.20
+        + scores.get("water_resources", 50) * 0.20
     )
     liv_factors = []
     if scores.get("habitability", 0) >= 60:
@@ -132,10 +153,10 @@ def _compute_strategic_dimensions(scores, details, analytics, cvi, cascade):
 
     # PRODUCTIVITY: Can this area generate economic value?
     prod_score = (
-        scores.get("agriculture", 50) * 0.30 +
-        scores.get("economic_potential", 50) * 0.35 +
-        scores.get("infrastructure", 50) * 0.25 +
-        scores.get("water_resources", 50) * 0.10
+        scores.get("agriculture", 50) * 0.30
+        + scores.get("economic_potential", 50) * 0.35
+        + scores.get("infrastructure", 50) * 0.25
+        + scores.get("water_resources", 50) * 0.10
     )
     prod_factors = []
     if scores.get("agriculture", 0) >= 60:
@@ -149,10 +170,10 @@ def _compute_strategic_dimensions(scores, details, analytics, cvi, cascade):
     sys_risk = cascade.get("systemic_score", 50) if cascade else 50
     cvi_score_val = cvi.get("cvi_score", 0.5) if cvi else 0.5
     res_score = (
-        scores.get("hazard_safety", 50) * 0.30 +
-        scores.get("geological_stability", 50) * 0.25 +
-        (100 - sys_risk) * 0.25 +
-        (1 - cvi_score_val) * 100 * 0.20
+        scores.get("hazard_safety", 50) * 0.30
+        + scores.get("geological_stability", 50) * 0.25
+        + (100 - sys_risk) * 0.25
+        + (1 - cvi_score_val) * 100 * 0.20
     )
     res_factors = []
     if scores.get("hazard_safety", 0) < 40:
@@ -166,11 +187,11 @@ def _compute_strategic_dimensions(scores, details, analytics, cvi, cascade):
 
     # SUSTAINABILITY: Can this be maintained long-term?
     sus_score = (
-        scores.get("ecology", 50) * 0.30 +
-        scores.get("water_resources", 50) * 0.25 +
-        scores.get("air_environment", 50) * 0.20 +
-        scores.get("agriculture", 50) * 0.15 +
-        scores.get("climate_comfort", 50) * 0.10
+        scores.get("ecology", 50) * 0.30
+        + scores.get("water_resources", 50) * 0.25
+        + scores.get("air_environment", 50) * 0.20
+        + scores.get("agriculture", 50) * 0.15
+        + scores.get("climate_comfort", 50) * 0.10
     )
     sus_factors = []
     if scores.get("ecology", 0) >= 60:
@@ -208,133 +229,153 @@ def _compute_strategic_dimensions(scores, details, analytics, cvi, cascade):
 # DECISION PRIORITY QUEUE
 # ═══════════════════════════════════════════════════════════════════════════
 
-def _build_decision_priority_queue(scores, dims, anomalies, cascade, cvi,
-                                     topsis, bbn, details):
+
+def _build_decision_priority_queue(
+    scores, dims, anomalies, cascade, cvi, topsis, bbn, details
+):
     """Generate ranked list of actionable decisions with urgency & impact."""
+    from src.unified_intelligence import INTELLIGENCE_DOMAINS
+
     actions = []
 
     # Immediate threats
     if cascade and cascade.get("systemic_score", 0) > 60:
         chain = cascade.get("most_vulnerable_chain", [])
         chain_str = " -> ".join(chain[:3]) if chain else "multiple domains"
-        actions.append({
-            "priority": 1,
-            "urgency": "IMMEDIATE",
-            "action": f"Mitigate systemic cascade risk through {chain_str}",
-            "impact": "HIGH",
-            "category": "risk_mitigation",
-            "rationale": f"Systemic risk score {cascade['systemic_score']:.0f}/100 "
-                         "threatens all downstream domains",
-        })
+        actions.append(
+            {
+                "priority": 1,
+                "urgency": "IMMEDIATE",
+                "action": f"Mitigate systemic cascade risk through {chain_str}",
+                "impact": "HIGH",
+                "category": "risk_mitigation",
+                "rationale": f"Systemic risk score {cascade['systemic_score']:.0f}/100 "
+                "threatens all downstream domains",
+            }
+        )
 
     # Critical anomalies
-    critical_anomalies = [a for a in (anomalies or []) if a.get("severity") == "CRITICAL"]
+    critical_anomalies = [
+        a for a in (anomalies or []) if a.get("severity") == "CRITICAL"
+    ]
     for a in critical_anomalies[:2]:
-        actions.append({
-            "priority": 2,
-            "urgency": "IMMEDIATE",
-            "action": a.get("action", f"Investigate {a.get('metric', 'anomaly')}"),
-            "impact": "HIGH",
-            "category": "anomaly_response",
-            "rationale": f"{a.get('metric', '')} is {a.get('abs_z', 0):.1f} std devs "
-                         f"from baseline",
-        })
+        actions.append(
+            {
+                "priority": 2,
+                "urgency": "IMMEDIATE",
+                "action": a.get("action", f"Investigate {a.get('metric', 'anomaly')}"),
+                "impact": "HIGH",
+                "category": "anomaly_response",
+                "rationale": f"{a.get('metric', '')} is {a.get('abs_z', 0):.1f} std devs "
+                "from baseline",
+            }
+        )
 
     # Vulnerability reduction
     if cvi and cvi.get("vulnerability_class") in ("HIGH", "EXTREME"):
         wl = cvi.get("weakest_link", "unknown").replace("_", " ").title()
-        actions.append({
-            "priority": 3,
-            "urgency": "SHORT-TERM",
-            "action": f"Strengthen {wl} to reduce vulnerability from "
-                      f"{cvi['vulnerability_class']}",
-            "impact": "HIGH",
-            "category": "capacity_building",
-            "rationale": f"CVI = {cvi.get('cvi_score', 0):.3f}, "
-                         f"weakest dimension: {wl}",
-        })
+        actions.append(
+            {
+                "priority": 3,
+                "urgency": "SHORT-TERM",
+                "action": f"Strengthen {wl} to reduce vulnerability from "
+                f"{cvi['vulnerability_class']}",
+                "impact": "HIGH",
+                "category": "capacity_building",
+                "rationale": f"CVI = {cvi.get('cvi_score', 0):.3f}, "
+                f"weakest dimension: {wl}",
+            }
+        )
 
     # Low-scoring domains
     weak_domains = sorted(
-        [(d, s) for d, s in scores.items() if s < 40],
-        key=lambda x: x[1]
+        [(d, s) for d, s in scores.items() if s < 40], key=lambda x: x[1]
     )
     for d, s in weak_domains[:3]:
-        from src.unified_intelligence import INTELLIGENCE_DOMAINS
         dname = INTELLIGENCE_DOMAINS.get(d, {}).get("name", d)
-        actions.append({
-            "priority": 4,
-            "urgency": "MEDIUM-TERM",
-            "action": f"Improve {dname} (currently {s:.0f}/100)",
-            "impact": "MEDIUM",
-            "category": "domain_improvement",
-            "rationale": f"Score below 40 indicates significant deficiency",
-        })
+        actions.append(
+            {
+                "priority": 4,
+                "urgency": "MEDIUM-TERM",
+                "action": f"Improve {dname} (currently {s:.0f}/100)",
+                "impact": "MEDIUM",
+                "category": "domain_improvement",
+                "rationale": "Score below 40 indicates significant deficiency",
+            }
+        )
 
     # BBN-informed: highest-influence interventions
     if bbn and bbn.get("node_importance"):
-        top_nodes = sorted(bbn["node_importance"].items(),
-                          key=lambda x: x[1], reverse=True)
+        top_nodes = sorted(
+            bbn["node_importance"].items(), key=lambda x: x[1], reverse=True
+        )
         for d, imp in top_nodes[:2]:
             if scores.get(d, 100) < 60:
-                from src.unified_intelligence import INTELLIGENCE_DOMAINS
                 dname = INTELLIGENCE_DOMAINS.get(d, {}).get("name", d)
-                actions.append({
-                    "priority": 5,
-                    "urgency": "MEDIUM-TERM",
-                    "action": f"Invest in {dname} — highest network influence "
-                              f"(importance: {imp:.2f})",
-                    "impact": "HIGH",
-                    "category": "strategic_investment",
-                    "rationale": "BBN analysis shows this domain has the highest "
-                                 "causal influence on other domains",
-                })
+                actions.append(
+                    {
+                        "priority": 5,
+                        "urgency": "MEDIUM-TERM",
+                        "action": f"Invest in {dname} — highest network influence "
+                        f"(importance: {imp:.2f})",
+                        "impact": "HIGH",
+                        "category": "strategic_investment",
+                        "rationale": "BBN analysis shows this domain has the highest "
+                        "causal influence on other domains",
+                    }
+                )
 
     # Opportunity exploitation
     strong_domains = sorted(
-        [(d, s) for d, s in scores.items() if s >= 70],
-        key=lambda x: x[1], reverse=True
+        [(d, s) for d, s in scores.items() if s >= 70], key=lambda x: x[1], reverse=True
     )
     for d, s in strong_domains[:2]:
-        from src.unified_intelligence import INTELLIGENCE_DOMAINS
         dname = INTELLIGENCE_DOMAINS.get(d, {}).get("name", d)
-        actions.append({
-            "priority": 6,
-            "urgency": "LONG-TERM",
-            "action": f"Capitalize on strong {dname} ({s:.0f}/100)",
-            "impact": "MEDIUM",
-            "category": "opportunity",
-            "rationale": f"Score above 70 indicates competitive advantage",
-        })
+        actions.append(
+            {
+                "priority": 6,
+                "urgency": "LONG-TERM",
+                "action": f"Capitalize on strong {dname} ({s:.0f}/100)",
+                "impact": "MEDIUM",
+                "category": "opportunity",
+                "rationale": "Score above 70 indicates competitive advantage",
+            }
+        )
 
     # Best scenario recommendation
     if topsis:
         from src.decision_matrix import DECISION_SCENARIOS, VERDICT_GO
+
         best = topsis[0]
         sc = DECISION_SCENARIOS.get(best.get("scenario", ""), {})
         if best.get("overall", 0) >= VERDICT_GO:
-            actions.append({
-                "priority": 3,
-                "urgency": "SHORT-TERM",
-                "action": f"Pursue {sc.get('name', 'top scenario')} — "
-                          f"highest TOPSIS ranking (C*={best.get('closeness', 0):.3f})",
-                "impact": "HIGH",
-                "category": "strategic_direction",
-                "rationale": "Multi-criteria analysis confirms viability",
-            })
+            actions.append(
+                {
+                    "priority": 3,
+                    "urgency": "SHORT-TERM",
+                    "action": f"Pursue {sc.get('name', 'top scenario')} — "
+                    f"highest TOPSIS ranking (C*={best.get('closeness', 0):.3f})",
+                    "impact": "HIGH",
+                    "category": "strategic_direction",
+                    "rationale": "Multi-criteria analysis confirms viability",
+                }
+            )
 
     # Active disasters
     active_disasters = details.get("active_disasters", 0)
     if active_disasters > 0:
-        actions.insert(0, {
-            "priority": 0,
-            "urgency": "IMMEDIATE",
-            "action": f"Monitor {active_disasters} active disaster(s) in area — "
-                      "activate contingency plans",
-            "impact": "CRITICAL",
-            "category": "emergency",
-            "rationale": "GDACS reports active events within operational radius",
-        })
+        actions.insert(
+            0,
+            {
+                "priority": 0,
+                "urgency": "IMMEDIATE",
+                "action": f"Monitor {active_disasters} active disaster(s) in area — "
+                "activate contingency plans",
+                "impact": "CRITICAL",
+                "category": "emergency",
+                "rationale": "GDACS reports active events within operational radius",
+            },
+        )
 
     # Sort by priority
     actions.sort(key=lambda x: x["priority"])
@@ -345,8 +386,20 @@ def _build_decision_priority_queue(scores, dims, anomalies, cascade, cvi,
 # NARRATIVE INTELLIGENCE BRIEF
 # ═══════════════════════════════════════════════════════════════════════════
 
-def _generate_narrative(strategic_score, grade, dims, scores, anomalies,
-                         cascade, cvi, trends, details, ds_fusion, raw_data):
+
+def _generate_narrative(
+    strategic_score,
+    grade,
+    dims,
+    scores,
+    anomalies,
+    cascade,
+    cvi,
+    trends,
+    details,
+    ds_fusion,
+    raw_data,
+):
     """Generate human-readable intelligence paragraphs."""
     paragraphs = []
     belief = ds_fusion.get("fused_belief", 0.5) * 100 if ds_fusion else 50
@@ -383,9 +436,7 @@ def _generate_narrative(strategic_score, grade, dims, scores, anomalies,
             dim_summary.append(f"{label} ({s:.0f}) requires attention")
 
     if dim_summary:
-        paragraphs.append(
-            "DIMENSIONAL PROFILE: " + ". ".join(dim_summary) + "."
-        )
+        paragraphs.append("DIMENSIONAL PROFILE: " + ". ".join(dim_summary) + ".")
 
     # Risk narrative
     sys_risk = cascade.get("systemic_score", 0) if cascade else 0
@@ -406,8 +457,9 @@ def _generate_narrative(strategic_score, grade, dims, scores, anomalies,
 
     if risk_parts:
         paragraphs.append(
-            "RISK ASSESSMENT: " + "; ".join(risk_parts).capitalize() +
-            ". Recommend enhanced monitoring and contingency planning."
+            "RISK ASSESSMENT: "
+            + "; ".join(risk_parts).capitalize()
+            + ". Recommend enhanced monitoring and contingency planning."
         )
     else:
         paragraphs.append(
@@ -418,7 +470,7 @@ def _generate_narrative(strategic_score, grade, dims, scores, anomalies,
     composite_trend = trends.get("composite_trend", "STABLE") if trends else "STABLE"
     paragraphs.append(
         f"TEMPORAL OUTLOOK: Composite trend is {composite_trend}. "
-        f"Environmental conditions are "
+        "Environmental conditions are "
         f"{'expected to improve' if composite_trend == 'IMPROVING' else 'expected to remain stable' if composite_trend == 'STABLE' else 'showing degradation signals'}."
     )
 
@@ -432,7 +484,9 @@ def _generate_narrative(strategic_score, grade, dims, scores, anomalies,
         elif pop > 50:
             pop_ctx = f"Rural area ({pop:.0f}/km²) with basic infrastructure"
         else:
-            pop_ctx = f"Sparsely populated area ({pop:.0f}/km²) — remote operations likely"
+            pop_ctx = (
+                f"Sparsely populated area ({pop:.0f}/km²) — remote operations likely"
+            )
         paragraphs.append(f"OPERATIONAL CONTEXT: {pop_ctx}.")
 
     return paragraphs
@@ -442,6 +496,7 @@ def _generate_narrative(strategic_score, grade, dims, scores, anomalies,
 # OPPORTUNITY-RISK MATRIX
 # ═══════════════════════════════════════════════════════════════════════════
 
+
 def _classify_opportunity_risk(scores, dims, cascade, cvi):
     """Classify location into opportunity-risk quadrant.
 
@@ -449,28 +504,39 @@ def _classify_opportunity_risk(scores, dims, cascade, cvi):
         {quadrant, opportunity_score, risk_score, recommendation}
     """
     # Opportunity = average of productivity + sustainability + connectivity
-    opp = (dims["productivity"]["score"] +
-           dims["sustainability"]["score"] +
-           dims["connectivity"]["score"]) / 3
+    opp = (
+        dims["productivity"]["score"]
+        + dims["sustainability"]["score"]
+        + dims["connectivity"]["score"]
+    ) / 3
 
     # Risk = inverse of resilience + systemic risk + vulnerability
     sys_risk = cascade.get("systemic_score", 50) if cascade else 50
     cvi_val = cvi.get("cvi_score", 0.5) if cvi else 0.5
-    risk = (sys_risk * 0.4 + cvi_val * 100 * 0.3 +
-            (100 - dims["resilience"]["score"]) * 0.3)
+    risk = (
+        sys_risk * 0.4 + cvi_val * 100 * 0.3 + (100 - dims["resilience"]["score"]) * 0.3
+    )
 
     if opp >= 55 and risk < 45:
         quadrant = "PRIME"
-        recommendation = "Ideal location — pursue aggressively with full resource commitment"
+        recommendation = (
+            "Ideal location — pursue aggressively with full resource commitment"
+        )
     elif opp >= 55 and risk >= 45:
         quadrant = "HIGH-REWARD/HIGH-RISK"
-        recommendation = "Strong opportunity but significant risks — proceed with robust mitigation"
+        recommendation = (
+            "Strong opportunity but significant risks — proceed with robust mitigation"
+        )
     elif opp < 55 and risk < 45:
         quadrant = "STABLE/LIMITED"
-        recommendation = "Low-risk but limited opportunity — suitable for conservative operations"
+        recommendation = (
+            "Low-risk but limited opportunity — suitable for conservative operations"
+        )
     else:
         quadrant = "AVOID"
-        recommendation = "High risk with limited opportunity — seek alternative locations"
+        recommendation = (
+            "High risk with limited opportunity — seek alternative locations"
+        )
 
     return {
         "quadrant": quadrant,
@@ -484,6 +550,7 @@ def _classify_opportunity_risk(scores, dims, cascade, cvi):
 # MULTI-HORIZON OUTLOOK
 # ═══════════════════════════════════════════════════════════════════════════
 
+
 def _multi_horizon_outlook(scores, dims, trends, cascade, anomalies):
     """Project assessment across 3 time horizons."""
     composite = trends.get("composite_trend", "STABLE") if trends else "STABLE"
@@ -492,37 +559,64 @@ def _multi_horizon_outlook(scores, dims, trends, cascade, anomalies):
 
     # Short-term (0-3 months): mostly about current conditions
     if n_critical > 0 or sys_risk > 60:
-        short = {"outlook": "CAUTION", "confidence": 0.8,
-                 "narrative": "Immediate attention needed for active threats and anomalies"}
+        short = {
+            "outlook": "CAUTION",
+            "confidence": 0.8,
+            "narrative": "Immediate attention needed for active threats and anomalies",
+        }
     elif dims["livability"]["score"] >= 50 and dims["resilience"]["score"] >= 50:
-        short = {"outlook": "FAVORABLE", "confidence": 0.75,
-                 "narrative": "Current conditions support normal operations"}
+        short = {
+            "outlook": "FAVORABLE",
+            "confidence": 0.75,
+            "narrative": "Current conditions support normal operations",
+        }
     else:
-        short = {"outlook": "MIXED", "confidence": 0.65,
-                 "narrative": "Some operational limitations expected"}
+        short = {
+            "outlook": "MIXED",
+            "confidence": 0.65,
+            "narrative": "Some operational limitations expected",
+        }
 
     # Medium-term (3-12 months): trends + adaptation
     if composite == "IMPROVING":
-        medium = {"outlook": "IMPROVING", "confidence": 0.6,
-                  "narrative": "Trend analysis shows positive trajectory across multiple domains"}
+        medium = {
+            "outlook": "IMPROVING",
+            "confidence": 0.6,
+            "narrative": "Trend analysis shows positive trajectory across multiple domains",
+        }
     elif composite == "DEGRADING":
-        medium = {"outlook": "DEGRADING", "confidence": 0.6,
-                  "narrative": "Declining trend detected — plan for adaptation or relocation"}
+        medium = {
+            "outlook": "DEGRADING",
+            "confidence": 0.6,
+            "narrative": "Declining trend detected — plan for adaptation or relocation",
+        }
     else:
-        medium = {"outlook": "STABLE", "confidence": 0.55,
-                  "narrative": "No significant changes projected — maintain current strategy"}
+        medium = {
+            "outlook": "STABLE",
+            "confidence": 0.55,
+            "narrative": "No significant changes projected — maintain current strategy",
+        }
 
     # Long-term (1-5 years): sustainability + systemic factors
     sus = dims["sustainability"]["score"]
     if sus >= 65 and sys_risk < 40:
-        long_term = {"outlook": "SUSTAINABLE", "confidence": 0.4,
-                     "narrative": "Long-term viability confirmed by ecological and resource analysis"}
+        long_term = {
+            "outlook": "SUSTAINABLE",
+            "confidence": 0.4,
+            "narrative": "Long-term viability confirmed by ecological and resource analysis",
+        }
     elif sus < 35 or sys_risk > 60:
-        long_term = {"outlook": "AT RISK", "confidence": 0.45,
-                     "narrative": "Long-term sustainability concerns require strategic planning"}
+        long_term = {
+            "outlook": "AT RISK",
+            "confidence": 0.45,
+            "narrative": "Long-term sustainability concerns require strategic planning",
+        }
     else:
-        long_term = {"outlook": "UNCERTAIN", "confidence": 0.35,
-                     "narrative": "Insufficient data for confident long-term projection"}
+        long_term = {
+            "outlook": "UNCERTAIN",
+            "confidence": 0.35,
+            "narrative": "Insufficient data for confident long-term projection",
+        }
 
     return {
         "short_term": short,
@@ -535,8 +629,10 @@ def _multi_horizon_outlook(scores, dims, trends, cascade, anomalies):
 # KEY INTERPOLATED INSIGHTS
 # ═══════════════════════════════════════════════════════════════════════════
 
-def _generate_key_insights(scores, dims, analytics, ds_fusion, cascade,
-                            cvi, bbn, details, raw_data):
+
+def _generate_key_insights(
+    scores, dims, analytics, ds_fusion, cascade, cvi, bbn, details, raw_data
+):
     """Generate top 5 cross-system insights from interpolation of all data."""
     insights = []
 
@@ -545,94 +641,110 @@ def _generate_key_insights(scores, dims, analytics, ds_fusion, cascade,
     agri = scores.get("agriculture", 50)
     econ = scores.get("economic_potential", 50)
     if water > 60 and agri > 60:
-        insights.append({
-            "title": "WATER-AGRICULTURE SYNERGY",
-            "text": f"Strong water resources ({water:.0f}) combined with agricultural "
-                    f"potential ({agri:.0f}) creates a robust food-economy nexus. "
-                    f"Economic potential ({econ:.0f}) can be amplified through "
-                    "agri-industrial development.",
-            "confidence": 0.82,
-            "type": "opportunity",
-        })
+        insights.append(
+            {
+                "title": "WATER-AGRICULTURE SYNERGY",
+                "text": f"Strong water resources ({water:.0f}) combined with agricultural "
+                f"potential ({agri:.0f}) creates a robust food-economy nexus. "
+                f"Economic potential ({econ:.0f}) can be amplified through "
+                "agri-industrial development.",
+                "confidence": 0.82,
+                "type": "opportunity",
+            }
+        )
     elif water < 35 and agri > 50:
-        insights.append({
-            "title": "WATER BOTTLENECK",
-            "text": f"Agricultural potential ({agri:.0f}) is constrained by water "
-                    f"scarcity ({water:.0f}). Irrigation infrastructure investment "
-                    "could unlock significant economic value.",
-            "confidence": 0.78,
-            "type": "constraint",
-        })
+        insights.append(
+            {
+                "title": "WATER BOTTLENECK",
+                "text": f"Agricultural potential ({agri:.0f}) is constrained by water "
+                f"scarcity ({water:.0f}). Irrigation infrastructure investment "
+                "could unlock significant economic value.",
+                "confidence": 0.78,
+                "type": "constraint",
+            }
+        )
 
     # Insight 2: Hazard-Infrastructure interdependency
     hazard = scores.get("hazard_safety", 50)
     infra = scores.get("infrastructure", 50)
     if hazard < 40 and infra > 50:
         amp = cascade.get("amplification", {}).get("hazard_safety", 1) if cascade else 1
-        insights.append({
-            "title": "INFRASTRUCTURE AT RISK",
-            "text": f"Existing infrastructure ({infra:.0f}) is exposed to natural "
-                    f"hazards ({hazard:.0f}). Cascade amplification factor: {amp:.2f}x. "
-                    "Hardening investments have high ROI.",
-            "confidence": 0.85,
-            "type": "risk",
-        })
+        insights.append(
+            {
+                "title": "INFRASTRUCTURE AT RISK",
+                "text": f"Existing infrastructure ({infra:.0f}) is exposed to natural "
+                f"hazards ({hazard:.0f}). Cascade amplification factor: {amp:.2f}x. "
+                "Hardening investments have high ROI.",
+                "confidence": 0.85,
+                "type": "risk",
+            }
+        )
 
     # Insight 3: Climate-Ecology balance
     climate = scores.get("climate_comfort", 50)
     ecology = scores.get("ecology", 50)
     air = scores.get("air_environment", 50)
     if ecology > 65 and air > 60:
-        insights.append({
-            "title": "ECOLOGICAL ASSET",
-            "text": f"Biodiversity ({ecology:.0f}) and air quality ({air:.0f}) indicate "
-                    "a healthy ecosystem. This is a strategic asset for conservation, "
-                    "eco-tourism, and carbon credit markets.",
-            "confidence": 0.75,
-            "type": "opportunity",
-        })
+        insights.append(
+            {
+                "title": "ECOLOGICAL ASSET",
+                "text": f"Biodiversity ({ecology:.0f}) and air quality ({air:.0f}) indicate "
+                "a healthy ecosystem. This is a strategic asset for conservation, "
+                "eco-tourism, and carbon credit markets.",
+                "confidence": 0.75,
+                "type": "opportunity",
+            }
+        )
 
     # Insight 4: Geological stability foundation
     geo = scores.get("geological_stability", 50)
     if geo > 70:
-        insights.append({
-            "title": "STABLE FOUNDATION",
-            "text": f"Geological stability ({geo:.0f}) provides a strong foundation "
-                    "for long-term infrastructure investment. Construction costs are "
-                    "likely below regional average.",
-            "confidence": 0.7,
-            "type": "strength",
-        })
+        insights.append(
+            {
+                "title": "STABLE FOUNDATION",
+                "text": f"Geological stability ({geo:.0f}) provides a strong foundation "
+                "for long-term infrastructure investment. Construction costs are "
+                "likely below regional average.",
+                "confidence": 0.7,
+                "type": "strength",
+            }
+        )
     elif geo < 30:
-        insights.append({
-            "title": "SEISMIC/GEOLOGICAL CONCERN",
-            "text": f"Geological instability ({geo:.0f}) represents a fundamental "
-                    "risk that constrains all development scenarios. Specialized "
-                    "engineering required.",
-            "confidence": 0.8,
-            "type": "risk",
-        })
+        insights.append(
+            {
+                "title": "SEISMIC/GEOLOGICAL CONCERN",
+                "text": f"Geological instability ({geo:.0f}) represents a fundamental "
+                "risk that constrains all development scenarios. Specialized "
+                "engineering required.",
+                "confidence": 0.8,
+                "type": "risk",
+            }
+        )
 
     # Insight 5: Population-Infrastructure gap
     pop = details.get("population_density", 0)
     if pop > 1000 and infra < 45:
-        insights.append({
-            "title": "INFRASTRUCTURE GAP",
-            "text": f"High population density ({pop:.0f}/km²) with low "
-                    f"infrastructure score ({infra:.0f}) indicates an underserved "
-                    "area with significant investment opportunity.",
-            "confidence": 0.72,
-            "type": "opportunity",
-        })
+        insights.append(
+            {
+                "title": "INFRASTRUCTURE GAP",
+                "text": f"High population density ({pop:.0f}/km²) with low "
+                f"infrastructure score ({infra:.0f}) indicates an underserved "
+                "area with significant investment opportunity.",
+                "confidence": 0.72,
+                "type": "opportunity",
+            }
+        )
     elif pop < 50 and infra > 60:
-        insights.append({
-            "title": "INFRASTRUCTURE SURPLUS",
-            "text": f"Low population ({pop:.0f}/km²) with good infrastructure "
-                    f"({infra:.0f}) suggests capacity for growth or strategic "
-                    "operational deployment.",
-            "confidence": 0.65,
-            "type": "opportunity",
-        })
+        insights.append(
+            {
+                "title": "INFRASTRUCTURE SURPLUS",
+                "text": f"Low population ({pop:.0f}/km²) with good infrastructure "
+                f"({infra:.0f}) suggests capacity for growth or strategic "
+                "operational deployment.",
+                "confidence": 0.65,
+                "type": "opportunity",
+            }
+        )
 
     # Insight from BBN
     if bbn and bbn.get("conditional_updates"):
@@ -640,32 +752,38 @@ def _generate_key_insights(scores, dims, analytics, ds_fusion, cascade,
         max_shift = max(updates.items(), key=lambda x: abs(x[1]), default=None)
         if max_shift and abs(max_shift[1]) > 2:
             from src.unified_intelligence import INTELLIGENCE_DOMAINS
+
             dname = INTELLIGENCE_DOMAINS.get(max_shift[0], {}).get("name", max_shift[0])
             direction = "improved" if max_shift[1] > 0 else "degraded"
-            insights.append({
-                "title": "CAUSAL NETWORK SIGNAL",
-                "text": f"Bayesian causal analysis shows {dname} has {direction} by "
-                        f"{abs(max_shift[1]):.1f}% due to inter-domain influences. "
-                        "This reveals hidden dependencies not visible in raw scores.",
-                "confidence": 0.68,
-                "type": "insight",
-            })
+            insights.append(
+                {
+                    "title": "CAUSAL NETWORK SIGNAL",
+                    "text": f"Bayesian causal analysis shows {dname} has {direction} by "
+                    f"{abs(max_shift[1]):.1f}% due to inter-domain influences. "
+                    "This reveals hidden dependencies not visible in raw scores.",
+                    "confidence": 0.68,
+                    "type": "insight",
+                }
+            )
 
     # Disaster context
     active_d = details.get("active_disasters", 0)
     if active_d > 0:
         events = details.get("gdacs_events", [])
         nearest = events[0] if events else {}
-        insights.insert(0, {
-            "title": "ACTIVE THREAT ENVIRONMENT",
-            "text": f"{active_d} active disaster event(s) detected within operational "
-                    f"radius. Nearest: {nearest.get('name', 'Unknown')} "
-                    f"({nearest.get('distance_km', '?')} km, "
-                    f"alert: {nearest.get('alert_level', '?')}). "
-                    "Activate situation monitoring protocols.",
-            "confidence": 0.95,
-            "type": "threat",
-        })
+        insights.insert(
+            0,
+            {
+                "title": "ACTIVE THREAT ENVIRONMENT",
+                "text": f"{active_d} active disaster event(s) detected within operational "
+                f"radius. Nearest: {nearest.get('name', 'Unknown')} "
+                f"({nearest.get('distance_km', '?')} km, "
+                f"alert: {nearest.get('alert_level', '?')}). "
+                "Activate situation monitoring protocols.",
+                "confidence": 0.95,
+                "type": "threat",
+            },
+        )
 
     return insights[:7]
 
@@ -673,6 +791,7 @@ def _generate_key_insights(scores, dims, analytics, ds_fusion, cascade,
 # ═══════════════════════════════════════════════════════════════════════════
 # HELPERS
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def _letter_grade(score):
     """Convert 0-100 score to letter grade."""

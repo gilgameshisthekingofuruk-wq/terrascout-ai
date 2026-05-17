@@ -81,8 +81,10 @@ def _safe(val, default=0.0):
     return default
 
 
-def _plotly_dark_layout(fig: go.Figure, title: str = "", height: int = 420):
+def _plotly_dark_layout(fig, title: str = "", height: int = 420):
     """Apply the standard dark ops-center layout to a Plotly figure."""
+    if go is None:
+        return
     fig.update_layout(
         title=dict(text=title, font=dict(color=OPS_TEXT, size=16)),
         paper_bgcolor="rgba(0,0,0,0)",
@@ -128,6 +130,9 @@ def _section_header(title: str, subtitle: str = ""):
 
 def _render_temporal_overview(hub: dict, outlook: dict):
     """Current state summary + risk trajectory + overall score timeline."""
+    if go is None:
+        st.warning("Plotly is required for this section.")
+        return
     try:
         _section_header("TEMPORAL OVERVIEW", "Current state and projected trajectory")
 
@@ -216,7 +221,7 @@ def _render_temporal_overview(hub: dict, outlook: dict):
                       annotation_text="Critical (30)")
         _plotly_dark_layout(fig, "Overall Score Trajectory", height=340)
         fig.update_yaxes(range=[0, 100])
-        st.plotly_chart(fig, use_container_width=True, key="temp_overview_timeline")
+        st.plotly_chart(fig, width='stretch', key="temp_overview_timeline")
 
     except Exception as exc:
         logger.error("Temporal overview error: %s", exc)
@@ -229,6 +234,8 @@ def _render_temporal_overview(hub: dict, outlook: dict):
 
 def _render_domain_trends(outlook: dict):
     """Multi-line chart per domain with uncertainty bands for overall."""
+    if go is None:
+        return
     try:
         _section_header("DOMAIN TREND LINES", "Projected score trajectories across all domains")
 
@@ -286,7 +293,7 @@ def _render_domain_trends(outlook: dict):
         _plotly_dark_layout(fig, "Domain Score Projections", height=480)
         fig.update_yaxes(range=[0, 100], title="Score")
         fig.update_xaxes(title="Time Horizon")
-        st.plotly_chart(fig, use_container_width=True, key="temp_domain_trends")
+        st.plotly_chart(fig, width='stretch', key="temp_domain_trends")
 
     except Exception as exc:
         logger.error("Domain trends error: %s", exc)
@@ -351,6 +358,8 @@ def _render_early_warnings(warnings: list):
 
 def _render_scenario_comparison(scores: dict):
     """Run 3 key scenarios and show timeline comparison."""
+    if go is None:
+        return
     try:
         _section_header("SCENARIO COMPARISON TIMELINE", "What-if projections for key events")
 
@@ -406,7 +415,7 @@ def _render_scenario_comparison(scores: dict):
         _plotly_dark_layout(fig, "Scenario Impact Timelines", height=440)
         fig.update_xaxes(title="Year", dtick=1)
         fig.update_yaxes(title="Overall Score", range=[0, 100])
-        st.plotly_chart(fig, use_container_width=True, key="temp_scenario_timelines")
+        st.plotly_chart(fig, width='stretch', key="temp_scenario_timelines")
 
         # Narrative summaries
         with st.expander("Scenario narratives", expanded=False):
@@ -544,6 +553,8 @@ def _hex_to_rgb(hex_color: str) -> list:
 
 def _render_inflection_radar(outlook: dict):
     """Bar chart showing domains near threshold crossings."""
+    if go is None:
+        return
     try:
         _section_header("INFLECTION POINT RADAR", "Domains approaching critical threshold crossings")
 
@@ -614,7 +625,7 @@ def _render_inflection_radar(outlook: dict):
         _plotly_dark_layout(fig, "Distance to Nearest Threshold", height=380)
         fig.update_yaxes(title="Points Above/Below Threshold")
         fig.update_xaxes(title="Domain")
-        st.plotly_chart(fig, use_container_width=True, key="temp_inflection")
+        st.plotly_chart(fig, width='stretch', key="temp_inflection")
 
         # Inflection point detail list
         if inflection_points:
@@ -714,6 +725,8 @@ def _render_opportunity_windows(opportunities: list):
 
 def _render_intervention_simulator(scores: dict, outlook: dict):
     """Interactive slider to boost a domain and compare with baseline."""
+    if go is None:
+        return
     try:
         _section_header("INTERVENTION SIMULATOR", "Model the impact of targeted domain investment")
 
@@ -788,7 +801,7 @@ def _render_intervention_simulator(scores: dict, outlook: dict):
         _plotly_dark_layout(fig, f"Intervention: +{boost_amount} to {_domain_name(selected_domain)}", height=380)
         fig.update_xaxes(title="Year", dtick=1)
         fig.update_yaxes(title="Overall Score", range=[0, 100])
-        st.plotly_chart(fig, use_container_width=True, key="temp_intervention_chart")
+        st.plotly_chart(fig, width='stretch', key="temp_intervention_chart")
 
         # Impact summary
         final_overall = result.get("final_overall", 0)

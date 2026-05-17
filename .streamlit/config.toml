@@ -1,7 +1,7 @@
 [server]
-maxUploadSize = 200
-maxMessageSize = 200
-enableXsrfProtection = false
+maxUploadSize = 50
+maxMessageSize = 50
+enableXsrfProtection = true
 
 [browser]
 serverAddress = "localhost"
@@ -11,12 +11,13 @@ gatherUsageStats = false
 fastReruns = true
 
 [client]
-showErrorDetails = true
+showErrorDetails = false
 
 [theme]
+# Aligned with the Palantir Foundry CSS overlay in src/styles_professional.css
 base = "dark"
-primaryColor = "#06b6d4"
-backgroundColor = "#0a0e1a"
-secondaryBackgroundColor = "#111827"
-textColor = "#e8ecf4"
+primaryColor = "#5ee0ff"
+backgroundColor = "#06080d"
+secondaryBackgroundColor = "#0d1118"
+textColor = "#e6ecf3"
 font = "sans serif"

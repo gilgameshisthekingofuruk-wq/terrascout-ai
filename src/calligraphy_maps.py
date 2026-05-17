@@ -577,6 +577,9 @@ _FOLIUM_ICON_COLORS = {
 # =====================================================================
 def render_calligraphy_maps_tab():
     """Render the Calligraphy & Writing Art Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header violet">'
         '<h4>Calligraphy & Writing Art Explorer</h4>'
@@ -713,7 +716,7 @@ def render_calligraphy_maps_tab():
         )
         bc1, bc2 = st.columns([2, 3])
         with bc1:
-            st.dataframe(country_df, use_container_width=True)
+            st.dataframe(country_df, width='stretch')
         with bc2:
             st.bar_chart(country_df.set_index("Country"))
 
@@ -732,7 +735,7 @@ def render_calligraphy_maps_tab():
         )
         tc1, tc2 = st.columns([2, 3])
         with tc1:
-            st.dataframe(tradition_df, use_container_width=True)
+            st.dataframe(tradition_df, width='stretch')
         with tc2:
             st.bar_chart(tradition_df.set_index("Tradition"))
 
@@ -749,7 +752,7 @@ def render_calligraphy_maps_tab():
             sorted(era_counts.items(), key=lambda x: x[1], reverse=True),
             columns=["Era", "Sites"],
         )
-        st.dataframe(era_df, use_container_width=True)
+        st.dataframe(era_df, width='stretch')
 
     # ---- Detailed site cards ----
     st.markdown("---")
@@ -787,7 +790,7 @@ def render_calligraphy_maps_tab():
     st.markdown("---")
     st.subheader("Full Data Table")
     df = _build_dataframe(filtered_data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
 
     # ---- CSV download ----
     csv_buf = io.StringIO()

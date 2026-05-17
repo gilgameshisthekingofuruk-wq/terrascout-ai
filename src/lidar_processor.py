@@ -1,4 +1,3 @@
-import os
 import numpy as np
 import logging
 
@@ -48,7 +47,6 @@ class LidarProcessor:
         import matplotlib
         matplotlib.use('Agg')
         import matplotlib.pyplot as plt
-        import matplotlib.cm as cm
         from scipy.interpolate import griddata
 
         las = self.las

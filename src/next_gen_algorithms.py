@@ -400,7 +400,7 @@ def graph_centrality_analysis(scores, details=None, analytics=None):
         insight = (
             f"{most_influential['label']} is the most influential domain (PageRank: "
             f"{most_influential['pagerank']:.3f}), while {most_vulnerable['label']} "
-            f"represents the key vulnerability bottleneck."
+            "represents the key vulnerability bottleneck."
         )
 
         return {

@@ -274,10 +274,10 @@ def fetch_land_cover(lat: float, lon: float) -> dict:
     Queries for landuse and natural tags within 1 km, then classifies.
     """
     query = (
-        f'[out:json][timeout:10];'
+        '[out:json][timeout:10];'
         f'(way["landuse"](around:1000,{lat},{lon});'
         f'way["natural"](around:1000,{lat},{lon}););'
-        f'out tags;'
+        'out tags;'
     )
 
     category_counts: dict[str, int] = {}
@@ -367,11 +367,11 @@ def fetch_surface_water(lat: float, lon: float) -> dict:
     Returns count, types, proximity classification, and diversity.
     """
     query = (
-        f'[out:json][timeout:10];'
+        '[out:json][timeout:10];'
         f'(way["water"](around:5000,{lat},{lon});'
         f'way["waterway"](around:5000,{lat},{lon});'
         f'relation["water"](around:5000,{lat},{lon}););'
-        f'out tags;'
+        'out tags;'
     )
 
     water_types_found: list[str] = []

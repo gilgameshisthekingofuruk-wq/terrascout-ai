@@ -7,17 +7,16 @@ Cold War boundaries, colonial border legacy, maritime disputes, and
 divided cities. All data is hardcoded -- no API key required.
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
     import folium
-    from folium.plugins import MarkerCluster
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -342,7 +341,7 @@ def _build_disputes_chart(df):
     areas = df["area_km2"].clip(upper=300000)
     sizes = (areas / areas.max() * 300).clip(lower=15)
     ax.scatter(df["since"], areas, s=sizes, c=_ACCENT, alpha=0.7, edgecolors=_BORDER)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         if row["area_km2"] > 50000:
             ax.annotate(row["name"], (row["since"], min(row["area_km2"], 300000)),
                         fontsize=6, color=_SECONDARY, ha="center", va="bottom")
@@ -405,7 +404,7 @@ def _build_conflicts_chart(df):
               else "#10b981" for s in df["severity"]]
     ax.scatter(df["start_year"], sev_vals, s=120, c=colors, alpha=0.8,
               edgecolors=_BORDER, zorder=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         ax.annotate(row["name"], (row["start_year"], sev_map.get(row["severity"], 1)),
                     fontsize=6, color=_SECONDARY, ha="center", va="bottom",
                     xytext=(0, 6), textcoords="offset points")
@@ -799,6 +798,9 @@ def _get_divided_df():
 # =====================================================================
 def render_borders_conflicts_maps_tab():
     """Render the Borders, Walls & Conflicts tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header red"><h4>\U0001f3f4 Borders, Walls &amp; Conflicts</h4>'
         '<p>Border disputes, walls, demilitarized zones, territorial claims '
@@ -849,7 +851,7 @@ def render_borders_conflicts_maps_tab():
         # Dataframe
         st.subheader("Border Walls & Fences Data")
         st.dataframe(df[["name", "country", "length_km", "status", "year_started", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         # Download
         csv = df.to_csv(index=False).encode("utf-8")
@@ -887,7 +889,7 @@ def render_borders_conflicts_maps_tab():
 
         st.subheader("Disputed Territories Data")
         st.dataframe(df[["name", "claimants", "status", "since", "area_km2", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Disputed Territories CSV", csv,
@@ -923,7 +925,7 @@ def render_borders_conflicts_maps_tab():
         st.subheader("Demilitarized Zones Data")
         st.dataframe(df[["name", "countries", "length_km", "width_km",
                           "established", "status", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download DMZ CSV", csv,
@@ -962,7 +964,7 @@ def render_borders_conflicts_maps_tab():
         st.subheader("Enclaves & Exclaves Data")
         st.dataframe(df[["name", "parent", "surrounded_by", "type",
                           "area_km2", "population", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Enclaves CSV", csv,
@@ -997,7 +999,7 @@ def render_borders_conflicts_maps_tab():
 
         st.subheader("Micronations Data")
         st.dataframe(df[["name", "founded", "population", "claimed_by", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Micronations CSV", csv,
@@ -1036,7 +1038,7 @@ def render_borders_conflicts_maps_tab():
         st.subheader("Active Conflicts Data")
         st.dataframe(df[["name", "region", "start_year", "type", "severity",
                           "casualties_est", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Conflicts CSV", csv,
@@ -1073,7 +1075,7 @@ def render_borders_conflicts_maps_tab():
 
         st.subheader("Cold War Data")
         st.dataframe(df[["name", "type", "bloc", "years", "status", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Cold War CSV", csv,
@@ -1112,7 +1114,7 @@ def render_borders_conflicts_maps_tab():
         st.subheader("Colonial Border Legacy Data")
         st.dataframe(df[["name", "colonial_power", "year", "region",
                           "impact", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Colonial Borders CSV", csv,
@@ -1151,7 +1153,7 @@ def render_borders_conflicts_maps_tab():
         st.subheader("Maritime Disputes Data")
         st.dataframe(df[["name", "claimants", "area_km2", "status",
                           "resource", "notes"]],
-                      width="stretch")
+                      width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Maritime Disputes CSV", csv,
@@ -1190,7 +1192,7 @@ def render_borders_conflicts_maps_tab():
         st.subheader("Divided Cities Data")
         display_cols = ["name", "country", "division_type", "divided_by",
                         "year_divided", "year_reunified", "status", "notes"]
-        st.dataframe(df[display_cols], width="stretch")
+        st.dataframe(df[display_cols], width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Divided Cities CSV", csv,

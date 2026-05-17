@@ -7,12 +7,12 @@ seismic clusters, soil extremes, and land use incongruities.
 """
 
 import logging
-import math
 import pandas as pd
-import numpy as np
 import streamlit as st
+
 try:
     import plotly.graph_objects as go
+
     HAS_PLOTLY = True
 except ImportError:
     HAS_PLOTLY = False
@@ -24,11 +24,9 @@ from src.deep_zone_analysis import (
     fetch_biodiversity,
     fetch_earthquakes,
     fetch_water_features,
-    fetch_landuse_infrastructure,
     fetch_geology,
     compute_species_breakdown,
     fetch_gbif_occurrences,
-    haversine_distance,
     ANALYSIS_PRESETS,
 )
 
@@ -36,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 try:
     from src.export_utils import render_export_buttons
+
     HAS_EXPORT = True
 except ImportError:
     HAS_EXPORT = False
@@ -113,6 +112,7 @@ def _severity_icon(z_score):
 # DATA COLLECTION — gather all environmental parameters
 # ═══════════════════════════════════════════════════════════════
 
+
 @st.cache_data(ttl=3600)
 def _collect_environmental_data(lat, lon):
     """Collect all environmental parameters for anomaly detection."""
@@ -125,7 +125,9 @@ def _collect_environmental_data(lat, lon):
         min_elev = elev.get("min_elevation", 0)
         max_elev = elev.get("max_elevation", 0)
         avg_elev = elev.get("avg_elevation", 0)
-        data["elevation_m"] = center_elev if isinstance(center_elev, (int, float)) else 0
+        data["elevation_m"] = (
+            center_elev if isinstance(center_elev, (int, float)) else 0
+        )
         data["elev_min"] = min_elev if isinstance(min_elev, (int, float)) else 0
         data["elev_max"] = max_elev if isinstance(max_elev, (int, float)) else 0
         data["elev_avg"] = avg_elev if isinstance(avg_elev, (int, float)) else 0
@@ -190,8 +192,12 @@ def _collect_environmental_data(lat, lon):
         inat = fetch_biodiversity(lat, lon, radius_km=10)
         gbif = fetch_gbif_occurrences(lat, lon, radius_m=10000)
         breakdown = compute_species_breakdown(inat, gbif)
-        data["species_count"] = breakdown.get("gbif_unique_species", 0) + len(breakdown.get("top_species", []))
-        data["observation_density"] = breakdown.get("inat_total", 0) + breakdown.get("gbif_total", 0)
+        data["species_count"] = breakdown.get("gbif_unique_species", 0) + len(
+            breakdown.get("top_species", [])
+        )
+        data["observation_density"] = breakdown.get("inat_total", 0) + breakdown.get(
+            "gbif_total", 0
+        )
     except Exception:
         logger.warning("Anomaly detector: biodiversity fetch failed")
         data["species_count"] = 0
@@ -204,8 +210,12 @@ def _collect_environmental_data(lat, lon):
         data["seismic_count"] = len(features)
         if features:
             mags = [f.get("properties", {}).get("mag", 0) for f in features]
-            data["seismic_max_mag"] = max(m for m in mags if m is not None) if mags else 0
-            data["seismic_avg_mag"] = round(sum(m for m in mags if m) / max(len(mags), 1), 2)
+            data["seismic_max_mag"] = (
+                max(m for m in mags if m is not None) if mags else 0
+            )
+            data["seismic_avg_mag"] = round(
+                sum(m for m in mags if m) / max(len(mags), 1), 2
+            )
         else:
             data["seismic_max_mag"] = 0
             data["seismic_avg_mag"] = 0
@@ -243,6 +253,7 @@ def _collect_environmental_data(lat, lon):
 # ANOMALY DETECTION ENGINE
 # ═══════════════════════════════════════════════════════════════
 
+
 def _detect_anomalies(data):
     """Analyze environmental data and detect anomalies. Returns list of anomaly dicts."""
     anomalies = []
@@ -256,17 +267,19 @@ def _detect_anomalies(data):
         severity = _severity_label(z)
         if severity != "Normal":
             direction = "above" if z > 0 else "below"
-            anomalies.append({
-                "parameter": key.replace("_", " ").title(),
-                "value": val,
-                "unit": baseline["unit"],
-                "expected": f"{baseline['mean']} +/- {baseline['std']}",
-                "z_score": round(z, 2),
-                "severity": severity,
-                "direction": direction,
-                "color": _severity_color(z),
-                "description": _describe_anomaly(key, val, z, direction),
-            })
+            anomalies.append(
+                {
+                    "parameter": key.replace("_", " ").title(),
+                    "value": val,
+                    "unit": baseline["unit"],
+                    "expected": f"{baseline['mean']} +/- {baseline['std']}",
+                    "z_score": round(z, 2),
+                    "severity": severity,
+                    "direction": direction,
+                    "color": _severity_color(z),
+                    "description": _describe_anomaly(key, val, z, direction),
+                }
+            )
 
     # Cross-parameter anomalies
     cross = _detect_cross_anomalies(data)
@@ -315,73 +328,83 @@ def _detect_cross_anomalies(data):
 
     # Heat + Low humidity = fire risk
     if temp > 30 and humidity < 30:
-        cross.append({
-            "parameter": "Fire Risk Pattern",
-            "value": f"{temp}C / {humidity}%",
-            "unit": "",
-            "expected": "T<30C or H>30%",
-            "z_score": round((temp - 30) / 5 + (30 - humidity) / 10, 2),
-            "severity": "Anomalous",
-            "direction": "above",
-            "color": "#ef4444",
-            "description": f"Hot ({temp}C) + dry ({humidity}% humidity) — elevated wildfire risk pattern.",
-        })
+        cross.append(
+            {
+                "parameter": "Fire Risk Pattern",
+                "value": f"{temp}C / {humidity}%",
+                "unit": "",
+                "expected": "T<30C or H>30%",
+                "z_score": round((temp - 30) / 5 + (30 - humidity) / 10, 2),
+                "severity": "Anomalous",
+                "direction": "above",
+                "color": "#ef4444",
+                "description": f"Hot ({temp}C) + dry ({humidity}% humidity) — elevated wildfire risk pattern.",
+            }
+        )
 
     # High precipitation + clay soil = flood risk
     if precip > 5 and clay > 40:
-        cross.append({
-            "parameter": "Flood Risk Pattern",
-            "value": f"{precip}mm / {clay}% clay",
-            "unit": "",
-            "expected": "P<5mm or Clay<40%",
-            "z_score": round((precip - 5) / 3 + (clay - 40) / 10, 2),
-            "severity": "Anomalous",
-            "direction": "above",
-            "color": "#3b82f6",
-            "description": f"Heavy precip ({precip}mm) on clay soil ({clay}%) — poor drainage and flood risk.",
-        })
+        cross.append(
+            {
+                "parameter": "Flood Risk Pattern",
+                "value": f"{precip}mm / {clay}% clay",
+                "unit": "",
+                "expected": "P<5mm or Clay<40%",
+                "z_score": round((precip - 5) / 3 + (clay - 40) / 10, 2),
+                "severity": "Anomalous",
+                "direction": "above",
+                "color": "#3b82f6",
+                "description": f"Heavy precip ({precip}mm) on clay soil ({clay}%) — poor drainage and flood risk.",
+            }
+        )
 
     # High elevation + high seismic = landslide risk
     if elev > 1000 and seismic > 10:
-        cross.append({
-            "parameter": "Landslide Risk Pattern",
-            "value": f"{elev}m / {seismic} quakes",
-            "unit": "",
-            "expected": "E<1000m or S<10",
-            "z_score": round((elev - 1000) / 500 + (seismic - 10) / 5, 2),
-            "severity": "Anomalous",
-            "direction": "above",
-            "color": "#f97316",
-            "description": f"High terrain ({elev}m) in seismically active zone ({seismic} events) — landslide risk.",
-        })
+        cross.append(
+            {
+                "parameter": "Landslide Risk Pattern",
+                "value": f"{elev}m / {seismic} quakes",
+                "unit": "",
+                "expected": "E<1000m or S<10",
+                "z_score": round((elev - 1000) / 500 + (seismic - 10) / 5, 2),
+                "severity": "Anomalous",
+                "direction": "above",
+                "color": "#f97316",
+                "description": f"High terrain ({elev}m) in seismically active zone ({seismic} events) — landslide risk.",
+            }
+        )
 
     # High species + low observations = understudied biodiversity hotspot
     if species > 150 and data.get("observation_density", 0) < 50:
-        cross.append({
-            "parameter": "Understudied Biodiversity Hotspot",
-            "value": f"{species} spp / {data.get('observation_density', 0)} obs",
-            "unit": "",
-            "expected": "Normal correlation",
-            "z_score": 2.5,
-            "severity": "Anomalous",
-            "direction": "above",
-            "color": "#8b5cf6",
-            "description": f"High species count ({species}) with few observations — potential understudied biodiversity hotspot.",
-        })
+        cross.append(
+            {
+                "parameter": "Understudied Biodiversity Hotspot",
+                "value": f"{species} spp / {data.get('observation_density', 0)} obs",
+                "unit": "",
+                "expected": "Normal correlation",
+                "z_score": 2.5,
+                "severity": "Anomalous",
+                "direction": "above",
+                "color": "#8b5cf6",
+                "description": f"High species count ({species}) with few observations — potential understudied biodiversity hotspot.",
+            }
+        )
 
     # Very high wind + flat terrain = wind energy anomaly
     if wind > 30 and data.get("terrain_roughness", 0) < 100:
-        cross.append({
-            "parameter": "Wind Energy Opportunity",
-            "value": f"{wind} km/h / flat",
-            "unit": "",
-            "expected": "W<30 km/h",
-            "z_score": round((wind - 30) / 10, 2),
-            "severity": "Unusual",
-            "direction": "above",
-            "color": "#06b6d4",
-            "description": f"Consistently high winds ({wind} km/h) on flat terrain — exceptional wind energy potential.",
-        })
+        cross.append(
+            {
+                "parameter": "Wind Energy Opportunity",
+                "value": f"{wind} km/h / flat",
+                "unit": "",
+                "expected": "W<30 km/h",
+                "z_score": round((wind - 30) / 10, 2),
+                "severity": "Unusual",
+                "direction": "above",
+                "color": "#06b6d4",
+                "description": f"Consistently high winds ({wind} km/h) on flat terrain — exceptional wind energy potential.",
+            }
+        )
 
     return cross
 
@@ -390,29 +413,32 @@ def _detect_cross_anomalies(data):
 # VISUALIZATION
 # ═══════════════════════════════════════════════════════════════
 
+
 def _make_anomaly_gauge(anomaly):
     """Create a small gauge chart for a single anomaly."""
     z = anomaly["z_score"]
-    fig = go.Figure(go.Indicator(
-        mode="gauge+number",
-        value=abs(z),
-        title={"text": anomaly["parameter"], "font": {"size": 14}},
-        gauge={
-            "axis": {"range": [0, 5], "tickvals": [1, 2, 3, 4]},
-            "bar": {"color": anomaly["color"]},
-            "steps": [
-                {"range": [0, 1], "color": "rgba(16, 185, 129, 0.2)"},
-                {"range": [1, 2], "color": "rgba(245, 158, 11, 0.2)"},
-                {"range": [2, 3], "color": "rgba(249, 115, 22, 0.2)"},
-                {"range": [3, 5], "color": "rgba(239, 68, 68, 0.2)"},
-            ],
-            "threshold": {
-                "line": {"color": anomaly["color"], "width": 3},
-                "thickness": 0.75,
-                "value": abs(z),
+    fig = go.Figure(
+        go.Indicator(
+            mode="gauge+number",
+            value=abs(z),
+            title={"text": anomaly["parameter"], "font": {"size": 14}},
+            gauge={
+                "axis": {"range": [0, 5], "tickvals": [1, 2, 3, 4]},
+                "bar": {"color": anomaly["color"]},
+                "steps": [
+                    {"range": [0, 1], "color": "rgba(16, 185, 129, 0.2)"},
+                    {"range": [1, 2], "color": "rgba(245, 158, 11, 0.2)"},
+                    {"range": [2, 3], "color": "rgba(249, 115, 22, 0.2)"},
+                    {"range": [3, 5], "color": "rgba(239, 68, 68, 0.2)"},
+                ],
+                "threshold": {
+                    "line": {"color": anomaly["color"], "width": 3},
+                    "thickness": 0.75,
+                    "value": abs(z),
+                },
             },
-        },
-    ))
+        )
+    )
     fig.update_layout(height=200, margin=dict(t=40, b=10, l=30, r=30))
     return fig
 
@@ -427,14 +453,16 @@ def _make_deviation_chart(anomalies):
     colors = [a["color"] for a in anomalies]
 
     fig = go.Figure()
-    fig.add_trace(go.Bar(
-        y=params,
-        x=z_scores,
-        orientation="h",
-        marker_color=colors,
-        text=[f"{z:+.1f}s" for z in z_scores],
-        textposition="outside",
-    ))
+    fig.add_trace(
+        go.Bar(
+            y=params,
+            x=z_scores,
+            orientation="h",
+            marker_color=colors,
+            text=[f"{z:+.1f}s" for z in z_scores],
+            textposition="outside",
+        )
+    )
 
     # Add reference lines
     fig.add_vline(x=-2, line_dash="dash", line_color="rgba(249,115,22,0.5)")
@@ -471,23 +499,27 @@ def _make_radar_overview(data):
     values.append(values[0])  # close polygon
 
     fig = go.Figure()
-    fig.add_trace(go.Scatterpolar(
-        r=values,
-        theta=categories + [categories[0]],
-        fill="toself",
-        name="Location Profile",
-        line_color="#06b6d4",
-        fillcolor="rgba(6, 182, 212, 0.2)",
-    ))
+    fig.add_trace(
+        go.Scatterpolar(
+            r=values,
+            theta=categories + [categories[0]],
+            fill="toself",
+            name="Location Profile",
+            line_color="#06b6d4",
+            fillcolor="rgba(6, 182, 212, 0.2)",
+        )
+    )
 
     # Add global baseline
     baseline_vals = [50] * len(categories) + [50]
-    fig.add_trace(go.Scatterpolar(
-        r=baseline_vals,
-        theta=categories + [categories[0]],
-        name="Global Baseline",
-        line=dict(color="rgba(255,255,255,0.3)", dash="dash"),
-    ))
+    fig.add_trace(
+        go.Scatterpolar(
+            r=baseline_vals,
+            theta=categories + [categories[0]],
+            name="Global Baseline",
+            line=dict(color="rgba(255,255,255,0.3)", dash="dash"),
+        )
+    )
 
     fig.update_layout(
         polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
@@ -503,31 +535,47 @@ def _make_radar_overview(data):
 # MAIN RENDER
 # ═══════════════════════════════════════════════════════════════
 
+
 def render_anomaly_detector_tab():
     """Main render function for Anomaly Detector tab."""
-    st.markdown("""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
+    st.markdown(
+        """
     <div class="tab-header cyan">
         <h4>Anomaly Detector</h4>
         <p>Identify environmental anomalies — statistical deviations from global baselines across all parameters</p>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # Location input
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
-        preset = st.selectbox("Preset Location",
-                              ["Custom"] + [k for k in ANALYSIS_PRESETS.keys() if k != "Custom"],
-                              key="anom_preset")
+        preset = st.selectbox(
+            "Preset Location",
+            ["Custom"] + [k for k in ANALYSIS_PRESETS.keys() if k != "Custom"],
+            key="anom_preset",
+        )
         p = ANALYSIS_PRESETS.get(preset)
     with col2:
         d_lat = p["lat"] if p else 41.9028
-        lat = st.number_input("Latitude", -90.0, 90.0, d_lat, step=0.01,
-                              key="anom_lat", format="%.4f")
+        lat = st.number_input(
+            "Latitude", -90.0, 90.0, d_lat, step=0.01, key="anom_lat", format="%.4f"
+        )
     with col3:
         d_lon = p["lon"] if p else 12.4964
-        lon = st.number_input("Longitude", -180.0, 180.0,
-                              p["lon"] if p else d_lon, step=0.01,
-                              key="anom_lon", format="%.4f")
+        lon = st.number_input(
+            "Longitude",
+            -180.0,
+            180.0,
+            p["lon"] if p else d_lon,
+            step=0.01,
+            key="anom_lon",
+            format="%.4f",
+        )
 
     # Sensitivity
     sensitivity = st.select_slider(
@@ -536,9 +584,11 @@ def render_anomaly_detector_tab():
         value="Medium (z > 2)",
         key="anom_sensitivity",
     )
-    z_threshold = {"Low (z > 3)": 3.0, "Medium (z > 2)": 2.0, "High (z > 1)": 1.0}[sensitivity]
+    z_threshold = {"Low (z > 3)": 3.0, "Medium (z > 2)": 2.0, "High (z > 1)": 1.0}[
+        sensitivity
+    ]
 
-    if st.button("Scan for Anomalies", type="primary", use_container_width=True):
+    if st.button("Scan for Anomalies", type="primary", width='stretch'):
         with st.spinner("Collecting environmental data..."):
             env_data = _collect_environmental_data(lat, lon)
 
@@ -589,26 +639,31 @@ def render_anomaly_detector_tab():
     else:
         health = 100
 
-    health_color = "#10b981" if health >= 70 else "#f59e0b" if health >= 40 else "#ef4444"
-    st.markdown(f"""
+    health_color = (
+        "#10b981" if health >= 70 else "#f59e0b" if health >= 40 else "#ef4444"
+    )
+    st.markdown(
+        f"""
     <div style="text-align:center; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px; border-left: 4px solid {health_color}; margin: 10px 0;">
         <div style="font-size: 2.5em; font-weight: bold; color: {health_color};">{health}/100</div>
         <div style="color: #9ca3af;">Environmental Normality Score</div>
         <div style="color: #6b7280; font-size: 0.85em;">Higher = more typical environment | Lower = more anomalous</div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # Charts
     st.markdown("---")
     ch1, ch2 = st.columns(2)
     with ch1:
         radar_fig = _make_radar_overview(env_data)
-        st.plotly_chart(radar_fig, use_container_width=True, key="anodet_pchart1")
+        st.plotly_chart(radar_fig, width='stretch', key="anodet_pchart1")
     with ch2:
         if anomalies:
             dev_fig = _make_deviation_chart(anomalies)
             if dev_fig:
-                st.plotly_chart(dev_fig, use_container_width=True, key="anodet_pchart2")
+                st.plotly_chart(dev_fig, width='stretch', key="anodet_pchart2")
         else:
             st.success("No anomalies detected at this sensitivity level.")
 
@@ -622,24 +677,28 @@ def render_anomaly_detector_tab():
         for i, anom in enumerate(gauge_anomalies):
             with gauge_cols[i]:
                 fig = _make_anomaly_gauge(anom)
-                st.plotly_chart(fig, use_container_width=True, key="anodet_pchart3")
+                st.plotly_chart(
+                    fig, width='stretch', key=f"anodet_pchart3_{i}"
+                )
 
         # Detailed table
         st.markdown("### Anomaly Report")
         rows = []
         for a in anomalies:
-            rows.append({
-                "Alert": _severity_icon(a["z_score"]),
-                "Parameter": a["parameter"],
-                "Value": f"{a['value']} {a['unit']}",
-                "Expected": a["expected"],
-                "Z-Score": f"{a['z_score']:+.2f}",
-                "Severity": a["severity"],
-                "Direction": a["direction"],
-                "Description": a["description"],
-            })
+            rows.append(
+                {
+                    "Alert": _severity_icon(a["z_score"]),
+                    "Parameter": a["parameter"],
+                    "Value": f"{a['value']} {a['unit']}",
+                    "Expected": a["expected"],
+                    "Z-Score": f"{a['z_score']:+.2f}",
+                    "Severity": a["severity"],
+                    "Direction": a["direction"],
+                    "Description": a["description"],
+                }
+            )
         df_report = pd.DataFrame(rows)
-        st.dataframe(df_report, use_container_width=True, hide_index=True)
+        st.dataframe(df_report, width='stretch', hide_index=True)
 
     # Raw data table
     with st.expander("Raw Environmental Data"):
@@ -650,14 +709,18 @@ def render_anomaly_detector_tab():
             if isinstance(val, (int, float)):
                 baseline = GLOBAL_BASELINES.get(key)
                 z = _compute_z_score(val, key) if baseline else 0
-                raw_rows.append({
-                    "Parameter": key.replace("_", " ").title(),
-                    "Value": round(val, 2) if isinstance(val, float) else val,
-                    "Z-Score": round(z, 2) if baseline else "-",
-                    "Status": _severity_label(z) if baseline else "N/A",
-                })
+                raw_rows.append(
+                    {
+                        "Parameter": key.replace("_", " ").title(),
+                        "Value": round(val, 2) if isinstance(val, float) else val,
+                        "Z-Score": round(z, 2) if baseline else "-",
+                        "Status": _severity_label(z) if baseline else "N/A",
+                    }
+                )
         if raw_rows:
-            st.dataframe(pd.DataFrame(raw_rows), use_container_width=True, hide_index=True)
+            st.dataframe(
+                pd.DataFrame(raw_rows), width='stretch', hide_index=True
+            )
 
     # Export
     st.markdown("---")
@@ -665,24 +728,32 @@ def render_anomaly_detector_tab():
     if anomalies:
         export_rows = []
         for a in anomalies:
-            export_rows.append({
-                "Parameter": a["parameter"],
-                "Value": a["value"],
-                "Unit": a["unit"],
-                "Expected": a["expected"],
-                "Z_Score": a["z_score"],
-                "Severity": a["severity"],
-                "Direction": a["direction"],
-                "Description": a["description"],
-                "Latitude": env_data["lat"],
-                "Longitude": env_data["lon"],
-            })
+            export_rows.append(
+                {
+                    "Parameter": a["parameter"],
+                    "Value": a["value"],
+                    "Unit": a["unit"],
+                    "Expected": a["expected"],
+                    "Z_Score": a["z_score"],
+                    "Severity": a["severity"],
+                    "Direction": a["direction"],
+                    "Description": a["description"],
+                    "Latitude": env_data["lat"],
+                    "Longitude": env_data["lon"],
+                }
+            )
         df_export = pd.DataFrame(export_rows)
         if HAS_EXPORT:
-            render_export_buttons(df_export, prefix="anomalies", lat_col="Latitude", lon_col="Longitude")
+            render_export_buttons(
+                df_export, prefix="anomalies", lat_col="Latitude", lon_col="Longitude"
+            )
         else:
             csv = df_export.to_csv(index=False)
-            st.download_button("Download Anomaly Report (CSV)", data=csv,
-                               file_name="anomaly_report.csv", mime="text/csv")
+            st.download_button(
+                "Download Anomaly Report (CSV)",
+                data=csv,
+                file_name="anomaly_report.csv",
+                mime="text/csv",
+            )
     else:
         st.info("No anomalies to export at current sensitivity.")

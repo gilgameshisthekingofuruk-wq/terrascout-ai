@@ -462,7 +462,7 @@ def _render_ice_ages():
     st.image(_fig_to_buf(fig), width=900)
 
     # Dataframe
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "ice_ages_glaciation.csv", "Download Ice Ages CSV")
 
 
@@ -500,7 +500,7 @@ def _render_medieval_warm():
     ax.set_yticks([])
     st.image(_fig_to_buf(fig), width=900)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "medieval_warm_period.csv", "Download Medieval Warm Period CSV")
 
 
@@ -537,7 +537,7 @@ def _render_little_ice_age():
     st.image(_fig_to_buf(fig), width=900)
 
     display_df = df.drop(columns=["century"], errors="ignore")
-    st.dataframe(display_df, width="stretch", hide_index=True)
+    st.dataframe(display_df, width='stretch', hide_index=True)
     _csv_download(display_df, "little_ice_age.csv", "Download Little Ice Age CSV")
 
 
@@ -579,7 +579,7 @@ def _render_sea_level():
     ax.tick_params(axis="y", labelsize=7)
     st.image(_fig_to_buf(fig), width=900)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "sea_level_history.csv", "Download Sea Level Data CSV")
 
 
@@ -617,7 +617,7 @@ def _render_desertification():
     ax.tick_params(axis="y", labelsize=7)
     st.image(_fig_to_buf(fig), width=900)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "desertification_advance.csv", "Download Desertification CSV")
 
 
@@ -675,7 +675,7 @@ def _render_glacier_retreat():
     ax.tick_params(axis="y", labelsize=7)
     st.image(_fig_to_buf(fig), width=900)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "glacier_retreat.csv", "Download Glacier Retreat CSV")
 
 
@@ -724,7 +724,7 @@ def _render_historical_droughts():
     fig.tight_layout(pad=2.0)
     st.image(_fig_to_buf(fig), width=900)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "historical_droughts.csv", "Download Historical Droughts CSV")
 
 
@@ -787,7 +787,7 @@ def _render_climate_proxies():
     fig.tight_layout(pad=2.0)
     st.image(_fig_to_buf(fig), width=900)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "climate_proxy_sites.csv", "Download Climate Proxy Sites CSV")
 
 
@@ -841,7 +841,7 @@ def _render_extreme_weather():
     ax.tick_params(axis="y", labelsize=7)
     st.image(_fig_to_buf(fig), width=900)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "extreme_weather_records.csv", "Download Extreme Weather CSV")
 
 
@@ -896,7 +896,7 @@ def _render_tipping_points():
     ax.tick_params(axis="y", labelsize=7)
     st.image(_fig_to_buf(fig), width=900)
 
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "climate_tipping_points.csv", "Download Tipping Points CSV")
 
 
@@ -922,6 +922,9 @@ _RENDERERS = {
 # =====================================================================
 def render_climate_history_maps_tab():
     """Main entry point for the Climate History & Paleoclimate tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header emerald">'
         "<h4>\U0001f321\ufe0f Climate History & Paleoclimate</h4>"

@@ -14,7 +14,6 @@ try:
 except ImportError:
     HAS_FOLIUM = False
 import pandas as pd
-import requests
 import html as html_module
 
 import matplotlib
@@ -918,7 +917,7 @@ def _build_map(sites: list, color: str, zoom: int = 3) -> folium.Map:
         ))
 
         popup_html = (
-            f'<div style="max-width:260px; font-family:sans-serif;">'
+            '<div style="max-width:260px; font-family:sans-serif;">'
             f'<strong style="font-size:0.9rem;">{safe_name}</strong><br/>'
             f'<span style="color:{color}; font-size:0.78rem;">{safe_type}</span>'
         )
@@ -1021,6 +1020,9 @@ def _csv_download(df: pd.DataFrame, mode_label: str, key_prefix: str):
 
 def render_mythology_deep_maps_tab():
     """Render the Deep Mythology Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -1165,7 +1167,7 @@ def render_mythology_deep_maps_tab():
     st.markdown("---")
     df = _build_dataframe(sites)
     st.markdown(f"#### {html_module.escape(mode)} Data Table ({len(df)} sites)")
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # ── CSV Download ──
     st.markdown("---")

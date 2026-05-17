@@ -403,12 +403,12 @@ def _popup_html(name: str, desc: str, site_type: str) -> str:
     safe_type = html_module.escape(site_type)
     color = REEF_COLORS.get(site_type, REEF_COLORS["default"])
     return (
-        f'<div style="background:#1a2235;color:#e8ecf4;padding:10px;border-radius:8px;'
-        f'min-width:180px;max-width:260px;font-family:sans-serif;">'
+        '<div style="background:#1a2235;color:#e8ecf4;padding:10px;border-radius:8px;'
+        'min-width:180px;max-width:260px;font-family:sans-serif;">'
         f'<b style="color:{color};font-size:0.95rem;">{safe_name}</b><br>'
         f'<span style="color:#8b97b0;font-size:0.75rem;text-transform:uppercase;">{safe_type}</span><br>'
         f'<span style="color:#c0c8d8;font-size:0.82rem;line-height:1.4;">{safe_desc}</span>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -470,6 +470,9 @@ def _build_dataframe(sites: list) -> pd.DataFrame:
 # ═══════════════════════════════════════════
 def render_coral_reef_maps_tab():
     """Main render function for the Coral Reef Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -546,7 +549,7 @@ def render_coral_reef_maps_tab():
     # ── Data table ──
     st.markdown("---")
     st.markdown("#### Site Details")
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Site cards ──
     st.markdown("#### Site Overview")

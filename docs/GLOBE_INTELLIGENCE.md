@@ -1,0 +1,164 @@
+# Globe Intelligence — Real-Time 3D Globe
+
+**File**: `src/globe_intelligence.py` (≈2280 lines)
+**Page**: navigation card "Global Intelligence Globe"
+
+## Purpose
+
+Real-time 3D globe view aggregating events from 7 free APIs, with 14 dashboard
+sections covering threats, timelines, regional analysis, source reliability,
+and cascading risk.
+
+## Data sources (`src/global_events_api.py`)
+
+| API | Endpoint | Refresh | Coverage |
+|---|---|---|---|
+| GDELT 2.0 | `api.gdeltproject.org/api/v2/doc` | 15 min | global news |
+| GDACS | `gdacs.org/xml/rss.xml` | hourly | disaster alerts |
+| USGS Earthquakes | `earthquake.usgs.gov/.../summary/` | 15 min | seismic |
+| NASA FIRMS | `firms.modaps.eosdis.nasa.gov/api/area/csv` | 3 hr | active fires |
+| NASA EONET | `eonet.gsfc.nasa.gov/api/v3/events` | hourly | natural events |
+| WHO RSS | `who.int/.../rss-feeds/...` | hourly | health alerts |
+| ReliefWeb | `api.reliefweb.int/v1/disasters` | hourly | humanitarian |
+
+A 177-country coordinate map is hardcoded in `global_events_api.py` to
+reverse-locate events that lack lat/lon.
+
+## Aggregator
+
+`fetch_all_global_events(timespan="24h")` orchestrates all 7 fetchers in
+parallel via `ThreadPoolExecutor` and produces a unified dict:
+
+```python
+{
+    "gdelt": [...],
+    "gdacs": [...],
+    "usgs": [...],
+    "firms": [...],
+    "eonet": [...],
+    "who": [...],
+    "reliefweb": [...],
+    "deduplicated": [...],     # cross-source merged events
+    "total_raw": int,
+    "total_after_dedup": int,
+    "fetched_at": "2026-04-30T14:30:12Z"
+}
+```
+
+## Smart deduplication
+
+Constants:
+```python
+_DEDUP_RADIUS_KM = 50
+_DEDUP_TIME_HOURS = 6
+_CROSS_CATEGORY_MERGE = True
+```
+
+Algorithm: two events merge if
+1. Both within 50 km radius (Haversine)
+2. Both within 6h time window
+3. Token overlap (`_token_overlap`) of titles ≥ 0.5
+4. Categories not too distant (or `_CROSS_CATEGORY_MERGE=True`)
+
+Each merged event keeps the **highest-credibility source** as primary; the
+others are stored as `corroborating_sources`.
+
+## 14 dashboard sections
+
+`globe_intelligence.py` defines 14 render functions, called in order:
+
+1. **Controls** — date range, category filter, refresh button
+2. **KPI Strip** — total events, severity breakdown, sources online
+3. **Threat Dashboard** — DEFCON-style level + threat sources contribution
+4. **Live Ticker** — last-N events scrolling text
+5. **3D Globe** — 4 projection types (orthographic, equirectangular,
+   azimuthal-equal-area, mercator), event markers + arcs
+6. **Timeline** — events binned by hour, stacked by category
+7. **Temporal Heatmap** — hour × day-of-week event density
+8. **Regional Analysis** — DBSCAN clustering of nearby events
+9. **Source Reliability** — credibility score per source
+10. **Cascading Risk** — directed graph of inferred event-cause edges
+11. **Event Investigation** — drill-down on a single event
+12. **Density Map** — Plotly density_mapbox heatmap
+13. **Classified Intelligence Summary** — 4-paragraph NLG narrative
+14. **Data Quality** — per-source last-fetch + error counts
+
+## Globe rendering
+
+The 3D globe uses Plotly's `Scattergeo` with `projection_type` parameter:
+- `orthographic` (default) — looks like Earth from space
+- `equirectangular` — flat world map
+- `azimuthal equal area` — polar-friendly
+- `mercator` — classic web cartography
+
+Markers are coloured by severity:
+- `RED` — critical (GDACS RED, USGS M≥6, FIRMS confidence>80)
+- `AMBER` — high (GDACS ORANGE, USGS M≥4.5, FIRMS confidence>50)
+- `CYAN` — moderate
+- `GREEN` — informational
+
+Geodesic SLERP arcs connect related events when `_CROSS_CATEGORY_MERGE=True`.
+
+## DBSCAN regional clusters
+
+```python
+from sklearn.cluster import DBSCAN
+coords = np.array([(e["lat"], e["lon"]) for e in events])
+clusters = DBSCAN(eps=2.0, min_samples=3).fit(coords)
+```
+
+`eps=2.0` degrees ≈ 220 km at the equator. `min_samples=3` means at least
+3 events to form a region. Clusters are coloured and listed by event count.
+
+## DEFCON-style threat level
+
+The aggregator computes a global score 0-100:
+
+| Score | Label |
+|---|---|
+| ≥80 | DEFCON-1 (CRITICAL) |
+| ≥60 | DEFCON-2 (HIGH) |
+| ≥40 | DEFCON-3 (ELEVATED) |
+| ≥20 | DEFCON-4 (MODERATE) |
+| <20 | DEFCON-5 (LOW) |
+
+Composition:
+- 40% — count of RED events / mean baseline
+- 30% — max event severity in last 6h
+- 20% — geographic spread (more affected regions = higher)
+- 10% — cascading risk (inferred causal edges)
+
+## NLG summary
+
+`generate_classified_summary(aggregated)` produces a 4-paragraph
+intelligence-style narrative:
+
+```
+[CLASSIFICATION] CONFIDENTIAL // GLOBAL OBSERVATION
+[SUBJECT]        24-hour global event aggregate
+[TIMESTAMP]      2026-04-30T14:30:12Z
+
+§1 EXECUTIVE SUMMARY        — top finding
+§2 KEY DEVELOPMENTS         — bulleted highlights
+§3 REGIONAL HOTSPOTS        — DBSCAN cluster summary
+§4 OUTLOOK                  — 24h forecast based on cascading risk
+```
+
+The narrative is generated by templated string composition, not an LLM —
+deterministic, fast, and key-free.
+
+## Caching
+
+All 7 fetchers use `@st.cache_data(ttl=900)` (15 min). The aggregator is
+not cached (it composes pre-cached primitives).
+
+## Performance
+
+Cold start: 8-15s (7 parallel fetchers). Cached repeat: 50-200 ms.
+Globe render: 200-400 ms (Plotly server-side).
+
+## Color theming
+
+Globe is themed with Plotly's `bgcolor: #04060a`, land #0a0e15, ocean #050810,
+country borders rgba(94,224,255,0.2). Matches the Palantir Foundry overlay
+in `styles_professional.css`.

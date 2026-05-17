@@ -372,6 +372,9 @@ def compute_traversability(lat: float, lon: float) -> dict:
 def render_terrain_traversal_tab():
     """Render the Terrain Traversability AI tab inside Streamlit."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         "<h2 style='text-align:center;color:#22c55e;'>"
         "Terrain Traversability AI</h2>"
@@ -417,11 +420,11 @@ def render_terrain_traversal_tab():
     st.markdown(
         f"<div style='background:linear-gradient(135deg,{best['color']}22,#1a1a2e);"
         f"border:1px solid {best['color']};border-radius:12px;padding:20px;"
-        f"text-align:center;margin:16px 0;'>"
+        "text-align:center;margin:16px 0;'>"
         f"<span style='font-size:2.5rem;'>{best['icon']}</span><br>"
         f"<span style='font-size:1.4rem;color:{best['color']};font-weight:700;'>"
         f"Best Mode: {best['label']}</span><br>"
-        f"<span style='font-size:2rem;color:#fff;font-weight:800;'>"
+        "<span style='font-size:2rem;color:#fff;font-weight:800;'>"
         f"{best['score']} / 100</span></div>",
         unsafe_allow_html=True,
     )
@@ -440,11 +443,11 @@ def render_terrain_traversal_tab():
                 badge_bg = "rgba(239,68,68,0.2)"
             st.markdown(
                 f"<div style='background:{badge_bg};border:1px solid {ms['color']};"
-                f"border-radius:10px;padding:14px;text-align:center;'>"
+                "border-radius:10px;padding:14px;text-align:center;'>"
                 f"<span style='font-size:1.6rem;'>{ms['icon']}</span><br>"
                 f"<span style='color:{ms['color']};font-weight:700;'>"
                 f"{ms['label']}</span><br>"
-                f"<span style='font-size:1.5rem;font-weight:800;color:#fff;'>"
+                "<span style='font-size:1.5rem;font-weight:800;color:#fff;'>"
                 f"{score}</span></div>",
                 unsafe_allow_html=True,
             )
@@ -478,7 +481,7 @@ def render_terrain_traversal_tab():
         margin=dict(l=60, r=60, t=30, b=30),
         height=400,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="tertra_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="tertra_pchart1")
 
     # -- Terrain factors -------------------------------------------------------
     st.subheader("Terrain Factors")
@@ -554,14 +557,14 @@ def render_terrain_traversal_tab():
         margin=dict(l=150, r=30, t=20, b=40),
         height=300,
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="tertra_pchart2")
+    st.plotly_chart(fig_bar, width='stretch', key="tertra_pchart2")
 
     # -- Recommendations -------------------------------------------------------
     st.subheader("Recommendations")
     for rec in recs:
         st.markdown(
-            f"<div style='background:#1a1a2e;border-left:4px solid #22c55e;"
-            f"padding:10px 16px;margin:6px 0;border-radius:4px;"
+            "<div style='background:#1a1a2e;border-left:4px solid #22c55e;"
+            "padding:10px 16px;margin:6px 0;border-radius:4px;"
             f"color:#e0e0e0;'>{rec}</div>",
             unsafe_allow_html=True,
         )

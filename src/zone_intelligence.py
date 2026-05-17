@@ -18,11 +18,10 @@ Uses only free APIs with no API keys required:
   - OpenSky Network (live flights)
 """
 
-import io
 import json
 import math
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import streamlit as st
@@ -302,7 +301,7 @@ def fetch_air_quality(lat: float, lon: float) -> dict:
 def fetch_earthquakes(lat: float, lon: float, radius_km: float, days: int = 30) -> dict:
     """Fetch recent earthquakes from USGS within the zone."""
     try:
-        end = datetime.utcnow()
+        end = datetime.now(timezone.utc)
         start = end - timedelta(days=days)
         params = {
             "format": "geojson",
@@ -1427,6 +1426,9 @@ def _idw_estimate_from_observations(
 
 def render_zone_intelligence_tab() -> None:
     """Render the Zone Intelligence Aggregator tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Glass header ─────────────────────────────────────────────────────────
     st.markdown(
@@ -1486,7 +1488,7 @@ def render_zone_intelligence_tab() -> None:
         active_layers = mode_info["layers"]
         # Show active layers as chips
         chips_html = " ".join(
-            f'<span style="display:inline-block;padding:2px 10px;margin:2px;'
+            '<span style="display:inline-block;padding:2px 10px;margin:2px;'
             f'border-radius:12px;background:{LAYER_COLORS.get(l, "#333")};'
             f'color:#fff;font-size:12px;">{l.replace("_", " ").title()}</span>'
             for l in active_layers
@@ -1494,7 +1496,7 @@ def render_zone_intelligence_tab() -> None:
         st.markdown(chips_html, unsafe_allow_html=True)
 
     # ── Run analysis ─────────────────────────────────────────────────────────
-    run_btn = st.button("Analyze Zone", type="primary", use_container_width=True, key="zi_run")
+    run_btn = st.button("Analyze Zone", type="primary", width='stretch', key="zi_run")
 
     if not run_btn:
         st.info("Configure the zone parameters above and click **Analyze Zone** to begin.")
@@ -1669,7 +1671,7 @@ def render_zone_intelligence_tab() -> None:
             # Show elevation data table
             if elev_pts:
                 df_elev = pd.DataFrame(elev_pts)
-                st.dataframe(df_elev, use_container_width=True)
+                st.dataframe(df_elev, width='stretch')
 
     # Biodiversity
     if "species" in active_layers:
@@ -1691,7 +1693,7 @@ def render_zone_intelligence_tab() -> None:
                 })
             if obs_rows:
                 st.markdown("**Recent Observations:**")
-                st.dataframe(pd.DataFrame(obs_rows), use_container_width=True)
+                st.dataframe(pd.DataFrame(obs_rows), width='stretch')
 
     # Infrastructure
     if any(l in active_layers for l in ["buildings", "roads", "amenities"]):
@@ -1723,14 +1725,14 @@ def render_zone_intelligence_tab() -> None:
             _render_landuse_card(layer_data["landuse"])
             if layer_data["landuse"]:
                 df_lu = pd.DataFrame(layer_data["landuse"])
-                st.dataframe(df_lu, use_container_width=True)
+                st.dataframe(df_lu, width='stretch')
 
     # Heritage
     if "heritage" in active_layers and layer_data.get("heritage"):
         with st.expander("Heritage & Archaeological Sites", expanded=True):
             st.metric("Heritage Sites Found", len(layer_data["heritage"]))
             df_h = pd.DataFrame(layer_data["heritage"])
-            st.dataframe(df_h, use_container_width=True)
+            st.dataframe(df_h, width='stretch')
 
     # Water Features
     if "water" in active_layers and layer_data.get("water"):
@@ -1747,28 +1749,28 @@ def render_zone_intelligence_tab() -> None:
                 for i, (t, c) in enumerate(sorted_wt):
                     wcols[i % len(wcols)].metric(t.title(), c)
             df_w = pd.DataFrame(layer_data["water"])
-            st.dataframe(df_w, use_container_width=True)
+            st.dataframe(df_w, width='stretch')
 
     # Vegetation
     if "vegetation" in active_layers and layer_data.get("vegetation"):
         with st.expander("Vegetation", expanded=True):
             st.metric("Vegetation Features", len(layer_data["vegetation"]))
             df_v = pd.DataFrame(layer_data["vegetation"])
-            st.dataframe(df_v, use_container_width=True)
+            st.dataframe(df_v, width='stretch')
 
     # Flights
     if "flights" in active_layers and layer_data.get("flights"):
         with st.expander("Live Flights", expanded=True):
             st.metric("Aircraft in Zone", len(layer_data["flights"]))
             df_fl = pd.DataFrame(layer_data["flights"])
-            st.dataframe(df_fl, use_container_width=True)
+            st.dataframe(df_fl, width='stretch')
 
     # Military
     if "military" in active_layers and layer_data.get("military"):
         with st.expander("Military / Restricted Zones", expanded=True):
             st.metric("Military Features", len(layer_data["military"]))
             df_m = pd.DataFrame(layer_data["military"])
-            st.dataframe(df_m, use_container_width=True)
+            st.dataframe(df_m, width='stretch')
 
     # ── Export section ───────────────────────────────────────────────────────
     st.markdown("---")
@@ -1782,7 +1784,7 @@ def render_zone_intelligence_tab() -> None:
             data=csv_data,
             file_name=f"zone_intel_{lat:.2f}_{lon:.2f}_{radius_km}km.csv",
             mime="text/csv",
-            use_container_width=True,
+            width='stretch',
             key="zi_csv_dl",
         )
 
@@ -1793,7 +1795,7 @@ def render_zone_intelligence_tab() -> None:
             data=geojson_data,
             file_name=f"zone_intel_{lat:.2f}_{lon:.2f}_{radius_km}km.geojson",
             mime="application/json",
-            use_container_width=True,
+            width='stretch',
             key="zi_geojson_dl",
         )
 

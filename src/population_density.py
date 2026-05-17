@@ -631,6 +631,9 @@ def _metric_card_html(title, score, color, detail_lines):
 def render_population_density_tab():
     """Entry point: Population Density & Demographics AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         """
         <div style="
@@ -686,7 +689,7 @@ def render_population_density_tab():
         "Analyze Population Density",
         type="primary",
         key="pd_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -720,7 +723,7 @@ def render_population_density_tab():
     # -- Radar chart ------------------------------------------------------
     st.subheader("Density Profile Radar")
     radar_fig = _build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="popden_pchart1")
+    st.plotly_chart(radar_fig, width='stretch', key="popden_pchart1")
 
     # -- 6 metric cards (3 cols x 2 rows) ---------------------------------
     st.subheader("Dimension Breakdown")
@@ -851,14 +854,14 @@ def render_population_density_tab():
     with chart_c1:
         amenity_fig = _build_amenity_bar_chart(amenity_types)
         if amenity_fig is not None:
-            st.plotly_chart(amenity_fig, use_container_width=True, key="popden_pchart2")
+            st.plotly_chart(amenity_fig, width='stretch', key="popden_pchart2")
         else:
             st.info("No amenity data available for this location.")
 
     with chart_c2:
         pie_fig = _build_landuse_pie(details)
         if pie_fig is not None:
-            st.plotly_chart(pie_fig, use_container_width=True, key="popden_pchart3")
+            st.plotly_chart(pie_fig, width='stretch', key="popden_pchart3")
         else:
             st.info(
                 "No land use classification data available for this location."

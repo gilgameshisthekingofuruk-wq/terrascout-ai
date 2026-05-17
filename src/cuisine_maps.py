@@ -730,7 +730,7 @@ def _build_map(data: list, lat_key: str, lon_key: str, label_key: str,
                     f"<b>{escape(str(label))}:</b> {escape(str(val))}"
                 )
         popup_html = (
-            f'<div style="max-width:280px; font-size:0.85rem;">'
+            '<div style="max-width:280px; font-size:0.85rem;">'
             f'<strong>{escape(str(item.get(label_key, "Unknown")))}</strong><br/>'
             + "<br/>".join(popup_lines)
             + "</div>"
@@ -789,7 +789,7 @@ def _build_ranked_map(data: list, lat_key: str, lon_key: str, label_key: str,
             if v not in (None, "", 0, "0"):
                 popup_lines.append(f"<b>{escape(str(label))}:</b> {escape(str(v))}")
         popup_html = (
-            f'<div style="max-width:280px; font-size:0.85rem;">'
+            '<div style="max-width:280px; font-size:0.85rem;">'
             f'<strong>{escape(str(item.get(label_key, "Unknown")))}</strong><br/>'
             + "<br/>".join(popup_lines)
             + "</div>"
@@ -861,7 +861,7 @@ def _bar_chart(labels: list, values: list, color: str, xlabel: str, title: str =
 def _download_section(df: pd.DataFrame, filename: str, label: str, key: str):
     """Expander with dataframe and CSV download."""
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
@@ -1051,7 +1051,7 @@ def _render_coffee():
         radius = max(5, int(4 + 12 * (item["production_mt"] / 3800000))) if is_producer else 7
 
         popup_html = (
-            f'<div style="max-width:280px; font-size:0.85rem;">'
+            '<div style="max-width:280px; font-size:0.85rem;">'
             f'<strong>{escape(item["name"])}</strong><br/>'
             f'<b>Type:</b> {escape(item["type"])}<br/>'
             f'<b>Country:</b> {escape(item["country"])}<br/>'
@@ -1151,7 +1151,7 @@ def _render_tea():
     for item in data:
         clr = type_colors.get(item["type"], "#10b981")
         popup_html = (
-            f'<div style="max-width:280px; font-size:0.85rem;">'
+            '<div style="max-width:280px; font-size:0.85rem;">'
             f'<strong>{escape(item["name"])}</strong><br/>'
             f'<b>Type:</b> {escape(item["type"])}<br/>'
             f'<b>Tradition:</b> {escape(item["tradition"])}<br/>'
@@ -1219,7 +1219,7 @@ def _render_chocolate():
         clr = "#92400e" if is_production else "#a855f7"
 
         popup_html = (
-            f'<div style="max-width:280px; font-size:0.85rem;">'
+            '<div style="max-width:280px; font-size:0.85rem;">'
             f'<strong>{escape(item["name"])}</strong><br/>'
             f'<b>Type:</b> {escape(item["type"])}<br/>'
             f'<b>Country:</b> {escape(item["country"])}<br/>'
@@ -1347,7 +1347,7 @@ def _render_beer():
     for item in data:
         clr = beer_type_colors.get(item["type"], "#eab308")
         popup_html = (
-            f'<div style="max-width:280px; font-size:0.85rem;">'
+            '<div style="max-width:280px; font-size:0.85rem;">'
             f'<strong>{escape(item["name"])}</strong><br/>'
             f'<b>Style:</b> {escape(item["type"])}<br/>'
             f'<b>City:</b> {escape(item["city"])}<br/>'
@@ -1494,7 +1494,7 @@ def _render_superfoods():
     for item in data:
         clr = sf_colors.get(item["type"], "#06b6d4")
         popup_html = (
-            f'<div style="max-width:280px; font-size:0.85rem;">'
+            '<div style="max-width:280px; font-size:0.85rem;">'
             f'<strong>{escape(item["name"])}</strong><br/>'
             f'<b>Type:</b> {escape(item["type"])}<br/>'
             f'<b>Origin:</b> {escape(item["origin"])}<br/>'
@@ -1549,6 +1549,9 @@ def _render_superfoods():
 
 def render_cuisine_maps_tab():
     """Main render function for the World Cuisine Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # -- Header --
     st.markdown(
@@ -1573,10 +1576,10 @@ def render_cuisine_maps_tab():
     desc = MODE_DESCRIPTIONS.get(mode, "")
     st.markdown(
         f'<div style="border-left:3px solid {color}; padding:0.5rem 0.75rem; '
-        f'margin:0.5rem 0 1rem; background:rgba(15,23,42,0.4); border-radius:0 6px 6px 0;">'
+        'margin:0.5rem 0 1rem; background:rgba(15,23,42,0.4); border-radius:0 6px 6px 0;">'
         f'<span style="color:{color}; font-weight:600;">{escape(mode)}</span><br/>'
         f'<span style="color:#8b97b0; font-size:0.85rem;">{escape(desc)}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 

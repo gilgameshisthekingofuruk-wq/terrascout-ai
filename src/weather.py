@@ -213,7 +213,7 @@ def render_weather_tab():
         )
     with btn_col:
         st.markdown("<div style='height:1.65rem'></div>", unsafe_allow_html=True)  # spacer to align button
-        search_clicked = st.button("Search", key="weather_search_btn", width="stretch")
+        search_clicked = st.button("Search", key="weather_search_btn", width='stretch')
 
     if search_clicked and query:
         results = search_location(query)
@@ -298,7 +298,7 @@ def render_weather_tab():
                 "Precip (mm)": p_sum,
                 "Wind max (km/h)": w_max,
             })
-            st.dataframe(df_forecast, width="stretch", hide_index=True)
+            st.dataframe(df_forecast, width='stretch', hide_index=True)
 
             # ---- Temperature chart ----
             st.markdown("#### Temperature & Precipitation")
@@ -321,7 +321,7 @@ def render_weather_tab():
         with date_col2:
             end_date = st.date_input("End date", value=default_end, key="weather_hist_end")
 
-        fetch_clicked = st.button("Fetch Historical", key="weather_hist_btn", width="stretch")
+        fetch_clicked = st.button("Fetch Historical", key="weather_hist_btn", width='stretch')
 
         if fetch_clicked:
             if start_date >= end_date:
@@ -370,7 +370,7 @@ def render_weather_tab():
                 "Min (\u00b0C)": h_tmin,
                 "Precipitation (mm)": h_prec,
             })
-            st.dataframe(df_hist, width="stretch", hide_index=True)
+            st.dataframe(df_hist, width='stretch', hide_index=True)
 
             # CSV download
             csv_buf = io.StringIO()

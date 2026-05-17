@@ -26,7 +26,6 @@ from html import escape
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 from src.overpass_client import query_overpass
 
@@ -728,13 +727,13 @@ def _build_overpass_map(results: list, color: str, source_label: str,
         output = escape(str(r.get("output", "N/A")))
         method = escape(str(r.get("method", "N/A")))
         popup_html = (
-            f'<div style="font-family:sans-serif;font-size:12px;">'
+            '<div style="font-family:sans-serif;font-size:12px;">'
             f'<b>{name}</b><br>'
             f'<b>Operator:</b> {operator}<br>'
             f'<b>Output:</b> {output}<br>'
             f'<b>Method:</b> {method}<br>'
             f'<b>Source:</b> {escape(source_label)}'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[r["lat"], r["lon"]],
@@ -816,7 +815,7 @@ def _plot_scatter_map(data: list, lat_key: str, lon_key: str,
 # ═══════════════════════════════════════════════════════════════════
 def _solar_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#f59e0b;">{escape(str(item["name"]))}</b><br>'
         f'<b>Country:</b> {escape(str(item["country"]))}<br>'
         f'<b>Capacity:</b> {item["capacity_mw"]:,} MW<br>'
@@ -824,13 +823,13 @@ def _solar_popup(item: dict) -> str:
         f'<b>Type:</b> {escape(str(item["type"]))}<br>'
         f'<b>Year:</b> {item["year"]}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _wind_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#06b6d4;">{escape(str(item["name"]))}</b><br>'
         f'<b>Country:</b> {escape(str(item["country"]))}<br>'
         f'<b>Capacity:</b> {item["capacity_mw"]:,} MW<br>'
@@ -838,13 +837,13 @@ def _wind_popup(item: dict) -> str:
         f'<b>Type:</b> {escape(str(item["type"]))}<br>'
         f'<b>Year:</b> {item["year"]}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _hydro_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#3b82f6;">{escape(str(item["name"]))}</b><br>'
         f'<b>Country:</b> {escape(str(item["country"]))}<br>'
         f'<b>River:</b> {escape(str(item["river"]))}<br>'
@@ -852,95 +851,95 @@ def _hydro_popup(item: dict) -> str:
         f'<b>Height:</b> {item["height_m"]} m<br>'
         f'<b>Year:</b> {item["year"]}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _geothermal_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#ef4444;">{escape(str(item["name"]))}</b><br>'
         f'<b>Country:</b> {escape(str(item["country"]))}<br>'
         f'<b>Capacity:</b> {item["capacity_mw"]:,} MW<br>'
         f'<b>Year:</b> {item["year"]}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _tidal_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#8b5cf6;">{escape(str(item["name"]))}</b><br>'
         f'<b>Country:</b> {escape(str(item["country"]))}<br>'
         f'<b>Capacity:</b> {item["capacity_mw"]:,} MW<br>'
         f'<b>Type:</b> {escape(str(item["type"]))}<br>'
         f'<b>Year:</b> {item["year"]}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _biomass_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#10b981;">{escape(str(item["name"]))}</b><br>'
         f'<b>Country:</b> {escape(str(item["country"]))}<br>'
         f'<b>Capacity:</b> {item["capacity_mw"]:,} MW<br>'
         f'<b>Type:</b> {escape(str(item["type"]))}<br>'
         f'<b>Year:</b> {item["year"]}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _hydrogen_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#14b8a6;">{escape(str(item["name"]))}</b><br>'
         f'<b>Country:</b> {escape(str(item["country"]))}<br>'
         f'<b>Capacity:</b> {item["capacity_mw"]:,} MW (electrolyzer/renewable)<br>'
         f'<b>Status:</b> {escape(str(item["status"]))}<br>'
         f'<b>Year:</b> {item["year"]}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _solar_potential_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#f97316;">{escape(str(item["name"]))}</b><br>'
         f'<b>Region:</b> {escape(str(item["region"]))}<br>'
         f'<b>GHI:</b> {item["irradiance_kwh_m2"]:,} kWh/m&sup2;/yr<br>'
         f'<b>Rating:</b> {escape(str(item["rating"]))}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _wind_potential_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#38bdf8;">{escape(str(item["name"]))}</b><br>'
         f'<b>Region:</b> {escape(str(item["region"]))}<br>'
         f'<b>Wind Speed:</b> {item["wind_speed_ms"]} m/s<br>'
         f'<b>Type:</b> {escape(str(item["type"]))}<br>'
         f'<b>Rating:</b> {escape(str(item["rating"]))}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
 def _ev_popup(item: dict) -> str:
     return (
-        f'<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
+        '<div style="font-family:sans-serif;font-size:12px;max-width:300px;">'
         f'<b style="color:#84cc16;">{escape(str(item["name"]))}</b><br>'
         f'<b>Country:</b> {escape(str(item["country"]))}<br>'
         f'<b>Type:</b> {escape(str(item["type"]))}<br>'
         f'<b>Year:</b> {item["year"]}<br>'
         f'<i>{escape(str(item["notes"]))}</i>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -1001,7 +1000,7 @@ def _render_solar_farms():
                                               "Solar", osm_lat, osm_lon, zoom=11)
                 components.html(osm_map._repr_html_(), height=500)
                 osm_df = pd.DataFrame(results)
-                st.dataframe(osm_df, width="stretch")
+                st.dataframe(osm_df, width='stretch')
             else:
                 st.warning("No solar generators found in this area via OSM.")
 
@@ -1028,7 +1027,7 @@ def _render_solar_farms():
     # Data table
     df = pd.DataFrame(SOLAR_FARMS)
     df = df.sort_values("capacity_mw", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "solar_farms_worldwide.csv", "Download Solar Farms CSV")
 
 
@@ -1069,7 +1068,7 @@ def _render_wind_farms():
                                               "Wind", osm_lat, osm_lon, zoom=11)
                 components.html(osm_map._repr_html_(), height=500)
                 osm_df = pd.DataFrame(results)
-                st.dataframe(osm_df, width="stretch")
+                st.dataframe(osm_df, width='stretch')
             else:
                 st.warning("No wind generators found in this area via OSM.")
 
@@ -1093,7 +1092,7 @@ def _render_wind_farms():
 
     df = pd.DataFrame(WIND_FARMS)
     df = df.sort_values("capacity_mw", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "wind_farms_worldwide.csv", "Download Wind Farms CSV")
 
 
@@ -1134,7 +1133,7 @@ def _render_hydro_dams():
                                               "Hydro", osm_lat, osm_lon, zoom=10)
                 components.html(osm_map._repr_html_(), height=500)
                 osm_df = pd.DataFrame(results)
-                st.dataframe(osm_df, width="stretch")
+                st.dataframe(osm_df, width='stretch')
             else:
                 st.warning("No hydro generators found in this area via OSM.")
 
@@ -1170,7 +1169,7 @@ def _render_hydro_dams():
 
     df = pd.DataFrame(HYDRO_DAMS)
     df = df.sort_values("capacity_mw", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "hydroelectric_dams.csv", "Download Hydro Dams CSV")
 
 
@@ -1211,7 +1210,7 @@ def _render_geothermal():
                                               "Geothermal", osm_lat, osm_lon, zoom=10)
                 components.html(osm_map._repr_html_(), height=500)
                 osm_df = pd.DataFrame(results)
-                st.dataframe(osm_df, width="stretch")
+                st.dataframe(osm_df, width='stretch')
             else:
                 st.warning("No geothermal generators found in this area via OSM.")
 
@@ -1263,7 +1262,7 @@ def _render_geothermal():
 
     df = pd.DataFrame(GEOTHERMAL_PLANTS)
     df = df.sort_values("capacity_mw", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "geothermal_plants.csv", "Download Geothermal CSV")
 
 
@@ -1321,7 +1320,7 @@ def _render_tidal_wave():
 
     df = pd.DataFrame(TIDAL_WAVE)
     df = df.sort_values("capacity_mw", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "tidal_wave_energy.csv", "Download Tidal & Wave CSV")
 
 
@@ -1379,7 +1378,7 @@ def _render_biomass():
 
     df = pd.DataFrame(BIOMASS_PLANTS)
     df = df.sort_values("capacity_mw", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "biomass_bioenergy.csv", "Download Biomass CSV")
 
 
@@ -1467,7 +1466,7 @@ def _render_green_hydrogen():
 
     df = pd.DataFrame(GREEN_HYDROGEN)
     df = df.sort_values("capacity_mw", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "green_hydrogen_projects.csv", "Download Green Hydrogen CSV")
 
 
@@ -1557,7 +1556,7 @@ def _render_solar_potential():
 
     df = pd.DataFrame(SOLAR_POTENTIAL)
     df = df.sort_values("irradiance_kwh_m2", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "solar_potential_regions.csv", "Download Solar Potential CSV")
 
 
@@ -1652,7 +1651,7 @@ def _render_wind_potential():
 
     df = pd.DataFrame(WIND_POTENTIAL)
     df = df.sort_values("wind_speed_ms", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "wind_potential_regions.csv", "Download Wind Potential CSV")
 
 
@@ -1768,7 +1767,7 @@ def _render_ev_infrastructure():
 
     df = pd.DataFrame(EV_INFRASTRUCTURE)
     df = df.sort_values("year", ascending=False).reset_index(drop=True)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "ev_infrastructure.csv", "Download EV Infrastructure CSV")
 
 
@@ -1777,6 +1776,9 @@ def _render_ev_infrastructure():
 # ═══════════════════════════════════════════════════════════════════
 def render_renewable_maps_tab():
     """Render the Renewable Energy & Green Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header
     st.markdown(

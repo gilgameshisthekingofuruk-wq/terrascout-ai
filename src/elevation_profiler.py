@@ -334,7 +334,7 @@ def _badge(label: str, color: str) -> str:
 def _card(title: str, value: str, sub: str = "") -> str:
     s = f'<div style="font-size:0.75rem;color:{_CLR["muted"]};">{sub}</div>' if sub else ""
     return (f'<div style="background:{_CLR["card"]};border:1px solid {_CLR["border"]};'
-            f'border-radius:10px;padding:14px 18px;text-align:center;">'
+            'border-radius:10px;padding:14px 18px;text-align:center;">'
             f'<div style="font-size:0.8rem;color:{_CLR["muted"]};">{title}</div>'
             f'<div style="font-size:1.6rem;font-weight:700;color:{_CLR["text"]};">'
             f'{value}</div>{s}</div>')
@@ -342,7 +342,7 @@ def _card(title: str, value: str, sub: str = "") -> str:
 
 def _header(num: str, title: str) -> None:
     st.markdown(
-        f'<div style="margin:24px 0 10px;padding:8px 14px;'
+        '<div style="margin:24px 0 10px;padding:8px 14px;'
         f'background:linear-gradient(90deg,{_CLR["card"]},{_CLR["bg"]});'
         f'border-left:4px solid {_CLR["accent"]};border-radius:6px;">'
         f'<span style="font-size:1.1rem;font-weight:600;color:{_CLR["text"]};">'
@@ -356,6 +356,9 @@ def _header(num: str, title: str) -> None:
 def render_elevation_profiler_tab():
     """Render the Advanced Elevation Profiler tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Advanced Elevation Profiler")
     st.caption("Terrain profiles, slope analysis, aspect mapping & drainage patterns")
 
@@ -413,7 +416,7 @@ def render_elevation_profiler_tab():
         ns_d, ns_e = [v[0] for v in ns_valid], [v[1] for v in ns_valid]
         st.plotly_chart(_profile_chart(ns_d, ns_e,
                         f"N-S Profile ({radius_km * 2} km transect)", "#3b82f6"),
-                        use_container_width=True, key="elepro_pchart1")
+                        width='stretch', key="elepro_pchart1")
         m1, m2, m3 = st.columns(3)
         m1.metric("Min Elevation", f"{min(ns_e):.1f} m")
         m2.metric("Max Elevation", f"{max(ns_e):.1f} m")
@@ -437,7 +440,7 @@ def render_elevation_profiler_tab():
         ew_d, ew_e = [v[0] for v in ew_valid], [v[1] for v in ew_valid]
         st.plotly_chart(_profile_chart(ew_d, ew_e,
                         f"E-W Profile ({radius_km * 2} km transect)", "#f59e0b"),
-                        use_container_width=True, key="elepro_pchart2")
+                        width='stretch', key="elepro_pchart2")
         e1, e2, e3 = st.columns(3)
         e1.metric("Min Elevation", f"{min(ew_e):.1f} m")
         e2.metric("Max Elevation", f"{max(ew_e):.1f} m")
@@ -477,7 +480,7 @@ def render_elevation_profiler_tab():
     if has_grid:
         slope_grid, aspect_grid = _compute_slope_aspect(filled, lat_ticks, lon_ticks)
         st.plotly_chart(_slope_heatmap(slope_grid, lat_ticks, lon_ticks),
-                        use_container_width=True, key="elepro_pchart3")
+                        width='stretch', key="elepro_pchart3")
 
         slope_flat = [slope_grid[r][c] for r in range(grid_size) for c in range(grid_size)]
         slope_cc: Dict[str, int] = {}
@@ -498,7 +501,7 @@ def render_elevation_profiler_tab():
             xaxis_title="Cells", template="plotly_dark",
             paper_bgcolor=_CLR["bg"], plot_bgcolor="rgba(0,0,0,0)",
             height=260, margin=dict(l=90, r=20, t=40, b=40))
-        st.plotly_chart(dist_fig, use_container_width=True, key="elevp_slope_dist")
+        st.plotly_chart(dist_fig, width='stretch', key="elevp_slope_dist")
 
         avg_slope = sum(slope_flat) / len(slope_flat) if slope_flat else 0.0
         max_slope = max(slope_flat) if slope_flat else 0.0
@@ -525,7 +528,7 @@ def render_elevation_profiler_tab():
             if lbl in a_counts:
                 a_counts[lbl] += 1
 
-        st.plotly_chart(_aspect_rose(a_counts), use_container_width=True,
+        st.plotly_chart(_aspect_rose(a_counts), width='stretch',
                         key="elepro_pchart4")
 
         dom_asp = max(a_counts, key=lambda k: a_counts[k])
@@ -591,19 +594,19 @@ def render_elevation_profiler_tab():
                 template="plotly_dark", paper_bgcolor=_CLR["bg"],
                 height=340, margin=dict(l=20, r=20, t=50, b=20),
                 showlegend=True, legend=dict(font=dict(color=_CLR["text"])))
-            st.plotly_chart(pie, use_container_width=True, key="elevp_elev_pie")
+            st.plotly_chart(pie, width='stretch', key="elevp_elev_pie")
 
         # Contour map
         if has_grid:
             st.plotly_chart(_contour_map(elev_grid, lat_ticks, lon_ticks),
-                            use_container_width=True, key="elepro_pchart5")
+                            width='stretch', key="elepro_pchart5")
     else:
         st.warning("No terrain statistics available.")
 
     # -- Drainage Pattern Estimation ---------------------------------------
     if has_grid and stats and stats.get("relief", 0) > 0:
         with st.expander("Drainage Pattern Estimation", expanded=False):
-            st.markdown(f"**Estimated drainage characteristics** based on "
+            st.markdown("**Estimated drainage characteristics** based on "
                         f"{grid_size}x{grid_size} elevation grid analysis.")
             relief = stats["relief"]
             if avg_slope < 2 and relief < 20:
@@ -643,7 +646,7 @@ def render_elevation_profiler_tab():
             st.markdown(
                 f"**Flow convergence indicator:** {higher} of {total_cells} grid "
                 f"cells are higher than the centre point, suggesting {label} "
-                f"potential for water accumulation at the analysis centre.")
+                "potential for water accumulation at the analysis centre.")
 
     # -- Done --------------------------------------------------------------
     prog.progress(100, text="Elevation profiling complete.")

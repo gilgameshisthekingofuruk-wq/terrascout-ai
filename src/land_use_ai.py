@@ -6,7 +6,6 @@ Uses soil, weather, water, elevation, infrastructure, and protected area data
 from the Deep Zone Analysis pipeline.
 """
 
-import math
 import logging
 
 import streamlit as st
@@ -232,6 +231,13 @@ def compute_land_use_intelligence(lat: float, lon: float) -> dict:
     elev_range = elev_max - elev_min
     flatness = max(0, 100 - elev_range * 2)
     slope_tolerance = min(100, 40 + elev_range * 0.5)
+    # Altitude penalty: ideal for most uses 0-1000m, harsh above 2500m
+    if elev_center <= 1000:
+        altitude_factor = 100.0
+    elif elev_center <= 2500:
+        altitude_factor = max(0.0, 100.0 - (elev_center - 1000) / 15.0)
+    else:
+        altitude_factor = max(0.0, 30.0 - (elev_center - 2500) / 50.0)
 
     # Infrastructure indicators
     building_count = 0
@@ -297,12 +303,13 @@ def compute_land_use_intelligence(lat: float, lon: float) -> dict:
     # ------------------------------------------------------------------
     scores = {}
 
-    # Agriculture: soil quality + water + climate + flat terrain
+    # Agriculture: soil quality + water + climate + flat terrain + altitude
     scores["agriculture"] = min(100, int(
-        soil_quality * 0.30
+        soil_quality * 0.25
         + water_score * 0.25
         + climate_score * 0.20
-        + flatness * 0.25
+        + flatness * 0.20
+        + altitude_factor * 0.10
     ))
 
     # Forestry: precipitation + temp + slope OK + SOC
@@ -432,7 +439,7 @@ def compute_land_use_intelligence(lat: float, lon: float) -> dict:
                 "score_gain": score - scores.get(current_use, 0),
                 "reason": (
                     f"{alt_info.get('name', key)} scores {score}/100 and could serve as "
-                    f"a viable alternative use."
+                    "a viable alternative use."
                 ),
             })
 
@@ -467,6 +474,9 @@ def compute_land_use_intelligence(lat: float, lon: float) -> dict:
 def render_land_use_ai_tab():
     """Render the Land Use Intelligence AI tab in the Streamlit app."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);'
         'border:1px solid #0f3460;border-radius:12px;padding:18px 22px;'
@@ -504,7 +514,7 @@ def render_land_use_ai_tab():
 
     run = st.button(
         "Analyze Land Use", type="primary",
-        key="luai_run", use_container_width=True,
+        key="luai_run", width='stretch',
     )
 
     if not run:
@@ -536,27 +546,27 @@ def render_land_use_ai_tab():
     with h_left:
         st.markdown(
             f'<div style="background:#1a1a2e;border:2px solid {cur_info.get("color","#8b97b0")};'
-            f'border-radius:12px;padding:16px;text-align:center;">'
-            f'<p style="color:#8b97b0;margin:0 0 4px 0;font-size:12px;">'
-            f'CURRENT LAND USE</p>'
+            'border-radius:12px;padding:16px;text-align:center;">'
+            '<p style="color:#8b97b0;margin:0 0 4px 0;font-size:12px;">'
+            'CURRENT LAND USE</p>'
             f'<h3 style="color:{cur_info.get("color","#e8ecf4")};margin:0;">'
             f'{cur_info.get("name", current_use)}</h3>'
-            f'<p style="color:#5a6580;margin:4px 0 0 0;font-size:13px;">'
+            '<p style="color:#5a6580;margin:4px 0 0 0;font-size:13px;">'
             f'Suitability: {scores.get(current_use, 0)}/100</p>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
     with h_right:
         st.markdown(
             f'<div style="background:#1a1a2e;border:2px solid {opt_info.get("color","#06b6d4")};'
-            f'border-radius:12px;padding:16px;text-align:center;">'
-            f'<p style="color:#8b97b0;margin:0 0 4px 0;font-size:12px;">'
-            f'OPTIMAL LAND USE</p>'
+            'border-radius:12px;padding:16px;text-align:center;">'
+            '<p style="color:#8b97b0;margin:0 0 4px 0;font-size:12px;">'
+            'OPTIMAL LAND USE</p>'
             f'<h3 style="color:{opt_info.get("color","#06b6d4")};margin:0;">'
             f'{opt_info.get("name", optimal_use)}</h3>'
-            f'<p style="color:#5a6580;margin:4px 0 0 0;font-size:13px;">'
+            '<p style="color:#5a6580;margin:4px 0 0 0;font-size:13px;">'
             f'Suitability: {scores.get(optimal_use, 0)}/100</p>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -593,7 +603,7 @@ def render_land_use_ai_tab():
         margin=dict(l=10, r=30, t=10, b=40),
         height=380,
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="lua_pchart1")
+    st.plotly_chart(fig_bar, width='stretch', key="lua_pchart1")
 
     # =====================================================================
     # Top 3 optimal uses -- detailed cards
@@ -605,7 +615,7 @@ def render_land_use_ai_tab():
         info = LAND_USE_TYPES.get(key, {})
         reqs = info.get("requirements", {})
         req_lines = "".join(
-            f'<li style="color:#8b97b0;font-size:11px;">'
+            '<li style="color:#8b97b0;font-size:11px;">'
             f'{rk.replace("_", " ").title()}: {rv}</li>'
             for rk, rv in reqs.items()
         )
@@ -613,18 +623,18 @@ def render_land_use_ai_tab():
         with card_cols[idx]:
             st.markdown(
                 f'<div style="background:#1a1a2e;border:1px solid {info.get("color","#2a3550")};'
-                f'border-radius:12px;padding:14px;min-height:220px;">'
+                'border-radius:12px;padding:14px;min-height:220px;">'
                 f'<span style="background:{info.get("color","#06b6d4")};color:#0a0e1a;'
-                f'font-size:10px;font-weight:bold;padding:2px 8px;border-radius:6px;">'
+                'font-size:10px;font-weight:bold;padding:2px 8px;border-radius:6px;">'
                 f'{rank_label}</span>'
                 f'<h4 style="color:{info.get("color","#e8ecf4")};margin:10px 0 4px 0;">'
                 f'{info.get("name", key)}</h4>'
-                f'<p style="color:#06b6d4;font-size:22px;font-weight:bold;margin:0;">'
+                '<p style="color:#06b6d4;font-size:22px;font-weight:bold;margin:0;">'
                 f'{score}/100</p>'
-                f'<p style="color:#5a6580;font-size:11px;margin:6px 0 4px 0;">'
-                f'Key Requirements:</p>'
+                '<p style="color:#5a6580;font-size:11px;margin:6px 0 4px 0;">'
+                'Key Requirements:</p>'
                 f'<ul style="margin:0;padding-left:16px;">{req_lines}</ul>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -670,7 +680,7 @@ def render_land_use_ai_tab():
         margin=dict(l=60, r=60, t=30, b=30),
         height=400,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="lua_pchart2")
+    st.plotly_chart(fig_radar, width='stretch', key="lua_pchart2")
 
     # =====================================================================
     # Transition Recommendations
@@ -685,17 +695,17 @@ def render_land_use_ai_tab():
             )
             st.markdown(
                 f'<div style="background:#1a1a2e;border-left:4px solid {p_color};'
-                f'border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0;">'
+                'border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0;">'
                 f'<span style="background:{p_color};color:#0a0e1a;font-size:10px;'
-                f'font-weight:bold;padding:2px 8px;border-radius:4px;">'
+                'font-weight:bold;padding:2px 8px;border-radius:4px;">'
                 f'{priority} Priority</span>'
-                f'<p style="color:#e8ecf4;margin:8px 0 2px 0;font-size:14px;">'
+                '<p style="color:#e8ecf4;margin:8px 0 2px 0;font-size:14px;">'
                 f'{rec.get("from_use", "?")}  &#8594;  {rec.get("to_use", "?")}'
-                f'<span style="color:#06b6d4;font-size:12px;margin-left:10px;">'
+                '<span style="color:#06b6d4;font-size:12px;margin-left:10px;">'
                 f'(+{rec.get("score_gain", 0)} points)</span></p>'
-                f'<p style="color:#8b97b0;margin:0;font-size:12px;">'
+                '<p style="color:#8b97b0;margin:0;font-size:12px;">'
                 f'{rec.get("reason", "")}</p>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
     else:
@@ -714,17 +724,17 @@ def render_land_use_ai_tab():
             c_info = LAND_USE_TYPES.get(ckey, {})
             c_score = scores.get(ckey, 0)
             st.markdown(
-                f'<div style="background:rgba(239,68,68,0.08);border:1px solid #ef4444;'
-                f'border-radius:10px;padding:10px 14px;margin:6px 0;">'
-                f'<span style="color:#ef4444;font-weight:bold;font-size:13px;">'
+                '<div style="background:rgba(239,68,68,0.08);border:1px solid #ef4444;'
+                'border-radius:10px;padding:10px 14px;margin:6px 0;">'
+                '<span style="color:#ef4444;font-weight:bold;font-size:13px;">'
                 f'Low Suitability: {c_info.get("name", ckey)}</span>'
-                f'<span style="color:#8b97b0;font-size:12px;margin-left:10px;">'
+                '<span style="color:#8b97b0;font-size:12px;margin-left:10px;">'
                 f'Score: {c_score}/100</span>'
-                f'<p style="color:#8b97b0;margin:4px 0 0 0;font-size:12px;">'
-                f'This land use type is poorly suited to the environmental conditions '
+                '<p style="color:#8b97b0;margin:4px 0 0 0;font-size:12px;">'
+                'This land use type is poorly suited to the environmental conditions '
                 f'at this location. Implementing {c_info.get("name", ckey)} here would '
-                f'likely face significant natural constraints.</p>'
-                f'</div>',
+                'likely face significant natural constraints.</p>'
+                '</div>',
                 unsafe_allow_html=True,
             )
     else:

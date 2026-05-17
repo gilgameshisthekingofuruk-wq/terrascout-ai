@@ -12,15 +12,34 @@ Strategy: Multi-source fusion with spatial deduplication
 """
 
 import streamlit as st
-import geopandas as gpd
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None
 import pandas as pd
-from shapely.geometry import Point, box
-from shapely import wkt
+try:
+    from shapely.geometry import Point, box
+except ImportError:
+    Point = None
+    box = None
+try:
+    from shapely import wkt
+except ImportError:
+    wkt = None
 from typing import Tuple, List, Dict, Any, Optional
 import numpy as np
-from sklearn.cluster import DBSCAN
-from ..ui_components import ProgressiveStatus
-from ..error_handler import ErrorAggregator
+try:
+    from sklearn.cluster import DBSCAN
+except ImportError:
+    DBSCAN = None
+try:
+    from .ui_components import ProgressiveStatus
+except ImportError:
+    ProgressiveStatus = None
+try:
+    from .error_handler import ErrorAggregator
+except ImportError:
+    ErrorAggregator = None
 
 
 class RemoteStructuresDB:
@@ -45,21 +64,18 @@ class RemoteStructuresDB:
 
         # Check Google Open Buildings
         try:
-            from .datasources.open_buildings import OpenBuildingsClient
             sources["google"] = True
         except ImportError:
             pass
 
         # Check Microsoft Buildings
         try:
-            from .datasources.ms_buildings import MSBuildingsClient
             sources["microsoft"] = True
         except ImportError:
             pass
 
         # Check SAM2
         try:
-            from .datasources.ai_structure_detector import AIStructureDetector
             if hasattr(st.session_state, 'analyzer'):
                 sources["sam2"] = True
         except Exception:
@@ -70,7 +86,7 @@ class RemoteStructuresDB:
     def search_sam2(
         self,
         bbox: Tuple[float, float, float, float],
-        prompt_types: List[str] = ["building", "hut", "shelter"],
+        prompt_types: Optional[List[str]] = None,
         zoom: int = 19
     ) -> gpd.GeoDataFrame:
         """
@@ -84,6 +100,8 @@ class RemoteStructuresDB:
         Returns:
             GeoDataFrame with AI-detected structures
         """
+        if prompt_types is None:
+            prompt_types = ["building", "hut", "shelter"]
         if not self.sources_available.get("sam2"):
             return gpd.GeoDataFrame()
 
@@ -122,9 +140,7 @@ class RemoteStructuresDB:
             GeoDataFrame with OSM structures
         """
         try:
-            from .overpass_client import OverpassClient
-
-            client = OverpassClient()
+            from .overpass_client import query_overpass
 
             # Query for buildings, ruins, shelters, huts
             query = f"""
@@ -139,7 +155,7 @@ class RemoteStructuresDB:
             out geom;
             """
 
-            results = client.query(query)
+            results = query_overpass(query)
 
             if not results:
                 return gpd.GeoDataFrame()
@@ -298,8 +314,8 @@ class RemoteStructuresDB:
         # Keep highest priority building in each cluster
         dedup_gdf = gdf.sort_values('priority').groupby('cluster').first().reset_index(drop=True)
 
-        # Remove temporary columns
-        dedup_gdf = dedup_gdf.drop(columns=['priority', 'cluster'])
+        # Remove temporary columns (cluster may already be dropped by reset_index)
+        dedup_gdf = dedup_gdf.drop(columns=['priority', 'cluster'], errors='ignore')
 
         return dedup_gdf
 

@@ -33,7 +33,7 @@ except ImportError:
 
 # Enhanced UI components
 try:
-    from src.ui_components import info_card, success_banner, stats_grid
+    from src.ui_components import info_card, stats_grid
     UI_COMPONENTS_AVAILABLE = True
 except ImportError:
     UI_COMPONENTS_AVAILABLE = False
@@ -396,6 +396,9 @@ if rate_limiter:
 
 def render_biodiversity_global_maps_tab():
     """Render the Global Biodiversity Heatmap tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     header_html = (
         '<div class="tab-header emerald">'
@@ -408,11 +411,11 @@ def render_biodiversity_global_maps_tab():
     # Viridis legend
     gradient_css = ", ".join(VIRIDIS)
     st.markdown(
-        f'<div style="display:flex;align-items:center;margin:8px 0;">'
-        f'<span style="color:#8b97b0;font-size:0.8em;margin-right:8px;">Low / None</span>'
-        f'<div style="flex:1;height:12px;border-radius:6px;'
+        '<div style="display:flex;align-items:center;margin:8px 0;">'
+        '<span style="color:#8b97b0;font-size:0.8em;margin-right:8px;">Low / None</span>'
+        '<div style="flex:1;height:12px;border-radius:6px;'
         f'background:linear-gradient(to right, {gradient_css});"></div>'
-        f'<span style="color:#8b97b0;font-size:0.8em;margin-left:8px;">High Biodiversity</span></div>',
+        '<span style="color:#8b97b0;font-size:0.8em;margin-left:8px;">High Biodiversity</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -455,7 +458,7 @@ def render_biodiversity_global_maps_tab():
         )
 
     if st.button("🌿 Generate Worldwide Heatmap", key="bioglob_go",
-                 type="primary", use_container_width=True):
+                 type="primary", width='stretch'):
         st.session_state.bioglob_params = {
             "mode": mode, "source": data_source, "limit": sample_size, "hotspots": use_hotspots
         }
@@ -578,20 +581,20 @@ def render_biodiversity_global_maps_tab():
                     {"Hotspot Region": k, "Records": v, "Percentage": f"{(v/len(all_points)*100):.1f}%"}
                     for k, v in sorted(hotspot_counts.items(), key=lambda x: -x[1])
                 ])
-                st.dataframe(hotspot_df, use_container_width=True, hide_index=True)
+                st.dataframe(hotspot_df, width='stretch', hide_index=True)
 
     # ── Map ──
     st.markdown("---")
     st.markdown(
-        f"<div style='margin: 1rem 0;'>"
+        "<div style='margin: 1rem 0;'>"
         f"<span style='color:{cfg['color']};font-weight:600;font-size:1.1rem;'>"
         f"● Global Heatmap: {html_module.escape(bp['mode'])}</span><br>"
-        f"<span style='color:#8b97b0;font-size:0.9rem;'>Density-weighted visualization: "
-        f"<span style='color:#440154'>◼</span> Purple = Low density | "
-        f"<span style='color:#1f9e89'>◼</span> Teal = Medium | "
-        f"<span style='color:#fde725'>◼</span> Yellow = High | "
-        f"<span style='color:#ff0000'>◼</span> Red = Extreme biodiversity hotspots</span>"
-        f"</div>",
+        "<span style='color:#8b97b0;font-size:0.9rem;'>Density-weighted visualization: "
+        "<span style='color:#440154'>◼</span> Purple = Low density | "
+        "<span style='color:#1f9e89'>◼</span> Teal = Medium | "
+        "<span style='color:#fde725'>◼</span> Yellow = High | "
+        "<span style='color:#ff0000'>◼</span> Red = Extreme biodiversity hotspots</span>"
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -659,7 +662,7 @@ def render_biodiversity_global_maps_tab():
         st.markdown(f"#### 🏆 Top 20 Global Flagship Species ({bp['mode']})")
         sp_df = pd.DataFrame(top_species, columns=["Species", "Records Sampled"])
         sp_df.index = range(1, len(sp_df) + 1)
-        st.dataframe(sp_df, use_container_width=True)
+        st.dataframe(sp_df, width='stretch')
 
     # ── Data table & download ──
     st.markdown("---")
@@ -672,7 +675,7 @@ def render_biodiversity_global_maps_tab():
     } for p in all_points]
     df = pd.DataFrame(rows)
     with st.expander(f"Full Global Sample Data Table ({len(df)} records)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     buf = io.StringIO()
     df.to_csv(buf, index=False)

@@ -98,6 +98,9 @@ def _build_preview_map(layers: list, center=None, zoom=3, height=500) -> str:
 
 def render_catalog_tab():
     """Main render function for the Map Catalog tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     catalog = load_catalog()
     total = count_total_layers(catalog)
@@ -173,7 +176,7 @@ def render_catalog_tab():
 
             # Add to selected
             layer_id = f"{layer['name']}_{layer.get('_category', '')}"
-            if st.button("Add to Map", key=f"add_{start_idx}_{i}", width="stretch"):
+            if st.button("Add to Map", key=f"add_{start_idx}_{i}", width='stretch'):
                 if layer_id not in [l.get("_id") for l in st.session_state.catalog_selected]:
                     st.session_state.catalog_selected.append({**layer, "_id": layer_id})
                     st.rerun()

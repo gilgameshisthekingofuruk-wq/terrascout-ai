@@ -12,7 +12,6 @@ Data sources (all free, no API key):
 """
 
 import logging
-import math
 
 try:
     import plotly.graph_objects as go
@@ -262,6 +261,9 @@ def compute_carbon_profile(lat: float, lon: float) -> dict:
 def render_carbon_footprint_tab():
     """Render the Carbon & Emissions Intelligence AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Carbon & Emissions Intelligence AI")
     st.caption(
         "Estimate the carbon footprint, emission sources, sink capacity, "
@@ -293,7 +295,7 @@ def render_carbon_footprint_tab():
             )
 
     if not st.button("Analyze Carbon Profile", type="primary",
-                     use_container_width=True):
+                     width='stretch'):
         return
 
     with st.spinner("Analyzing carbon profile..."):
@@ -426,7 +428,7 @@ def render_carbon_footprint_tab():
         plot_bgcolor="rgba(0,0,0,0)",
         legend=dict(font=dict(color="#cccccc")),
     )
-    st.plotly_chart(fig_pie, use_container_width=True, key="carfoo_pchart1")
+    st.plotly_chart(fig_pie, width='stretch', key="carfoo_pchart1")
 
     # ── Horizontal bars: emission sources ─────────────────────────
     st.markdown("### Emission Sources Comparison")
@@ -454,7 +456,7 @@ def render_carbon_footprint_tab():
             xaxis=dict(title="Emission units", color="#aaa", gridcolor="#333"),
             yaxis=dict(color="#ccc"),
         )
-        st.plotly_chart(fig_bar, use_container_width=True, key="carfoo_pchart2")
+        st.plotly_chart(fig_bar, width='stretch', key="carfoo_pchart2")
 
     # ── Radar chart of 6 metrics ──────────────────────────────────
     st.markdown("### Carbon Metrics Radar")
@@ -483,7 +485,7 @@ def render_carbon_footprint_tab():
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="carfoo_pchart3")
+    st.plotly_chart(fig_radar, width='stretch', key="carfoo_pchart3")
 
     # ── Sequestration recommendations ─────────────────────────────
     st.markdown("### Sequestration Recommendations")

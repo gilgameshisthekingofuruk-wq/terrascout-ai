@@ -209,6 +209,9 @@ def build_geo_profile(lat: float, lon: float) -> dict:
 
 def render_geo_profiler_tab():
     """Render the Geo Profiler AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Geo Profiler AI")
     st.caption("Comprehensive geographic profiling with reference comparison")
 
@@ -227,7 +230,7 @@ def render_geo_profiler_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="gp_lon", format="%.4f")
 
-    if st.button("Build Geo Profile", type="primary", use_container_width=True):
+    if st.button("Build Geo Profile", type="primary", width='stretch'):
         with st.spinner("Building geographic profile across 10 dimensions..."):
             result = build_geo_profile(lat, lon)
 
@@ -280,7 +283,7 @@ def render_geo_profiler_tab():
             height=420,
             margin=dict(t=30, b=30, l=70, r=70),
         )
-        st.plotly_chart(fig, use_container_width=True, key="geopro_pchart1")
+        st.plotly_chart(fig, width='stretch', key="geopro_pchart1")
 
         # ── Dimension bars ──
         st.markdown("### Dimension Breakdown")
@@ -299,7 +302,7 @@ def render_geo_profiler_tab():
             margin=dict(t=10, b=20, l=150),
             xaxis=dict(range=[0, 10], title="Score (0-10)"),
         )
-        st.plotly_chart(fig2, use_container_width=True, key="geopro_pchart2")
+        st.plotly_chart(fig2, width='stretch', key="geopro_pchart2")
 
         # ── Raw values ──
         st.markdown("### Raw Measurements")
@@ -339,7 +342,7 @@ def render_geo_profiler_tab():
             margin=dict(t=10, b=20, l=180),
             xaxis=dict(range=[0, 100], title="Similarity %"),
         )
-        st.plotly_chart(fig3, use_container_width=True, key="geopro_pchart3")
+        st.plotly_chart(fig3, width='stretch', key="geopro_pchart3")
 
         # ── Strengths and Weaknesses ──
         col_a, col_b = st.columns(2)

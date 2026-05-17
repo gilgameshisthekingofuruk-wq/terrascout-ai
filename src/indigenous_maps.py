@@ -123,6 +123,9 @@ def _extract(data: dict) -> list:
 
 def render_indigenous_maps_tab():
     """Main render function for the Indigenous Peoples & Heritage Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     header_html = '<div class="tab-header pink"><h4>\U0001fab6 Indigenous Peoples & Heritage Explorer</h4><p>Discover indigenous cultures, sacred sites, tribal lands & native heritage worldwide</p></div>'
@@ -229,7 +232,7 @@ def render_indigenous_maps_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Download ──
     csv_buf = io.StringIO()

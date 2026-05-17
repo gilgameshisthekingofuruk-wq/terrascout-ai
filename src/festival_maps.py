@@ -904,22 +904,22 @@ def _build_popup(festival: dict, color: str) -> str:
     desc = _safe(festival.get("description", ""))
 
     return (
-        f'<div style="min-width:200px; max-width:280px; font-family:Arial,sans-serif;">'
+        '<div style="min-width:200px; max-width:280px; font-family:Arial,sans-serif;">'
         f'<div style="font-weight:700; font-size:0.95rem; color:{color}; '
         f'margin-bottom:4px;">{name}</div>'
-        f'<div style="font-size:0.8rem; color:#555; margin-bottom:6px;">'
+        '<div style="font-size:0.8rem; color:#555; margin-bottom:6px;">'
         f'{city}, {country}</div>'
-        f'<table style="font-size:0.78rem; border-collapse:collapse; width:100%;">'
-        f'<tr><td style="color:#888; padding:2px 6px 2px 0;">When</td>'
+        '<table style="font-size:0.78rem; border-collapse:collapse; width:100%;">'
+        '<tr><td style="color:#888; padding:2px 6px 2px 0;">When</td>'
         f'<td style="padding:2px 0;">{month}</td></tr>'
-        f'<tr><td style="color:#888; padding:2px 6px 2px 0;">Type</td>'
+        '<tr><td style="color:#888; padding:2px 6px 2px 0;">Type</td>'
         f'<td style="padding:2px 0;">{ftype}</td></tr>'
-        f'<tr><td style="color:#888; padding:2px 6px 2px 0;">Attendance</td>'
+        '<tr><td style="color:#888; padding:2px 6px 2px 0;">Attendance</td>'
         f'<td style="padding:2px 0;">{attendance}</td></tr>'
-        f'</table>'
-        f'<div style="font-size:0.75rem; color:#666; margin-top:6px; '
+        '</table>'
+        '<div style="font-size:0.75rem; color:#666; margin-top:6px; '
         f'border-top:1px solid #ddd; padding-top:4px;">{desc}</div>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -1202,6 +1202,9 @@ out skel qt;
 
 def render_festival_maps_tab():
     """Main render function for the Festivals & World Events tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab Header ──
     st.markdown(
@@ -1240,9 +1243,9 @@ def render_festival_maps_tab():
     mode_color = MODE_COLORS.get(selected_mode, ACCENT_CYAN)
     st.markdown(
         f'<div style="background:{BG_CARD}; border-left:4px solid {mode_color}; '
-        f'padding:12px 16px; border-radius:8px; margin:8px 0 16px 0;">'
+        'padding:12px 16px; border-radius:8px; margin:8px 0 16px 0;">'
         f'<span style="color:{TEXT_PRIMARY}; font-size:0.9rem;">{escape(desc)}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -1286,13 +1289,13 @@ def render_festival_maps_tab():
     st.markdown("#### Festival Map")
 
     legend_html = (
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; '
-        f'margin-bottom:0.5rem; align-items:center;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; '
+        'margin-bottom:0.5rem; align-items:center;">'
         f'<span style="color:{mode_color}; font-size:0.85rem; font-weight:600;">'
         f'\u25cf {escape(selected_mode)}</span>'
         f'<span style="color:{TEXT_MUTED}; font-size:0.78rem;">'
         f'({stats["total"]} festivals in {stats["countries"]} countries)</span>'
-        f'</div>'
+        '</div>'
     )
     st.markdown(legend_html, unsafe_allow_html=True)
 
@@ -1333,10 +1336,10 @@ def render_festival_maps_tab():
             desc_safe = escape(f.get("description", "")[:120])
 
             st.markdown(
-                f'<div style="display:flex; align-items:flex-start; margin-bottom:0.6rem; '
+                '<div style="display:flex; align-items:flex-start; margin-bottom:0.6rem; '
                 f'padding:8px 10px; background:{BG_CARD}; border-radius:8px; '
                 f'border-left:3px solid {mode_color};">'
-                f'<div style="flex:1;">'
+                '<div style="flex:1;">'
                 f'<div style="color:{TEXT_PRIMARY}; font-weight:600; font-size:0.85rem;">'
                 f'{name_safe}</div>'
                 f'<div style="color:{TEXT_SECONDARY}; font-size:0.75rem;">'
@@ -1345,7 +1348,7 @@ def render_festival_maps_tab():
                 f'{desc_safe}</div>'
                 f'<div style="color:{mode_color}; font-size:0.7rem; margin-top:2px;">'
                 f'Attendance: {att_safe}</div>'
-                f'</div></div>',
+                '</div></div>',
                 unsafe_allow_html=True,
             )
 
@@ -1427,11 +1430,11 @@ def render_festival_maps_tab():
 
             for v in venues:
                 venue_popup = (
-                    f'<div style="min-width:160px;">'
+                    '<div style="min-width:160px;">'
                     f'<strong>{_safe(v["name"])}</strong><br/>'
-                    f'<span style="font-size:0.8rem; color:#888;">'
+                    '<span style="font-size:0.8rem; color:#888;">'
                     f'{_safe(v["type"].replace("_", " ").title())}</span>'
-                    f'</div>'
+                    '</div>'
                 )
                 folium.CircleMarker(
                     location=[v["lat"], v["lon"]],
@@ -1457,7 +1460,7 @@ def render_festival_maps_tab():
                 for v in venues
             ])
             with st.expander(f"Venue Data ({len(venues)} results)", expanded=False):
-                st.dataframe(venue_df, width="stretch", hide_index=True)
+                st.dataframe(venue_df, width='stretch', hide_index=True)
 
             venue_csv = _build_csv(venue_df)
             st.download_button(
@@ -1482,7 +1485,7 @@ def render_festival_maps_tab():
     df = _build_dataframe(festivals)
 
     with st.expander(f"Festival Data Table ({len(df)} festivals)", expanded=True):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # SECTION 8 — CSV Download
@@ -1523,7 +1526,7 @@ def render_festival_maps_tab():
             })
 
         comp_df = pd.DataFrame(comparison_rows)
-        st.dataframe(comp_df, width="stretch", hide_index=True)
+        st.dataframe(comp_df, width='stretch', hide_index=True)
 
         fig, ax = plt.subplots(figsize=(10, 5))
         fig.patch.set_facecolor(BG_PRIMARY)

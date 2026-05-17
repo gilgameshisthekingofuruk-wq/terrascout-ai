@@ -17,6 +17,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -1051,7 +1052,7 @@ def _build_folium_map(df: pd.DataFrame, mode: str) -> folium.Map:
         tiles="CartoDB dark_matter",
     )
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = _get_popup_html(row.to_dict(), mode)
 
         folium.Marker(
@@ -1277,6 +1278,9 @@ def _get_csv_data(df: pd.DataFrame) -> bytes:
 
 def render_cryptid_maps_tab():
     """Main render function for the Cryptid & Monster Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -1375,7 +1379,7 @@ def render_cryptid_maps_tab():
     group_col, chart_title = _get_group_column(mode)
     fig = _build_distribution_chart(df, mode, group_col, chart_title)
     if fig is not None:
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
     else:
         st.info("No distribution chart available for current filter.")
@@ -1388,14 +1392,14 @@ def render_cryptid_maps_tab():
 
     # Select display columns (exclude lat/lon for cleaner view)
     display_cols = [c for c in df.columns if c not in ("lat", "lon")]
-    st.dataframe(df[display_cols], use_container_width=True)
+    st.dataframe(df[display_cols], width='stretch')
 
     # Coordinate table (expandable)
     with st.expander("Show Coordinates", expanded=False):
         coord_cols = ["name", "lat", "lon"]
         if "location" in df.columns:
             coord_cols.insert(1, "location")
-        st.dataframe(df[coord_cols], use_container_width=True)
+        st.dataframe(df[coord_cols], width='stretch')
 
     # ══════════════════════════════════════════
     # SECTION 8: CSV Download

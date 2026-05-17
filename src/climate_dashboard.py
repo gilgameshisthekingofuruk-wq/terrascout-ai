@@ -6,9 +6,7 @@ Uses Open-Meteo forecast + archive APIs.
 """
 
 import logging
-import math
 import pandas as pd
-import numpy as np
 import streamlit as st
 try:
     import plotly.graph_objects as go
@@ -19,7 +17,6 @@ except ImportError:
 import requests
 
 from src.deep_zone_analysis import (
-    fetch_weather_data,
     classify_koppen,
     ANALYSIS_PRESETS,
 )
@@ -189,7 +186,7 @@ def render_climate_dashboard_tab():
                               p.get("lon", 12.4964) if p else 12.4964, step=0.01,
                               key="clim_lon", format="%.4f")
 
-    if st.button("Analyze Climate", type="primary", use_container_width=True):
+    if st.button("Analyze Climate", type="primary", width='stretch'):
         with st.spinner("Fetching 14-day forecast..."):
             forecast = _fetch_forecast_extended(lat, lon)
         with st.spinner("Fetching 5-year climate history..."):
@@ -270,7 +267,7 @@ def render_climate_dashboard_tab():
         fig.update_layout(height=450, margin=dict(t=30, b=30),
                           yaxis_title="Temperature (C)",
                           yaxis3_title="Precipitation (mm)")
-        st.plotly_chart(fig, use_container_width=True, key="clidas_pchart1")
+        st.plotly_chart(fig, width='stretch', key="clidas_pchart1")
 
     # Monthly climate profile
     monthly = stats.get("monthly", [])
@@ -295,7 +292,7 @@ def render_climate_dashboard_tab():
         fig2.update_layout(height=400, margin=dict(t=30, b=30))
         fig2.update_yaxes(title_text="Temperature (C)", secondary_y=False)
         fig2.update_yaxes(title_text="Precipitation (mm)", secondary_y=True)
-        st.plotly_chart(fig2, use_container_width=True, key="clidas_pchart2")
+        st.plotly_chart(fig2, width='stretch', key="clidas_pchart2")
 
     # Hourly detail for today/tomorrow
     hourly = forecast.get("hourly", {})
@@ -326,7 +323,7 @@ def render_climate_dashboard_tab():
                                   line_color="#64748b", line_dash="dash"), row=3, col=1)
 
         fig3.update_layout(height=600, margin=dict(t=40, b=30))
-        st.plotly_chart(fig3, use_container_width=True, key="clidas_pchart3")
+        st.plotly_chart(fig3, width='stretch', key="clidas_pchart3")
 
     # Additional stats
     st.markdown("### Climate Statistics")

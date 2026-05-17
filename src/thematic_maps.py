@@ -6,7 +6,6 @@ renders a richly styled folium map with dark-themed charts and stats.
 """
 
 import io
-import json
 import logging
 import streamlit as st
 import requests
@@ -18,6 +17,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -518,7 +518,7 @@ def _fetch_temperatures():
     lats = ",".join(str(c[1]) for c in WORLD_CITIES)
     lngs = ",".join(str(c[2]) for c in WORLD_CITIES)
     url = (
-        f"https://api.open-meteo.com/v1/forecast"
+        "https://api.open-meteo.com/v1/forecast"
         f"?latitude={lats}&longitude={lngs}&current_weather=true"
     )
     try:
@@ -662,13 +662,13 @@ def _render_language_map():
         for f, cnt in family_counts.items()
     )
     st.markdown(
-        f'<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
+        '<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
         f'{legend_items}</div>', unsafe_allow_html=True,
     )
 
     # Map
     m = _make_dark_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = LANGUAGE_FAMILY_COLORS.get(row["family"], TEXT_MUTED)
         radius = max(3, min(15, (row["population"] / 5_000_000) ** 0.5 * 3))
         popup_html = (
@@ -860,7 +860,7 @@ def _render_cost_of_living_map():
     """, unsafe_allow_html=True)
 
     m = _make_dark_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _gdp_color(row["gdp_per_capita"], vmin, vmax)
         radius = max(3, min(18, (row["population"] / 5_000_000) ** 0.5 * 3))
         popup_html = (
@@ -971,7 +971,7 @@ def _render_temperature_map():
     """, unsafe_allow_html=True)
 
     m = _make_dark_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _temp_color(row["temperature"])
         popup_html = (
             f"<b>{escape(row['city'])}</b><br/>"
@@ -1035,7 +1035,7 @@ def _render_animal_kingdom_map():
         for name, data in BIOGEOGRAPHIC_REALMS.items()
     )
     st.markdown(
-        f'<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
+        '<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
         f'{legend_items}</div>', unsafe_allow_html=True,
     )
 
@@ -1059,7 +1059,7 @@ def _render_animal_kingdom_map():
         for name, data in BIOGEOGRAPHIC_REALMS.items()
     ]
     df = pd.DataFrame(realm_rows)
-    st.dataframe(df[["Realm", "Notable Species"]], width="stretch", hide_index=True)
+    st.dataframe(df[["Realm", "Notable Species"]], width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1158,7 +1158,7 @@ def _render_hdi_map():
     """, unsafe_allow_html=True)
 
     m = _make_dark_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _hdi_color(row["hdi_score"])
         radius = max(3, min(16, (row["population"] / 5_000_000) ** 0.5 * 3))
         popup_parts = [f"<b>{escape(row['country'])}</b>"]
@@ -1179,7 +1179,7 @@ def _render_hdi_map():
     with st.expander(f"Full HDI Data ({len(df)} countries)", expanded=False):
         st.dataframe(
             df[["country", "hdi_score", "life_expectancy", "education_spend_pct", "gni_per_capita"]],
-            width="stretch", hide_index=True,
+            width='stretch', hide_index=True,
         )
 
     csv_buf = io.StringIO()
@@ -1250,12 +1250,12 @@ def _render_religious_map():
             f'&#9679; {escape(rel)} ({pct:.1f}%)</span>'
         )
     st.markdown(
-        f'<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
+        '<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
         f'{legend_items}</div>', unsafe_allow_html=True,
     )
 
     m = _make_dark_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         radius = max(3, min(16, (row["population"] / 5_000_000) ** 0.5 * 3))
         popup_html = (
             f"<b>{escape(row['country'])}</b><br/>"
@@ -1344,7 +1344,7 @@ def _render_night_lights_map():
     """, unsafe_allow_html=True)
 
     m = _make_dark_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _density_color(row["density"])
         radius = max(2, min(20, (row["population"] / 2_000_000) ** 0.5 * 2))
         popup_html = (
@@ -1401,7 +1401,7 @@ def _render_agricultural_map():
         for name, data in AGRICULTURAL_ZONES.items()
     )
     st.markdown(
-        f'<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
+        '<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
         f'{legend_items}</div>', unsafe_allow_html=True,
     )
 
@@ -1436,7 +1436,7 @@ def _render_agricultural_map():
         for name, data in AGRICULTURAL_ZONES.items()
     ]
     df = pd.DataFrame(zone_rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1463,7 +1463,7 @@ def _render_empire_map():
         for name, data in HISTORICAL_EMPIRES.items()
     )
     st.markdown(
-        f'<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
+        '<div style="display:flex; gap:1rem; flex-wrap:wrap; margin:0.5rem 0;">'
         f'{legend_items}</div>', unsafe_allow_html=True,
     )
 
@@ -1520,7 +1520,7 @@ def _render_empire_map():
         for name, data in HISTORICAL_EMPIRES.items()
     ]
     df = pd.DataFrame(empire_rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1554,6 +1554,9 @@ MAP_RENDERERS = {
 
 def render_thematic_maps_tab():
     """Main render function for the Thematic Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""

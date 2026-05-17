@@ -808,10 +808,10 @@ def _render_exploration_routes():
     ax.set_xlabel("Year")
     ax.set_title("Age of Exploration - Voyage Start Years")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
     # --- Dataframe & Download ---
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "exploration_routes.csv")
 
 
@@ -851,9 +851,9 @@ def _render_polar_expeditions():
     ax.set_xlabel("Year")
     ax.set_title("Polar Expeditions Timeline")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "polar_expeditions.csv")
 
 
@@ -897,9 +897,9 @@ def _render_mountain_first_ascents():
     ax.set_xlabel("Elevation (m)")
     ax.set_title("Highest Peaks - First Ascent Records")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "mountain_first_ascents.csv")
 
 
@@ -939,9 +939,9 @@ def _render_deep_sea():
     ax.set_xlabel("Depth (m)")
     ax.set_title("Deepest Exploration Dives")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "deep_sea_exploration.csv")
 
 
@@ -988,9 +988,9 @@ def _render_space_launch_sites():
     ax.set_xlabel("Number of Launch Sites")
     ax.set_title("Space Launch Sites by Country")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "space_launch_sites.csv")
 
 
@@ -1036,9 +1036,9 @@ def _render_ancient_trade_routes():
     ax.set_xlabel("Routes Trading This Good")
     ax.set_title("Most Commonly Traded Goods Across Ancient Routes")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "ancient_trade_routes.csv")
 
 
@@ -1077,9 +1077,9 @@ def _render_first_contacts():
     ax.set_xlabel("Year of Discovery / Contact")
     ax.set_title("First Contacts & Discoveries - Chronological")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "first_contacts.csv")
 
 
@@ -1117,9 +1117,9 @@ def _render_cartographic_milestones():
     ax.set_title("Cartographic Milestones")
     ax.invert_yaxis()
     ax.set_xticks([])
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "cartographic_milestones.csv")
 
 
@@ -1164,9 +1164,9 @@ def _render_scientific_expeditions():
     ax.set_xlabel("Number of Expeditions")
     ax.set_title("Scientific Expeditions by Field")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "scientific_expeditions.csv")
 
 
@@ -1209,9 +1209,9 @@ def _render_last_unexplored():
     ax.set_xlabel("Area (km2)")
     ax.set_title("Last Unexplored Places by Area")
     ax.invert_yaxis()
-    st.image(_fig_to_buf(fig), use_container_width=True)
+    st.image(_fig_to_buf(fig), width='stretch')
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "last_unexplored_places.csv")
 
 
@@ -1234,6 +1234,9 @@ MODE_DISPATCH = {
 
 def render_exploration_maps_tab():
     """Render the Exploration & Discovery Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header amber">'
         "<h4>\U0001f9ed Exploration & Discovery Maps</h4>"

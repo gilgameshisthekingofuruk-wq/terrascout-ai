@@ -4,6 +4,7 @@ Beautiful, reusable components with animations and interactivity
 """
 
 import streamlit as st
+from html import escape as html_escape
 from typing import List, Dict, Optional
 
 
@@ -23,6 +24,7 @@ def metric_card(label: str, value: str, icon: str = "📊", color: str = "#3b82f
 
     change_html = ""
     if change:
+        safe_change = html_escape(str(change))
         change_color = "#10b981" if change.startswith("+") else "#ef4444"
         change_html = f"""
         <div style="
@@ -31,7 +33,7 @@ def metric_card(label: str, value: str, icon: str = "📊", color: str = "#3b82f
             font-weight: 600;
             margin-top: 0.25rem;
         ">
-            {change}
+            {safe_change}
         </div>
         """
 
@@ -43,10 +45,12 @@ def metric_card(label: str, value: str, icon: str = "📊", color: str = "#3b82f
             font-size: 0.75rem;
             margin-top: 0.25rem;
         ">
-            {subtitle}
+            {html_escape(str(subtitle))}
         </div>
         """
 
+    safe_label = html_escape(str(label))
+    safe_value = html_escape(str(value))
     st.markdown(f"""
     <div class="stats-card animate-fadeIn">
         <div style="display: flex; align-items: flex-start; gap: 1rem;">
@@ -63,7 +67,7 @@ def metric_card(label: str, value: str, icon: str = "📊", color: str = "#3b82f
                     font-weight: 500;
                     margin-bottom: 0.5rem;
                 ">
-                    {label}
+                    {safe_label}
                 </div>
                 <div style="
                     color: {color};
@@ -71,7 +75,7 @@ def metric_card(label: str, value: str, icon: str = "📊", color: str = "#3b82f
                     font-weight: 700;
                     line-height: 1;
                 ">
-                    {value}
+                    {safe_value}
                 </div>
                 {change_html}
                 {subtitle_html}
@@ -179,7 +183,7 @@ def data_table_enhanced(data: List[Dict], max_rows: int = 10):
     </style>
     """, unsafe_allow_html=True)
 
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
 
 def alert_box(message: str, type: str = "info", icon: str = None):
@@ -200,7 +204,8 @@ def alert_box(message: str, type: str = "info", icon: str = None):
     }
 
     config = colors.get(type, colors["info"])
-    alert_icon = icon or config["icon"]
+    alert_icon = html_escape(str(icon or config["icon"]))
+    safe_message = html_escape(str(message))
 
     st.markdown(f"""
     <div style="
@@ -214,7 +219,7 @@ def alert_box(message: str, type: str = "info", icon: str = None):
         gap: 1rem;
     ">
         <div style="font-size: 1.5rem;">{alert_icon}</div>
-        <div style="color: #cbd5e1;">{message}</div>
+        <div style="color: #cbd5e1;">{safe_message}</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -227,6 +232,7 @@ def loading_spinner(text: str = "Loading..."):
         text: Loading text
     """
 
+    safe_text = html_escape(str(text))
     st.markdown(f"""
     <div style="text-align: center; padding: 2rem;">
         <div class="animate-spin" style="
@@ -237,7 +243,7 @@ def loading_spinner(text: str = "Loading..."):
             border-radius: 50%;
             margin: 0 auto 1rem auto;
         "></div>
-        <div style="color: #94a3b8;">{text}</div>
+        <div style="color: #94a3b8;">{safe_text}</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -253,6 +259,10 @@ def timeline_item(time: str, title: str, description: str, icon: str = "📍"):
         icon: Icon emoji
     """
 
+    safe_icon = html_escape(str(icon))
+    safe_time = html_escape(str(time))
+    safe_title = html_escape(str(title))
+    safe_description = html_escape(str(description))
     st.markdown(f"""
     <div style="
         display: flex;
@@ -274,7 +284,7 @@ def timeline_item(time: str, title: str, description: str, icon: str = "📍"):
             flex-shrink: 0;
             margin-left: -21px;
         ">
-            {icon}
+            {safe_icon}
         </div>
         <div style="flex: 1;">
             <div style="
@@ -282,17 +292,17 @@ def timeline_item(time: str, title: str, description: str, icon: str = "📍"):
                 font-size: 0.75rem;
                 margin-bottom: 0.25rem;
             ">
-                {time}
+                {safe_time}
             </div>
             <div style="
                 color: #e8ecf4;
                 font-weight: 600;
                 margin-bottom: 0.25rem;
             ">
-                {title}
+                {safe_title}
             </div>
             <div style="color: #94a3b8; font-size: 0.875rem;">
-                {description}
+                {safe_description}
             </div>
         </div>
     </div>
@@ -311,10 +321,13 @@ def feature_grid(features: List[Dict]):
 
     for i, feature in enumerate(features):
         with cols[i % 3]:
+            safe_f_icon = html_escape(str(feature.get('icon', '⭐')))
+            safe_f_title = html_escape(str(feature.get('title', 'Feature')))
+            safe_f_desc = html_escape(str(feature.get('description', '')))
             st.markdown(f"""
             <div class="stats-card hover-scale" style="text-align: center; height: 100%;">
                 <div style="font-size: 2.5rem; margin-bottom: 1rem;">
-                    {feature.get('icon', '⭐')}
+                    {safe_f_icon}
                 </div>
                 <div style="
                     color: #e8ecf4;
@@ -322,10 +335,10 @@ def feature_grid(features: List[Dict]):
                     font-size: 1.1rem;
                     margin-bottom: 0.5rem;
                 ">
-                    {feature.get('title', 'Feature')}
+                    {safe_f_title}
                 </div>
                 <div style="color: #94a3b8; font-size: 0.875rem;">
-                    {feature.get('description', '')}
+                    {safe_f_desc}
                 </div>
             </div>
             """, unsafe_allow_html=True)

@@ -14,7 +14,6 @@ import streamlit as st
 import requests
 import pandas as pd
 from html import escape
-from datetime import datetime
 
 import streamlit.components.v1 as components
 
@@ -385,7 +384,7 @@ def _render_point_query():
     if preset != "Custom" and PRESETS.get(preset):
         geo_lat, geo_lon = PRESETS[preset]
 
-    if st.button("Query Geology", key="geol_query_btn", width="stretch"):
+    if st.button("Query Geology", key="geol_query_btn", width='stretch'):
         st.session_state.geol_query_data = {"lat": geo_lat, "lon": geo_lon}
 
     if "geol_query_data" not in st.session_state:
@@ -423,7 +422,11 @@ def _render_point_query():
         st.metric("Nearby Fossils", len(fossils))
 
     # ── Map ──
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for map visualization.")
+        return
     m = folium.Map(location=[q["lat"], q["lon"]], zoom_start=10, tiles=None)
     folium.TileLayer(
         tiles="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
@@ -451,7 +454,7 @@ def _render_point_query():
             folium.CircleMarker(
                 location=[flat, flng], radius=4,
                 color="#f59e0b", fill=True, fill_color="#f59e0b", fill_opacity=0.7,
-                popup=f'<div style="background:#1a2235;color:#e8ecf4;padding:6px;border-radius:4px;">'
+                popup='<div style="background:#1a2235;color:#e8ecf4;padding:6px;border-radius:4px;">'
                       f'<b>{fname}</b><br><span style="color:#8b97b0;">{fage}</span></div>',
             ).add_to(m)
 
@@ -516,7 +519,7 @@ def _render_point_query():
                 "Collection": f.get("cid", ""),
             })
         df = pd.DataFrame(fossil_rows)
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
 
 def _render_formation_search():
@@ -525,7 +528,7 @@ def _render_formation_search():
     search_q = st.text_input("Formation Name", placeholder="e.g. Morrison, Navajo, Dolomia, Chalk...",
                               key="geol_search_input")
 
-    if st.button("Search", key="geol_search_btn", width="stretch") and search_q:
+    if st.button("Search", key="geol_search_btn", width='stretch') and search_q:
         st.session_state.geol_search_results = search_formations(search_q)
 
     results = st.session_state.get("geol_search_results", [])
@@ -549,7 +552,7 @@ def _render_formation_search():
 
     if rows:
         df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
         csv_buf = io.StringIO()
         df.to_csv(csv_buf, index=False)
@@ -576,7 +579,7 @@ def _render_fossil_explorer():
         with col3:
             f_radius = st.slider("Radius (km)", 10, 200, 50, key="fossil_radius")
 
-        if st.button("Search Fossils", key="fossil_search_btn", width="stretch"):
+        if st.button("Search Fossils", key="fossil_search_btn", width='stretch'):
             with st.spinner("Querying Paleobiology Database..."):
                 fossils = get_fossils_near(f_lat, f_lon, f_radius)
             st.session_state.fossil_results = fossils
@@ -585,7 +588,7 @@ def _render_fossil_explorer():
     else:
         taxon = st.text_input("Taxon Name", placeholder="e.g. Tyrannosaurus, Ammonoidea, Trilobita...",
                                key="fossil_taxon_input")
-        if st.button("Search Taxon", key="fossil_taxon_btn", width="stretch") and taxon:
+        if st.button("Search Taxon", key="fossil_taxon_btn", width='stretch') and taxon:
             with st.spinner(f"Searching PBDB for {taxon}..."):
                 fossils = search_pbdb_taxa(taxon)
             st.session_state.fossil_results = fossils
@@ -609,8 +612,12 @@ def _render_fossil_explorer():
         st.metric("Time Intervals", len(intervals))
 
     # Map
-    import folium
-    from folium.plugins import MarkerCluster
+    try:
+        import folium
+        from folium.plugins import MarkerCluster
+    except ImportError:
+        st.warning("Folium is required for map visualization.")
+        return
 
     center = st.session_state.get("fossil_center")
     points_with_coords = [(f.get("lat"), f.get("lng"), f) for f in fossils if f.get("lat") and f.get("lng")]
@@ -631,7 +638,7 @@ def _render_fossil_explorer():
             folium.CircleMarker(
                 location=[flat, flng], radius=5,
                 color="#f59e0b", fill=True, fill_color="#f59e0b", fill_opacity=0.7,
-                popup=f'<div style="background:#1a2235;color:#e8ecf4;padding:8px;border-radius:6px;min-width:120px;">'
+                popup='<div style="background:#1a2235;color:#e8ecf4;padding:8px;border-radius:6px;min-width:120px;">'
                       f'<b style="color:#f59e0b;">{fname}</b><br>'
                       f'<span style="color:#8b97b0;">Age: {fage}</span></div>',
             ).add_to(cluster)
@@ -654,7 +661,7 @@ def _render_fossil_explorer():
             "Lon": f.get("lng"),
         })
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -712,7 +719,7 @@ def _render_volcano_finder():
     if preset != "Custom" and preset in volc_presets:
         v_lat, v_lon = volc_presets[preset]
 
-    if st.button("Find Volcanoes", key="volc_search_btn", width="stretch"):
+    if st.button("Find Volcanoes", key="volc_search_btn", width='stretch'):
         with st.spinner("Searching for volcanic features..."):
             volcanoes = get_volcanoes_near(v_lat, v_lon, v_radius)
         st.session_state.volc_results = volcanoes
@@ -727,7 +734,11 @@ def _render_volcano_finder():
     st.metric("Volcanic Features Found", len(volcanoes))
 
     # Map
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for map visualization.")
+        return
     center = st.session_state.get("volc_center", (v_lat, v_lon))
     m = folium.Map(location=center, zoom_start=8, tiles=None)
     folium.TileLayer(
@@ -751,7 +762,7 @@ def _render_volcano_finder():
         folium.CircleMarker(
             location=[vlat, vlon], radius=8,
             color="#ef4444", fill=True, fill_color="#ef4444", fill_opacity=0.8,
-            popup=f'<div style="background:#1a2235;color:#e8ecf4;padding:8px;border-radius:6px;min-width:140px;">'
+            popup='<div style="background:#1a2235;color:#e8ecf4;padding:8px;border-radius:6px;min-width:140px;">'
                   f'<b style="color:#ef4444;">{vname}</b><br>'
                   f'<span style="color:#8b97b0;">Type: {vtype}</span><br>'
                   f'<span style="color:#8b97b0;">Elevation: {ele}m</span></div>',
@@ -776,7 +787,7 @@ def _render_volcano_finder():
         })
     if rows:
         df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
 
 def _render_area_overview():
@@ -798,7 +809,7 @@ def _render_area_overview():
     if preset != "Custom" and PRESETS.get(preset):
         area_lat, area_lon = PRESETS[preset]
 
-    if st.button("Load Area", key="geol_area_btn", width="stretch"):
+    if st.button("Load Area", key="geol_area_btn", width='stretch'):
         st.session_state.geol_area = {"lat": area_lat, "lon": area_lon}
 
     if "geol_area" not in st.session_state:
@@ -808,7 +819,11 @@ def _render_area_overview():
     a = st.session_state.geol_area
 
     # Map with multiple geological layers
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for map visualization.")
+        return
     m = folium.Map(location=[a["lat"], a["lon"]], zoom_start=8, tiles=None)
 
     folium.TileLayer(
@@ -875,6 +890,6 @@ def _render_area_overview():
                 "Lon": f.get("lng"),
             })
         df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     else:
         st.info("No fossil data found in this area.")

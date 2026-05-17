@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Styling constants
 # ---------------------------------------------------------------------------
-_BG_DARK = "#1a1a2e"
+_BG_DARK = "#0a0e1a"
 _BG_CARD = "rgba(6,78,59,0.18)"
 _BORDER = "#064e3b"
 _TEXT_PRIMARY = "#e8ecf4"
@@ -613,7 +613,7 @@ def _score_badge_html(score):
         fg = "#ef4444"
     return (
         f'<span style="background:{bg};color:{fg};padding:2px 10px;'
-        f'border-radius:10px;font-weight:700;font-size:13px;">'
+        'border-radius:10px;font-weight:700;font-size:13px;">'
         f'{score}/100</span>'
     )
 
@@ -621,14 +621,17 @@ def _score_badge_html(score):
 def render_geo_intelligence_tab():
     """Render the Geospatial Intelligence Summary tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ------------------------------------------------------------
     st.markdown(
         f'<div style="background:{_BG_DARK};border:1px solid {_BORDER};'
-        f'border-radius:12px;padding:18px 24px;margin-bottom:16px;">'
+        'border-radius:12px;padding:18px 24px;margin-bottom:16px;">'
         f'<h4 style="color:{_TEXT_PRIMARY};margin:0;">Geospatial Intelligence Summary</h4>'
         f'<p style="color:{_TEXT_SECONDARY};margin:4px 0 0 0;font-size:13px;">'
-        f'Comprehensive one-page intelligence briefing combining all available '
-        f'data sources into an actionable summary.</p></div>',
+        'Comprehensive one-page intelligence briefing combining all available '
+        'data sources into an actionable summary.</p></div>',
         unsafe_allow_html=True,
     )
 
@@ -653,7 +656,7 @@ def render_geo_intelligence_tab():
                               key="geoint_lon")
 
     run = st.button("Generate Intelligence Briefing", type="primary",
-                    key="geoint_run", use_container_width=True)
+                    key="geoint_run", width='stretch')
 
     if not run:
         st.info("Select a location and click **Generate Intelligence Briefing** "
@@ -674,15 +677,15 @@ def render_geo_intelligence_tab():
     # -- Intelligence Grade header -----------------------------------------
     st.markdown(
         f'<div style="background:{_BG_DARK};border:2px solid {grade_color};'
-        f'border-radius:16px;padding:28px;text-align:center;margin:12px 0 20px 0;">'
+        'border-radius:16px;padding:28px;text-align:center;margin:12px 0 20px 0;">'
         f'<div style="font-size:14px;color:{_TEXT_SECONDARY};letter-spacing:2px;'
-        f'text-transform:uppercase;margin-bottom:6px;">Intelligence Grade</div>'
+        'text-transform:uppercase;margin-bottom:6px;">Intelligence Grade</div>'
         f'<div style="font-size:72px;font-weight:900;color:{grade_color};'
         f'line-height:1;">{grade}</div>'
         f'<div style="font-size:13px;color:{_TEXT_SECONDARY};margin-top:8px;">'
         f'{lat:.4f}N, {lon:.4f}E &mdash; '
-        f'{datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")}</div>'
-        f'</div>',
+        f'{datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")}</div>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -690,13 +693,13 @@ def render_geo_intelligence_tab():
     if key_findings:
         st.markdown(
             f'<div style="color:{_TEXT_PRIMARY};font-weight:700;font-size:15px;'
-            f'margin-bottom:6px;">KEY FINDINGS</div>',
+            'margin-bottom:6px;">KEY FINDINGS</div>',
             unsafe_allow_html=True,
         )
         for idx, finding in enumerate(key_findings, 1):
             st.markdown(
                 f'<div style="background:{_BG_CARD};border-left:3px solid {_ACCENT};'
-                f'padding:10px 14px;margin:4px 0;border-radius:0 8px 8px 0;'
+                'padding:10px 14px;margin:4px 0;border-radius:0 8px 8px 0;'
                 f'color:{_TEXT_PRIMARY};font-size:13px;">'
                 f'<strong style="color:{_ACCENT};">#{idx}</strong> &nbsp; {finding}</div>',
                 unsafe_allow_html=True,
@@ -706,12 +709,12 @@ def render_geo_intelligence_tab():
     if critical_alerts:
         st.markdown(
             f'<div style="color:{_ALERT_RED};font-weight:700;font-size:15px;'
-            f'margin:14px 0 6px 0;">CRITICAL ALERTS</div>',
+            'margin:14px 0 6px 0;">CRITICAL ALERTS</div>',
             unsafe_allow_html=True,
         )
         for alert in critical_alerts:
             st.markdown(
-                f'<div style="background:rgba(239,68,68,0.12);'
+                '<div style="background:rgba(239,68,68,0.12);'
                 f'border-left:3px solid {_ALERT_RED};padding:10px 14px;'
                 f'margin:4px 0;border-radius:0 8px 8px 0;color:{_ALERT_RED};'
                 f'font-size:13px;font-weight:600;">{alert}</div>',
@@ -722,7 +725,7 @@ def render_geo_intelligence_tab():
     st.markdown("---")
     st.markdown(
         f'<div style="color:{_TEXT_PRIMARY};font-weight:700;font-size:15px;'
-        f'margin-bottom:8px;">SECTION ANALYSIS</div>',
+        'margin-bottom:8px;">SECTION ANALYSIS</div>',
         unsafe_allow_html=True,
     )
 
@@ -754,13 +757,13 @@ def render_geo_intelligence_tab():
                     pct = min(rval, 100)
                     bar_color = "#ef4444" if rval > 50 else ("#f59e0b" if rval > 25 else "#10b981")
                     st.markdown(
-                        f'<div style="margin:4px 0;">'
+                        '<div style="margin:4px 0;">'
                         f'<span style="color:{_TEXT_SECONDARY};font-size:12px;">'
                         f'{rname}</span>'
-                        f'<div style="background:#1a2235;border-radius:6px;'
-                        f'height:12px;margin-top:2px;">'
+                        '<div style="background:#1a2235;border-radius:6px;'
+                        'height:12px;margin-top:2px;">'
                         f'<div style="width:{pct:.0f}%;background:{bar_color};'
-                        f'height:100%;border-radius:6px;"></div></div></div>',
+                        'height:100%;border-radius:6px;"></div></div></div>',
                         unsafe_allow_html=True,
                     )
 
@@ -769,13 +772,13 @@ def render_geo_intelligence_tab():
                     pct = min(oval, 100)
                     bar_color = "#10b981" if oval > 60 else ("#06b6d4" if oval > 30 else "#64748b")
                     st.markdown(
-                        f'<div style="margin:4px 0;">'
+                        '<div style="margin:4px 0;">'
                         f'<span style="color:{_TEXT_SECONDARY};font-size:12px;">'
                         f'{oname}</span>'
-                        f'<div style="background:#1a2235;border-radius:6px;'
-                        f'height:12px;margin-top:2px;">'
+                        '<div style="background:#1a2235;border-radius:6px;'
+                        'height:12px;margin-top:2px;">'
                         f'<div style="width:{pct:.0f}%;background:{bar_color};'
-                        f'height:100%;border-radius:6px;"></div></div></div>',
+                        'height:100%;border-radius:6px;"></div></div></div>',
                         unsafe_allow_html=True,
                     )
 
@@ -783,7 +786,7 @@ def render_geo_intelligence_tab():
     st.markdown("---")
     st.markdown(
         f'<div style="color:{_TEXT_PRIMARY};font-weight:700;font-size:15px;'
-        f'margin-bottom:8px;">QUICK METRICS</div>',
+        'margin-bottom:8px;">QUICK METRICS</div>',
         unsafe_allow_html=True,
     )
     qm_keys = list(quick_metrics.keys())
@@ -796,7 +799,7 @@ def render_geo_intelligence_tab():
     st.markdown("---")
     st.markdown(
         f'<div style="color:{_TEXT_PRIMARY};font-weight:700;font-size:15px;'
-        f'margin-bottom:8px;">OVERALL ASSESSMENT RADAR</div>',
+        'margin-bottom:8px;">OVERALL ASSESSMENT RADAR</div>',
         unsafe_allow_html=True,
     )
 
@@ -836,7 +839,7 @@ def render_geo_intelligence_tab():
         margin=dict(l=60, r=60, t=30, b=30),
         height=420,
     )
-    st.plotly_chart(fig, use_container_width=True, key="geoint_pchart1")
+    st.plotly_chart(fig, width='stretch', key="geoint_pchart1")
 
     # -- Summary recommendation --------------------------------------------
     st.markdown("---")
@@ -870,9 +873,9 @@ def render_geo_intelligence_tab():
 
     st.markdown(
         f'<div style="background:{_BG_DARK};border:1px solid {_BORDER};'
-        f'border-radius:12px;padding:18px 24px;margin-top:4px;">'
+        'border-radius:12px;padding:18px 24px;margin-top:4px;">'
         f'<div style="color:{_ACCENT};font-weight:700;font-size:14px;'
-        f'margin-bottom:8px;letter-spacing:1px;">RECOMMENDATION</div>'
+        'margin-bottom:8px;letter-spacing:1px;">RECOMMENDATION</div>'
         f'<div style="color:{_TEXT_PRIMARY};font-size:13px;line-height:1.7;">'
         f'{recommendation}</div></div>',
         unsafe_allow_html=True,

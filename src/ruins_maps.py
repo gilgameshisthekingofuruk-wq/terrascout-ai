@@ -1523,11 +1523,11 @@ def _render_site_detail(site: dict, mode: str):
             nb_name = escape(str(nb.get("name", "Unknown")))
             nb_hist = escape(str(nb.get("historic", "")))
             nb_popup = (
-                f'<div style="max-width:200px;">'
+                '<div style="max-width:200px;">'
                 f'<strong>{nb_name}</strong><br/>'
-                f'<span style="font-size:0.75rem; color:#666;">'
+                '<span style="font-size:0.75rem; color:#666;">'
                 f'OSM: {nb_hist}</span>'
-                f'</div>'
+                '</div>'
             )
             folium.CircleMarker(
                 location=[nb["lat"], nb["lon"]],
@@ -1543,7 +1543,7 @@ def _render_site_detail(site: dict, mode: str):
 
         st.caption(
             f"Found {len(nearby)} nearby historic features from "
-            f"OpenStreetMap (5 km radius)"
+            "OpenStreetMap (5 km radius)"
         )
 
     folium.LayerControl().add_to(site_map)
@@ -1556,6 +1556,9 @@ def _render_site_detail(site: dict, mode: str):
 
 def render_ruins_maps_tab():
     """Main render function for the Ruins & Lost Cities Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab Header ──
     st.markdown(
@@ -1705,7 +1708,7 @@ def render_ruins_maps_tab():
     elif unesco_filter == "Non-UNESCO Only":
         filtered_df = filtered_df[filtered_df["UNESCO"] == "No"]
 
-    st.dataframe(filtered_df, use_container_width=True, hide_index=True)
+    st.dataframe(filtered_df, width='stretch', hide_index=True)
     st.caption(f"Showing {len(filtered_df)} of {len(df)} sites")
 
     # ═══════════════════════════════════════════
@@ -1778,7 +1781,7 @@ def render_ruins_maps_tab():
     if st.button(
         "Search Ruins via Overpass",
         key="ruins_osm_search",
-        use_container_width=True,
+        width='stretch',
     ):
         st.session_state.ruins_osm_params = {
             "lat": osm_lat, "lon": osm_lon, "radius": osm_radius,
@@ -1801,7 +1804,7 @@ def render_ruins_maps_tab():
         else:
             st.success(
                 f"Found {len(osm_results)} historic features from "
-                f"OpenStreetMap"
+                "OpenStreetMap"
             )
 
             # Stats
@@ -1869,19 +1872,19 @@ def render_ruins_maps_tab():
                     wiki_link = (
                         f'<br/><a href="https://{safe_lang}'
                         f'.wikipedia.org/wiki/{safe_title}" '
-                        f'target="_blank" '
-                        f'style="font-size:0.7rem;">Wikipedia</a>'
+                        'target="_blank" '
+                        'style="font-size:0.7rem;">Wikipedia</a>'
                     )
 
                 osm_popup = (
-                    f'<div style="max-width:220px;">'
+                    '<div style="max-width:220px;">'
                     f'<strong>{r_name}</strong><br/>'
-                    f'<span style="font-size:0.78rem; color:#666;">'
+                    '<span style="font-size:0.78rem; color:#666;">'
                     f'Type: {r_hist}</span>'
                     f'{wiki_link}'
-                    f'<br/><span style="font-size:0.7rem; color:#888;">'
+                    '<br/><span style="font-size:0.7rem; color:#888;">'
                     f'{r["lat"]:.4f}, {r["lon"]:.4f}</span>'
-                    f'</div>'
+                    '</div>'
                 )
 
                 folium.CircleMarker(
@@ -1916,7 +1919,7 @@ def render_ruins_maps_tab():
                 expanded=False,
             ):
                 st.dataframe(
-                    osm_df, use_container_width=True, hide_index=True,
+                    osm_df, width='stretch', hide_index=True,
                 )
 
             # OSM CSV Download
@@ -1967,7 +1970,7 @@ def render_ruins_maps_tab():
             })
         compare_df = pd.DataFrame(compare_data)
         st.dataframe(
-            compare_df, use_container_width=True, hide_index=True,
+            compare_df, width='stretch', hide_index=True,
         )
 
         # Comparison chart
@@ -2062,7 +2065,7 @@ def render_ruins_maps_tab():
         expanded=False,
     ):
         st.dataframe(
-            all_df, use_container_width=True, hide_index=True,
+            all_df, width='stretch', hide_index=True,
         )
 
     all_csv_buf = io.StringIO()

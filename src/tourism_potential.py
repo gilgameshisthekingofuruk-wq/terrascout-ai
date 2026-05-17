@@ -580,6 +580,10 @@ def render_tourism_potential_tab() -> None:
     </div>
     """, unsafe_allow_html=True)
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library is required for chart display. Install with: pip install plotly")
+        return
+
     # ── Location selector ──────────────────────────────────────────────
     col1, col2 = st.columns(2)
     with col1:
@@ -606,7 +610,7 @@ def render_tourism_potential_tab() -> None:
             )
 
     # ── Run button ─────────────────────────────────────────────────────
-    if st.button("🗺️ Assess Tourism Potential", type="primary", use_container_width=True):
+    if st.button("🗺️ Assess Tourism Potential", type="primary", width='stretch'):
         progress = st.progress(0, text="Initializing tourism analysis...")
         progress.progress(10, text="Gathering multi-source data...")
         result = compute_tourism_potential(lat, lon)
@@ -716,7 +720,7 @@ def render_tourism_potential_tab() -> None:
         margin=dict(t=40, b=40, l=70, r=70),
         showlegend=False,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="toupot_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="toupot_pchart1")
 
     # ── Horizontal Bar: Type Scores ────────────────────────────────────
     st.markdown("### Tourism Type Scores")
@@ -742,7 +746,7 @@ def render_tourism_potential_tab() -> None:
         height=350,
         margin=dict(t=20, b=40, l=160, r=30),
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="toupot_pchart2")
+    st.plotly_chart(fig_bar, width='stretch', key="toupot_pchart2")
 
     # ── Attractions Summary ────────────────────────────────────────────
     st.markdown("### Attractions & Amenities Summary")

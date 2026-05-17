@@ -503,7 +503,7 @@ def _build_folium_map(data, lat_key="lat", lon_key="lon", name_key="name",
     )
 
     for item in data:
-        popup_html = f"<div style='font-family:sans-serif;max-width:300px;'>"
+        popup_html = "<div style='font-family:sans-serif;max-width:300px;'>"
         popup_html += f"<b style='font-size:14px;color:#0a0e1a;'>{escape(str(item.get(name_key, '')))}</b><br>"
         if popup_fields:
             for field_label, field_key in popup_fields:
@@ -620,7 +620,7 @@ def _render_tattoo_cultures():
     # Data table
     df = pd.DataFrame(filtered)
     display_cols = ["name", "tradition", "period", "technique", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "tattoo_cultures.csv")
 
 
@@ -660,7 +660,7 @@ def _render_street_art():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "score", "highlights", "notable_artists", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "street_art_capitals.csv")
 
 
@@ -710,7 +710,7 @@ def _render_museums():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "city", "founded", "visitors_m", "collection_size", "type", "highlights"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "world_museums.csv")
 
 
@@ -775,7 +775,7 @@ def _render_art_movements():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "city", "period", "key_artists", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "art_movements.csv")
 
 
@@ -826,7 +826,7 @@ def _render_ancient_art():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "location", "age", "type", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "ancient_art_sites.csv")
 
 
@@ -867,7 +867,7 @@ def _render_sculpture_parks():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "city", "sculptures", "area_ha", "artist", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "sculpture_parks.csv")
 
 
@@ -918,7 +918,7 @@ def _render_photo_landmarks():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "city", "photos_est", "category", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "photography_landmarks.csv")
 
 
@@ -966,7 +966,7 @@ def _render_graffiti():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "city", "type", "year", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "graffiti_urban_art.csv")
 
 
@@ -1014,7 +1014,7 @@ def _render_art_markets():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "city", "founded", "type", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "art_markets_auctions.csv")
 
 
@@ -1065,7 +1065,7 @@ def _render_body_modifications():
 
     df = pd.DataFrame(filtered)
     display_cols = ["name", "location", "tradition", "origin", "description"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     _make_download_button(df, "body_modifications.csv")
 
 
@@ -1075,6 +1075,9 @@ def _render_body_modifications():
 
 def render_tattoo_maps_tab():
     """Main entry point for the Tattoo, Art & Body Culture Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header pink">'

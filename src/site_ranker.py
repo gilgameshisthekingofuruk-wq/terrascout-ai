@@ -199,6 +199,9 @@ def _score_site(lat: float, lon: float) -> dict:
 
 def render_site_ranker_tab():
     """Render the Site Ranker AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Site Ranker AI")
     st.caption("Compare and rank multiple locations for site selection")
 
@@ -218,7 +221,7 @@ def render_site_ranker_tab():
     for i, site in enumerate(sites):
         cols = st.columns([2, 1, 1, 0.5])
         with cols[0]:
-            name = st.text_input(f"Name", site["name"], key=f"sr_name_{i}")
+            name = st.text_input("Name", site["name"], key=f"sr_name_{i}")
         with cols[1]:
             slat = st.number_input("Lat", -90.0, 90.0, site["lat"],
                                    step=0.01, key=f"sr_lat_{i}", format="%.4f")
@@ -239,7 +242,7 @@ def render_site_ranker_tab():
             )
             st.rerun()
 
-    if st.button("Rank Sites", type="primary", use_container_width=True):
+    if st.button("Rank Sites", type="primary", width='stretch'):
         results = []
         progress = st.progress(0)
         status = st.empty()
@@ -328,7 +331,7 @@ def render_site_ranker_tab():
             height=450,
             margin=dict(t=30, b=30, l=70, r=70),
         )
-        st.plotly_chart(fig, use_container_width=True, key="sitran_pchart1")
+        st.plotly_chart(fig, width='stretch', key="sitran_pchart1")
 
         # ── Criteria comparison bars ──
         st.markdown("### Criteria Comparison")
@@ -352,7 +355,7 @@ def render_site_ranker_tab():
                 margin=dict(t=10, b=30, l=40, r=20),
                 yaxis=dict(range=[0, 10]),
             )
-            st.plotly_chart(fig2, use_container_width=True, key="sitran_pchart2")
+            st.plotly_chart(fig2, width='stretch', key="sitran_pchart2")
 
         # ── Winner summary ──
         winner = results[0]

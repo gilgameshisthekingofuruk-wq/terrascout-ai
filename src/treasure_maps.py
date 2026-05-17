@@ -1516,7 +1516,7 @@ def _build_folium_map(items: list, popup_fields: list[tuple[str, str]],
 
         # Build popup HTML
         popup_lines = [
-            f'<div style="min-width:260px;max-width:340px;font-family:sans-serif;">'
+            '<div style="min-width:260px;max-width:340px;font-family:sans-serif;">'
             f'<h4 style="margin:0 0 6px 0;color:{color};">{name}</h4>'
         ]
         for field_key, label in popup_fields:
@@ -1621,7 +1621,7 @@ def _render_mode(title: str, description: str, stats: dict,
     st.markdown("---")
     st.markdown("**Data Table**")
     df = _build_dataframe(items, table_columns)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     # Download
     _csv_download(df, csv_filename, label=f"Download {title} CSV")
@@ -2012,6 +2012,9 @@ MODE_RENDERERS = {
 # ═══════════════════════════════════════════════════════════════════
 def render_treasure_maps_tab():
     """Render the Treasures & Lost Artifacts tab in TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header
     st.markdown(

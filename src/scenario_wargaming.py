@@ -10,34 +10,40 @@ Only stdlib imports (math, random, logging).
 """
 
 import logging
-import math
 import random
 
 logger = logging.getLogger(__name__)
 
 # ── Domain registry ────────────────────────────────────────────────────────
 DOMAINS = [
-    "habitability", "agriculture", "ecology", "hazard_safety",
-    "water_resources", "infrastructure", "climate_comfort",
-    "economic_potential", "air_environment", "geological_stability",
+    "habitability",
+    "agriculture",
+    "ecology",
+    "hazard_safety",
+    "water_resources",
+    "infrastructure",
+    "climate_comfort",
+    "economic_potential",
+    "air_environment",
+    "geological_stability",
 ]
 
 # ── Influence matrix ───────────────────────────────────────────────────────
 # (source, target, coefficient) — coefficient fraction of source delta propagates.
 INFLUENCE_MATRIX = [
-    ("water_resources",      "agriculture",        0.40),
-    ("agriculture",          "economic_potential",  0.30),
-    ("infrastructure",       "economic_potential",  0.30),
-    ("infrastructure",       "habitability",        0.20),
-    ("hazard_safety",        "habitability",        0.30),
-    ("hazard_safety",        "infrastructure",     -0.15),
-    ("ecology",              "water_resources",     0.20),
-    ("ecology",              "air_environment",     0.25),
-    ("air_environment",      "habitability",        0.15),
-    ("climate_comfort",      "agriculture",         0.20),
-    ("geological_stability", "hazard_safety",       0.30),
-    ("water_resources",      "ecology",             0.20),
-    ("economic_potential",   "infrastructure",      0.15),
+    ("water_resources", "agriculture", 0.40),
+    ("agriculture", "economic_potential", 0.30),
+    ("infrastructure", "economic_potential", 0.30),
+    ("infrastructure", "habitability", 0.20),
+    ("hazard_safety", "habitability", 0.30),
+    ("hazard_safety", "infrastructure", -0.15),
+    ("ecology", "water_resources", 0.20),
+    ("ecology", "air_environment", 0.25),
+    ("air_environment", "habitability", 0.15),
+    ("climate_comfort", "agriculture", 0.20),
+    ("geological_stability", "hazard_safety", 0.30),
+    ("water_resources", "ecology", 0.20),
+    ("economic_potential", "infrastructure", 0.15),
 ]
 
 # Pre-build lookup: source -> [(target, coeff), ...]
@@ -47,6 +53,7 @@ for _src, _tgt, _coeff in INFLUENCE_MATRIX:
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────
+
 
 def _clamp(value: float, lo: float = 0.0, hi: float = 100.0) -> float:
     return max(lo, min(hi, value))
@@ -83,6 +90,7 @@ def _describe_cascade(src: str, tgt: str, coeff: float, delta: float) -> str:
 
 
 # ── 1. run_scenario_wargame ───────────────────────────────────────────────
+
 
 def run_scenario_wargame(scores: dict, scenario: dict) -> dict:
     """Execute a wargaming scenario and return a detailed timeline."""
@@ -155,10 +163,14 @@ def run_scenario_wargame(scores: dict, scenario: dict) -> dict:
                 current[d] = _clamp(current[d] + random.gauss(0, 1.5))
 
         snapshot = {d: round(current[d], 2) for d in DOMAINS}
-        timeline.append({
-            "year": year, "scores": dict(snapshot),
-            "overall": _overall(snapshot), "events": list(year_events),
-        })
+        timeline.append(
+            {
+                "year": year,
+                "scores": dict(snapshot),
+                "overall": _overall(snapshot),
+                "events": list(year_events),
+            }
+        )
 
         # Update prev_scores for next year's marginal delta calculation
         prev_scores = dict(current)
@@ -184,10 +196,15 @@ def run_scenario_wargame(scores: dict, scenario: dict) -> dict:
 
 # ── 2. get_predefined_scenarios ───────────────────────────────────────────
 
+
 def _sc(name, desc, events, duration=3):
     """Shorthand scenario builder."""
-    return {"name": name, "description": desc, "events": events,
-            "duration_years": duration}
+    return {
+        "name": name,
+        "description": desc,
+        "events": events,
+        "duration_years": duration,
+    }
 
 
 def _ev(domain, impact, timing="immediate"):
@@ -198,77 +215,122 @@ def _ev(domain, impact, timing="immediate"):
 def get_predefined_scenarios() -> list:
     """Return 10 predefined wargaming scenarios."""
     return [
-        _sc("Major Earthquake (M7)",
+        _sc(
+            "Major Earthquake (M7)",
             "A magnitude-7.0 earthquake strikes the region, causing immediate "
             "structural damage, geological destabilisation, and delayed "
             "infrastructure degradation.",
-            [_ev("hazard_safety", -40), _ev("geological_stability", -25),
-             _ev("infrastructure", -20, "delayed")]),
-
-        _sc("Severe Drought",
+            [
+                _ev("hazard_safety", -40),
+                _ev("geological_stability", -25),
+                _ev("infrastructure", -20, "delayed"),
+            ],
+        ),
+        _sc(
+            "Severe Drought",
             "A multi-year drought depletes water resources, stresses agriculture, "
             "and degrades local ecosystems.",
-            [_ev("water_resources", -35), _ev("agriculture", -25, "delayed"),
-             _ev("ecology", -15, "delayed")]),
-
-        _sc("Industrial Development",
+            [
+                _ev("water_resources", -35),
+                _ev("agriculture", -25, "delayed"),
+                _ev("ecology", -15, "delayed"),
+            ],
+        ),
+        _sc(
+            "Industrial Development",
             "A large industrial zone is established, boosting economic output and "
             "infrastructure but harming ecology and air quality.",
-            [_ev("infrastructure", 30), _ev("economic_potential", 25, "delayed"),
-             _ev("ecology", -15, "delayed"), _ev("air_environment", -10, "delayed")]),
-
-        _sc("Conservation Program",
+            [
+                _ev("infrastructure", 30),
+                _ev("economic_potential", 25, "delayed"),
+                _ev("ecology", -15, "delayed"),
+                _ev("air_environment", -10, "delayed"),
+            ],
+        ),
+        _sc(
+            "Conservation Program",
             "A government-backed conservation initiative protects ecosystems, "
             "improves water and air quality, with a small economic trade-off.",
-            [_ev("ecology", 25), _ev("water_resources", 15, "delayed"),
-             _ev("air_environment", 10, "delayed"),
-             _ev("economic_potential", -5, "delayed")]),
-
-        _sc("Major Flood Event",
+            [
+                _ev("ecology", 25),
+                _ev("water_resources", 15, "delayed"),
+                _ev("air_environment", 10, "delayed"),
+                _ev("economic_potential", -5, "delayed"),
+            ],
+        ),
+        _sc(
+            "Major Flood Event",
             "Catastrophic flooding overwhelms drainage and emergency systems, "
             "damages crops, and threatens infrastructure.",
-            [_ev("water_resources", -20), _ev("hazard_safety", -30),
-             _ev("agriculture", -20, "delayed"),
-             _ev("infrastructure", -15, "delayed")]),
-
-        _sc("Green Energy Investment",
+            [
+                _ev("water_resources", -20),
+                _ev("hazard_safety", -30),
+                _ev("agriculture", -20, "delayed"),
+                _ev("infrastructure", -15, "delayed"),
+            ],
+        ),
+        _sc(
+            "Green Energy Investment",
             "Major investment in renewable energy infrastructure improves the "
             "economy and environment simultaneously.",
-            [_ev("infrastructure", 15), _ev("economic_potential", 20, "delayed"),
-             _ev("air_environment", 15, "delayed"),
-             _ev("climate_comfort", 5, "delayed")]),
-
-        _sc("Urban Expansion",
+            [
+                _ev("infrastructure", 15),
+                _ev("economic_potential", 20, "delayed"),
+                _ev("air_environment", 15, "delayed"),
+                _ev("climate_comfort", 5, "delayed"),
+            ],
+        ),
+        _sc(
+            "Urban Expansion",
             "Rapid urban sprawl expands infrastructure and commerce but encroaches "
             "on natural habitats and water sources.",
-            [_ev("infrastructure", 25), _ev("economic_potential", 20),
-             _ev("ecology", -20, "delayed"), _ev("water_resources", -10, "delayed"),
-             _ev("air_environment", -10, "delayed")]),
-
-        _sc("Climate Change (+2\u00b0C)",
+            [
+                _ev("infrastructure", 25),
+                _ev("economic_potential", 20),
+                _ev("ecology", -20, "delayed"),
+                _ev("water_resources", -10, "delayed"),
+                _ev("air_environment", -10, "delayed"),
+            ],
+        ),
+        _sc(
+            "Climate Change (+2\u00b0C)",
             "A sustained 2 degree Celsius warming scenario plays out over 5 years, "
             "stressing agriculture, water, ecology and safety.",
-            [_ev("climate_comfort", -15), _ev("water_resources", -10, "delayed"),
-             _ev("agriculture", -15, "delayed"), _ev("ecology", -10, "delayed"),
-             _ev("hazard_safety", -5, "delayed")],
-            duration=5),
-
-        _sc("Infrastructure Collapse",
+            [
+                _ev("climate_comfort", -15),
+                _ev("water_resources", -10, "delayed"),
+                _ev("agriculture", -15, "delayed"),
+                _ev("ecology", -10, "delayed"),
+                _ev("hazard_safety", -5, "delayed"),
+            ],
+            duration=5,
+        ),
+        _sc(
+            "Infrastructure Collapse",
             "Critical infrastructure fails catastrophically — roads, power, water "
             "networks — dragging down economy and liveability.",
-            [_ev("infrastructure", -40), _ev("economic_potential", -25, "delayed"),
-             _ev("habitability", -15, "delayed")]),
-
-        _sc("Ecosystem Restoration",
+            [
+                _ev("infrastructure", -40),
+                _ev("economic_potential", -25, "delayed"),
+                _ev("habitability", -15, "delayed"),
+            ],
+        ),
+        _sc(
+            "Ecosystem Restoration",
             "A multi-year rewilding and habitat restoration programme gradually "
             "improves ecology, water, air and agriculture.",
-            [_ev("ecology", 20), _ev("water_resources", 10, "delayed"),
-             _ev("air_environment", 10, "delayed"),
-             _ev("agriculture", 5, "delayed")]),
+            [
+                _ev("ecology", 20),
+                _ev("water_resources", 10, "delayed"),
+                _ev("air_environment", 10, "delayed"),
+                _ev("agriculture", 5, "delayed"),
+            ],
+        ),
     ]
 
 
 # ── 3. compare_scenarios ──────────────────────────────────────────────────
+
 
 def compare_scenarios(scores: dict, scenario_names: list) -> dict:
     """Run several predefined scenarios and compare outcomes."""
@@ -292,14 +354,23 @@ def compare_scenarios(scores: dict, scenario_names: list) -> dict:
             risk = "moderate degradation"
         else:
             risk = "significant degradation"
-        comparisons.append({
-            "name": sname, "final_overall": result["final_overall"],
-            "overall_delta": od, "risk_change": risk,
-        })
+        comparisons.append(
+            {
+                "name": sname,
+                "final_overall": result["final_overall"],
+                "overall_delta": od,
+                "risk_change": risk,
+            }
+        )
 
     if not comparisons:
-        return {"comparisons": [], "best_outcome": "N/A",
-                "worst_outcome": "N/A", "recommended": "N/A", "ranking": []}
+        return {
+            "comparisons": [],
+            "best_outcome": "N/A",
+            "worst_outcome": "N/A",
+            "recommended": "N/A",
+            "ranking": [],
+        }
 
     comparisons.sort(key=lambda c: c["final_overall"], reverse=True)
     ranking = [c["name"] for c in comparisons]
@@ -320,6 +391,7 @@ def compare_scenarios(scores: dict, scenario_names: list) -> dict:
 
 # ── 4. compute_intervention_matrix ────────────────────────────────────────
 
+
 def compute_intervention_matrix(scores: dict) -> dict:
     """Model the effect of a +20 boost to each domain on every other domain.
 
@@ -334,7 +406,8 @@ def compute_intervention_matrix(scores: dict) -> dict:
 
     for i_dom in DOMAINS:
         scenario = {
-            "name": f"Boost {i_dom}", "description": f"+{boost} to {i_dom}",
+            "name": f"Boost {i_dom}",
+            "description": f"+{boost} to {i_dom}",
             "events": [{"domain": i_dom, "impact": boost, "timing": "immediate"}],
             "duration_years": 3,
         }
@@ -345,12 +418,14 @@ def compute_intervention_matrix(scores: dict) -> dict:
 
         pos = sum(v for v in row.values() if v > 0)
         neg = sum(v for v in row.values() if v < 0)
-        rankings.append({
-            "domain": i_dom,
-            "total_positive_impact": round(pos, 2),
-            "total_negative_impact": round(neg, 2),
-            "net_impact": round(pos + neg, 2),
-        })
+        rankings.append(
+            {
+                "domain": i_dom,
+                "total_positive_impact": round(pos, 2),
+                "total_negative_impact": round(neg, 2),
+                "net_impact": round(pos + neg, 2),
+            }
+        )
 
     rankings.sort(key=lambda r: r["net_impact"], reverse=True)
     return {
@@ -361,6 +436,7 @@ def compute_intervention_matrix(scores: dict) -> dict:
 
 
 # ── 5. find_optimal_intervention ──────────────────────────────────────────
+
 
 def find_optimal_intervention(scores: dict, budget: int = 100) -> dict:
     """Find the best way to distribute *budget* score points across domains.
@@ -376,13 +452,21 @@ def find_optimal_intervention(scores: dict, budget: int = 100) -> dict:
     allocation = {d: per_domain for d in DOMAINS}
 
     def _evaluate(alloc: dict) -> float:
-        evts = [{"domain": d, "impact": alloc.get(d, 0.0), "timing": "immediate"}
-                for d in DOMAINS if abs(alloc.get(d, 0.0)) > 0.01]
+        evts = [
+            {"domain": d, "impact": alloc.get(d, 0.0), "timing": "immediate"}
+            for d in DOMAINS
+            if abs(alloc.get(d, 0.0)) > 0.01
+        ]
         random.seed(42)
-        return run_scenario_wargame(base, {
-            "name": "Intervention", "description": "Optimisation probe",
-            "events": evts, "duration_years": 1,
-        })["final_overall"]
+        return run_scenario_wargame(
+            base,
+            {
+                "name": "Intervention",
+                "description": "Optimisation probe",
+                "events": evts,
+                "duration_years": 1,
+            },
+        )["final_overall"]
 
     best_overall = _evaluate(allocation)
     best_alloc = dict(allocation)
@@ -415,12 +499,20 @@ def find_optimal_intervention(scores: dict, budget: int = 100) -> dict:
 
     # Final cascade evaluation
     random.seed(42)
-    final_evts = [{"domain": d, "impact": best_alloc[d], "timing": "immediate"}
-                  for d in DOMAINS if abs(best_alloc[d]) > 0.01]
-    final_result = run_scenario_wargame(base, {
-        "name": "Optimal Intervention", "description": "Hill-climbing optimised",
-        "events": final_evts, "duration_years": 1,
-    })
+    final_evts = [
+        {"domain": d, "impact": best_alloc[d], "timing": "immediate"}
+        for d in DOMAINS
+        if abs(best_alloc[d]) > 0.01
+    ]
+    final_result = run_scenario_wargame(
+        base,
+        {
+            "name": "Optimal Intervention",
+            "description": "Hill-climbing optimised",
+            "events": final_evts,
+            "duration_years": 1,
+        },
+    )
     expected_after = final_result["final_overall"]
 
     # Key investments (above 1.5x average)
@@ -435,8 +527,12 @@ def find_optimal_intervention(scores: dict, budget: int = 100) -> dict:
                 f"(+{round(pts - avg, 1)} above average)"
             )
     if not key_inv:
-        for d, pts in sorted(best_alloc.items(), key=lambda kv: kv[1], reverse=True)[:3]:
-            key_inv.append(f"Invest {round(pts, 1)} pts in {d.replace('_', ' ').title()}")
+        for d, pts in sorted(best_alloc.items(), key=lambda kv: kv[1], reverse=True)[
+            :3
+        ]:
+            key_inv.append(
+                f"Invest {round(pts, 1)} pts in {d.replace('_', ' ').title()}"
+            )
 
     return {
         "optimal_allocation": {d: round(v, 2) for d, v in best_alloc.items()},
@@ -448,6 +544,7 @@ def find_optimal_intervention(scores: dict, budget: int = 100) -> dict:
 
 
 # ── 6. generate_wargame_narrative ─────────────────────────────────────────
+
 
 def generate_wargame_narrative(wargame_result: dict) -> str:
     """Generate a 3-5 sentence narrative summary of a wargame result.
@@ -474,7 +571,7 @@ def generate_wargame_narrative(wargame_result: dict) -> str:
     else:
         trend = "a substantial overall deterioration"
     s1 = (
-        f"The \"{name}\" scenario was simulated over {duration} year"
+        f'The "{name}" scenario was simulated over {duration} year'
         f"{'s' if duration != 1 else ''}, resulting in {trend} "
         f"(overall delta: {'+' if overall_delta > 0 else ''}{overall_delta})."
     )
@@ -493,7 +590,7 @@ def generate_wargame_narrative(wargame_result: dict) -> str:
     worst_score = wargame_result.get("final_scores", {}).get(worst, 0)
     mi_delta = delta_map.get(most_improved, 0)
     s3 = (
-        f"The weakest domain at simulation end is "
+        "The weakest domain at simulation end is "
         f"{worst.replace('_', ' ').title()} at {worst_score}, while "
         f"{most_improved.replace('_', ' ').title()} showed the greatest "
         f"positive change ({'+' if mi_delta > 0 else ''}{mi_delta})."
@@ -504,14 +601,14 @@ def generate_wargame_narrative(wargame_result: dict) -> str:
     improved = [d for d, v in delta_map.items() if v > 2]
     if len(worsened) > len(improved):
         s4 = (
-            f"Key takeaway: this scenario is predominantly destructive, "
+            "Key takeaway: this scenario is predominantly destructive, "
             f"degrading {len(worsened)} of 10 domains; mitigation "
-            f"strategies should prioritise "
+            "strategies should prioritise "
             f"{worst.replace('_', ' ').title()} recovery."
         )
     elif len(improved) > len(worsened):
         s4 = (
-            f"Key takeaway: this is a net-positive scenario improving "
+            "Key takeaway: this is a net-positive scenario improving "
             f"{len(improved)} domains, though decision-makers should "
             f"monitor the {len(worsened)} domain"
             f"{'s' if len(worsened) != 1 else ''} that declined."
@@ -542,19 +639,22 @@ def generate_wargame_narrative(wargame_result: dict) -> str:
 
 # ── Convenience: run all predefined and summarise ─────────────────────────
 
+
 def run_all_predefined(scores: dict) -> list:
     """Run every predefined scenario and return summary list."""
     results = []
     for scenario in get_predefined_scenarios():
         wg = run_scenario_wargame(scores, scenario)
-        results.append({
-            "name": wg["scenario_name"],
-            "final_overall": wg["final_overall"],
-            "overall_delta": wg["overall_delta"],
-            "worst_domain": wg["worst_domain"],
-            "most_improved": wg["most_improved"],
-            "narrative": generate_wargame_narrative(wg),
-        })
+        results.append(
+            {
+                "name": wg["scenario_name"],
+                "final_overall": wg["final_overall"],
+                "overall_delta": wg["overall_delta"],
+                "worst_domain": wg["worst_domain"],
+                "most_improved": wg["most_improved"],
+                "narrative": generate_wargame_narrative(wg),
+            }
+        )
     return results
 
 
@@ -563,10 +663,16 @@ def run_all_predefined(scores: dict) -> list:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     test_scores = {
-        "habitability": 65, "agriculture": 55, "ecology": 60,
-        "hazard_safety": 50, "water_resources": 58, "infrastructure": 62,
-        "climate_comfort": 70, "economic_potential": 48,
-        "air_environment": 72, "geological_stability": 45,
+        "habitability": 65,
+        "agriculture": 55,
+        "ecology": 60,
+        "hazard_safety": 50,
+        "water_resources": 58,
+        "infrastructure": 62,
+        "climate_comfort": 70,
+        "economic_potential": 48,
+        "air_environment": 72,
+        "geological_stability": 45,
     }
 
     print("=" * 70)
@@ -585,8 +691,10 @@ if __name__ == "__main__":
     print(f"\n[2] Narrative:\n    {generate_wargame_narrative(result)}")
 
     # Test 3: compare
-    cmp = compare_scenarios(test_scores,
-        ["Major Earthquake (M7)", "Green Energy Investment", "Urban Expansion"])
+    cmp = compare_scenarios(
+        test_scores,
+        ["Major Earthquake (M7)", "Green Energy Investment", "Urban Expansion"],
+    )
     print(f"\n[3] Best: {cmp['best_outcome']}  Worst: {cmp['worst_outcome']}")
     print(f"    Recommended: {cmp['recommended']}")
 
@@ -596,7 +704,9 @@ if __name__ == "__main__":
 
     # Test 5: optimal intervention
     opt = find_optimal_intervention(test_scores, budget=100)
-    print(f"\n[5] Expected: {opt['expected_overall']} (+{opt['improvement_over_baseline']})")
+    print(
+        f"\n[5] Expected: {opt['expected_overall']} (+{opt['improvement_over_baseline']})"
+    )
     for inv in opt["key_investments"]:
         print(f"    - {inv}")
 

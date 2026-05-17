@@ -5,7 +5,6 @@ Uses: Overpass, Open-Meteo, SoilGrids, iNaturalist.
 """
 
 import logging
-import math
 import requests
 try:
     import plotly.graph_objects as go
@@ -20,7 +19,6 @@ from src.deep_zone_analysis import (
     fetch_weather_data,
     fetch_water_features,
     fetch_biodiversity,
-    fetch_landuse_infrastructure,
 )
 
 logger = logging.getLogger(__name__)
@@ -709,6 +707,9 @@ def generate_survival_tips(scores, total):
 def render_survival_score_tab():
     """Render the Wilderness Survival Score tab UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Tab header --
     st.markdown(
         '<div class="tab-header violet">'
@@ -751,7 +752,7 @@ def render_survival_score_tab():
         "Compute Survival Score",
         type="primary",
         key="surv_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run:
@@ -781,18 +782,18 @@ def render_survival_score_tab():
     # ==================================================================
     st.markdown("---")
     st.markdown(
-        f'<div style="background:rgba(15,23,42,0.8);border:2px solid '
+        '<div style="background:rgba(15,23,42,0.8);border:2px solid '
         f'{classification_color};border-radius:16px;padding:24px;'
-        f'text-align:center;margin-bottom:18px;">'
-        f'<span style="font-size:48px;font-weight:bold;color:'
+        'text-align:center;margin-bottom:18px;">'
+        '<span style="font-size:48px;font-weight:bold;color:'
         f'{classification_color};">{total}</span>'
-        f'<span style="font-size:20px;color:#8b97b0;">/100</span><br/>'
+        '<span style="font-size:20px;color:#8b97b0;">/100</span><br/>'
         f'<span style="font-size:18px;color:{classification_color};'
         f'font-weight:600;">{classification_label}</span><br/>'
-        f'<span style="font-size:12px;color:#5a6580;">'
-        f'Weighted composite of 7 survival dimensions at '
+        '<span style="font-size:12px;color:#5a6580;">'
+        'Weighted composite of 7 survival dimensions at '
         f'{lat:.4f}, {lon:.4f}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -801,7 +802,7 @@ def render_survival_score_tab():
     # ==================================================================
     st.markdown("### Survival Dimensions Radar")
     radar_fig = build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="sursco_pchart1")
+    st.plotly_chart(radar_fig, width='stretch', key="sursco_pchart1")
 
     # ==================================================================
     # 3. Seven metric cards
@@ -815,23 +816,23 @@ def render_survival_score_tab():
         dim_label, dim_color = classify_score(dim_score)
 
         st.markdown(
-            f'<div style="background:rgba(15,23,42,0.65);border-left:4px solid '
+            '<div style="background:rgba(15,23,42,0.65);border-left:4px solid '
             f'{meta["color"]};border-radius:0 12px 12px 0;padding:14px 18px;'
-            f'margin:8px 0;backdrop-filter:blur(16px);">'
-            f'<div style="display:flex;justify-content:space-between;'
-            f'align-items:center;">'
-            f'<span style="color:#e8ecf4;font-size:15px;font-weight:bold;">'
+            'margin:8px 0;backdrop-filter:blur(16px);">'
+            '<div style="display:flex;justify-content:space-between;'
+            'align-items:center;">'
+            '<span style="color:#e8ecf4;font-size:15px;font-weight:bold;">'
             f'{meta["name"]}</span>'
             f'<span style="color:{dim_color};font-size:22px;font-weight:bold;">'
             f'{dim_score}</span></div>'
-            f'<div style="background:#1a2235;border-radius:6px;height:10px;'
-            f'margin:8px 0;">'
+            '<div style="background:#1a2235;border-radius:6px;height:10px;'
+            'margin:8px 0;">'
             f'<div style="width:{min(dim_score, 100):.0f}%;'
             f'background:{meta["color"]};height:100%;border-radius:6px;">'
-            f'</div></div>'
-            f'<span style="color:#5a6580;font-size:11px;">'
+            '</div></div>'
+            '<span style="color:#5a6580;font-size:11px;">'
             f'{dim_label} &mdash; weight: {meta["weight"]*100:.0f}%</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -859,9 +860,9 @@ def render_survival_score_tab():
         urgency = "CRITICAL" if s < 25 else ("HIGH" if s < 45 else
                   ("MODERATE" if s < 65 else "LOW"))
         st.markdown(
-            f'<div style="display:flex;align-items:center;gap:12px;'
-            f'padding:6px 12px;margin:4px 0;background:rgba(15,23,42,0.5);'
-            f'border-radius:8px;">'
+            '<div style="display:flex;align-items:center;gap:12px;'
+            'padding:6px 12px;margin:4px 0;background:rgba(15,23,42,0.5);'
+            'border-radius:8px;">'
             f'<span style="color:{sc};font-size:18px;font-weight:bold;'
             f'min-width:28px;">{rank}</span>'
             f'<span style="color:#e8ecf4;flex:1;">{meta["name"]}</span>'
@@ -878,7 +879,7 @@ def render_survival_score_tab():
     st.markdown("### Water Sources Distribution")
     water_pie = build_water_sources_pie(scores["water"]["details"])
     if water_pie is not None:
-        st.plotly_chart(water_pie, use_container_width=True, key="sursco_pchart2")
+        st.plotly_chart(water_pie, width='stretch', key="sursco_pchart2")
     else:
         st.info("No water sources detected within the search radius.")
 
@@ -892,9 +893,9 @@ def render_survival_score_tab():
         icon = "warning" if is_critical else "info"
         border_color = "#ef4444" if is_critical else "#2a3550"
         st.markdown(
-            f'<div style="background:rgba(15,23,42,0.65);border:1px solid '
+            '<div style="background:rgba(15,23,42,0.65);border:1px solid '
             f'{border_color};border-radius:10px;padding:12px 16px;'
-            f'margin:6px 0;color:#e8ecf4;font-size:13px;">'
+            'margin:6px 0;color:#e8ecf4;font-size:13px;">'
             f'{tip}</div>',
             unsafe_allow_html=True,
         )

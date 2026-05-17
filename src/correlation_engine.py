@@ -5,11 +5,8 @@ risk, urbanization vs environment.
 Uses: Open-Meteo, Open Topo Data, ISRIC SoilGrids, Overpass, USGS, Macrostrat.
 """
 
-import math
 import logging
-from collections import defaultdict
 
-import numpy as np
 try:
     import plotly.graph_objects as go
     HAS_PLOTLY = True
@@ -25,7 +22,6 @@ from src.deep_zone_analysis import (
     fetch_water_features,
     fetch_landuse_infrastructure,
     fetch_earthquakes,
-    fetch_geology,
     compute_risk_assessment,
     compute_species_breakdown,
     fetch_biodiversity,
@@ -369,6 +365,9 @@ def _strength_label(confidence: float) -> str:
 
 def render_correlation_engine_tab():
     """Render the Correlation Engine AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Cross-Domain Correlation Engine AI")
     st.caption("Discovers hidden relationships between geospatial datasets")
 
@@ -387,7 +386,7 @@ def render_correlation_engine_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="ce_lon", format="%.4f")
 
-    if st.button("Analyze Correlations", type="primary", use_container_width=True):
+    if st.button("Analyze Correlations", type="primary", width='stretch'):
         with st.spinner("Computing cross-domain correlations across 8 data dimensions..."):
             result = compute_correlations(lat, lon)
 
@@ -435,7 +434,7 @@ def render_correlation_engine_tab():
             margin=dict(t=10, b=20, l=200),
             xaxis=dict(range=[0, 100], title="Confidence %"),
         )
-        st.plotly_chart(fig, use_container_width=True, key="coreng_pchart1")
+        st.plotly_chart(fig, width='stretch', key="coreng_pchart1")
 
         # ── Correlation cards ──
         st.markdown("### Detailed Correlations")

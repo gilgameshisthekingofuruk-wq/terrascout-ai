@@ -5,7 +5,6 @@ historical weather data, seismic records, and land use trends.
 Uses: Open-Meteo Archive, USGS, Open Topo Data, Overpass.
 """
 
-import math
 import logging
 from datetime import datetime, timedelta
 
@@ -19,10 +18,7 @@ import streamlit as st
 
 from src.deep_zone_analysis import (
     ANALYSIS_PRESETS,
-    fetch_weather_data,
     fetch_earthquakes,
-    fetch_water_features,
-    fetch_landuse_infrastructure,
 )
 
 logger = logging.getLogger(__name__)
@@ -260,6 +256,9 @@ def detect_changes(lat: float, lon: float) -> dict:
 
 def render_change_detector_tab():
     """Render the Change Detector AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Change Detector AI")
     st.caption("Temporal change detection and environmental trend forecasting")
 
@@ -278,7 +277,7 @@ def render_change_detector_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="cd_lon", format="%.4f")
 
-    if st.button("Detect Changes", type="primary", use_container_width=True):
+    if st.button("Detect Changes", type="primary", width='stretch'):
         with st.spinner("Analyzing 10 years of environmental data..."):
             result = detect_changes(lat, lon)
 
@@ -364,7 +363,7 @@ def render_change_detector_tab():
                 xaxis_title="Year",
                 yaxis_title="Avg Max Temp (C)",
             )
-            st.plotly_chart(fig, use_container_width=True, key="chadet_pchart1")
+            st.plotly_chart(fig, width='stretch', key="chadet_pchart1")
 
             direction = t_data["direction"]
             change = t_data["change"]
@@ -398,7 +397,7 @@ def render_change_detector_tab():
                 xaxis_title="Year",
                 yaxis_title="Annual Precipitation (mm)",
             )
-            st.plotly_chart(fig2, use_container_width=True, key="chadet_pchart2")
+            st.plotly_chart(fig2, width='stretch', key="chadet_pchart2")
 
             st.markdown(f"**Trend**: {p_data['direction'].title()} "
                         f"({'+' if p_data['change_mm'] > 0 else ''}{p_data['change_mm']:.0f}mm, "
@@ -432,7 +431,7 @@ def render_change_detector_tab():
                 xaxis_title="Year",
                 yaxis_title="Days per Year",
             )
-            st.plotly_chart(fig3, use_container_width=True, key="chadet_pchart3")
+            st.plotly_chart(fig3, width='stretch', key="chadet_pchart3")
 
         # ── Seismic activity ──
         if "seismic" in trends:

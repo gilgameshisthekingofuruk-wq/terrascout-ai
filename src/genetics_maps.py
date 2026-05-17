@@ -6,7 +6,6 @@ blood types, lactose tolerance, eye color, genetic diseases, and ancient DNA sit
 All data is curated/embedded -- no external API required.
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
@@ -16,6 +15,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -690,9 +690,9 @@ def _popup_html(title, lines):
         for line in lines
     )
     return (
-        f"<div style='background:#111827;color:#e8ecf4;padding:8px 10px;"
-        f"border-radius:8px;min-width:180px;font-family:sans-serif;'>"
-        f"<div style='font-weight:700;font-size:0.9rem;color:#06b6d4;margin-bottom:4px;'>"
+        "<div style='background:#111827;color:#e8ecf4;padding:8px 10px;"
+        "border-radius:8px;min-width:180px;font-family:sans-serif;'>"
+        "<div style='font-weight:700;font-size:0.9rem;color:#06b6d4;margin-bottom:4px;'>"
         f"{safe_title}</div>{body}</div>"
     )
 
@@ -714,8 +714,8 @@ def _styled_metric(label, value, delta=None):
     if delta is not None:
         delta_html = f"<div style='color:#06b6d4;font-size:0.75rem;'>{escape(str(delta))}</div>"
     return (
-        f"<div style='background:#1a2235;border:1px solid #2a3550;border-radius:10px;"
-        f"padding:12px 16px;text-align:center;'>"
+        "<div style='background:#1a2235;border:1px solid #2a3550;border-radius:10px;"
+        "padding:12px 16px;text-align:center;'>"
         f"<div style='color:#8b97b0;font-size:0.75rem;'>{escape(str(label))}</div>"
         f"<div style='color:#e8ecf4;font-size:1.5rem;font-weight:700;'>{escape(str(value))}</div>"
         f"{delta_html}</div>"
@@ -888,7 +888,7 @@ def _render_ydna_haplogroups():
 
     # --- Table ---
     st.markdown("#### Data Table")
-    st.dataframe(df_filtered, width="stretch", hide_index=True)
+    st.dataframe(df_filtered, width='stretch', hide_index=True)
 
     # --- Download ---
     csv = df_filtered.to_csv(index=False)
@@ -968,7 +968,7 @@ def _render_mtdna_haplogroups():
         plt.close(fig)
 
     st.markdown("#### Data Table")
-    st.dataframe(df_f, width="stretch", hide_index=True)
+    st.dataframe(df_f, width='stretch', hide_index=True)
     csv = df_f.to_csv(index=False)
     st.download_button("Download CSV", csv, "mtdna_haplogroups.csv", "text/csv", key="dl_mtdna")
 
@@ -1068,7 +1068,7 @@ def _render_migration_routes():
     # --- Landmark table ---
     st.markdown("#### Key Archaeological Sites")
     lm_df = pd.DataFrame(MIGRATION_LANDMARKS)
-    st.dataframe(lm_df[["name", "lat", "lon", "desc"]], width="stretch", hide_index=True)
+    st.dataframe(lm_df[["name", "lat", "lon", "desc"]], width='stretch', hide_index=True)
 
 
 def _render_neanderthal_dna():
@@ -1088,7 +1088,7 @@ def _render_neanderthal_dna():
     cols[3].markdown(_styled_metric("Avg %", f"{df['pct'].mean():.2f}%"), unsafe_allow_html=True)
 
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         pct = row["pct"]
         # Color gradient: low=green, mid=yellow, high=red
         if pct < 0.5:
@@ -1143,7 +1143,7 @@ def _render_neanderthal_dna():
     plt.close(fig)
 
     st.markdown("#### Data Table")
-    st.dataframe(df[["population", "region", "pct", "note"]], width="stretch", hide_index=True)
+    st.dataframe(df[["population", "region", "pct", "note"]], width='stretch', hide_index=True)
     csv = df.to_csv(index=False)
     st.download_button("Download CSV", csv, "neanderthal_dna.csv", "text/csv", key="dl_nean")
 
@@ -1165,7 +1165,7 @@ def _render_genetic_diversity():
     cols[3].markdown(_styled_metric("Range", f"{df['het'].max() - df['het'].min():.2f}"), unsafe_allow_html=True)
 
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         het = row["het"]
         # Color gradient: high diversity=green, low=red
         if het >= 0.72:
@@ -1220,7 +1220,7 @@ def _render_genetic_diversity():
     plt.close(fig)
 
     st.markdown("#### Data Table")
-    st.dataframe(df[["population", "region", "het", "note"]], width="stretch", hide_index=True)
+    st.dataframe(df[["population", "region", "het", "note"]], width='stretch', hide_index=True)
     csv = df.to_csv(index=False)
     st.download_button("Download CSV", csv, "genetic_diversity.csv", "text/csv", key="dl_div")
 
@@ -1250,7 +1250,7 @@ def _render_blood_types():
     bt_colors = {"O": "#ef4444", "A": "#3b82f6", "B": "#10b981", "AB": "#f59e0b"}
 
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         freq = row[bt_display]
         radius = max(4, freq / 4)
         popup = _popup_html(
@@ -1293,7 +1293,7 @@ def _render_blood_types():
     plt.close(fig)
 
     st.markdown("#### Data Table")
-    st.dataframe(df_sorted, width="stretch", hide_index=True)
+    st.dataframe(df_sorted, width='stretch', hide_index=True)
     csv = df_sorted.to_csv(index=False)
     st.download_button("Download CSV", csv, "blood_types.csv", "text/csv", key="dl_blood")
 
@@ -1312,10 +1312,10 @@ def _render_lactose_tolerance():
     cols[0].markdown(_styled_metric("Regions", len(df)), unsafe_allow_html=True)
     cols[1].markdown(_styled_metric("Highest", f"{df['tolerance_pct'].max()}%"), unsafe_allow_html=True)
     cols[2].markdown(_styled_metric("Lowest", f"{df['tolerance_pct'].min()}%"), unsafe_allow_html=True)
-    cols[3].markdown(_styled_metric("Global Avg", f"~35%"), unsafe_allow_html=True)
+    cols[3].markdown(_styled_metric("Global Avg", "~35%"), unsafe_allow_html=True)
 
     m = _make_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         pct = row["tolerance_pct"]
         if pct >= 80:
             color = "#10b981"
@@ -1370,7 +1370,7 @@ def _render_lactose_tolerance():
     plt.close(fig)
 
     st.markdown("#### Data Table")
-    st.dataframe(df_sorted[["region", "lat", "lon", "tolerance_pct", "note"]], width="stretch", hide_index=True)
+    st.dataframe(df_sorted[["region", "lat", "lon", "tolerance_pct", "note"]], width='stretch', hide_index=True)
     csv = df_sorted.to_csv(index=False)
     st.download_button("Download CSV", csv, "lactose_tolerance.csv", "text/csv", key="dl_lact")
 
@@ -1401,7 +1401,7 @@ def _render_eye_color():
     ec_colors = {"blue": "#3b82f6", "green": "#10b981", "hazel": "#f59e0b", "brown": "#92400e"}
 
     m = _make_map(center=[40, 20], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         freq = row[ec_display]
         if freq == 0:
             continue
@@ -1446,7 +1446,7 @@ def _render_eye_color():
     plt.close(fig)
 
     st.markdown("#### Data Table")
-    st.dataframe(df_sorted, width="stretch", hide_index=True)
+    st.dataframe(df_sorted, width='stretch', hide_index=True)
     csv = df_sorted.to_csv(index=False)
     st.download_button("Download CSV", csv, "eye_color.csv", "text/csv", key="dl_eye")
 
@@ -1512,7 +1512,7 @@ def _render_genetic_diseases():
                 unsafe_allow_html=True,
             )
             hotspot_df = pd.DataFrame(disease["hotspots"])
-            st.dataframe(hotspot_df[["name", "prevalence", "detail"]], width="stretch", hide_index=True)
+            st.dataframe(hotspot_df[["name", "prevalence", "detail"]], width='stretch', hide_index=True)
 
     # --- Chart ---
     st.markdown("#### Hotspot Count by Disease")
@@ -1531,7 +1531,7 @@ def _render_genetic_diseases():
 
     st.markdown("#### Full Data Table")
     df_filtered = df[df["Disease"].isin(selected_diseases)]
-    st.dataframe(df_filtered, width="stretch", hide_index=True)
+    st.dataframe(df_filtered, width='stretch', hide_index=True)
     csv = df_filtered.to_csv(index=False)
     st.download_button("Download CSV", csv, "genetic_diseases.csv", "text/csv", key="dl_disease")
 
@@ -1565,7 +1565,7 @@ def _render_ancient_dna_sites():
         df_display = df
 
     m = _make_map(center=[40, 30], zoom=2)
-    for _, row in df_display.iterrows():
+    for _, row in safe_iterrows(df_display):
         popup = _popup_html(
             row["name"],
             [row["country"], f"Age: {row['age']}", row["findings"]],
@@ -1615,7 +1615,7 @@ def _render_ancient_dna_sites():
     st.markdown("#### Site Details")
     st.dataframe(
         df_display[["name", "country", "age", "findings"]],
-        width="stretch",
+        width='stretch',
         hide_index=True,
     )
     csv = df_display.to_csv(index=False)
@@ -1642,6 +1642,9 @@ MAP_MODES = {
 
 def render_genetics_maps_tab():
     """Main entry point for the Genetics & DNA Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header violet"><h4>\U0001f9ec Genetics & DNA Maps</h4>'
         '<p>Haplogroups, genetic diversity, human evolution & population genetics</p></div>',

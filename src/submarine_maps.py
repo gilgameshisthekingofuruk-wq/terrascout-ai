@@ -1005,19 +1005,19 @@ def _build_popup(loc, mode_color="#06b6d4"):
         extra_line = f'<div style="font-size:0.82rem; color:#e5e7eb;">Year: {year}</div>'
 
     return (
-        f'<div style="max-width:300px; font-family:Segoe UI,sans-serif; '
-        f'background:#0a0e1a; padding:10px 12px; border-radius:8px; '
+        '<div style="max-width:300px; font-family:Segoe UI,sans-serif; '
+        'background:#0a0e1a; padding:10px 12px; border-radius:8px; '
         f'border:1px solid {color}40;">'
         f'<div style="font-size:0.95rem; font-weight:700; color:{color}; '
         f'margin-bottom:4px;">{name}</div>'
-        f'<div style="font-size:0.82rem; color:#e5e7eb; margin-bottom:2px;">'
+        '<div style="font-size:0.82rem; color:#e5e7eb; margin-bottom:2px;">'
         f'{country}</div>'
         f'{extra_line}'
-        f'<div style="font-size:0.75rem; color:#9ca3af; margin-top:6px; '
+        '<div style="font-size:0.75rem; color:#9ca3af; margin-top:6px; '
         f'line-height:1.4;">{notes}</div>'
-        f'<div style="font-size:0.65rem; color:#5a6580; margin-top:4px;">'
+        '<div style="font-size:0.65rem; color:#5a6580; margin-top:4px;">'
         f'{loc.get("lat", 0):.4f}, {loc.get("lon", 0):.4f}</div>'
-        f'</div>'
+        '</div>'
     )
 
 
@@ -1104,7 +1104,7 @@ def _render_mode(mode_name):
     # -- Mode Description --
     desc = html_module.escape(config.get("desc", ""))
     st.markdown(
-        f'<p style="color:#8b97b0; font-size:0.85rem; margin-bottom:1rem;">'
+        '<p style="color:#8b97b0; font-size:0.85rem; margin-bottom:1rem;">'
         f'{desc}</p>',
         unsafe_allow_html=True,
     )
@@ -1156,12 +1156,12 @@ def _render_mode(mode_name):
 
     # Color Legend
     st.markdown(
-        f'<div style="margin-bottom:8px;">'
+        '<div style="margin-bottom:8px;">'
         f'<span style="color:{html_module.escape(color)}; font-size:0.85rem; font-weight:600;">'
         f'&#9679; {mode_esc}</span>'
-        f' <span style="color:#5a6580; font-size:0.75rem;">'
+        ' <span style="color:#5a6580; font-size:0.75rem;">'
         f'({len(locations)} locations)</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -1195,19 +1195,19 @@ def _render_mode(mode_name):
                     detail = f"Year: {html_module.escape(str(loc['year']))}"
 
                 st.markdown(
-                    f'<div style="display:flex; align-items:flex-start; '
-                    f'margin-bottom:0.6rem; padding:0.35rem 0;">'
-                    f'<div style="width:5px; min-height:44px; border-radius:3px; '
+                    '<div style="display:flex; align-items:flex-start; '
+                    'margin-bottom:0.6rem; padding:0.35rem 0;">'
+                    '<div style="width:5px; min-height:44px; border-radius:3px; '
                     f'background:{loc_color}; margin-right:0.65rem; flex-shrink:0;">'
-                    f'</div>'
-                    f'<div style="flex:1;">'
-                    f'<div style="color:#e8ecf4; font-weight:600; font-size:0.82rem;">'
+                    '</div>'
+                    '<div style="flex:1;">'
+                    '<div style="color:#e8ecf4; font-weight:600; font-size:0.82rem;">'
                     f'{name_esc}</div>'
-                    f'<div style="color:#8b97b0; font-size:0.72rem;">'
+                    '<div style="color:#8b97b0; font-size:0.72rem;">'
                     f'{country_esc} &middot; {detail}</div>'
-                    f'<div style="color:#5a6580; font-size:0.68rem; line-height:1.35;">'
+                    '<div style="color:#5a6580; font-size:0.68rem; line-height:1.35;">'
                     f'{notes_esc}</div>'
-                    f'</div></div>',
+                    '</div></div>',
                     unsafe_allow_html=True,
                 )
 
@@ -1230,7 +1230,7 @@ def _render_mode(mode_name):
     )
 
     filtered_df = df[df["Country / Region"].isin(selected_regions)]
-    st.dataframe(filtered_df, use_container_width=True, hide_index=True)
+    st.dataframe(filtered_df, width='stretch', hide_index=True)
 
     # -- CSV Download --
     csv_buf = io.StringIO()
@@ -1252,6 +1252,9 @@ def _render_mode(mode_name):
 
 def render_submarine_maps_tab():
     """Main render function for the Submarines & Deep Sea Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Tab Header ----
     st.markdown(
@@ -1313,9 +1316,9 @@ def render_submarine_maps_tab():
         short = mode.split("(")[0].strip()[:18]
         cols1[i].markdown(
             f'<div style="background:{bg}; border:1px solid {border}; '
-            f'border-radius:6px; padding:4px 6px; text-align:center; '
+            'border-radius:6px; padding:4px 6px; text-align:center; '
             f'font-size:0.7rem; color:{c}; font-weight:600; '
-            f'white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'
+            'white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'
             f'{icon} {html_module.escape(short)}</div>',
             unsafe_allow_html=True,
         )
@@ -1331,9 +1334,9 @@ def render_submarine_maps_tab():
         short = mode.split("(")[0].strip()[:18]
         cols2[i].markdown(
             f'<div style="background:{bg}; border:1px solid {border}; '
-            f'border-radius:6px; padding:4px 6px; text-align:center; '
+            'border-radius:6px; padding:4px 6px; text-align:center; '
             f'font-size:0.7rem; color:{c}; font-weight:600; '
-            f'white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'
+            'white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'
             f'{icon} {html_module.escape(short)}</div>',
             unsafe_allow_html=True,
         )

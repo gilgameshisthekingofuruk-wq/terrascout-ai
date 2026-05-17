@@ -8,7 +8,6 @@ and Open-Elevation to produce GO / CAUTION / NO-GO recommendations.
 """
 
 import logging
-import math
 from typing import Any, Dict, List, Optional, Tuple
 
 try:
@@ -984,6 +983,9 @@ def _render_gauge_html(score: float, verdict: str) -> str:
 
 def render_decision_matrix_tab() -> None:
     """Render the Decision Matrix AI tab in Streamlit."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         "<h2 style='text-align:center;'>Decision Matrix AI</h2>"
         "<p style='text-align:center;color:#94a3b8;'>"
@@ -1075,8 +1077,8 @@ def render_decision_matrix_tab() -> None:
         # Comparison bar if multiple
         if len(results) > 1:
             st.markdown("#### Scenario Comparison")
-            st.plotly_chart(_build_comparison_bar(results, key="decmat_pchart1"), width="stretch")
-            st.plotly_chart(_build_radar_chart(results, key="decmat_pchart2"), width="stretch")
+            st.plotly_chart(_build_comparison_bar(results), width='stretch', key="decmat_pchart1")
+            st.plotly_chart(_build_radar_chart(results), width='stretch', key="decmat_pchart2")
 
         # Individual scenario details
         for result in results:
@@ -1086,7 +1088,7 @@ def render_decision_matrix_tab() -> None:
 
             st.markdown(
                 f"<div style='border-left:4px solid {v_color};padding:8px 16px;"
-                f"margin:16px 0 8px 0;background:rgba(0,0,0,0.2);border-radius:6px;'>"
+                "margin:16px 0 8px 0;background:rgba(0,0,0,0.2);border-radius:6px;'>"
                 f"<h3 style='margin:0;'>{icon} {result['name']}</h3></div>",
                 unsafe_allow_html=True,
             )
@@ -1114,7 +1116,7 @@ def render_decision_matrix_tab() -> None:
                 st.markdown("\n".join(rows_md), unsafe_allow_html=True)
 
             # Criteria bar chart
-            st.plotly_chart(_build_criteria_bar(result, key="decmat_pchart3"), width="stretch")
+            st.plotly_chart(_build_criteria_bar(result), width='stretch', key=f"decmat_pchart3_{result['scenario_key']}")
 
             # Risks & advantages
             col_risk, col_adv = st.columns(2)
@@ -1156,12 +1158,12 @@ def render_decision_matrix_tab() -> None:
             with summary_cols[idx % min(len(results), 4)]:
                 st.markdown(
                     f"<div style='text-align:center;padding:16px;border:2px solid {c};"
-                    f"border-radius:12px;margin:4px;'>"
+                    "border-radius:12px;margin:4px;'>"
                     f"<div style='font-size:32px;'>{result.get('icon', '')}</div>"
                     f"<div style='font-size:14px;color:#94a3b8;'>{result['name']}</div>"
                     f"<div style='font-size:36px;font-weight:bold;color:{c};'>{result['overall_score']:.0f}</div>"
                     f"<div style='font-size:18px;font-weight:bold;color:{c};'>{v}</div>"
-                    f"</div>",
+                    "</div>",
                     unsafe_allow_html=True,
                 )
 
@@ -1170,16 +1172,16 @@ def render_decision_matrix_tab() -> None:
             best = max(results, key=lambda r: r["overall_score"])
             worst = min(results, key=lambda r: r["overall_score"])
             st.markdown(
-                f"<div style='text-align:center;margin-top:16px;padding:14px;"
-                f"background:rgba(34,197,94,0.06);border-radius:10px;'>"
+                "<div style='text-align:center;margin-top:16px;padding:14px;"
+                "background:rgba(34,197,94,0.06);border-radius:10px;'>"
                 f"<strong>Best use:</strong> {best.get('icon', '')} {best['name']} "
                 f"(score {best['overall_score']:.0f})",
                 unsafe_allow_html=True,
             )
             if len(results) > 1 and worst["overall_score"] < VERDICT_CAUTION:
                 st.markdown(
-                    f"<div style='text-align:center;padding:10px;"
-                    f"background:rgba(239,68,68,0.06);border-radius:10px;'>"
+                    "<div style='text-align:center;padding:10px;"
+                    "background:rgba(239,68,68,0.06);border-radius:10px;'>"
                     f"<strong>Least suitable:</strong> {worst.get('icon', '')} {worst['name']} "
                     f"(score {worst['overall_score']:.0f})</div>",
                     unsafe_allow_html=True,

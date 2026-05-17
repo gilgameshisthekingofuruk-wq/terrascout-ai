@@ -12,7 +12,6 @@ import streamlit as st
 import pandas as pd
 try:
     import folium
-    from folium import plugins
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -22,7 +21,6 @@ from html import escape
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 # ═══════════════════════════════════════════════════════════════
 # THEME CONSTANTS
@@ -805,9 +803,9 @@ def _safe(text):
 def _popup_html(title, rows):
     """Build a styled popup HTML block."""
     html = (
-        f'<div style="font-family:Inter,system-ui,sans-serif;min-width:220px;'
+        '<div style="font-family:Inter,system-ui,sans-serif;min-width:220px;'
         f'background:{SURFACE_COLOR};color:{TEXT_COLOR};padding:10px;border-radius:8px;'
-        f'border:1px solid #2a3550;">'
+        'border:1px solid #2a3550;">'
         f'<b style="color:{ACCENT_COLOR};font-size:13px;">{_safe(title)}</b><br>'
     )
     for label, value in rows:
@@ -823,10 +821,10 @@ def _stat_card(label, value, icon=""):
     """Render a small metric-like card."""
     st.markdown(
         f'<div style="background:{SURFACE_COLOR};border:1px solid #2a3550;border-radius:8px;'
-        f'padding:12px 16px;text-align:center;">'
+        'padding:12px 16px;text-align:center;">'
         f'<div style="color:{SECONDARY_TEXT};font-size:11px;">{icon} {_safe(label)}</div>'
         f'<div style="color:{ACCENT_COLOR};font-size:20px;font-weight:700;">{_safe(str(value))}</div>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -1252,7 +1250,7 @@ def _render_endangered_map():
             location=[h["lat"], h["lon"]],
             icon=folium.DivIcon(
                 html=f'<div style="font-size:9px;font-weight:bold;color:{h["color"]};'
-                     f'text-shadow:0 0 3px #000;white-space:nowrap;">'
+                     'text-shadow:0 0 3px #000;white-space:nowrap;">'
                      f'{_safe(h["name"])} ({h["cr_species"]} CR)</div>',
             ),
         ).add_to(m)
@@ -1575,6 +1573,9 @@ def _chart_primate_status():
 
 def render_animal_maps_tab():
     """Render the Animal Distribution Maps tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header emerald"><h4>\U0001f981 Animal Distribution Maps</h4>'
@@ -1641,7 +1642,7 @@ def render_animal_maps_tab():
 
         # Data table
         df = _build_zoogeographic_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         # Download
         buf = io.BytesIO()
@@ -1688,7 +1689,7 @@ def render_animal_maps_tab():
 
         # Data table
         df = _build_big_cats_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)
@@ -1738,7 +1739,7 @@ def render_animal_maps_tab():
                 )
 
         df = _build_primates_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)
@@ -1785,7 +1786,7 @@ def render_animal_maps_tab():
                 )
 
         df = _build_marine_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)
@@ -1826,7 +1827,7 @@ def render_animal_maps_tab():
                 )
 
         df = _build_marsupial_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)
@@ -1866,7 +1867,7 @@ def render_animal_maps_tab():
             )
 
         df = _build_flyways_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)
@@ -1915,7 +1916,7 @@ def render_animal_maps_tab():
                 )
 
         df = _build_endangered_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)
@@ -1960,7 +1961,7 @@ def render_animal_maps_tab():
                     )
 
         df = _build_invasive_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)
@@ -2019,7 +2020,7 @@ def render_animal_maps_tab():
                 )
 
         df = _build_deep_sea_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)
@@ -2083,7 +2084,7 @@ def render_animal_maps_tab():
                 )
 
         df = _build_extinct_df()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         buf = io.BytesIO()
         df.to_csv(buf, index=False)

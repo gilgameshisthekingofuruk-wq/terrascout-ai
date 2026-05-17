@@ -6,7 +6,6 @@ water features, elevation terrain, land use infrastructure, and protected areas.
 Computes 8 urban metrics and zoning suitability scores for 8 zone types.
 """
 
-import math
 import logging
 
 import streamlit as st
@@ -164,7 +163,12 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
                 elif lname == "phh2o":
                     ph_value = raw / 10.0
 
-    ground_stability = max(0, min(100, 80 - clay_pct * 0.8 + min(soc_value, 10)))
+    # Penalize extreme pH (too acidic/alkaline soils corrode foundations)
+    ph_penalty = abs(ph_value - 7.0) * 1.5
+    ground_stability = max(
+        0,
+        min(100, 80 - clay_pct * 0.8 + min(soc_value, 10) - ph_penalty),
+    )
 
     # --- Weather / climate indicators ---
     temp_now = current_wx.get("temperature_2m", 15.0)
@@ -197,6 +201,18 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
     elev_range = elev_max - elev_min
     flatness = max(0, 100 - elev_range * 2)
     steep_slope = min(100, elev_range * 3)
+    # Altitude bonus/penalty for urban planning:
+    # 0-5 m → flood-prone, ≤200 m ideal, >2000 m harsh
+    if 200 <= elev_center <= 800:
+        altitude_score = 100.0
+    elif elev_center < 5:
+        altitude_score = 30.0           # flood / coastal exposure
+    elif elev_center < 200:
+        altitude_score = 70.0 + (elev_center / 200.0) * 30.0
+    elif elev_center <= 2000:
+        altitude_score = max(0.0, 100.0 - (elev_center - 800) / 12.0)
+    else:
+        altitude_score = max(0.0, 20.0 - (elev_center - 2000) / 100.0)
 
     # --- Infrastructure analysis from OSM elements ---
     building_count = 0
@@ -335,12 +351,13 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
 
     zoning_scores = {}
 
-    # Residential Low: flat + drainage + green spaces + low density pressure
+    # Residential Low: flat + drainage + green spaces + low density pressure + altitude
     zoning_scores["residential_low"] = min(100, int(
-        flatness * 0.30
+        flatness * 0.25
         + drainage * 0.20
-        + min(100, green_ratio * 2) * 0.25
-        + max(0, 100 - dev_pressure) * 0.25
+        + min(100, green_ratio * 2) * 0.20
+        + max(0, 100 - dev_pressure) * 0.20
+        + altitude_score * 0.15
     ))
 
     # Residential High: infrastructure + roads + services + ground stability
@@ -439,8 +456,8 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
             "title": "Strong development potential",
             "detail": (
                 f"Development capacity is {development_capacity}/100, indicating "
-                f"favourable terrain, ground stability, and existing infrastructure "
-                f"for new construction."
+                "favourable terrain, ground stability, and existing infrastructure "
+                "for new construction."
             ),
         })
     elif development_capacity > 30:
@@ -449,7 +466,7 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
             "title": "Moderate development potential",
             "detail": (
                 f"Development capacity is {development_capacity}/100. Some "
-                f"constraints exist; targeted infrastructure investment may be needed."
+                "constraints exist; targeted infrastructure investment may be needed."
             ),
         })
     else:
@@ -458,7 +475,7 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
             "title": "Limited development potential",
             "detail": (
                 f"Development capacity is only {development_capacity}/100. "
-                f"Significant environmental or terrain constraints limit expansion."
+                "Significant environmental or terrain constraints limit expansion."
             ),
         })
 
@@ -468,8 +485,8 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
             "title": "Environmental constraints detected",
             "detail": (
                 f"Environmental constraint index is {env_constraint}/100. "
-                f"Protected areas, flood risk, or steep slopes may restrict "
-                f"certain development types."
+                "Protected areas, flood risk, or steep slopes may restrict "
+                "certain development types."
             ),
         })
 
@@ -479,7 +496,7 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
             "title": "Increase green space allocation",
             "detail": (
                 f"Current green space ratio is {green_ratio:.1f}%. Urban planning "
-                f"guidelines recommend at least 15-20% green coverage for livability."
+                "guidelines recommend at least 15-20% green coverage for livability."
             ),
         })
 
@@ -489,7 +506,7 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
             "title": "Expand essential services",
             "detail": (
                 f"Service coverage is only {service_coverage}/100. Additional "
-                f"schools, healthcare facilities, or emergency services are needed."
+                "schools, healthcare facilities, or emergency services are needed."
             ),
         })
 
@@ -509,6 +526,9 @@ def compute_urban_planning(lat: float, lon: float) -> dict:
 def render_urban_planning_tab():
     """Render the Urban Planning Intelligence AI tab in the Streamlit app."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);'
         'border:1px solid #334155;border-radius:12px;padding:18px 22px;'
@@ -546,7 +566,7 @@ def render_urban_planning_tab():
 
     run = st.button(
         "Analyze Urban Potential", type="primary",
-        key="upai_run", use_container_width=True,
+        key="upai_run", width='stretch',
     )
 
     if not run:
@@ -582,16 +602,16 @@ def render_urban_planning_tab():
 
     st.markdown(
         f'<div style="background:#1a1a2e;border:2px solid {dc_color};'
-        f'border-radius:12px;padding:16px;text-align:center;margin-bottom:16px;">'
-        f'<p style="color:#8b97b0;margin:0 0 4px 0;font-size:12px;">'
-        f'CURRENT URBAN CLASSIFICATION</p>'
+        'border-radius:12px;padding:16px;text-align:center;margin-bottom:16px;">'
+        '<p style="color:#8b97b0;margin:0 0 4px 0;font-size:12px;">'
+        'CURRENT URBAN CLASSIFICATION</p>'
         f'<h3 style="color:{dc_color};margin:0;">{density_class}</h3>'
-        f'<p style="color:#5a6580;margin:6px 0 0 0;font-size:13px;">'
+        '<p style="color:#5a6580;margin:6px 0 0 0;font-size:13px;">'
         f'{profile.get("building_count", 0)} buildings &middot; '
         f'{profile.get("road_network", 0)} road segments &middot; '
         f'{profile.get("green_spaces", 0)} green spaces &middot; '
         f'{profile.get("services", 0)} services</p>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -623,16 +643,16 @@ def render_urban_planning_tab():
             bar_width = max(2, min(100, mval))
             with cols[idx]:
                 st.markdown(
-                    f'<div style="background:#1a1a2e;border:1px solid #334155;'
-                    f'border-radius:10px;padding:12px;min-height:100px;">'
+                    '<div style="background:#1a1a2e;border:1px solid #334155;'
+                    'border-radius:10px;padding:12px;min-height:100px;">'
                     f'<p style="color:#8b97b0;margin:0;font-size:11px;">{mkey}</p>'
                     f'<p style="color:{mcolor};font-size:24px;font-weight:bold;'
                     f'margin:4px 0;">{mval}</p>'
-                    f'<div style="background:#0f172a;border-radius:4px;height:6px;'
-                    f'overflow:hidden;">'
+                    '<div style="background:#0f172a;border-radius:4px;height:6px;'
+                    'overflow:hidden;">'
                     f'<div style="background:{mcolor};width:{bar_width}%;height:100%;'
-                    f'border-radius:4px;"></div></div>'
-                    f'</div>',
+                    'border-radius:4px;"></div></div>'
+                    '</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -677,7 +697,7 @@ def render_urban_planning_tab():
         margin=dict(l=60, r=60, t=30, b=30),
         height=420,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="upa_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="upa_pchart1")
 
     # =====================================================================
     # Zoning Suitability horizontal bar chart
@@ -712,7 +732,7 @@ def render_urban_planning_tab():
         margin=dict(l=10, r=30, t=10, b=40),
         height=360,
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="upa_pchart2")
+    st.plotly_chart(fig_bar, width='stretch', key="upa_pchart2")
 
     # =====================================================================
     # Top 3 Recommended Zones -- detailed cards
@@ -727,17 +747,17 @@ def render_urban_planning_tab():
         with card_cols[idx]:
             st.markdown(
                 f'<div style="background:#1a1a2e;border:1px solid {zinfo.get("color","#334155")};'
-                f'border-radius:12px;padding:14px;min-height:200px;">'
+                'border-radius:12px;padding:14px;min-height:200px;">'
                 f'<span style="background:{zinfo.get("color","#475569")};color:#0a0e1a;'
-                f'font-size:10px;font-weight:bold;padding:2px 8px;border-radius:6px;">'
+                'font-size:10px;font-weight:bold;padding:2px 8px;border-radius:6px;">'
                 f'{rank_labels[idx]}</span>'
                 f'<h4 style="color:{zinfo.get("color","#e8ecf4")};margin:10px 0 4px 0;">'
                 f'{zinfo.get("name", zkey)}</h4>'
-                f'<p style="color:#64748b;font-size:22px;font-weight:bold;margin:0;">'
+                '<p style="color:#64748b;font-size:22px;font-weight:bold;margin:0;">'
                 f'{zscore}/100</p>'
-                f'<p style="color:#8b97b0;font-size:11px;margin:8px 0 0 0;">'
+                '<p style="color:#8b97b0;font-size:11px;margin:8px 0 0 0;">'
                 f'{zinfo.get("description", "")}</p>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -788,7 +808,7 @@ def render_urban_planning_tab():
         margin=dict(l=30, r=30, t=60, b=20),
         height=280,
     )
-    st.plotly_chart(fig_gauge, use_container_width=True, key="upa_pchart3")
+    st.plotly_chart(fig_gauge, width='stretch', key="upa_pchart3")
 
     # =====================================================================
     # Recommendations Section
@@ -805,15 +825,15 @@ def render_urban_planning_tab():
             }.get(priority, "#475569")
             st.markdown(
                 f'<div style="background:#1a1a2e;border-left:4px solid {p_color};'
-                f'border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0;">'
+                'border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0;">'
                 f'<span style="background:{p_color};color:#0a0e1a;font-size:10px;'
-                f'font-weight:bold;padding:2px 8px;border-radius:4px;">'
+                'font-weight:bold;padding:2px 8px;border-radius:4px;">'
                 f'{priority} Priority</span>'
-                f'<p style="color:#e8ecf4;margin:8px 0 2px 0;font-size:14px;'
+                '<p style="color:#e8ecf4;margin:8px 0 2px 0;font-size:14px;'
                 f'font-weight:600;">{rec.get("title", "")}</p>'
-                f'<p style="color:#8b97b0;margin:0;font-size:12px;">'
+                '<p style="color:#8b97b0;margin:0;font-size:12px;">'
                 f'{rec.get("detail", "")}</p>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
     else:

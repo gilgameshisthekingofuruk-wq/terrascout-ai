@@ -6,7 +6,7 @@ supply, hazards.  Free APIs only (Open-Meteo, Open Topo Data, Overpass, USGS).
 import html as html_module
 import math
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import requests
 import streamlit as st
@@ -90,7 +90,7 @@ def _nearest_element(lat, lon, elements):
 def _metric_card(title, value, subtitle, color):
     st.markdown(
         f'<div style="background:{CLR_CARD};border-left:4px solid {color};'
-        f'border-radius:8px;padding:14px 18px;margin-bottom:10px;">'
+        'border-radius:8px;padding:14px 18px;margin-bottom:10px;">'
         f'<div style="color:{CLR_TEXT_SEC};font-size:12px;text-transform:uppercase;'
         f'letter-spacing:1px;">{title}</div>'
         f'<div style="color:{color};font-size:28px;font-weight:700;margin:4px 0;">'
@@ -100,11 +100,11 @@ def _metric_card(title, value, subtitle, color):
 
 def _section_header(icon, title, score, color):
     st.markdown(
-        f'<div style="display:flex;align-items:center;gap:10px;margin:18px 0 8px;">'
+        '<div style="display:flex;align-items:center;gap:10px;margin:18px 0 8px;">'
         f'<span style="font-size:22px;">{icon}</span>'
         f'<span style="color:{CLR_TEXT};font-size:17px;font-weight:600;">{title}</span>'
         f'<span style="background:{color}22;color:{color};padding:3px 10px;'
-        f'border-radius:12px;font-size:13px;font-weight:600;margin-left:auto;">'
+        'border-radius:12px;font-size:13px;font-weight:600;margin-left:auto;">'
         f'{score:.0f}/100</span></div>', unsafe_allow_html=True)
 
 # -- Data Fetchers (cached, timeout=10, try/except) ---------------------------
@@ -220,7 +220,7 @@ def _fetch_supply_points(lat, lon, radius=10000):
 @st.cache_data(ttl=900)
 def _fetch_earthquakes(lat, lon, radius_km=100, days=365):
     """Recent earthquakes from USGS within radius."""
-    end = datetime.utcnow()
+    end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     url = (
         "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson"
@@ -609,7 +609,7 @@ def _build_risk_briefing(hazards, weather_score, terrain_score, emergency_score,
                          comms_score, mission_type):
     """Generate a risk briefing text."""
     lines = [f"**Mission Type:** {mission_type}",
-             f"**Assessment Date:** {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}", ""]
+             f"**Assessment Date:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}", ""]
     critical = []
     if weather_score < 40:
         critical.append("Adverse weather conditions across forecast window")
@@ -643,6 +643,9 @@ def _build_risk_briefing(hazards, weather_score, terrain_score, emergency_score,
 
 def render_expedition_planner_tab():
     """Entry point: Expedition & Field Mission Planner tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Expedition & Field Mission Planner")
     st.caption("Comprehensive mission planning: weather, terrain, resources & hazards")
 
@@ -707,37 +710,37 @@ def render_expedition_planner_tab():
     st.markdown("---")
     st.markdown(
         f'<div style="background:{CLR_CARD};border:1px solid {CLR_BORDER};'
-        f'border-radius:12px;padding:20px 28px;margin-bottom:18px;">'
-        f'<div style="display:flex;justify-content:space-between;align-items:center;">'
+        'border-radius:12px;padding:20px 28px;margin-bottom:18px;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;">'
         f'<div><div style="color:{CLR_TEXT};font-size:20px;font-weight:700;">'
         f'Mission Briefing: {mission_type}</div>'
         f'<div style="color:{CLR_TEXT_SEC};font-size:13px;margin-top:4px;">'
         f'Location: {lat:.4f}, {lon:.4f} | Elevation: {elevation or "N/A"} m | '
         f'Terrain: {terrain_type} | Scan: {scan_radius}</div></div>'
-        f'<div style="text-align:center;">'
+        '<div style="text-align:center;">'
         f'<div style="background:{label_color}22;color:{label_color};'
-        f'padding:8px 20px;border-radius:20px;font-weight:700;font-size:18px;'
+        'padding:8px 20px;border-radius:20px;font-weight:700;font-size:18px;'
         f'border:1px solid {label_color}44;">'
         f'{label} ({overall_score:.0f}/100)</div></div></div>'
         f'<div style="color:{CLR_TEXT_SEC};font-size:12px;margin-top:10px;">'
         f'Best departure window: <b style="color:{CLR_GREEN};">{best_date or "N/A"}</b>'
-        f' | Assessment: {datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")}'
-        f'</div></div>', unsafe_allow_html=True)
+        f' | Assessment: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}'
+        '</div></div>', unsafe_allow_html=True)
 
     # -- Readiness Gauge + Radar ----------------------------------------------
     gc1, gc2 = st.columns(2)
     with gc1:
-        st.plotly_chart(_build_readiness_gauge(overall_score, key="exppla_pchart1"),
-                        use_container_width=True, key="exped_gauge")
+        st.plotly_chart(_build_readiness_gauge(overall_score),
+                        width='stretch', key="exped_gauge")
     with gc2:
-        st.plotly_chart(_build_radar_chart(section_scores, key="exppla_pchart2"),
-                        use_container_width=True, key="exped_radar")
+        st.plotly_chart(_build_radar_chart(section_scores),
+                        width='stretch', key="exped_radar")
 
     # -- S1: Weather Window ---------------------------------------------------
     _section_header("1.", "Weather Window (16-Day)", weather_score, CLR_BLUE)
     weather_fig = _build_weather_chart(day_scores, weather_data)
     if weather_fig:
-        st.plotly_chart(weather_fig, use_container_width=True, key="exped_weather_chart")
+        st.plotly_chart(weather_fig, width='stretch', key="exped_weather_chart")
     if day_scores:
         mc1, mc2, mc3, mc4 = st.columns(4)
         with mc1:
@@ -769,7 +772,7 @@ def render_expedition_planner_tab():
         _metric_card("Difficulty", dl, f"Score: {terrain_score:.0f}/100", CLR_RED)
     profile_fig = _build_terrain_profile_chart(elev_profile)
     if profile_fig:
-        st.plotly_chart(profile_fig, use_container_width=True, key="exped_terrain_chart")
+        st.plotly_chart(profile_fig, width='stretch', key="exped_terrain_chart")
 
     # -- S3-S7: Resource Sections (water, shelter, emergency, comms, supply) ---
     _resource_sections = [
@@ -820,7 +823,7 @@ def render_expedition_planner_tab():
                   else CLR_YELLOW)
             st.markdown(
                 f'<div style="background:{CLR_CARD};border-left:3px solid {sc};'
-                f'padding:8px 14px;margin-bottom:6px;border-radius:4px;'
+                'padding:8px 14px;margin-bottom:6px;border-radius:4px;'
                 f'color:{CLR_TEXT};font-size:13px;">{h}</div>', unsafe_allow_html=True)
     with hz2:
         thr = "LOW" if hazard_score > 70 else "MODERATE" if hazard_score > 45 else "HIGH"
@@ -850,7 +853,7 @@ def render_expedition_planner_tab():
                 f'&#9744; {item}</div>' for item in eq_items)
             st.markdown(
                 f'<div style="background:{CLR_CARD};border:1px solid {CLR_BORDER};'
-                f'border-radius:8px;padding:12px 16px;margin-bottom:10px;">'
+                'border-radius:8px;padding:12px 16px;margin-bottom:10px;">'
                 f'<div style="color:{CLR_ACCENT};font-size:13px;font-weight:600;'
                 f'margin-bottom:6px;">{category}</div>{items_html}</div>',
                 unsafe_allow_html=True)
@@ -889,7 +892,7 @@ def render_expedition_planner_tab():
     th = f'<th style="padding:8px 10px;color:{CLR_TEXT_SEC};font-size:12px;'
     st.markdown(
         f'<table style="width:100%;border-collapse:collapse;background:{CLR_CARD};'
-        f'border-radius:8px;overflow:hidden;"><thead><tr style="border-bottom:1px solid '
+        'border-radius:8px;overflow:hidden;"><thead><tr style="border-bottom:1px solid '
         f'{CLR_BORDER};">{th}text-align:left;">Section</th>{th}text-align:right;">Score</th>'
         f'{th}text-align:left;">Rating</th></tr></thead><tbody>{rows}'
         f'<tr style="border-top:2px solid {CLR_BORDER};">'

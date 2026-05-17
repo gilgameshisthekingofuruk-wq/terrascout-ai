@@ -13,7 +13,10 @@ import streamlit as st
 import requests
 import numpy as np
 from typing import Tuple, Optional
-import rasterio
+try:
+    import rasterio
+except ImportError:
+    rasterio = None
 from ..error_handler import with_retry
 
 
@@ -74,7 +77,7 @@ class GlobalLidarClient:
         clearings = canopy_data < threshold_height
 
         # TODO: Convert to polygons and filter by size
-        st.info(f"🌲 Detected clearings in forest canopy")
+        st.info("🌲 Detected clearings in forest canopy")
 
         return []
 

@@ -7,14 +7,23 @@ Use Case: Find huts, cabins, shelters not in OSM/Google/Microsoft databases
 """
 
 import streamlit as st
-import geopandas as gpd
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None
 import pandas as pd
 import numpy as np
-from shapely.geometry import Point, Polygon, box
+try:
+    from shapely.geometry import Point, Polygon, box
+except ImportError:
+    Point = None
+    Polygon = None
+    box = None
 from typing import Tuple, List, Dict, Any, Optional
-import os
-import tempfile
-from sklearn.cluster import DBSCAN
+try:
+    from sklearn.cluster import DBSCAN
+except ImportError:
+    DBSCAN = None
 from ..ui_components import ProgressiveStatus
 from ..error_handler import with_retry
 
@@ -134,8 +143,9 @@ class AIStructureDetector:
             # Split image into tiles
             self.analyzer.split_image(tile_size=1000, overlap=100)
 
-            # Run SAM2 prediction
-            mask_path = self.analyzer.analyze(
+            # Run SAM2 prediction (writes mask to disk; path discarded —
+            # process_results() reads from the analyzer's known location)
+            self.analyzer.analyze(
                 text_prompt=prompt_config["prompt"],
                 box_threshold=prompt_config["threshold_box"],
                 text_threshold=prompt_config["threshold_text"],
@@ -143,8 +153,8 @@ class AIStructureDetector:
                 merge_output=True
             )
 
-            # Process results to GeoDataFrame
-            gdf, csv_path = self.analyzer.process_results()
+            # Process results to GeoDataFrame (csv_path side-effect ignored)
+            gdf, _csv_path = self.analyzer.process_results()
 
             if gdf is None or gdf.empty:
                 return gpd.GeoDataFrame()
@@ -170,7 +180,7 @@ class AIStructureDetector:
     def detect_structures_multi_prompt(
         self,
         image_path: str,
-        prompt_types: List[str] = ["building", "hut"],
+        prompt_types: Optional[List[str]] = None,
         model_type: str = "sam2"
     ) -> gpd.GeoDataFrame:
         """
@@ -184,6 +194,8 @@ class AIStructureDetector:
         Returns:
             Deduplicated GeoDataFrame with all detections
         """
+        if prompt_types is None:
+            prompt_types = ["building", "hut"]
         status = ProgressiveStatus("AI Structure Detection")
         gdfs = []
 
@@ -274,9 +286,8 @@ class AIStructureDetector:
 
         dedup_gdf = dedup_gdf.reset_index(drop=True)
 
-        # Remove temporary column
-        if 'cluster' in dedup_gdf.columns:
-            dedup_gdf = dedup_gdf.drop(columns=['cluster'])
+        # Remove temporary column if still present
+        dedup_gdf = dedup_gdf.drop(columns=['cluster'], errors='ignore')
 
         return dedup_gdf
 
@@ -284,7 +295,7 @@ class AIStructureDetector:
         self,
         bbox: Tuple[float, float, float, float],
         zoom: int = 19,
-        prompt_types: List[str] = ["building", "hut", "shelter"],
+        prompt_types: Optional[List[str]] = None,
         model_type: str = "sam2",
         max_area_km2: float = 5.0
     ) -> gpd.GeoDataFrame:
@@ -309,6 +320,8 @@ class AIStructureDetector:
                 zoom=19
             )
         """
+        if prompt_types is None:
+            prompt_types = ["building", "hut", "shelter"]
         if not self.check_analyzer_available():
             st.error("❌ AI detection not available. Check dependencies.")
             return gpd.GeoDataFrame()
@@ -323,7 +336,7 @@ class AIStructureDetector:
         if area_km2 > max_area_km2:
             st.warning(
                 f"⚠️ Area too large ({area_km2:.1f} km²). Maximum: {max_area_km2} km².\n"
-                f"Reduce bbox size or increase max_area_km2 parameter."
+                "Reduce bbox size or increase max_area_km2 parameter."
             )
             return gpd.GeoDataFrame()
 
@@ -382,7 +395,7 @@ class AIStructureDetector:
 # Convenience function
 def detect_structures_ai(
     bbox: Tuple[float, float, float, float],
-    prompt_types: List[str] = ["building", "hut"],
+    prompt_types: Optional[List[str]] = None,
     zoom: int = 19
 ) -> gpd.GeoDataFrame:
     """
@@ -396,5 +409,7 @@ def detect_structures_ai(
     Returns:
         GeoDataFrame with AI-detected structures
     """
+    if prompt_types is None:
+        prompt_types = ["building", "hut"]
     detector = AIStructureDetector()
     return detector.detect_in_bbox(bbox=bbox, prompt_types=prompt_types, zoom=zoom)

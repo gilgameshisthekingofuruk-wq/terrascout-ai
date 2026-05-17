@@ -423,7 +423,7 @@ def _build_map(sites: list, color: str = _ACCENT, zoom: int = 3, icon_prefix: st
         safe_country = escape(str(s.get("country", "")))
 
         popup_html = (
-            f'<div style="max-width:260px; font-family:sans-serif;">'
+            '<div style="max-width:260px; font-family:sans-serif;">'
             f'<strong style="font-size:0.9rem;">{safe_name}</strong><br/>'
             f'<span style="color:#888; font-size:0.78rem;">{safe_period}</span>'
         )
@@ -498,7 +498,7 @@ def _show_table_and_download(sites: list, key_prefix: str, filename: str):
         })
     df = pd.DataFrame(rows)
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -579,7 +579,7 @@ def _render_seven_wonders():
         safe_desc = escape(s["description"][:200])
         safe_period = escape(s["period"])
         popup_html = (
-            f'<div style="max-width:260px; font-family:sans-serif;">'
+            '<div style="max-width:260px; font-family:sans-serif;">'
             f'<strong>{safe_name}</strong><br/>'
             f'<span style="color:{color}; font-size:0.78rem;">[{label}]</span> '
             f'<span style="color:#888; font-size:0.78rem;">{safe_period}</span><br/>'
@@ -598,7 +598,7 @@ def _render_seven_wonders():
         st.markdown("##### Ancient Wonders")
         for s in ancient:
             st.markdown(
-                f'<div style="padding:4px 0;">'
+                '<div style="padding:4px 0;">'
                 f'<span style="color:#f59e0b; font-weight:600;">{escape(s["name"])}</span> '
                 f'<span style="color:{_MUTED}; font-size:0.8rem;">({escape(s["period"])})</span><br/>'
                 f'<span style="color:{_TEXT2}; font-size:0.8rem;">{escape(s["description"][:120])}</span></div>',
@@ -607,7 +607,7 @@ def _render_seven_wonders():
         st.markdown("##### New Wonders")
         for s in new:
             st.markdown(
-                f'<div style="padding:4px 0;">'
+                '<div style="padding:4px 0;">'
                 f'<span style="color:#06b6d4; font-weight:600;">{escape(s["name"])}</span> '
                 f'<span style="color:{_MUTED}; font-size:0.8rem;">({escape(s["period"])})</span><br/>'
                 f'<span style="color:{_TEXT2}; font-size:0.8rem;">{escape(s["description"][:120])}</span></div>',
@@ -772,10 +772,10 @@ def _render_roman():
             lang, title = wp.split(":", 1) if ":" in wp else ("en", wp)
             wiki_link = (
                 f'<br/><a href="https://{escape(lang)}.wikipedia.org/wiki/{escape(title)}" '
-                f'target="_blank" style="font-size:0.75rem;">Wikipedia</a>'
+                'target="_blank" style="font-size:0.75rem;">Wikipedia</a>'
             )
         popup_html = (
-            f'<div style="max-width:260px; font-family:sans-serif;">'
+            '<div style="max-width:260px; font-family:sans-serif;">'
             f'<strong>{safe_name}</strong><br/>'
             f'<span style="color:#888; font-size:0.78rem;">{safe_period}</span><br/>'
             f'<span style="font-size:0.75rem;">{safe_desc}</span>{wiki_link}</div>'
@@ -995,7 +995,7 @@ def _render_fossils():
         safe_desc = escape(s["description"][:200])
         safe_period = escape(s["period"])
         popup_html = (
-            f'<div style="max-width:240px; font-family:sans-serif;">'
+            '<div style="max-width:240px; font-family:sans-serif;">'
             f'<strong>{safe_name}</strong><br/>'
             f'<span style="color:#888; font-size:0.78rem;">{safe_period}</span><br/>'
             f'<span style="font-size:0.75rem;">{safe_desc}</span></div>'
@@ -1186,6 +1186,9 @@ _MODES = {
 # ═══════════════════════════════════════════════════════════════════════
 def render_archaeology_deep_tab():
     """Main entry point for the Archaeological Deep Dive tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(

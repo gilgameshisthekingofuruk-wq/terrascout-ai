@@ -313,7 +313,7 @@ def _render_radar_chart(scores: Dict[str, float]) -> None:
         height=420,
         title=dict(text="Demographic Profile Radar", x=0.5,
                    font=dict(size=14)))
-    st.plotly_chart(fig, use_container_width=True, key="demoprof_radar")
+    st.plotly_chart(fig, width='stretch', key="demoprof_radar")
 
 
 def _render_map(lat: float, lon: float, all_locations: List[Dict]) -> None:
@@ -453,10 +453,10 @@ def render_demographic_profiler_tab() -> None:
     # --- Settlement classification badge -----------------------------------
     st.markdown(
         f'<div style="background:{badge_colour};color:#fff;padding:10px 18px;'
-        f'border-radius:8px;display:inline-block;font-size:1.15em;'
-        f'font-weight:600;margin-bottom:12px;">'
+        'border-radius:8px;display:inline-block;font-size:1.15em;'
+        'font-weight:600;margin-bottom:12px;">'
         f'{settlement_class} &mdash; Livability Index: {livability}/10'
-        f'</div>', unsafe_allow_html=True)
+        '</div>', unsafe_allow_html=True)
 
     # --- Top-level metrics -------------------------------------------------
     m1, m2, m3, m4, m5, m6 = st.columns(6)
@@ -481,10 +481,10 @@ def render_demographic_profiler_tab() -> None:
                        else "#e74c3c")
             st.markdown(
                 f"**{dim_name}**: {dim_score}/10\n"
-                f'<div style="background:#eee;border-radius:4px;height:14px;'
-                f'margin-bottom:8px;">'
+                '<div style="background:#eee;border-radius:4px;height:14px;'
+                'margin-bottom:8px;">'
                 f'<div style="width:{pct}%;background:{bar_col};'
-                f'height:100%;border-radius:4px;"></div></div>',
+                'height:100%;border-radius:4px;"></div></div>',
                 unsafe_allow_html=True)
 
         st.markdown("### Key Statistics")

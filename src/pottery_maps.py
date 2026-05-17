@@ -15,6 +15,7 @@ except ImportError:
 from streamlit.components.v1 import html as st_html
 import html as html_module
 import pandas as pd
+from src._safe_row import safe_iterrows  # noqa: E402
 
 
 # =====================================================================
@@ -1348,19 +1349,19 @@ def _build_popup(row: dict, mode: str, color: str) -> str:
         extra_html = f"<br>{extra_html}"
 
     popup_html = (
-        f'<div style="font-family:Segoe UI,Arial,sans-serif;min-width:220px;'
-        f'max-width:310px;background:#1a2235;color:#e8ecf4;'
-        f'padding:10px 14px;border-radius:8px;'
+        '<div style="font-family:Segoe UI,Arial,sans-serif;min-width:220px;'
+        'max-width:310px;background:#1a2235;color:#e8ecf4;'
+        'padding:10px 14px;border-radius:8px;'
         f'border:1px solid {color}50;'
-        f'box-shadow:0 2px 12px rgba(0,0,0,0.4);">'
+        'box-shadow:0 2px 12px rgba(0,0,0,0.4);">'
         f'<div style="font-size:13px;font-weight:700;color:{color};'
         f'margin-bottom:5px;line-height:1.3;">{name}</div>'
-        f'<div style="font-size:11px;color:#8b97b0;margin-bottom:4px;">'
+        '<div style="font-size:11px;color:#8b97b0;margin-bottom:4px;">'
         f'{country}</div>'
         f'{extra_html}'
-        f'<div style="font-size:11px;margin-top:6px;color:#a0aec0;'
+        '<div style="font-size:11px;margin-top:6px;color:#a0aec0;'
         f'line-height:1.45;">{notes}</div>'
-        f'</div>'
+        '</div>'
     )
     return popup_html
 
@@ -1396,7 +1397,7 @@ def _build_map(df: pd.DataFrame, mode: str) -> folium.Map:
         control_scale=True,
     )
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_content = _build_popup(row.to_dict(), mode, color)
         tooltip_text = html_module.escape(str(row.get("name", "")))
 
@@ -1484,6 +1485,9 @@ def _apply_country_filter(df: pd.DataFrame) -> pd.DataFrame:
 # =====================================================================
 def render_pottery_maps_tab():
     """Render the Pottery & Ceramics Maps tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Tab header ----
     st.markdown(
@@ -1548,7 +1552,7 @@ def render_pottery_maps_tab():
     col_order = [c for c in df_filtered.columns if c != "notes"]
     if "notes" in df_filtered.columns:
         col_order.append("notes")
-    st.dataframe(df_filtered[col_order], use_container_width=True)
+    st.dataframe(df_filtered[col_order], width='stretch')
 
     # ---- CSV download ----
     csv_bytes = df_filtered.to_csv(index=False).encode("utf-8")
@@ -1579,19 +1583,19 @@ def render_pottery_maps_tab():
                 f"Found {len(matches)} location(s) matching "
                 f"'{html_module.escape(search_term.strip())}':"
             )
-            for _, match_row in matches.iterrows():
+            for _, match_row in safe_iterrows(matches):
                 escaped_name = html_module.escape(str(match_row["name"]))
                 escaped_notes = html_module.escape(str(match_row.get("notes", "")))
                 color = MODE_COLORS.get(selected_mode, "#06b6d4")
                 st.markdown(
                     f'<div style="border-left:3px solid {color};'
-                    f'padding:6px 12px;margin-bottom:6px;'
-                    f'background:#111827;border-radius:4px;">'
+                    'padding:6px 12px;margin-bottom:6px;'
+                    'background:#111827;border-radius:4px;">'
                     f'<span style="color:{color};font-weight:600;">'
                     f'{escaped_name}</span><br>'
-                    f'<span style="color:#8b97b0;font-size:12px;">'
+                    '<span style="color:#8b97b0;font-size:12px;">'
                     f'{escaped_notes}</span>'
-                    f'</div>',
+                    '</div>',
                     unsafe_allow_html=True,
                 )
         else:
@@ -1681,16 +1685,16 @@ def render_pottery_maps_tab():
 
         st.markdown(
             f'<div style="border-left:3px solid {color};padding-left:12px;'
-            f'color:#8b97b0;font-size:13px;line-height:1.6;">'
+            'color:#8b97b0;font-size:13px;line-height:1.6;">'
             f'<b style="color:{color};">{html_module.escape(selected_mode)}</b><br>'
             f'{html_module.escape(description)}<br><br>'
             f'{details_html}<br><br>'
             f'<b>Total Locations:</b> {len(df)} curated entries<br>'
-            f'<b>Countries Covered:</b> '
+            '<b>Countries Covered:</b> '
             f'{df["country"].nunique() if "country" in df.columns else "N/A"}<br>'
-            f'<b>Source:</b> Curated ceramic and art historical references<br>'
-            f'<b>Data:</b> Hardcoded — no external API calls required'
-            f'</div>',
+            '<b>Source:</b> Curated ceramic and art historical references<br>'
+            '<b>Data:</b> Hardcoded — no external API calls required'
+            '</div>',
             unsafe_allow_html=True,
         )
 

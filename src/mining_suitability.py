@@ -10,7 +10,6 @@ All APIs are free and require no API keys.
 
 import streamlit as st
 import requests
-import json
 import math
 
 try:
@@ -421,7 +420,7 @@ def _sec1_geology(geo_data):
         ))
         fig.update_layout(title="Mineral Potential by Rock Unit", yaxis_title="Score",
                           xaxis_title="Rock Type", height=350, margin=dict(t=40, b=40))
-        st.plotly_chart(fig, use_container_width=True, key="mns_geo_bar")
+        st.plotly_chart(fig, width='stretch', key="mns_geo_bar")
     return geo_sc, lith
 
 def _sec2_terrain(elev_data, grid_data, lat, lon):
@@ -457,7 +456,7 @@ def _sec2_terrain(elev_data, grid_data, lat, lon):
             fig = go.Figure(data=go.Heatmap(z=z, colorscale="Earth", colorbar=dict(title="Elevation (m)")))
             fig.update_layout(title="Elevation Grid (Slope Gradient Map)", height=400,
                               xaxis_title="Grid X", yaxis_title="Grid Y", margin=dict(t=40, b=40))
-            st.plotly_chart(fig, use_container_width=True, key="mns_terrain_heatmap")
+            st.plotly_chart(fig, width='stretch', key="mns_terrain_heatmap")
     return t_sc, avg_slope, center_elev
 
 def _sec3_soil(soil_data):
@@ -500,7 +499,7 @@ def _sec3_soil(soil_data):
             marker_colors=["#f59e0b", "#ef4444", "#8b5cf6"], hole=0.35, textinfo="label+percent",
         ))
         fig.update_layout(title="Soil Texture Composition", height=350, margin=dict(t=40, b=20))
-        st.plotly_chart(fig, use_container_width=True, key="mns_soil_pie")
+        st.plotly_chart(fig, width='stretch', key="mns_soil_pie")
     return s_sc
 
 def _sec4_infrastructure(cats, lat, lon):
@@ -627,7 +626,7 @@ def _sec6_climate(climate_data):
         fig.update_layout(title="14-Day Precipitation Forecast (Operability)",
                           yaxis_title="Precipitation (mm)", xaxis_title="Date",
                           height=380, margin=dict(t=50, b=40))
-        st.plotly_chart(fig, use_container_width=True, key="mns_climate_bar")
+        st.plotly_chart(fig, width='stretch', key="mns_climate_bar")
     return c_sc
 
 def _sec7_composite(scores, avg_slope, center_elev, lith, geo_sc):
@@ -638,7 +637,7 @@ def _sec7_composite(scores, avg_slope, center_elev, lith, geo_sc):
     vtext, vcol = _verdict(comp)
     mtype = _recommend_type(avg_slope, center_elev, geo_sc, lith)
     st.markdown(
-        f'<div style="text-align:center;padding:20px;border-radius:12px;'
+        '<div style="text-align:center;padding:20px;border-radius:12px;'
         f'background:{vcol}22;border:3px solid {vcol};margin-bottom:20px;">'
         f'<h1 style="color:{vcol};margin:0;">{comp}/100</h1>'
         f'<h2 style="color:{vcol};margin:5px 0;">{vtext}</h2>'
@@ -659,7 +658,7 @@ def _sec7_composite(scores, avg_slope, center_elev, lith, geo_sc):
         col = "#10b981" if v >= 65 else "#f59e0b" if v >= 40 else "#ef4444"
         st.markdown(
             f"**{label}:** {v}/100 "
-            f'<div style="background:#e5e7eb;border-radius:4px;height:18px;width:100%;">'
+            '<div style="background:#e5e7eb;border-radius:4px;height:18px;width:100%;">'
             f'<div style="background:{col};border-radius:4px;height:18px;width:{v}%;"></div></div>',
             unsafe_allow_html=True,
         )
@@ -678,7 +677,7 @@ def _sec7_composite(scores, avg_slope, center_elev, lith, geo_sc):
             title="Mining Suitability Radar", showlegend=False,
             height=450, margin=dict(t=60, b=40),
         )
-        st.plotly_chart(fig, use_container_width=True, key="mns_radar")
+        st.plotly_chart(fig, width='stretch', key="mns_radar")
     # Interpretation
     st.markdown("---")
     st.markdown("**Interpretation & Recommendations:**")
@@ -721,6 +720,12 @@ def _sec7_composite(scores, avg_slope, center_elev, lith, geo_sc):
 
 def render_mining_suitability_tab():
     """Main entry point for the Mining Suitability Assessment module."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library required. Install with: pip install folium")
+        return
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.title("Mining Suitability Assessment")
     st.markdown(
         "Evaluate a location's suitability for mining operations based on geology, "

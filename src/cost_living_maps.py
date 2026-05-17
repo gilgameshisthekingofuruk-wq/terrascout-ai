@@ -18,6 +18,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -688,7 +689,7 @@ def _render_cost_of_living():
     ])
     df_show = df_all.drop(columns=["Lat", "Lon"]).sort_values(y_name, ascending=False).reset_index(drop=True)
     df_show.index += 1
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     # -- Download --
     csv = df_show.to_csv(index=True).encode("utf-8")
@@ -721,7 +722,7 @@ def _render_salary():
     # -- Map --
     st.markdown("---")
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _value_color(row["salary_usd"], vmin, vmax, reverse=True)
         popup_html = _make_popup([
             ("Country", row["code"]),
@@ -748,7 +749,7 @@ def _render_salary():
     st.markdown("---")
     df_show = df.drop(columns=["lat", "lon"]).reset_index(drop=True)
     df_show.index += 1
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "avg_salary_by_country.csv", "text/csv", key="sal_dl")
@@ -816,7 +817,7 @@ def _render_real_estate():
         "Centre ($/sqm)", ascending=False
     ).reset_index(drop=True)
     df_show.index += 1
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "real_estate_prices.csv", "text/csv", key="re_dl")
@@ -855,7 +856,7 @@ def _render_big_mac():
     # -- Map --
     st.markdown("---")
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _value_color(row["price_usd"], vmin, vmax)
         sign = "+" if row["vs_usd_pct"] > 0 else ""
         popup_html = _make_popup([
@@ -893,7 +894,7 @@ def _render_big_mac():
     df_show = df.drop(columns=["lat", "lon"]).reset_index(drop=True)
     df_show.index += 1
     df_show.columns = ["Country", "Price (USD)", "Implied PPP", "vs USD (%)", ]
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "big_mac_index.csv", "text/csv", key="bm_dl")
@@ -929,7 +930,7 @@ def _render_gdp():
     # -- Map --
     st.markdown("---")
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _value_color(row["gdp_pc"], vmin, vmax, reverse=True)
         popup_html = _make_popup([
             ("Country", row["country"]),
@@ -958,7 +959,7 @@ def _render_gdp():
     df_show = df.drop(columns=["lat", "lon"]).reset_index(drop=True)
     df_show.index += 1
     df_show.columns = ["Country", "Code", "GDP per Capita (USD)"]
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "gdp_per_capita.csv", "text/csv", key="gdp_dl")
@@ -1000,7 +1001,7 @@ def _render_min_wage():
     # -- Map --
     st.markdown("---")
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         if row["wage_usd"] == 0:
             color = "#5a6580"
             label = "No statutory minimum"
@@ -1035,7 +1036,7 @@ def _render_min_wage():
     df_show = df.drop(columns=["lat", "lon"]).reset_index(drop=True)
     df_show.index += 1
     df_show.columns = ["Country", "Min Wage (USD/mo)"]
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "minimum_wage.csv", "text/csv", key="mw_dl")
@@ -1075,7 +1076,7 @@ def _render_tax():
     # -- Map --
     st.markdown("---")
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         val = row[sort_col]
         color = _value_color(val, vmin, vmax)
         popup_html = _make_popup([
@@ -1109,7 +1110,7 @@ def _render_tax():
     df_show = df.drop(columns=["lat", "lon"]).reset_index(drop=True)
     df_show.index += 1
     df_show.columns = ["Country", "Income Tax (%)", "VAT (%)", ]
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "tax_rates.csv", "text/csv", key="tax_dl")
@@ -1141,7 +1142,7 @@ def _render_healthcare():
     # -- Map --
     st.markdown("---")
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _value_color(row["spend_usd"], vmin, vmax, reverse=True)
         popup_html = _make_popup([
             ("Country", row["code"]),
@@ -1170,7 +1171,7 @@ def _render_healthcare():
     df_show = df.drop(columns=["lat", "lon"]).reset_index(drop=True)
     df_show.index += 1
     df_show.columns = ["Country", "Health Spend (USD/capita)"]
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "healthcare_spending.csv", "text/csv", key="hc_dl")
@@ -1241,7 +1242,7 @@ def _render_rent_afford():
         "Rent/Income (%)", ascending=False
     ).reset_index(drop=True)
     df_show.index += 1
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "rent_affordability.csv", "text/csv", key="ra_dl")
@@ -1316,7 +1317,7 @@ def _render_nomad():
             "City", "Country", "Lat", "Lon", "Internet (Mbps)",
             "Cowork ($/mo)", "Visa Ease", "Safety", "Score"
         ]).drop(columns=["Lat", "Lon"])
-        st.dataframe(df_compare, width="stretch")
+        st.dataframe(df_compare, width='stretch')
 
     # -- Chart --
     st.markdown("---")
@@ -1339,7 +1340,7 @@ def _render_nomad():
         "Nomad Score", ascending=False
     ).reset_index(drop=True)
     df_show.index += 1
-    st.dataframe(df_show, width="stretch")
+    st.dataframe(df_show, width='stretch')
 
     csv = df_show.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "digital_nomad_index.csv", "text/csv", key="nm_dl")
@@ -1350,6 +1351,9 @@ def _render_nomad():
 # ═══════════════════════════════════════════════════════════
 def render_cost_living_maps_tab():
     """Main render function for the Cost of Living & Economy Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(

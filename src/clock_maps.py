@@ -8,7 +8,6 @@ horology museums, church clocks, cuckoo clocks, and time capsules.
 All data is hardcoded (curated). No API keys needed.
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
@@ -17,7 +16,6 @@ try:
 except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
-import requests
 import html as html_module
 
 # =====================================================================
@@ -370,15 +368,15 @@ def _render_famous_clock_towers():
     color = MODE_COLORS["Famous Clock Towers"]
     for item in filtered:
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>City:</b> {_esc(item['city'])}<br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Year:</b> {_esc(item['year'])}<br>"
             f"<b>Height:</b> {item['height_m']} m<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -397,7 +395,7 @@ def _render_famous_clock_towers():
     df = pd.DataFrame(filtered)
     col_order = ["name", "city", "country", "year", "height_m", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "famous_clock_towers.csv")
 
 
@@ -431,14 +429,14 @@ def _render_watchmaking_capitals():
     color = MODE_COLORS["Watchmaking Capitals"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Established:</b> {_esc(item['year_est'])}<br>"
             f"<b>Specialty:</b> {_esc(item['specialty'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -457,7 +455,7 @@ def _render_watchmaking_capitals():
     df = pd.DataFrame(data)
     col_order = ["name", "country", "year_est", "specialty", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "watchmaking_capitals.csv")
 
 
@@ -491,13 +489,13 @@ def _render_greenwich_time_zones():
     color = MODE_COLORS["Greenwich & Time Zones"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Type:</b> {_esc(item['type'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -516,7 +514,7 @@ def _render_greenwich_time_zones():
     df = pd.DataFrame(data)
     col_order = ["name", "country", "type", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "greenwich_time_zones.csv")
 
 
@@ -552,15 +550,15 @@ def _render_sundials():
     color = MODE_COLORS["Sundials & Ancient Timekeeping"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:230px;'>"
+            "<div style='min-width:230px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>City:</b> {_esc(item['city'])}<br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Era:</b> {_esc(item['era'])}<br>"
             f"<b>Type:</b> {_esc(item['type'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -579,7 +577,7 @@ def _render_sundials():
     df = pd.DataFrame(data)
     col_order = ["name", "city", "country", "era", "type", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "sundials_ancient_timekeeping.csv")
 
 
@@ -613,15 +611,15 @@ def _render_atomic_clocks():
     color = MODE_COLORS["Atomic Clock Facilities"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:240px;'>"
+            "<div style='min-width:240px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>City:</b> {_esc(item['city'])}<br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Type:</b> {_esc(item['type'])}<br>"
             f"<b>Accuracy:</b> {_esc(item['accuracy'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -640,7 +638,7 @@ def _render_atomic_clocks():
     df = pd.DataFrame(data)
     col_order = ["name", "city", "country", "type", "accuracy", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "atomic_clock_facilities.csv")
 
 
@@ -677,14 +675,14 @@ def _render_observatories():
     color = MODE_COLORS["Astronomical Observatories"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:230px;'>"
+            "<div style='min-width:230px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>City:</b> {_esc(item['city'])}<br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Founded:</b> {_esc(item['founded'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -703,7 +701,7 @@ def _render_observatories():
     df = pd.DataFrame(data)
     col_order = ["name", "city", "country", "founded", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "astronomical_observatories.csv")
 
 
@@ -737,14 +735,14 @@ def _render_horology_museums():
     color = MODE_COLORS["Horology Museums"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:230px;'>"
+            "<div style='min-width:230px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>City:</b> {_esc(item['city'])}<br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Collection:</b> {_esc(item['collection_size'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -763,7 +761,7 @@ def _render_horology_museums():
     df = pd.DataFrame(data)
     col_order = ["name", "city", "country", "collection_size", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "horology_museums.csv")
 
 
@@ -800,15 +798,15 @@ def _render_church_clocks():
     color = MODE_COLORS["Church & Cathedral Clocks"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:230px;'>"
+            "<div style='min-width:230px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>City:</b> {_esc(item['city'])}<br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Year:</b> {_esc(item['year'])}<br>"
             f"<b>Type:</b> {_esc(item['type'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -827,7 +825,7 @@ def _render_church_clocks():
     df = pd.DataFrame(data)
     col_order = ["name", "city", "country", "year", "type", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "church_cathedral_clocks.csv")
 
 
@@ -861,14 +859,14 @@ def _render_cuckoo_folk_clocks():
     color = MODE_COLORS["Cuckoo Clock & Folk Clocks"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>City:</b> {_esc(item['city'])}<br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Type:</b> {_esc(item['type'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -887,7 +885,7 @@ def _render_cuckoo_folk_clocks():
     df = pd.DataFrame(data)
     col_order = ["name", "city", "country", "type", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "cuckoo_folk_clocks.csv")
 
 
@@ -924,15 +922,15 @@ def _render_time_capsules():
     color = MODE_COLORS["Time Capsule Locations"]
     for item in data:
         popup_html = (
-            f"<div style='min-width:240px;'>"
+            "<div style='min-width:240px;'>"
             f"<b>{_esc(item['name'])}</b><br>"
             f"<b>City:</b> {_esc(item['city'])}<br>"
             f"<b>Country:</b> {_esc(item['country'])}<br>"
             f"<b>Year Buried:</b> {_esc(item['year_buried'])}<br>"
             f"<b>Open Date:</b> {_esc(item['open_date'])}<br>"
-            f"<hr style='margin:4px 0;'>"
+            "<hr style='margin:4px 0;'>"
             f"<i>{_esc(item['notes'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[item["lat"], item["lon"]],
@@ -951,7 +949,7 @@ def _render_time_capsules():
     df = pd.DataFrame(data)
     col_order = ["name", "city", "country", "year_buried", "open_date", "lat", "lon", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "time_capsule_locations.csv")
 
 
@@ -961,6 +959,9 @@ def _render_time_capsules():
 
 def render_clock_maps_tab():
     """Main entry point for the Clocks & Timekeeping Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header cyan">'
         '<h4>\U0001f570\ufe0f Clocks &amp; Timekeeping Maps</h4>'

@@ -13,7 +13,6 @@ import streamlit as st
 import pandas as pd
 try:
     import folium
-    from folium import plugins
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -23,7 +22,6 @@ from html import escape
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 # ═══════════════════════════════════════════════════════════════════
 # COLOR PALETTE  (matches TerraScout dark theme)
@@ -742,7 +740,7 @@ def _render_world_distribution():
     values = [religion_counts[l] for l in labels]
     colors = [RELIGION_COLORS.get(l, ACCENT) for l in labels]
     fig = _pie_chart(labels, values, "Majority Religion by Country Count", colors)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ── Global adherent pie chart ──
@@ -758,7 +756,7 @@ def _render_world_distribution():
         "World Population by Religion (~7.7 Billion)",
         gl_colors,
     )
-    st.pyplot(fig2, use_container_width=True)
+    st.pyplot(fig2, width='stretch')
     plt.close(fig2)
 
     # ── Data table ──
@@ -766,7 +764,7 @@ def _render_world_distribution():
         "Country", "Latitude", "Longitude", "Majority Religion",
         "Christianity %", "Islam %", "Hinduism %", "Buddhism %", "Judaism %", "Other %"
     ])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "world_religion_distribution.csv")
 
 
@@ -810,7 +808,7 @@ def _render_holy_cities():
     df = pd.DataFrame(HOLY_CITIES)
     df_display = df[["name", "religion", "significance", "visitors"]].copy()
     df_display.columns = ["City", "Religion(s)", "Significance", "Annual Visitors"]
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
     _csv_download(df, "holy_cities.csv")
 
 
@@ -861,14 +859,14 @@ def _render_cathedrals():
         color_list=[RELIGION_COLORS["Christianity"]] * len(sorted_styles),
         ylabel="Count",
     )
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ── Data ──
     df = pd.DataFrame(CATHEDRALS)
     df_display = df[["name", "city", "style", "year", "note"]].copy()
     df_display.columns = ["Name", "City", "Style", "Year", "Description"]
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
     _csv_download(df, "cathedrals_churches.csv")
 
 
@@ -922,14 +920,14 @@ def _render_mosques():
         color_list=[RELIGION_COLORS["Islam"]] * 12,
         ylabel="Capacity",
     )
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ── Data ──
     df = pd.DataFrame(MOSQUES)
     df_display = df[["name", "city", "capacity", "year", "note"]].copy()
     df_display.columns = ["Name", "City", "Capacity", "Year", "Description"]
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
     _csv_download(df, "mosques_of_the_world.csv")
 
 
@@ -984,14 +982,14 @@ def _render_temples():
         color_list=[_religion_color(r[0]) for r in sorted_rels],
         ylabel="Count",
     )
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ── Data ──
     df = pd.DataFrame(TEMPLES)
     df_display = df[["name", "city", "religion", "year", "note"]].copy()
     df_display.columns = ["Name", "City", "Religion", "Year", "Description"]
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
     _csv_download(df, "hindu_buddhist_temples.csv")
 
 
@@ -1042,14 +1040,14 @@ def _render_monasteries():
         color_list=[_religion_color(m["religion"]) for m in sorted_mons[:15]],
         ylabel="Year Founded",
     )
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ── Data ──
     df = pd.DataFrame(MONASTERIES)
     df_display = df[["name", "city", "religion", "founded", "note"]].copy()
     df_display.columns = ["Name", "Location", "Religion", "Founded", "Description"]
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
     _csv_download(df, "monasteries.csv")
 
 
@@ -1099,14 +1097,14 @@ def _render_ancient_religions():
         color_list=[_religion_color(r[0]) for r in sorted_rels],
         ylabel="Count",
     )
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ── Data ──
     df = pd.DataFrame(ANCIENT_SITES)
     df_display = df[["name", "city", "religion", "era", "note"]].copy()
     df_display.columns = ["Name", "Location", "Religion / Culture", "Era", "Description"]
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
     _csv_download(df, "ancient_religion_sites.csv")
 
 
@@ -1183,7 +1181,7 @@ def _render_pilgrimage_routes():
             "Description": route["note"],
         })
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "pilgrimage_routes.csv")
 
 
@@ -1253,14 +1251,14 @@ def _render_religious_conflicts():
         color_list=[type_colors.get(t[0], ACCENT) for t in sorted_types],
         ylabel="Count",
     )
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ── Data ──
     df = pd.DataFrame(CONFLICT_SITES)
     df_display = df[["name", "type", "era", "note"]].copy()
     df_display.columns = ["Site", "Conflict Type", "Era", "Description"]
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
     _csv_download(df, "religious_conflicts.csv")
 
 
@@ -1336,14 +1334,14 @@ def _render_new_religions():
         color_list=[_mov_color(m[0]) for m in sorted_movs],
         ylabel="Count",
     )
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ── Data ──
     df = pd.DataFrame(NEW_RELIGIONS)
     df_display = df[["name", "city", "movement", "year", "note"]].copy()
     df_display.columns = ["Name", "Location", "Movement", "Year", "Description"]
-    st.dataframe(df_display, width="stretch")
+    st.dataframe(df_display, width='stretch')
     _csv_download(df, "new_religions.csv")
 
 
@@ -1367,6 +1365,9 @@ MAP_MODES = {
 
 def render_religion_maps_tab():
     """Main render function for the World Religions & Spiritual Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(

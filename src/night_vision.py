@@ -11,7 +11,6 @@ import pandas as pd
 import streamlit as st
 try:
     import folium
-    from streamlit_folium import st_folium
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -167,6 +166,9 @@ def _fetch_cloud_cover(lat, lon):
 
 def render_night_vision_tab():
     """Main render function for Night Sky & Light Pollution tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("""
     <div class="tab-header indigo">
         <h4>🌙 Night Sky & Light Pollution</h4>
@@ -182,7 +184,7 @@ def render_night_vision_tab():
     with col3:
         show_sites = st.checkbox("Show Dark Sky Sites", value=True, key="nv_sites")
 
-    if st.button("🌙 Analyze Night Sky", type="primary", use_container_width=True):
+    if st.button("🌙 Analyze Night Sky", type="primary", width='stretch'):
         bortle = _estimate_bortle(lat, lon)
         desc, color = BORTLE_DESC[bortle]
         cloud = _fetch_cloud_cover(lat, lon)
@@ -260,7 +262,7 @@ def render_night_vision_tab():
             "Lat": s["lat"],
             "Lon": s["lon"],
         } for s, d in top10])
-        st.dataframe(df_sites, use_container_width=True, hide_index=True)
+        st.dataframe(df_sites, width='stretch', hide_index=True)
 
         # Bortle scale reference
         with st.expander("Bortle Scale Reference"):

@@ -829,7 +829,7 @@ def _download_section(features, prefix="railway"):
             file_name=f"{prefix}_data.csv",
             mime="text/csv",
             key=f"rw_{prefix}_dl_csv",
-            width="stretch",
+            width='stretch',
         )
     with dl2:
         geojson_features = []
@@ -850,7 +850,7 @@ def _download_section(features, prefix="railway"):
             file_name=f"{prefix}_data.geojson",
             mime="application/json",
             key=f"rw_{prefix}_dl_geojson",
-            width="stretch",
+            width='stretch',
         )
 
 
@@ -1035,7 +1035,7 @@ def _render_stations_mode():
         st.markdown("##### Station Data")
         df = _features_to_dataframe(stations,
             ["name", "lat", "lon", "operator", "network", "platforms", "railway"])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         _download_section(stations, "railway_stations")
 
@@ -1140,7 +1140,7 @@ def _render_highspeed_mode():
             "description": r["desc"],
         })
     df = _features_to_dataframe(features)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
 
 # =============================================================================
@@ -1216,7 +1216,7 @@ def _render_epic_routes_mode():
             "description": r["desc"],
         })
     df = _features_to_dataframe(features)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
 
 # =============================================================================
@@ -1304,7 +1304,7 @@ def _render_historic_mode():
                   "lat": r["lat"], "lon": r["lon"], "description": r["desc"]}
                  for r in sorted(railways, key=lambda x: x["year"])]
     df = _features_to_dataframe(features)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     _download_section(features, "historic_railways")
 
@@ -1408,7 +1408,7 @@ def _render_metro_mode():
         st.markdown("##### Metro Station Data")
         df = _features_to_dataframe(stations,
             ["name", "lat", "lon", "type", "network", "line", "wheelchair"])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         _download_section(stations, "metro_systems")
 
@@ -1492,7 +1492,7 @@ def _render_scenic_mode():
     features = [{"name": r["name"], "country": r["country"], "description": r["desc"]}
                 for r in routes]
     df = _features_to_dataframe(features)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
 
 # =============================================================================
@@ -1588,7 +1588,7 @@ def _render_engineering_mode():
         "lat": f["lat"], "lon": f["lon"],
     } for f in features_data]
     df = _features_to_dataframe(table_feats)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     _download_section(table_feats, "railway_engineering")
 
@@ -1707,7 +1707,7 @@ def _render_abandoned_mode():
         table_feats = [{k: v for k, v in f.items() if k != "coords"} for f in features_list]
         df = _features_to_dataframe(table_feats,
             ["name", "lat", "lon", "type", "operator", "gauge", "opening_date"])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         _download_section(table_feats, "abandoned_railways")
 
@@ -1835,7 +1835,7 @@ def _render_funiculars_mode():
         table_feats = [{k: v for k, v in f.items() if k != "coords"} for f in features_list]
         df = _features_to_dataframe(table_feats,
             ["name", "lat", "lon", "type", "operator", "gauge", "rack", "maxspeed"])
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         _download_section(table_feats, "funiculars_rack")
 
@@ -1921,7 +1921,7 @@ def _render_architecture_mode():
         "description": s["desc"],
     } for s in stations]
     df = _features_to_dataframe(features)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     _download_section(features, "station_architecture")
 
@@ -1932,6 +1932,9 @@ def _render_architecture_mode():
 
 def render_railway_maps_tab():
     """Main entry point for the Railway & Train Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header amber"><h4>\U0001f682 Railway & Train Maps</h4>'
         '<p>World railways, high-speed trains, historic routes & metro systems</p></div>',

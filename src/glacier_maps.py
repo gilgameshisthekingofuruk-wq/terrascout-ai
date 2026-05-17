@@ -879,7 +879,7 @@ def _bar_chart(labels: list, values: list, title: str, color: str = ACCENT_CYAN,
 def _popup_html(title: str, fields: dict) -> str:
     """Build a safe HTML popup for folium markers.  All values are escaped."""
     html = (
-        f"<div style='font-family:Inter,sans-serif;min-width:220px;'>"
+        "<div style='font-family:Inter,sans-serif;min-width:220px;'>"
         f"<b style='font-size:14px;color:#0ea5e9'>{escape(str(title))}</b><br>"
     )
     for k, v in fields.items():
@@ -991,7 +991,7 @@ def _render_major_glaciers():
 
     # Table
     df = _make_dataframe(data, ["name", "region", "type", "area_km2", "length_km", "status"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "major_glaciers.csv")
 
 
@@ -1053,12 +1053,12 @@ def _render_antarctic_ice_sheet():
     st.subheader("Research Stations")
     df_s = _make_dataframe(ANTARCTIC_STATIONS,
                            ["name", "country", "established", "population_summer", "type"])
-    st.dataframe(df_s, width="stretch")
+    st.dataframe(df_s, width='stretch')
 
     # Table — features
     st.subheader("Key Features")
     df_f = _make_dataframe(ANTARCTIC_FEATURES, ["name", "type", "area_km2"])
-    st.dataframe(df_f, width="stretch")
+    st.dataframe(df_f, width='stretch')
     _download_csv(
         pd.concat([df_s.assign(Category="Station"), df_f.assign(Category="Feature")], ignore_index=True),
         "antarctic_ice_sheet.csv",
@@ -1127,7 +1127,7 @@ def _render_arctic_region():
 
     # Table
     df = _make_dataframe(ARCTIC_SITES, ["name", "type", "country", "description"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "arctic_region.csv")
 
 
@@ -1186,7 +1186,7 @@ def _render_retreating_glaciers():
     # Table
     df = _make_dataframe(RETREATING_GLACIERS,
                          ["name", "region", "retreat_km", "retreat_period", "rate_m_per_year", "sea_level_mm"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "retreating_glaciers.csv")
 
 
@@ -1246,12 +1246,12 @@ def _render_icebergs_calving():
     # Table — Icebergs
     st.subheader("Major Iceberg Events")
     df_ib = _make_dataframe(ICEBERG_EVENTS, ["name", "year", "source", "area_km2", "type"])
-    st.dataframe(df_ib, width="stretch")
+    st.dataframe(df_ib, width='stretch')
 
     # Table — Calving zones
     st.subheader("Calving Zones")
     df_cz = _make_dataframe(CALVING_ZONES, ["name", "danger_level", "description"])
-    st.dataframe(df_cz, width="stretch")
+    st.dataframe(df_cz, width='stretch')
 
     _download_csv(df_ib, "iceberg_events.csv")
 
@@ -1344,11 +1344,11 @@ def _render_permafrost():
     # Tables
     st.subheader("Permafrost Zones")
     df_z = _make_dataframe(zones, ["name", "type", "area_km2", "depth_m", "thaw_risk"])
-    st.dataframe(df_z, width="stretch")
+    st.dataframe(df_z, width='stretch')
 
     st.subheader("Methane Release Sites")
     df_m = _make_dataframe(METHANE_SITES, ["name", "type", "description"])
-    st.dataframe(df_m, width="stretch")
+    st.dataframe(df_m, width='stretch')
 
     _download_csv(df_z, "permafrost_zones.csv")
 
@@ -1455,7 +1455,7 @@ def _render_polar_expeditions():
 
     # Table
     df = _make_dataframe(data, ["name", "explorer", "year", "nationality", "outcome"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "polar_expeditions.csv")
 
 
@@ -1505,7 +1505,7 @@ def _render_ice_core_sites():
     # Table
     df = _make_dataframe(ICE_CORE_SITES,
                          ["name", "region", "depth_m", "years_covered", "completed", "organization", "key_finding"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "ice_core_sites.csv")
 
 
@@ -1587,7 +1587,7 @@ def _render_glacial_lakes():
 
     # Table
     df = _make_dataframe(data, ["name", "region", "area_km2", "depth_m", "type", "hazard"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "glacial_lakes.csv")
 
 
@@ -1654,7 +1654,7 @@ def _render_polar_wildlife():
 
     # Table
     df = _make_dataframe(data, ["name", "species", "type", "population", "region"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _download_csv(df, "polar_wildlife.csv")
 
 
@@ -1681,6 +1681,9 @@ MAP_MODES = {
 
 def render_glacier_maps_tab():
     """Render the Glaciers & Polar Regions tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header
     st.markdown(

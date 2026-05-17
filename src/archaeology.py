@@ -193,6 +193,9 @@ def _extract_features(data: dict) -> list:
 
 def render_archaeology_tab():
     """Main render function for the Archaeological Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -237,7 +240,7 @@ def render_archaeology_tab():
         key="arch_cats",
     )
 
-    if st.button("Explore Heritage", key="arch_search", width="stretch"):
+    if st.button("Explore Heritage", key="arch_search", width='stretch'):
         st.session_state.arch_params = {
             "lat": arch_lat, "lon": arch_lon,
             "radius": arch_radius, "cats": selected_cats,
@@ -439,7 +442,7 @@ def render_archaeology_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)

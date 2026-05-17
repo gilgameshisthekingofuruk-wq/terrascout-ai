@@ -347,6 +347,9 @@ def compute_noise_profile(lat: float, lon: float) -> dict:
 def render_noise_pollution_tab() -> None:
     """Render the full Noise & Environmental Pollution analysis tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         "<h2 style='text-align:center;color:#e0e0e0;'>"
         "Noise &amp; Environmental Pollution AI</h2>"
@@ -392,12 +395,12 @@ def render_noise_pollution_tab() -> None:
 
     # ── Estimated dB header ──────────────────────────────────────────────
     st.markdown(
-        f"<div style='text-align:center;padding:18px;background:#1a1a2e;"
-        f"border-radius:12px;margin-bottom:16px;'>"
+        "<div style='text-align:center;padding:18px;background:#1a1a2e;"
+        "border-radius:12px;margin-bottom:16px;'>"
         f"<span style='font-size:3rem;font-weight:700;color:{cls_color};'>"
         f"{estimated_dB} dB</span><br>"
         f"<span style='font-size:1.3rem;color:{cls_color};'>{noise_cls}</span>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -430,7 +433,7 @@ def render_noise_pollution_tab() -> None:
         paper_bgcolor="#1a1a2e", plot_bgcolor="#1a1a2e",
         font={"color": "#e0e0e0"}, height=280, margin=dict(t=50, b=10, l=30, r=30),
     )
-    st.plotly_chart(gauge, use_container_width=True, key="noipol_pchart1")
+    st.plotly_chart(gauge, width='stretch', key="noipol_pchart1")
 
     # ── Five index cards ─────────────────────────────────────────────────
     st.subheader("Pollution Indices")
@@ -442,12 +445,12 @@ def render_noise_pollution_tab() -> None:
             label_extra = "(higher = quieter)" if idx_name == "Natural Quiet" else "(lower = quieter)"
             st.markdown(
                 f"<div style='background:#1a1a2e;border-left:4px solid {col_c};"
-                f"padding:12px;border-radius:8px;text-align:center;'>"
+                "padding:12px;border-radius:8px;text-align:center;'>"
                 f"<div style='color:#aaa;font-size:0.8rem;'>{idx_name}</div>"
                 f"<div style='font-size:1.6rem;font-weight:700;color:{col_c};'>"
                 f"{idx_val}</div>"
                 f"<div style='color:#666;font-size:0.65rem;'>{label_extra}</div>"
-                f"</div>",
+                "</div>",
                 unsafe_allow_html=True,
             )
 
@@ -470,7 +473,7 @@ def render_noise_pollution_tab() -> None:
         margin=dict(t=30, b=10, l=10, r=10),
         legend=dict(font=dict(color="#ccc")),
     )
-    st.plotly_chart(pie, use_container_width=True, key="noipol_pchart2")
+    st.plotly_chart(pie, width='stretch', key="noipol_pchart2")
 
     # ── Horizontal bar: noise sources (dB contribution) ──────────────────
     st.subheader("Source dB Contributions")
@@ -502,7 +505,7 @@ def render_noise_pollution_tab() -> None:
         font=dict(color="#e0e0e0"), height=300,
         margin=dict(t=20, b=40, l=140, r=20),
     )
-    st.plotly_chart(hbar, use_container_width=True, key="noipol_pchart3")
+    st.plotly_chart(hbar, width='stretch', key="noipol_pchart3")
 
     # ── Buffer factors section ───────────────────────────────────────────
     st.subheader("Noise Buffers (what reduces noise)")
@@ -519,13 +522,13 @@ def render_noise_pollution_tab() -> None:
             reduction = buf_info.get("reduction_dB", 0)
             r_color = "#10b981" if reduction > 0 else "#64748b"
             st.markdown(
-                f"<div style='background:#1a1a2e;border:1px solid #333;"
-                f"padding:12px;border-radius:8px;text-align:center;'>"
+                "<div style='background:#1a1a2e;border:1px solid #333;"
+                "padding:12px;border-radius:8px;text-align:center;'>"
                 f"<div style='font-weight:600;color:#e0e0e0;'>{buf_name}</div>"
                 f"{count_str}"
                 f"<div style='font-size:1.3rem;font-weight:700;color:{r_color};'>"
                 f"-{reduction} dB</div>"
-                f"</div>",
+                "</div>",
                 unsafe_allow_html=True,
             )
 
@@ -533,8 +536,8 @@ def render_noise_pollution_tab() -> None:
     st.subheader("Recommendations")
     for rec in recommendations:
         st.markdown(
-            f"<div style='background:#1a1a2e;border-left:4px solid #3b82f6;"
-            f"padding:10px 14px;border-radius:6px;margin-bottom:8px;"
+            "<div style='background:#1a1a2e;border-left:4px solid #3b82f6;"
+            "padding:10px 14px;border-radius:6px;margin-bottom:8px;"
             f"color:#e0e0e0;'>{rec}</div>",
             unsafe_allow_html=True,
         )

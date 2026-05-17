@@ -768,13 +768,14 @@ MARS_LANDINGS = [
 def _fetch_iss_position():
     """Fetch current ISS position from Open Notify API."""
     try:
-        resp = requests.get("http://api.open-notify.org/iss-now.json", timeout=10)
+        resp = requests.get("https://api.wheretheiss.at/v1/satellites/25544", timeout=10)
         resp.raise_for_status()
         data = resp.json()
+        # wheretheiss.at returns lat/lon at top level
         return {
-            "lat": float(data["iss_position"]["latitude"]),
-            "lon": float(data["iss_position"]["longitude"]),
-            "timestamp": data["timestamp"],
+            "lat": float(data["latitude"]),
+            "lon": float(data["longitude"]),
+            "timestamp": data.get("timestamp", 0),
         }
     except Exception as e:
         logger.warning("ISS position API failed: %s", e)
@@ -889,13 +890,13 @@ def _render_launch_sites():
     for site in filtered:
         color = ACCENT_CYAN if site["status"] == "Active" else ACCENT_RED
         popup_html = (
-            f'<div style="max-width:250px;">'
+            '<div style="max-width:250px;">'
             f'<strong>{escape(site["name"])}</strong><br/>'
             f'<em>{escape(site["country"])} &mdash; {escape(site["operator"])}</em><br/>'
             f'<span style="font-size:0.85rem;">{escape(site["description"])}</span><br/>'
             f'<span style="font-size:0.8rem;">First launch: {site["first_launch"]}</span><br/>'
             f'<span style="font-size:0.8rem;">Notable: {escape(site.get("notable", ""))}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[site["lat"], site["lon"]],
@@ -920,7 +921,7 @@ def _render_launch_sites():
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"Launch Sites Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "space_launch_sites.csv",
                          f"Download {len(df)} Launch Sites (CSV)", "sp_dl_launch")
@@ -961,13 +962,13 @@ def _render_observatories():
     m = _create_dark_map(center=[10, -30], zoom=2)
     for obs in filtered:
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(obs["name"])}</strong><br/>'
             f'<em>{escape(obs["location"])}</em><br/>'
             f'Type: {escape(obs["type"])} | Aperture: {escape(obs["aperture"])}<br/>'
             f'Altitude: {obs["altitude_m"]:,} m | Year: {obs["year"]}<br/>'
             f'<span style="font-size:0.85rem;">{escape(obs["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[obs["lat"], obs["lon"]],
@@ -1000,7 +1001,7 @@ def _render_observatories():
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"Observatories Data ({len(df)} entries)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "observatories.csv",
                          f"Download {len(df)} Observatories (CSV)", "sp_dl_obs")
@@ -1041,14 +1042,14 @@ def _render_radio_telescopes():
     m = _create_dark_map(center=[20, 0], zoom=2)
     for rt in filtered:
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(rt["name"])}</strong><br/>'
             f'<em>{escape(rt["location"])}</em><br/>'
             f'Type: {escape(rt["type"])} | Dishes: {rt["dishes"]}<br/>'
             f'Size: {escape(rt["dish_size"])} | Baseline: {escape(rt["baseline"])}<br/>'
             f'Operator: {escape(rt["operator"])} | Year: {rt["year"]}<br/>'
             f'<span style="font-size:0.85rem;">{escape(rt["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[rt["lat"], rt["lon"]],
@@ -1080,7 +1081,7 @@ def _render_radio_telescopes():
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"Radio Telescopes Data ({len(df)} entries)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "radio_telescopes.csv",
                          f"Download {len(df)} Radio Telescopes (CSV)", "sp_dl_radio")
@@ -1169,13 +1170,13 @@ def _render_space_debris():
             color = ACCENT_EMERALD
         radius = max(4, min(15, dz["object_count"] / 1000))
         popup_html = (
-            f'<div style="max-width:250px;">'
+            '<div style="max-width:250px;">'
             f'<strong>{escape(dz["name"])}</strong><br/>'
             f'Category: {escape(dz["category"])} | Risk: {escape(dz["risk"])}<br/>'
             f'Altitude: {dz["alt_min_km"]:,}-{dz["alt_max_km"]:,} km<br/>'
             f'Objects: {dz["object_count"]:,}<br/>'
             f'<span style="font-size:0.85rem;">{escape(dz["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[dz["lat"], dz["lon"]],
@@ -1198,7 +1199,7 @@ def _render_space_debris():
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"Debris Zone Data ({len(df)} zones)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "space_debris_zones.csv",
                          f"Download {len(df)} Debris Zones (CSV)", "sp_dl_debris")
@@ -1241,13 +1242,13 @@ def _render_impact_craters():
     for crater in filtered:
         radius = max(4, min(18, crater["diameter_km"] / 20))
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(crater["name"])}</strong><br/>'
             f'<em>{escape(crater["location"])}</em><br/>'
             f'Diameter: {crater["diameter_km"]} km | Age: {crater["age_mya"]:,} Mya<br/>'
             f'Impactor: {escape(crater["impactor"])}<br/>'
             f'<span style="font-size:0.85rem;">{escape(crater["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[crater["lat"], crater["lon"]],
@@ -1281,7 +1282,7 @@ def _render_impact_craters():
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"Impact Craters Data ({len(df)} craters)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "impact_craters.csv",
                          f"Download {len(df)} Impact Craters (CSV)", "sp_dl_craters")
@@ -1333,12 +1334,12 @@ def _render_astronaut_birthplaces():
     for ac in filtered:
         radius = max(5, min(25, ac["astronauts"] / 10))
         popup_html = (
-            f'<div style="max-width:250px;">'
+            '<div style="max-width:250px;">'
             f'<strong>{escape(ac["country"])}</strong><br/>'
             f'Astronauts: {ac["astronauts"]} | Agency: {escape(ac["agency"])}<br/>'
             f'First: {escape(ac["first_astronaut"])}<br/>'
             f'<span style="font-size:0.85rem;">{escape(ac["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[ac["lat"], ac["lon"]],
@@ -1372,7 +1373,7 @@ def _render_astronaut_birthplaces():
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"Astronaut Data ({len(df)} countries)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "astronaut_birthplaces.csv",
                          f"Download {len(df)} Countries (CSV)", "sp_dl_astro")
@@ -1423,14 +1424,14 @@ def _render_deep_space_network():
         color = operator_colors.get(stn["operator"], ACCENT_CYAN)
         missions_str = escape(stn.get("missions", "Multiple missions"))
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(stn["name"])}</strong><br/>'
             f'<em>{escape(stn["location"])}</em><br/>'
             f'Antenna: {escape(stn["antenna"])} | Est. {stn["established"]}<br/>'
             f'Operator: {escape(stn["operator"])}<br/>'
             f'Missions: {missions_str}<br/>'
             f'<span style="font-size:0.85rem;">{escape(stn["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[stn["lat"], stn["lon"]],
@@ -1459,7 +1460,7 @@ def _render_deep_space_network():
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"DSN Stations Data ({len(df)} stations)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "deep_space_network.csv",
                          f"Download {len(df)} DSN Stations (CSV)", "sp_dl_dsn")
@@ -1492,13 +1493,13 @@ def _render_space_museums():
     m = _create_dark_map(center=[30, -20], zoom=2)
     for museum in filtered:
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(museum["name"])}</strong><br/>'
             f'<em>{escape(museum["city"])}</em><br/>'
             f'Opened: {museum["year_opened"]} | Visitors: {escape(museum["visitors_year"])}/yr<br/>'
             f'Highlights: {escape(museum["highlights"])}<br/>'
             f'<span style="font-size:0.85rem;">{escape(museum["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.Marker(
             location=[museum["lat"], museum["lon"]],
@@ -1518,21 +1519,21 @@ def _render_space_museums():
                 mus = filtered[idx]
                 with col:
                     st.markdown(
-                        f'<div class="bio-card" style="margin-bottom:0.5rem;">'
+                        '<div class="bio-card" style="margin-bottom:0.5rem;">'
                         f'<div style="color:{TEXT_PRIMARY}; font-weight:600; font-size:0.9rem;">'
                         f'{escape(mus["name"])}</div>'
                         f'<div style="color:{TEXT_SECONDARY}; font-size:0.8rem;">'
                         f'{escape(mus["city"])}</div>'
                         f'<div style="color:{TEXT_MUTED}; font-size:0.75rem; margin-top:0.25rem;">'
                         f'{escape(mus["highlights"])}</div>'
-                        f'</div>',
+                        '</div>',
                         unsafe_allow_html=True,
                     )
 
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"Museums Data ({len(df)} museums)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "space_museums.csv",
                          f"Download {len(df)} Museums (CSV)", "sp_dl_museums")
@@ -1586,14 +1587,14 @@ def _render_ground_stations():
     for gs in filtered:
         color = gs_colors.get(gs["operator"], ACCENT_BLUE)
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(gs["name"])}</strong><br/>'
             f'<em>{escape(gs["location"])}</em><br/>'
             f'Operator: {escape(gs["operator"])}<br/>'
             f'Antennas: {escape(gs["antennas"])}<br/>'
             f'Primary use: {escape(gs["primary_use"])}<br/>'
             f'<span style="font-size:0.85rem;">{escape(gs["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[gs["lat"], gs["lon"]],
@@ -1621,7 +1622,7 @@ def _render_ground_stations():
     # Data table
     df = pd.DataFrame(filtered)
     with st.expander(f"Ground Stations Data ({len(df)} stations)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "satellite_ground_stations.csv",
                          f"Download {len(df)} Ground Stations (CSV)", "sp_dl_gs")
@@ -1664,13 +1665,13 @@ def _render_moon_mars_landings():
     for landing in all_landings:
         color = ACCENT_CYAN if landing["body"] == "Moon" else ACCENT_RED
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(landing["name"])}</strong><br/>'
             f'<em>{escape(landing["mission"])} ({escape(landing["country"])})</em><br/>'
             f'Body: {escape(landing["body"])} | Date: {escape(landing["date"])}<br/>'
             f'Coords: {landing["real_lat"]:.4f}, {landing["real_lon"]:.4f}<br/>'
             f'<span style="font-size:0.85rem;">{escape(landing["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[landing["earth_lat"], landing["earth_lon"]],
@@ -1733,7 +1734,7 @@ def _render_moon_mars_landings():
         })
     df = pd.DataFrame(rows)
     with st.expander(f"Landing Sites Data ({len(df)} landings)", expanded=False):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _render_csv_download(df, "moon_mars_landings.csv",
                          f"Download {len(df)} Landing Sites (CSV)", "sp_dl_landings")
@@ -1801,6 +1802,9 @@ SPACE_MODES = {
 # ═══════════════════════════════════════════════════════════════
 def render_space_maps_tab():
     """Main render function for the Space Exploration Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""

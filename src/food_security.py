@@ -13,7 +13,6 @@ All free, no API key required.
 import math
 import logging
 
-import numpy as np
 import streamlit as st
 try:
     import plotly.graph_objects as go
@@ -750,6 +749,9 @@ def compute_food_security_index(lat: float, lon: float) -> dict:
 def render_food_security_tab():
     """Render the Food Security AI tab in Streamlit."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div class="tab-header" style="border-left:4px solid #10b981;'
         'background:rgba(16,185,129,0.08);padding:12px 18px;border-radius:8px;'
@@ -786,7 +788,7 @@ def render_food_security_tab():
     run = st.button(
         "Analyze Food Security",
         type="primary",
-        use_container_width=True,
+        width='stretch',
         key="food_sec_run",
     )
 
@@ -836,15 +838,15 @@ def render_food_security_tab():
 
     st.markdown(
         f'<div style="background:rgba(26,26,46,0.85);border:2px solid {fsi_color};'
-        f'border-radius:16px;padding:24px;text-align:center;margin-bottom:16px;">'
-        f'<div style="color:#8b97b0;font-size:13px;text-transform:uppercase;'
-        f'letter-spacing:2px;">Food Security Index</div>'
+        'border-radius:16px;padding:24px;text-align:center;margin-bottom:16px;">'
+        '<div style="color:#8b97b0;font-size:13px;text-transform:uppercase;'
+        'letter-spacing:2px;">Food Security Index</div>'
         f'<div style="color:{fsi_color};font-size:56px;font-weight:bold;'
         f'margin:8px 0;">{fsi}</div>'
         f'<div style="color:{fsi_color};font-size:18px;font-weight:bold;">'
         f'{fsi_label}</div>'
-        f'<div style="color:#5a6580;font-size:12px;margin-top:6px;">'
-        f'Composite score across 6 dimensions (0-100 scale)</div></div>',
+        '<div style="color:#5a6580;font-size:12px;margin-top:6px;">'
+        'Composite score across 6 dimensions (0-100 scale)</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -859,8 +861,8 @@ def render_food_security_tab():
         level = "High" if dim_val >= 65 else ("Moderate" if dim_val >= 40 else "Low")
         col.markdown(
             f'<div style="background:rgba(26,26,46,0.85);border:1px solid {color};'
-            f'border-radius:10px;padding:10px;text-align:center;">'
-            f'<div style="color:#8b97b0;font-size:10px;line-height:1.2;'
+            'border-radius:10px;padding:10px;text-align:center;">'
+            '<div style="color:#8b97b0;font-size:10px;line-height:1.2;'
             f'min-height:24px;">{dim_name}</div>'
             f'<div style="color:{color};font-size:24px;font-weight:bold;'
             f'margin:4px 0;">{dim_val}</div>'
@@ -913,7 +915,7 @@ def render_food_security_tab():
         height=400,
         showlegend=False,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="foosec_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="foosec_pchart1")
 
     # ====================================================================
     # 1. SOIL FERTILITY BREAKDOWN
@@ -958,7 +960,7 @@ def render_food_security_tab():
             height=280,
             showlegend=False,
         )
-        st.plotly_chart(fig_soil, use_container_width=True, key="foosec_pchart2")
+        st.plotly_chart(fig_soil, width='stretch', key="foosec_pchart2")
 
     with sf2:
         sm1, sm2 = st.columns(2)
@@ -994,7 +996,7 @@ def render_food_security_tab():
                 height=200,
                 showlegend=False,
             )
-            st.plotly_chart(fig_depth, use_container_width=True, key="foosec_pchart3")
+            st.plotly_chart(fig_depth, width='stretch', key="foosec_pchart3")
 
     # ====================================================================
     # 2. GROWING CONDITIONS
@@ -1031,15 +1033,15 @@ def render_food_security_tab():
             txt_color = "#0a0e1a" if is_growing else "#5a6580"
             cal_html += (
                 f'<div style="background:{bg};color:{txt_color};'
-                f'padding:6px 4px;border-radius:6px;text-align:center;'
-                f'font-size:10px;font-weight:bold;width:42px;">'
+                'padding:6px 4px;border-radius:6px;text-align:center;'
+                'font-size:10px;font-weight:bold;width:42px;">'
                 f'{MONTH_LABELS[m]}</div>'
             )
         cal_html += '</div>'
         st.markdown(cal_html, unsafe_allow_html=True)
 
         st.markdown(
-            f"<div style='color:#8b97b0;font-size:11px;margin-top:6px;'>"
+            "<div style='color:#8b97b0;font-size:11px;margin-top:6px;'>"
             f"Growing months: {len(growing_months)}/12 "
             f"({', '.join(growing_months) if growing_months else 'None'})</div>",
             unsafe_allow_html=True,
@@ -1083,7 +1085,7 @@ def render_food_security_tab():
         legend=dict(font=dict(color="#8b97b0"), x=0.01, y=0.99),
         barmode="overlay",
     )
-    st.plotly_chart(fig_climate, use_container_width=True, key="foosec_pchart4")
+    st.plotly_chart(fig_climate, width='stretch', key="foosec_pchart4")
 
     # ====================================================================
     # 3. ARABLE LAND
@@ -1130,7 +1132,7 @@ def render_food_security_tab():
                 height=250,
                 legend=dict(font=dict(color="#8b97b0", size=11)),
             )
-            st.plotly_chart(fig_agri, use_container_width=True, key="foosec_pchart5")
+            st.plotly_chart(fig_agri, width='stretch', key="foosec_pchart5")
         else:
             st.info("No agricultural land use features detected in the search area.")
 
@@ -1188,7 +1190,7 @@ def render_food_security_tab():
                 height=250,
                 showlegend=False,
             )
-            st.plotly_chart(fig_infra, use_container_width=True, key="foosec_pchart6")
+            st.plotly_chart(fig_infra, width='stretch', key="foosec_pchart6")
         else:
             st.info("No food infrastructure features detected in the search area.")
 
@@ -1239,7 +1241,7 @@ def render_food_security_tab():
                 height=250,
                 legend=dict(font=dict(color="#8b97b0", size=11)),
             )
-            st.plotly_chart(fig_water, use_container_width=True, key="foosec_pchart7")
+            st.plotly_chart(fig_water, width='stretch', key="foosec_pchart7")
         else:
             st.info("No water features detected in the search area.")
 
@@ -1282,13 +1284,13 @@ def render_food_security_tab():
                 suit_color = "#ef4444"
                 suit_icon = "-"
             st.markdown(
-                f'<div style="display:flex;align-items:center;gap:8px;'
-                f'margin-bottom:4px;padding:6px 10px;'
-                f'background:rgba(26,26,46,0.6);border-radius:6px;'
+                '<div style="display:flex;align-items:center;gap:8px;'
+                'margin-bottom:4px;padding:6px 10px;'
+                'background:rgba(26,26,46,0.6);border-radius:6px;'
                 f'border-left:3px solid {suit_color};">'
                 f'<span style="color:{suit_color};font-weight:bold;'
                 f'font-size:14px;width:16px;">{suit_icon}</span>'
-                f'<span style="color:#e8ecf4;font-size:12px;flex:1;">'
+                '<span style="color:#e8ecf4;font-size:12px;flex:1;">'
                 f'{crop_name}</span>'
                 f'<span style="color:{suit_color};font-size:11px;'
                 f'font-weight:bold;">{suitability}</span></div>',
@@ -1328,7 +1330,7 @@ def render_food_security_tab():
         height=300,
         showlegend=False,
     )
-    st.plotly_chart(fig_dims, use_container_width=True, key="foosec_pchart8")
+    st.plotly_chart(fig_dims, width='stretch', key="foosec_pchart8")
 
     # ====================================================================
     # RECOMMENDATIONS
@@ -1340,10 +1342,10 @@ def render_food_security_tab():
     )
     for rec in recommendations:
         st.markdown(
-            f'<div style="background:rgba(16,185,129,0.07);'
-            f"border-left:3px solid #10b981;padding:10px 14px;"
-            f'border-radius:0 8px 8px 0;margin-bottom:6px;'
-            f'color:#c8d0dc;font-size:13px;">'
+            '<div style="background:rgba(16,185,129,0.07);'
+            "border-left:3px solid #10b981;padding:10px 14px;"
+            'border-radius:0 8px 8px 0;margin-bottom:6px;'
+            'color:#c8d0dc;font-size:13px;">'
             f"{rec}</div>",
             unsafe_allow_html=True,
         )

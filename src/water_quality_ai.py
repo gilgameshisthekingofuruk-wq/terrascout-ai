@@ -5,7 +5,6 @@ land use, terrain data, and hydrological features from free APIs.
 No API key required.
 """
 
-import math
 import logging
 from html import escape
 
@@ -494,6 +493,9 @@ def _build_radar_chart(scores):
 def render_water_quality_tab():
     """Render the Water Quality Intelligence tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ----------------------------------------------------------------
     st.markdown(
         f"""
@@ -538,7 +540,7 @@ def render_water_quality_tab():
         "Assess Water Quality",
         type="primary",
         key="wqi_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -655,7 +657,7 @@ def render_water_quality_tab():
         unsafe_allow_html=True,
     )
     radar_fig = _build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="wqi_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="wqi_radar")
 
     # -- Water sources section -------------------------------------------------
     st.markdown(

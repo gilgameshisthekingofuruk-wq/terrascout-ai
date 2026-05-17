@@ -11,14 +11,20 @@ Pure Python — no scipy/sklearn dependencies.
 
 import logging
 import math
-from collections import defaultdict
 
 logger = logging.getLogger(__name__)
 
 _DOMAINS = [
-    "habitability", "agriculture", "ecology", "hazard_safety",
-    "water_resources", "infrastructure", "climate_comfort",
-    "economic_potential", "air_environment", "geological_stability",
+    "habitability",
+    "agriculture",
+    "ecology",
+    "hazard_safety",
+    "water_resources",
+    "infrastructure",
+    "climate_comfort",
+    "economic_potential",
+    "air_environment",
+    "geological_stability",
 ]
 
 _DOMAIN_LABELS = {
@@ -38,6 +44,7 @@ _DOMAIN_LABELS = {
 # ═══════════════════════════════════════════════════════════════════════════
 # E. VIKOR COMPROMISE RANKING
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def vikor_compromise_ranking(scores, weights=None):
     """VIKOR multi-criteria compromise ranking.
@@ -75,13 +82,18 @@ def vikor_compromise_ranking(scores, weights=None):
         perspectives = {}
         all_vals = list(vals.values())
         mean_val = sum(all_vals) / len(all_vals) if all_vals else 50
-        std_val = math.sqrt(sum((v - mean_val) ** 2 for v in all_vals) / len(all_vals)) if all_vals else 10
+        std_val = (
+            math.sqrt(sum((v - mean_val) ** 2 for v in all_vals) / len(all_vals))
+            if all_vals
+            else 10
+        )
 
         for d in _DOMAINS:
             v = vals[d]
             perspectives[d] = {
                 "raw": v,
-                "risk_adjusted": v * (0.7 + 0.3 * (vals.get("hazard_safety", 50) / 100)),
+                "risk_adjusted": v
+                * (0.7 + 0.3 * (vals.get("hazard_safety", 50) / 100)),
                 "deviation": 100 - abs(v - mean_val) / (std_val + 1) * 20,
             }
 
@@ -123,23 +135,33 @@ def vikor_compromise_ranking(scores, weights=None):
 
         Q_vals = {}
         for d in _DOMAINS:
-            s_term = (S_vals[d] - S_star) / (S_minus - S_star) if abs(S_minus - S_star) > 1e-9 else 0
-            r_term = (R_vals[d] - R_star) / (R_minus - R_star) if abs(R_minus - R_star) > 1e-9 else 0
+            s_term = (
+                (S_vals[d] - S_star) / (S_minus - S_star)
+                if abs(S_minus - S_star) > 1e-9
+                else 0
+            )
+            r_term = (
+                (R_vals[d] - R_star) / (R_minus - R_star)
+                if abs(R_minus - R_star) > 1e-9
+                else 0
+            )
             Q_vals[d] = v * s_term + (1 - v) * r_term
 
         # Rank by Q (lower is better)
         ranked = sorted(_DOMAINS, key=lambda d: Q_vals[d])
         rankings = []
         for i, d in enumerate(ranked):
-            rankings.append({
-                "domain": d,
-                "label": _DOMAIN_LABELS.get(d, d),
-                "S": round(S_vals[d], 4),
-                "R": round(R_vals[d], 4),
-                "Q": round(Q_vals[d], 4),
-                "rank": i + 1,
-                "score": vals[d],
-            })
+            rankings.append(
+                {
+                    "domain": d,
+                    "label": _DOMAIN_LABELS.get(d, d),
+                    "S": round(S_vals[d], 4),
+                    "R": round(R_vals[d], 4),
+                    "Q": round(Q_vals[d], 4),
+                    "rank": i + 1,
+                    "score": vals[d],
+                }
+            )
 
         # Stability condition: Q(a2) - Q(a1) >= 1/(n-1)
         stability = True
@@ -163,6 +185,7 @@ def vikor_compromise_ranking(scores, weights=None):
 # ═══════════════════════════════════════════════════════════════════════════
 # F. MARKOV CHAIN STABILITY ANALYSIS
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def _build_transition_matrix(scores):
     """Build state transition matrix based on domain score dynamics.
@@ -283,7 +306,9 @@ def markov_chain_stability(scores):
 
         # System trajectory: compare weighted current vs steady state
         state_values = [15, 40, 60, 85]
-        current_expected = sum(current_dist[i] * state_values[i] for i in range(len(states)))
+        current_expected = sum(
+            current_dist[i] * state_values[i] for i in range(len(states))
+        )
         steady_expected = sum(ss[i] * state_values[i] for i in range(len(states)))
 
         if steady_expected > current_expected + 5:
@@ -320,6 +345,7 @@ def markov_chain_stability(scores):
 # ═══════════════════════════════════════════════════════════════════════════
 # G. ENTROPY-BASED INFORMATION ANALYSIS
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def entropy_information_analysis(scores, details=None):
     """Analyze information content and entropy across domains.
@@ -358,7 +384,9 @@ def entropy_information_analysis(scores, details=None):
 
         # Per-domain entropy analysis
         mean_val = sum(all_vals) / n if n > 0 else 50
-        std_val = math.sqrt(sum((v - mean_val) ** 2 for v in all_vals) / n) if n > 0 else 10
+        std_val = (
+            math.sqrt(sum((v - mean_val) ** 2 for v in all_vals) / n) if n > 0 else 10
+        )
 
         domain_entropy = {}
         for i, d in enumerate(_DOMAINS):
@@ -390,8 +418,9 @@ def entropy_information_analysis(scores, details=None):
             }
 
         # Sort by information gain
-        sorted_by_ig = sorted(domain_entropy.items(),
-                              key=lambda x: x[1]["information_gain"], reverse=True)
+        sorted_by_ig = sorted(
+            domain_entropy.items(), key=lambda x: x[1]["information_gain"], reverse=True
+        )
         most_info = sorted_by_ig[0][0] if sorted_by_ig else None
         least_info = sorted_by_ig[-1][0] if sorted_by_ig else None
 
@@ -419,7 +448,7 @@ def entropy_information_analysis(scores, details=None):
             "least_informative": least_info,
             "least_informative_label": _DOMAIN_LABELS.get(least_info, ""),
             "diversity_index": round(simpson, 4),
-            "effective_domains": round(2 ** H, 1),
+            "effective_domains": round(2**H, 1),
         }
     except Exception as exc:
         logger.warning("Entropy information analysis failed: %s", exc)
@@ -429,6 +458,7 @@ def entropy_information_analysis(scores, details=None):
 # ═══════════════════════════════════════════════════════════════════════════
 # H. PARETO FRONTIER OPTIMIZATION
 # ═══════════════════════════════════════════════════════════════════════════
+
 
 def pareto_frontier_analysis(scores, details=None):
     """Multi-objective Pareto optimization across domain pairs.
@@ -467,9 +497,9 @@ def pareto_frontier_analysis(scores, details=None):
         safety = vals.get("hazard_safety", 50) / 100
         for d in _DOMAINS:
             objectives[d] = [
-                vals[d],                           # Obj 1: raw score
-                vals[d] * (0.7 + 0.3 * safety),   # Obj 2: safety-adjusted
-                vals[d] * 0.5 + 50 * 0.5,         # Obj 3: balanced baseline
+                vals[d],  # Obj 1: raw score
+                vals[d] * (0.7 + 0.3 * safety),  # Obj 2: safety-adjusted
+                vals[d] * 0.5 + 50 * 0.5,  # Obj 3: balanced baseline
             ]
 
         # Find Pareto-optimal set
@@ -482,8 +512,9 @@ def pareto_frontier_analysis(scores, details=None):
                 # Check if d2 dominates d1
                 obj1 = objectives[d1]
                 obj2 = objectives[d2]
-                dom = all(obj2[k] >= obj1[k] for k in range(len(obj1))) and \
-                      any(obj2[k] > obj1[k] for k in range(len(obj1)))
+                dom = all(obj2[k] >= obj1[k] for k in range(len(obj1))) and any(
+                    obj2[k] > obj1[k] for k in range(len(obj1))
+                )
                 if dom:
                     pareto_set.discard(d1)
                     dominated_by[d1] = d2
@@ -494,13 +525,15 @@ def pareto_frontier_analysis(scores, details=None):
         for d in _DOMAINS:
             if d not in pareto_set:
                 dominator = dominated_by.get(d, "")
-                dominated.append({
-                    "domain": d,
-                    "label": _DOMAIN_LABELS.get(d, d),
-                    "score": vals[d],
-                    "dominated_by": _DOMAIN_LABELS.get(dominator, dominator),
-                    "gap": round(vals.get(dominator, 50) - vals[d], 1),
-                })
+                dominated.append(
+                    {
+                        "domain": d,
+                        "label": _DOMAIN_LABELS.get(d, d),
+                        "score": vals[d],
+                        "dominated_by": _DOMAIN_LABELS.get(dominator, dominator),
+                        "gap": round(vals.get(dominator, 50) - vals[d], 1),
+                    }
+                )
 
         # Frontier pair analysis
         frontier_pairs = []
@@ -510,13 +543,23 @@ def pareto_frontier_analysis(scores, details=None):
             # Trade-off angle
             angle = math.degrees(math.atan2(v2 - 50, v1 - 50))
             balance = 100 - abs(v1 - v2)
-            frontier_pairs.append({
-                "name": pair_name,
-                "objective_1": {"domain": obj1_d, "label": _DOMAIN_LABELS.get(obj1_d, obj1_d), "value": v1},
-                "objective_2": {"domain": obj2_d, "label": _DOMAIN_LABELS.get(obj2_d, obj2_d), "value": v2},
-                "balance": round(balance, 1),
-                "trade_off_angle": round(angle, 1),
-            })
+            frontier_pairs.append(
+                {
+                    "name": pair_name,
+                    "objective_1": {
+                        "domain": obj1_d,
+                        "label": _DOMAIN_LABELS.get(obj1_d, obj1_d),
+                        "value": v1,
+                    },
+                    "objective_2": {
+                        "domain": obj2_d,
+                        "label": _DOMAIN_LABELS.get(obj2_d, obj2_d),
+                        "value": v2,
+                    },
+                    "balance": round(balance, 1),
+                    "trade_off_angle": round(angle, 1),
+                }
+            )
 
         # Improvement vectors for dominated domains
         improvement_vectors = {}
@@ -528,7 +571,11 @@ def pareto_frontier_analysis(scores, details=None):
                 "current": vals[d],
                 "target": round(target, 1),
                 "gap": round(target - vals[d], 1),
-                "priority": "HIGH" if target - vals[d] > 25 else ("MEDIUM" if target - vals[d] > 10 else "LOW"),
+                "priority": (
+                    "HIGH"
+                    if target - vals[d] > 25
+                    else ("MEDIUM" if target - vals[d] > 10 else "LOW")
+                ),
             }
 
         # Trade-off insights
@@ -539,20 +586,29 @@ def pareto_frontier_analysis(scores, details=None):
             l1 = fp["objective_1"]["label"]
             l2 = fp["objective_2"]["label"]
             if abs(v1 - v2) < 10:
-                trade_offs.append(f"{l1} and {l2} are well-balanced (diff: {abs(v1-v2):.0f}).")
+                trade_offs.append(
+                    f"{l1} and {l2} are well-balanced (diff: {abs(v1-v2):.0f})."
+                )
             elif v1 > v2:
-                trade_offs.append(f"{l1} outperforms {l2} by {v1-v2:.0f} points — consider rebalancing.")
+                trade_offs.append(
+                    f"{l1} outperforms {l2} by {v1-v2:.0f} points — consider rebalancing."
+                )
             else:
-                trade_offs.append(f"{l2} outperforms {l1} by {v2-v1:.0f} points — consider rebalancing.")
+                trade_offs.append(
+                    f"{l2} outperforms {l1} by {v2-v1:.0f} points — consider rebalancing."
+                )
 
         efficiency = len(pareto_optimal) / n if n > 0 else 0
 
         return {
-            "pareto_optimal": [{
-                "domain": d,
-                "label": _DOMAIN_LABELS.get(d, d),
-                "score": vals[d],
-            } for d in pareto_optimal],
+            "pareto_optimal": [
+                {
+                    "domain": d,
+                    "label": _DOMAIN_LABELS.get(d, d),
+                    "score": vals[d],
+                }
+                for d in pareto_optimal
+            ],
             "dominated": dominated,
             "frontier_pairs": frontier_pairs,
             "improvement_vectors": improvement_vectors,

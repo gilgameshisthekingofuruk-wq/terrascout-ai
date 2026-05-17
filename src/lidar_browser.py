@@ -145,6 +145,9 @@ def _render_usgs_result(item: dict, idx: int):
 
 def render_lidar_browser_tab():
     """Main render function for the LiDAR Browser tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Header
     st.markdown("""
@@ -205,7 +208,7 @@ def render_lidar_browser_tab():
         key="lidar_source",
     )
 
-    if st.button("Search LiDAR Data", key="lidar_search", width="stretch"):
+    if st.button("Search LiDAR Data", key="lidar_search", width='stretch'):
         st.session_state.lidar_search_params = {
             "min_lat": min_lat, "min_lon": min_lon,
             "max_lat": max_lat, "max_lon": max_lon,

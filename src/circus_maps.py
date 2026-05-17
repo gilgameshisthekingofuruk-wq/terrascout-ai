@@ -18,6 +18,7 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import html as html_module
+from src._safe_row import safe_iterrows  # noqa: E402
 
 # ===================================================================
 # THEME CONSTANTS
@@ -533,6 +534,9 @@ def _get_mode_description(mode: str) -> str:
 
 def render_circus_maps_tab():
     """Main render function for the Circus & Performance Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # -- Header --
     st.markdown(
@@ -571,7 +575,7 @@ def render_circus_maps_tab():
     mode_color = MODE_COLORS.get(mode, ACCENT_COLOR)
     st.markdown(
         f'<div style="background:{SURFACE_COLOR};border-left:3px solid {mode_color};'
-        f'padding:10px 14px;border-radius:4px;margin:8px 0 16px 0;'
+        'padding:10px 14px;border-radius:4px;margin:8px 0 16px 0;'
         f'color:{TEXT_COLOR};font-size:14px;">{html_module.escape(mode_desc)}</div>',
         unsafe_allow_html=True,
     )
@@ -691,7 +695,7 @@ def render_circus_maps_tab():
 
         if use_clustering:
             cluster = MarkerCluster(name=mode)
-            for _, row in filtered.iterrows():
+            for _, row in safe_iterrows(filtered):
                 popup_content = _popup_html(row, mode)
                 folium.Marker(
                     location=[row["lat"], row["lon"]],
@@ -701,7 +705,7 @@ def render_circus_maps_tab():
                 ).add_to(cluster)
             cluster.add_to(m)
         else:
-            for _, row in filtered.iterrows():
+            for _, row in safe_iterrows(filtered):
                 popup_content = _popup_html(row, mode)
                 folium.Marker(
                     location=[row["lat"], row["lon"]],
@@ -743,7 +747,7 @@ def render_circus_maps_tab():
     display_df.index = display_df.index + 1
     display_df.index.name = "#"
 
-    st.dataframe(display_df, use_container_width=True)
+    st.dataframe(display_df, width='stretch')
 
     # ============================================
     # SECTION 6: CSV Download
@@ -769,7 +773,7 @@ def render_circus_maps_tab():
     st.markdown("#### Notable Highlights")
 
     highlights = filtered.head(5)
-    for _, row in highlights.iterrows():
+    for _, row in safe_iterrows(highlights):
         name = html_module.escape(str(row.get("name", "Unknown")))
         desc = html_module.escape(str(row.get("description", "")))
         lat = row.get("lat", 0)
@@ -785,13 +789,13 @@ def render_circus_maps_tab():
 
         st.markdown(
             f'<div style="background:{SURFACE_COLOR};border-left:3px solid {mode_color};'
-            f'padding:12px 16px;border-radius:6px;margin-bottom:10px;">'
+            'padding:12px 16px;border-radius:6px;margin-bottom:10px;">'
             f'<b style="color:{mode_color};font-size:15px;">{name}</b>'
             f'<span style="color:{MUTED_COLOR};font-size:12px;margin-left:12px;">'
             f'{lat:.4f}, {lon:.4f}</span><br>'
             f'{f"<span style=color:{TEXT_COLOR};font-size:12px;>{extra_line}</span><br>" if extra_line else ""}'
             f'<span style="color:{TEXT_COLOR};font-size:13px;">{desc}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 

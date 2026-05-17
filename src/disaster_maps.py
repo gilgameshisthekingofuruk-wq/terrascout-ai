@@ -6,9 +6,7 @@ Maps: Tectonic Plates, Volcanoes, Tsunamis, Flood Risk, Landslide Risk,
 Tornado Alley, Hurricane Tracks, Drought Monitor, Nuclear Risk, Asteroid Impacts.
 """
 
-import io
 import html
-import math
 import streamlit as st
 import requests
 import pandas as pd
@@ -18,7 +16,7 @@ try:
 except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import matplotlib
 matplotlib.use("Agg")
@@ -477,7 +475,7 @@ IMPACT_CRATERS = [
 def fetch_earthquakes_for_plates(min_mag: float = 4.5, days: int = 30,
                                   limit: int = 500) -> list:
     """Fetch recent earthquakes from USGS for plate boundary overlay."""
-    end = datetime.utcnow()
+    end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     params = {
         "format": "geojson",
@@ -582,7 +580,7 @@ def fetch_flood_features(lat: float, lon: float, radius: int = 50000) -> list:
 @st.cache_data(ttl=3600)
 def fetch_precipitation(lat: float, lon: float, days: int = 14) -> dict:
     """Fetch recent precipitation data from Open-Meteo."""
-    end = datetime.utcnow()
+    end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     params = {
         "latitude": lat,
@@ -603,7 +601,7 @@ def fetch_precipitation(lat: float, lon: float, days: int = 14) -> dict:
 @st.cache_data(ttl=3600)
 def fetch_drought_data(lat: float, lon: float, days: int = 90) -> dict:
     """Fetch soil moisture and precipitation for drought analysis."""
-    end = datetime.utcnow()
+    end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     params = {
         "latitude": lat,
@@ -624,7 +622,7 @@ def fetch_drought_data(lat: float, lon: float, days: int = 90) -> dict:
 @st.cache_data(ttl=3600)
 def fetch_soil_moisture(lat: float, lon: float, days: int = 90) -> dict:
     """Fetch soil moisture data from Open-Meteo."""
-    end = datetime.utcnow()
+    end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     params = {
         "latitude": lat,
@@ -672,7 +670,7 @@ def fetch_eonet_storms() -> list:
 @st.cache_data(ttl=3600)
 def fetch_spc_reports(days: int = 1) -> list:
     """Fetch SPC storm reports for tornado/severe weather."""
-    today = datetime.utcnow().strftime("%y%m%d")
+    today = datetime.now(timezone.utc).strftime("%y%m%d")
     url = f"https://www.spc.noaa.gov/climo/reports/{today}_rpts_filtered_torn.csv"
     try:
         r = requests.get(url, timeout=15)
@@ -863,7 +861,7 @@ def _render_tectonic_plates():
         if earthquakes:
             df = pd.DataFrame(earthquakes)
             st.subheader("Earthquake Data")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download Earthquake CSV", csv,
                                "tectonic_earthquakes.csv", "text/csv",
@@ -939,7 +937,7 @@ def _render_volcano_map():
 
         df = pd.DataFrame(filtered)
         st.subheader("Volcano Data")
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Volcano CSV", csv,
@@ -1032,7 +1030,7 @@ def _render_tsunami_zones():
         if events:
             df = pd.DataFrame(events)
             st.subheader("Tsunami Events")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download Tsunami CSV", csv,
                                "tsunami_events.csv", "text/csv", key="dl_tsu")
@@ -1143,7 +1141,7 @@ def _render_flood_risk():
         if features:
             df = pd.DataFrame(features)
             st.subheader("Water Features")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download Flood Data CSV", csv,
                                "flood_features.csv", "text/csv", key="dl_flood")
@@ -1233,7 +1231,7 @@ def _render_landslide_risk():
             rows.append(row)
         df = pd.DataFrame(rows)
         st.subheader("Landslide Zone Data")
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Landslide CSV", csv,
                            "landslide_zones.csv", "text/csv", key="dl_ls")
@@ -1307,7 +1305,7 @@ def _render_tornado_alley():
                     fill_color="#dc2626",
                     fill_opacity=0.8,
                     popup=folium.Popup(
-                        f"<b>Tornado Report</b><br>"
+                        "<b>Tornado Report</b><br>"
                         f"Time: {html.escape(str(rpt.get('time', '')))}<br>"
                         f"F-Scale: {html.escape(str(rpt.get('f_scale', '')))}<br>"
                         f"Location: {html.escape(str(rpt.get('location', '')))}",
@@ -1326,7 +1324,7 @@ def _render_tornado_alley():
         if spc_reports:
             df = pd.DataFrame(spc_reports)
             st.subheader("Today's SPC Tornado Reports")
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download SPC Reports CSV", csv,
                                "spc_tornado_reports.csv", "text/csv", key="dl_torn")
@@ -1334,7 +1332,7 @@ def _render_tornado_alley():
         # Hotspot table
         df_hot = pd.DataFrame(TORNADO_HOTSPOTS)
         st.subheader("Historical Tornado Hotspots")
-        st.dataframe(df_hot, width="stretch")
+        st.dataframe(df_hot, width='stretch')
 
 
 # =========================================================================
@@ -1422,7 +1420,7 @@ def _render_hurricane_tracks():
                  "path_points": len(h["path"])} for h in filtered]
         df = pd.DataFrame(rows)
         st.subheader("Hurricane Track Data")
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Hurricane CSV", csv,
                            "hurricane_tracks.csv", "text/csv", key="dl_hurr")
@@ -1430,7 +1428,7 @@ def _render_hurricane_tracks():
         if eonet_storms:
             df_eonet = pd.DataFrame(eonet_storms)
             st.subheader("Current Severe Storms")
-            st.dataframe(df_eonet, width="stretch")
+            st.dataframe(df_eonet, width='stretch')
 
 
 # =========================================================================
@@ -1565,7 +1563,7 @@ def _render_drought_monitor():
         df = pd.DataFrame(results)
         df_display = df.drop(columns=["color"], errors="ignore")
         st.subheader("Drought Analysis Data")
-        st.dataframe(df_display, width="stretch")
+        st.dataframe(df_display, width='stretch')
         csv = df_display.to_csv(index=False).encode("utf-8")
         st.download_button("Download Drought CSV", csv,
                            "drought_analysis.csv", "text/csv", key="dl_drought")
@@ -1659,7 +1657,7 @@ def _render_nuclear_risk():
 
         df = pd.DataFrame(plants)
         st.subheader("Nuclear Plant Data")
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Nuclear Plants CSV", csv,
                            "nuclear_plants.csv", "text/csv", key="dl_nuke")
@@ -1779,7 +1777,7 @@ def _render_asteroid_impacts():
 
         df = pd.DataFrame(filtered)
         st.subheader("Impact Crater Data")
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Impact Craters CSV", csv,
                            "impact_craters.csv", "text/csv", key="dl_ast")
@@ -1791,6 +1789,9 @@ def _render_asteroid_impacts():
 
 def render_disaster_maps_tab():
     """Main entry point for the Disaster & Risk Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("""<div class="tab-header red"><h4>Disaster &amp; Risk Maps</h4>
     <p>10 interactive disaster and natural hazard maps using free public APIs</p></div>""",
                 unsafe_allow_html=True)

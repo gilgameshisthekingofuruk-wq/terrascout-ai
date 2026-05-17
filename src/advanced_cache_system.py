@@ -4,8 +4,8 @@ Intelligent multi-level caching for zero loading delays
 """
 
 import streamlit as st
-from typing import Dict, Any, Optional, Callable
-from datetime import datetime, timedelta
+from typing import Dict, Optional, Callable
+from datetime import datetime
 import hashlib
 import json
 import pickle
@@ -32,11 +32,7 @@ class AdvancedCacheSystem:
 
         # Cache statistics
         if "cache_stats" not in st.session_state:
-            st.session_state.cache_stats = {
-                "hits": 0,
-                "misses": 0,
-                "total_requests": 0
-            }
+            st.session_state.cache_stats = {"hits": 0, "misses": 0, "total_requests": 0}
 
     def _generate_key(self, source_name: str, params: Dict = None) -> str:
         """Generate unique cache key."""
@@ -55,24 +51,20 @@ class AdvancedCacheSystem:
             "aircraft": 60,
             "iss": 60,
             "traffic": 60,
-
             # Fast changing data (5 minutes)
             "weather": 300,
             "aurora": 300,
             "winds": 300,
-
             # Medium changing data (15 minutes)
             "earthquakes": 900,
             "fires": 900,
             "pollution": 900,
             "crypto": 900,
-
             # Slow changing data (1 hour)
             "exchange": 3600,
             "stocks": 3600,
             "oil": 3600,
             "space": 3600,
-
             # Very slow changing data (24 hours)
             "volcanoes": 86400,
             "satellites": 86400,
@@ -82,8 +74,13 @@ class AdvancedCacheSystem:
 
         return ttl_config.get(source_name, 300)  # Default 5 minutes
 
-    def get(self, source_name: str, fetch_function: Callable,
-            params: Dict = None, force_refresh: bool = False) -> Dict:
+    def get(
+        self,
+        source_name: str,
+        fetch_function: Callable,
+        params: Dict = None,
+        force_refresh: bool = False,
+    ) -> Dict:
         """
         Get data from cache or fetch.
 
@@ -96,7 +93,15 @@ class AdvancedCacheSystem:
         Returns:
             Data dict
         """
-        st.session_state.cache_stats["total_requests"] += 1
+        # Defensive setdefault: ensures cache_stats keys exist even if a different
+        # module cleared session_state or this is the first access in a fresh
+        # session — avoids a KeyError on a benign metric increment.
+        stats = st.session_state.setdefault(
+            "cache_stats",
+            {"total_requests": 0, "hits": 0, "misses": 0,
+             "session_hits": 0, "disk_hits": 0, "api_calls": 0},
+        )
+        stats["total_requests"] = stats.get("total_requests", 0) + 1
 
         if force_refresh:
             st.session_state.cache_stats["misses"] += 1
@@ -116,6 +121,13 @@ class AdvancedCacheSystem:
 
         if cache_file.exists():
             try:
+                # SECURITY WARNING: pickle.load() can execute arbitrary code.
+                # Only load pickle files from our own cache directory to mitigate
+                # deserialization attacks. Validate the path is within cache_dir.
+                resolved_cache = cache_file.resolve()
+                resolved_dir = self.cache_dir.resolve()
+                if not str(resolved_cache).startswith(str(resolved_dir)):
+                    raise ValueError("Cache file path traversal detected")
                 with open(cache_file, "rb") as f:
                     cached = pickle.load(f)
 
@@ -124,7 +136,9 @@ class AdvancedCacheSystem:
                     st.session_state[session_key] = cached
                     st.session_state.cache_stats["hits"] += 1
                     return cached["data"]
-            except:
+            except (ValueError, pickle.UnpicklingError):
+                pass  # Path traversal or corrupted cache, fetch fresh
+            except Exception:
                 pass  # Cache corrupted, fetch fresh
 
         # Cache miss - fetch fresh data
@@ -141,17 +155,14 @@ class AdvancedCacheSystem:
 
         return age < ttl
 
-    def _fetch_and_cache(self, source_name: str, fetch_function: Callable,
-                         params: Dict = None) -> Dict:
+    def _fetch_and_cache(
+        self, source_name: str, fetch_function: Callable, params: Dict = None
+    ) -> Dict:
         """Fetch fresh data and cache it."""
         try:
             data = fetch_function()
 
-            cached = {
-                "data": data,
-                "timestamp": datetime.now(),
-                "source": source_name
-            }
+            cached = {"data": data, "timestamp": datetime.now(), "source": source_name}
 
             # Save to session cache
             session_key = f"cache_{source_name}"
@@ -164,7 +175,7 @@ class AdvancedCacheSystem:
             try:
                 with open(cache_file, "wb") as f:
                     pickle.dump(cached, f)
-            except:
+            except Exception:
                 pass  # Disk cache write failed, not critical
 
             return data
@@ -193,7 +204,9 @@ class AdvancedCacheSystem:
         else:
             # Clear all
             # Session cache
-            keys_to_delete = [k for k in st.session_state.keys() if k.startswith("cache_")]
+            keys_to_delete = [
+                k for k in st.session_state.keys() if k.startswith("cache_")
+            ]
             for key in keys_to_delete:
                 del st.session_state[key]
 
@@ -201,7 +214,7 @@ class AdvancedCacheSystem:
             for cache_file in self.cache_dir.glob("*.pkl"):
                 try:
                     cache_file.unlink()
-                except:
+                except Exception:
                     pass
 
     def get_stats(self) -> Dict:
@@ -219,7 +232,7 @@ class AdvancedCacheSystem:
             "misses": stats["misses"],
             "total_requests": total,
             "hit_rate": hit_rate,
-            "cache_size_mb": self._get_cache_size()
+            "cache_size_mb": self._get_cache_size(),
         }
 
     def _get_cache_size(self) -> float:
@@ -228,7 +241,7 @@ class AdvancedCacheSystem:
         for cache_file in self.cache_dir.glob("*.pkl"):
             try:
                 total_size += cache_file.stat().st_size
-            except:
+            except Exception:
                 pass
 
         return total_size / (1024 * 1024)  # Convert to MB
@@ -243,7 +256,7 @@ class AdvancedCacheSystem:
         for source_name, fetch_func in sources.items():
             try:
                 self.get(source_name, fetch_func)
-            except:
+            except Exception:
                 pass  # Continue warming other sources
 
 
@@ -268,11 +281,14 @@ def cached_fetch(source_name: str, ttl: int = None):
         def fetch_weather():
             return requests.get(...).json()
     """
+
     def decorator(func: Callable) -> Callable:
         def wrapper(*args, **kwargs):
             cache = get_cache_system()
             return cache.get(source_name, lambda: func(*args, **kwargs))
+
         return wrapper
+
     return decorator
 
 

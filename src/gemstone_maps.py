@@ -480,6 +480,9 @@ def _fetch_wiki_extract(title: str) -> str:
 # ═══════════════════════════════════════════
 def render_gemstone_maps_tab():
     """Main render function for the Gemstone & Crystal Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -542,12 +545,12 @@ def render_gemstone_maps_tab():
 
         # Popup HTML
         popup_html = (
-            f'<div style="background:#1a2235;color:#e8ecf4;padding:10px;border-radius:8px;'
-            f'min-width:200px;max-width:280px;font-family:sans-serif;">'
+            '<div style="background:#1a2235;color:#e8ecf4;padding:10px;border-radius:8px;'
+            'min-width:200px;max-width:280px;font-family:sans-serif;">'
             f'<b style="color:{config["color"]};font-size:0.95rem;">{name}</b><br>'
             f'<span style="color:#8b97b0;font-size:0.8rem;">{country}</span>'
             f'<span style="color:#5a6580;font-size:0.75rem;"> &mdash; {status}</span><br>'
-            f'<hr style="border-color:#2a3550;margin:6px 0;">'
+            '<hr style="border-color:#2a3550;margin:6px 0;">'
             f'<span style="color:#c8d0de;font-size:0.8rem;">{desc}</span><br>'
         )
         if notable:
@@ -603,7 +606,7 @@ def render_gemstone_maps_tab():
         rows.append(row)
 
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Location cards ──
     st.markdown("#### Highlights")

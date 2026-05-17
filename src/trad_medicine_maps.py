@@ -1071,7 +1071,7 @@ def _render_legend(selected_map: str):
         "Martial Healing": "#ec4899", "Bathing Healing": "#3b82f6",
         "Medical Tool": "#64748b", "Healing Music": "#a855f7",
         "Healing Ritual": "#ef4444", "Healing Dance": "#f59e0b",
-        "Healing Performance": "#ec4899", "Sacred Site": "#ef4444",
+        "Healing Performance": "#ec4899",
     }
 
     legend_items = " ".join([
@@ -1080,7 +1080,7 @@ def _render_legend(selected_map: str):
         for t in type_set
     ])
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
         f'{legend_items}</div>',
         unsafe_allow_html=True,
     )
@@ -1092,6 +1092,9 @@ def _render_legend(selected_map: str):
 
 def render_trad_medicine_maps_tab():
     """Render the Traditional Medicine Explorer tab in the Streamlit app."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(
@@ -1153,7 +1156,7 @@ def render_trad_medicine_maps_tab():
     # ── Data Table ──
     st.markdown("---")
     st.subheader("Data Table")
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
 
     # ── CSV Download ──
     csv_buf = io.StringIO()

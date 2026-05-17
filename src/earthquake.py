@@ -99,6 +99,9 @@ def search_earthquakes(start_date: str, end_date: str,
 
 def render_earthquake_tab():
     """Main render function for the Earthquake Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -166,7 +169,7 @@ def render_earthquake_tab():
         start_date = default_end - timedelta(days=30)
         min_mag = 3.0
 
-    if st.button("Search Earthquakes", key="eq_search", width="stretch"):
+    if st.button("Search Earthquakes", key="eq_search", width='stretch'):
         lat_param = eq_lat if use_location else None
         lon_param = eq_lon if use_location else None
         radius_param = eq_radius if use_location else None
@@ -387,7 +390,7 @@ def render_earthquake_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} events)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)

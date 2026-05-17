@@ -17,6 +17,7 @@ except ImportError:
     HAS_FOLIUM = False
 import html as html_module
 from streamlit.components.v1 import html as st_html
+from src._safe_row import safe_iterrows  # noqa: E402
 
 # ============================================================
 # CATEGORY COLORS & ICONS
@@ -399,7 +400,7 @@ def _build_map(df, mode):
         tiles="CartoDB dark_matter",
     )
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = _build_popup(row, color, mode)
         folium.Marker(
             location=[row["lat"], row["lon"]],
@@ -448,6 +449,9 @@ MODE_DESCRIPTIONS = {
 
 def render_dragon_maps_tab():
     """Render the Dragons & Mythical Beasts Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header red"><h4>🐉 Dragons & Mythical Beasts Explorer</h4>'
         '<p>Dragon legends, mythical creature sightings, folklore traditions & beast lore worldwide</p></div>',
@@ -462,7 +466,7 @@ def render_dragon_maps_tab():
 
     # Description
     st.markdown(
-        f'<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;border-radius:8px;padding:12px;margin-bottom:12px;">'
+        '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;border-radius:8px;padding:12px;margin-bottom:12px;">'
         f'<span style="color:#8b97b0;font-size:13px;">{MODE_DESCRIPTIONS.get(mode, "")}</span></div>',
         unsafe_allow_html=True,
     )
@@ -547,21 +551,21 @@ def render_dragon_maps_tab():
         type_counts.columns = ["Type", "Count"]
         breakdown_cols = st.columns(2)
         with breakdown_cols[0]:
-            st.dataframe(type_counts, use_container_width=True)
+            st.dataframe(type_counts, width='stretch')
         with breakdown_cols[1]:
             # Build a simple horizontal bar using markdown
             max_count = type_counts["Count"].max() if len(type_counts) > 0 else 1
             bar_html = '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;border-radius:8px;padding:12px;">'
-            for _, trow in type_counts.iterrows():
+            for _, trow in safe_iterrows(type_counts):
                 pct = int((trow["Count"] / max_count) * 100)
                 bar_html += (
-                    f'<div style="margin-bottom:6px;">'
+                    '<div style="margin-bottom:6px;">'
                     f'<span style="color:#e8ecf4;font-size:12px;">{html_module.escape(str(trow["Type"]))}</span>'
-                    f'<div style="background:#1e293b;border-radius:4px;height:18px;margin-top:2px;">'
+                    '<div style="background:#1e293b;border-radius:4px;height:18px;margin-top:2px;">'
                     f'<div style="background:{color};width:{pct}%;height:18px;border-radius:4px;'
-                    f'display:flex;align-items:center;padding-left:6px;">'
+                    'display:flex;align-items:center;padding-left:6px;">'
                     f'<span style="color:#fff;font-size:10px;font-weight:bold;">{trow["Count"]}</span>'
-                    f'</div></div></div>'
+                    '</div></div></div>'
                 )
             bar_html += '</div>'
             st.markdown(bar_html, unsafe_allow_html=True)
@@ -573,20 +577,20 @@ def render_dragon_maps_tab():
         country_counts.columns = ["Country", "Count"]
         country_cols = st.columns(2)
         with country_cols[0]:
-            st.dataframe(country_counts, use_container_width=True)
+            st.dataframe(country_counts, width='stretch')
         with country_cols[1]:
             max_cc = country_counts["Count"].max() if len(country_counts) > 0 else 1
             cc_html = '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;border-radius:8px;padding:12px;">'
-            for _, crow in country_counts.iterrows():
+            for _, crow in safe_iterrows(country_counts):
                 pct = int((crow["Count"] / max_cc) * 100)
                 cc_html += (
-                    f'<div style="margin-bottom:6px;">'
+                    '<div style="margin-bottom:6px;">'
                     f'<span style="color:#e8ecf4;font-size:12px;">{html_module.escape(str(crow["Country"]))}</span>'
-                    f'<div style="background:#1e293b;border-radius:4px;height:18px;margin-top:2px;">'
+                    '<div style="background:#1e293b;border-radius:4px;height:18px;margin-top:2px;">'
                     f'<div style="background:{color};width:{pct}%;height:18px;border-radius:4px;'
-                    f'display:flex;align-items:center;padding-left:6px;">'
+                    'display:flex;align-items:center;padding-left:6px;">'
                     f'<span style="color:#fff;font-size:10px;font-weight:bold;">{crow["Count"]}</span>'
-                    f'</div></div></div>'
+                    '</div></div></div>'
                 )
             cc_html += '</div>'
             st.markdown(cc_html, unsafe_allow_html=True)
@@ -596,19 +600,19 @@ def render_dragon_maps_tab():
         st.markdown(f"#### 🏷️ {mode} - Breakdown by Status")
         status_counts = filtered_df["status"].value_counts().reset_index()
         status_counts.columns = ["Status", "Count"]
-        st.dataframe(status_counts, use_container_width=True)
+        st.dataframe(status_counts, width='stretch')
 
     # --- Breakdown by Era ---
     if "era" in filtered_df.columns and len(filtered_df) > 0:
         st.markdown(f"#### ⏳ {mode} - Breakdown by Era")
         era_counts = filtered_df["era"].value_counts().reset_index()
         era_counts.columns = ["Era", "Count"]
-        st.dataframe(era_counts, use_container_width=True)
+        st.dataframe(era_counts, width='stretch')
 
     # --- Location Details Expander ---
     if len(filtered_df) > 0:
         st.markdown(f"#### 🔍 {mode} - Location Details")
-        for idx, row in filtered_df.iterrows():
+        for idx, row in safe_iterrows(filtered_df):
             with st.expander(f"{row['name']} — {row.get('location', 'Unknown')}"):
                 detail_cols = st.columns(3)
                 detail_cols[0].markdown(f"**Country:** {row.get('country', 'N/A')}")
@@ -620,7 +624,7 @@ def render_dragon_maps_tab():
 
     # --- Full Data Table ---
     st.markdown(f"#### 📋 {mode} - Full Data Table")
-    st.dataframe(filtered_df, use_container_width=True)
+    st.dataframe(filtered_df, width='stretch')
 
     # --- CSV Download ---
     csv_buffer = io.StringIO()
@@ -646,7 +650,7 @@ def render_dragon_maps_tab():
                 "Statuses": m_df["status"].nunique() if "status" in m_df.columns else 0,
             })
         overview_df = pd.DataFrame(overview_rows)
-        st.dataframe(overview_df, use_container_width=True)
+        st.dataframe(overview_df, width='stretch')
 
         total_locations = overview_df["Locations"].sum()
         total_countries = sum(
@@ -655,12 +659,12 @@ def render_dragon_maps_tab():
             if "country" in m_func().columns
         )
         st.markdown(
-            f'<div style="background:rgba(15,23,42,0.65);border:1px solid #dc2626;border-radius:8px;'
-            f'padding:12px;text-align:center;">'
-            f'<span style="color:#dc2626;font-size:16px;font-weight:bold;">'
+            '<div style="background:rgba(15,23,42,0.65);border:1px solid #dc2626;border-radius:8px;'
+            'padding:12px;text-align:center;">'
+            '<span style="color:#dc2626;font-size:16px;font-weight:bold;">'
             f'Total Database: {total_locations} Mythical Locations</span><br>'
-            f'<span style="color:#8b97b0;font-size:12px;">'
-            f'Across 10 categories spanning every inhabited continent</span></div>',
+            '<span style="color:#8b97b0;font-size:12px;">'
+            'Across 10 categories spanning every inhabited continent</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -684,7 +688,7 @@ def render_dragon_maps_tab():
             nearby_results = []
             for m_name, m_func in MODE_DATA_FUNCS.items():
                 m_df = m_func()
-                for _, nrow in m_df.iterrows():
+                for _, nrow in safe_iterrows(m_df):
                     dist = ((nrow["lat"] - search_lat) ** 2 + (nrow["lon"] - search_lon) ** 2) ** 0.5
                     if dist <= search_radius:
                         nearby_results.append({
@@ -700,18 +704,18 @@ def render_dragon_maps_tab():
             if nearby_results:
                 nearby_df = pd.DataFrame(nearby_results).sort_values("Distance (deg)")
                 st.metric("Nearby Locations Found", len(nearby_df))
-                st.dataframe(nearby_df, use_container_width=True)
+                st.dataframe(nearby_df, width='stretch')
             else:
                 st.info("No mythical locations found within the specified radius. Try increasing the search radius.")
 
     # --- Summary Footer ---
     st.markdown(
         f'<div style="background:rgba(15,23,42,0.65);border:1px solid {color};border-radius:8px;'
-        f'padding:12px;margin-top:16px;text-align:center;">'
+        'padding:12px;margin-top:16px;text-align:center;">'
         f'<span style="color:{color};font-size:14px;font-weight:bold;">🐉 {mode}</span><br>'
-        f'<span style="color:#8b97b0;font-size:12px;">'
+        '<span style="color:#8b97b0;font-size:12px;">'
         f'{len(filtered_df)} locations across {filtered_df["country"].nunique() if "country" in filtered_df.columns else "N/A"} countries'
         f' &bull; {filtered_df["type"].nunique() if "type" in filtered_df.columns else "N/A"} creature types'
-        f' &bull; Data curated from historical records, folklore databases, and mythological texts</span></div>',
+        ' &bull; Data curated from historical records, folklore databases, and mythological texts</span></div>',
         unsafe_allow_html=True,
     )

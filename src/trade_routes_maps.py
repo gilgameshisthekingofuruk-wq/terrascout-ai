@@ -1102,7 +1102,7 @@ def _build_map(data: dict, mode_name: str) -> folium.Map:
             dash_array="8 4",
             tooltip=safe_name,
             popup=folium.Popup(
-                f"<div style='min-width:150px'>"
+                "<div style='min-width:150px'>"
                 f"<b style='color:{color}'>{safe_name}</b><br>"
                 f"<small>{len(coords)} waypoints</small></div>",
                 max_width=250,
@@ -1138,12 +1138,12 @@ def _build_map(data: dict, mode_name: str) -> folium.Map:
         safe_info = escape(city.get("info", ""))
 
         popup_html = (
-            f"<div style='min-width:200px;max-width:300px;'>"
+            "<div style='min-width:200px;max-width:300px;'>"
             f"<b style='font-size:13px;'>{safe_city_name}</b><br>"
             f"<span style='font-size:11px;color:#888;'>{escape(ctype.title())}</span><br>"
-            f"<hr style='margin:4px 0;border-color:#444;'>"
+            "<hr style='margin:4px 0;border-color:#444;'>"
             f"<span style='font-size:11px;'>{safe_info}</span>"
-            f"</div>"
+            "</div>"
         )
 
         folium.Marker(
@@ -1159,7 +1159,7 @@ def _build_map(data: dict, mode_name: str) -> folium.Map:
         safe_name = escape(route_name)
         c = route_info["color"]
         legend_items += (
-            f"<div style='display:flex;align-items:center;gap:6px;margin:2px 0;'>"
+            "<div style='display:flex;align-items:center;gap:6px;margin:2px 0;'>"
             f"<div style='width:24px;height:3px;background:{c};border-radius:2px;'></div>"
             f"<span style='font-size:11px;color:#e8ecf4;'>{safe_name}</span></div>"
         )
@@ -1598,6 +1598,9 @@ def _fetch_wikidata_trade_route_info(route_keyword: str) -> list:
 # ═══════════════════════════════════════════════════════════════
 def render_trade_routes_maps_tab():
     """Render the Ancient Trade Routes & Paths tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Tab header
     st.markdown(
@@ -1623,14 +1626,14 @@ def render_trade_routes_maps_tab():
 
     # ── Description ────────────────────────────────────────────
     st.markdown(
-        f"<div style='background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.08);"
-        f"border-radius:8px;padding:14px 18px;margin:8px 0 16px 0;'>"
+        "<div style='background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.08);"
+        "border-radius:8px;padding:14px 18px;margin:8px 0 16px 0;'>"
         f"<span style='color:#06b6d4;font-weight:600;'>{escape(selected_mode)}</span>"
         f"<span style='color:#5a6580;'> | {escape(data['period'])}</span>"
         f"<br><span style='color:#e8ecf4;font-size:14px;'>{escape(data['description'])}</span>"
-        f"<br><span style='color:#8b97b0;font-size:12px;margin-top:4px;display:inline-block;'>"
+        "<br><span style='color:#8b97b0;font-size:12px;margin-top:4px;display:inline-block;'>"
         f"<b>Key goods:</b> {escape(data.get('goods', ''))}</span>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -1639,8 +1642,8 @@ def render_trade_routes_maps_tab():
 
     # ── Map ────────────────────────────────────────────────────
     st.markdown(
-        f"<div style='color:#8b97b0;font-size:12px;margin:8px 0 4px 0;'>"
-        f"Interactive map — click routes and markers for details</div>",
+        "<div style='color:#8b97b0;font-size:12px;margin:8px 0 4px 0;'>"
+        "Interactive map — click routes and markers for details</div>",
         unsafe_allow_html=True,
     )
 
@@ -1671,7 +1674,7 @@ def render_trade_routes_maps_tab():
                 if results:
                     st.success(f"Found {len(results)} historic features near {sel_city}")
                     df_osm = pd.DataFrame(results)
-                    st.dataframe(df_osm, width="stretch")
+                    st.dataframe(df_osm, width='stretch')
                     _csv_download(df_osm, f"osm_historic_{sel_city.replace(' ', '_')}.csv",
                                   "Download OSM results CSV")
                 else:
@@ -1698,27 +1701,27 @@ def render_trade_routes_maps_tab():
             if wd_results:
                 st.success(f"Found {len(wd_results)} related items")
                 df_wd = pd.DataFrame(wd_results)
-                st.dataframe(df_wd, width="stretch")
+                st.dataframe(df_wd, width='stretch')
             else:
                 st.info("No Wikidata results found. Try different keywords.")
 
     # ── Historical context ─────────────────────────────────────
     st.markdown("---")
     st.markdown(
-        f"<div style='color:#e8ecf4;font-size:16px;font-weight:600;margin:8px 0;'>"
-        f"Historical Context</div>",
+        "<div style='color:#e8ecf4;font-size:16px;font-weight:600;margin:8px 0;'>"
+        "Historical Context</div>",
         unsafe_allow_html=True,
     )
 
     context_items = HISTORICAL_CONTEXT.get(selected_mode, [])
     for title, text in context_items:
         st.markdown(
-            f"<div style='background:rgba(15,23,42,0.50);border-left:3px solid #8b5cf6;"
-            f"border-radius:4px;padding:10px 14px;margin:6px 0;'>"
-            f"<span style='color:#06b6d4;font-weight:600;font-size:13px;'>"
+            "<div style='background:rgba(15,23,42,0.50);border-left:3px solid #8b5cf6;"
+            "border-radius:4px;padding:10px 14px;margin:6px 0;'>"
+            "<span style='color:#06b6d4;font-weight:600;font-size:13px;'>"
             f"{escape(title)}</span><br>"
             f"<span style='color:#e8ecf4;font-size:13px;'>{escape(text)}</span>"
-            f"</div>",
+            "</div>",
             unsafe_allow_html=True,
         )
 
@@ -1750,7 +1753,7 @@ def render_trade_routes_maps_tab():
 
     with tab_routes:
         df_routes = _build_route_table(data)
-        st.dataframe(df_routes, width="stretch")
+        st.dataframe(df_routes, width='stretch')
         _csv_download(
             df_routes,
             f"trade_routes_{selected_mode.replace(' ', '_').lower()}_routes.csv",
@@ -1760,7 +1763,7 @@ def render_trade_routes_maps_tab():
     with tab_cities:
         df_cities = _build_city_table(data)
         if not df_cities.empty:
-            st.dataframe(df_cities, width="stretch")
+            st.dataframe(df_cities, width='stretch')
             _csv_download(
                 df_cities,
                 f"trade_routes_{selected_mode.replace(' ', '_').lower()}_cities.csv",
@@ -1771,7 +1774,7 @@ def render_trade_routes_maps_tab():
 
     with tab_waypoints:
         df_wp = _build_all_waypoints_table(data)
-        st.dataframe(df_wp, width="stretch")
+        st.dataframe(df_wp, width='stretch')
         _csv_download(
             df_wp,
             f"trade_routes_{selected_mode.replace(' ', '_').lower()}_waypoints.csv",
@@ -1780,7 +1783,7 @@ def render_trade_routes_maps_tab():
 
     with tab_compare:
         df_comp = _render_comparison_table()
-        st.dataframe(df_comp, width="stretch")
+        st.dataframe(df_comp, width='stretch')
         _csv_download(df_comp, "trade_routes_comparison.csv", "Download comparison CSV")
 
     # ── Route-specific sub-map: focus on a single route ────────
@@ -1847,7 +1850,7 @@ def render_trade_routes_maps_tab():
                     weight=2,
                     tooltip=escape(label),
                     popup=folium.Popup(
-                        f"<div style='min-width:120px;'>"
+                        "<div style='min-width:120px;'>"
                         f"<b>{escape(label)}</b><br>"
                         f"<small>Lat: {coord[0]:.4f}<br>Lon: {coord[1]:.4f}</small></div>",
                         max_width=200,

@@ -14,7 +14,7 @@ try:
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from streamlit.components.v1 import html as st_html
 
 USGS_API = "https://earthquake.usgs.gov/fdsnws/event/1/query"
@@ -98,7 +98,7 @@ MODE_CENTERS = {
 @st.cache_data(ttl=300)
 def _fetch_seismicity(lat: float, lon: float, radius_km: int = 100, days: int = 7) -> list:
     """Fetch recent quakes near a volcano from USGS."""
-    end = datetime.utcnow()
+    end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     params = {
         "format": "geojson", "starttime": start.strftime("%Y-%m-%d"),
@@ -123,7 +123,7 @@ def _build_map(volcanoes: list, center: tuple, zoom: int) -> folium.Map:
         radius = 9 if v["status"] == "Erupting" else (7 if v["status"] == "Restless" else 5)
         name_safe = html_module.escape(v["name"])
         popup_html = (
-            f"<div style='font-family:sans-serif;min-width:160px'>"
+            "<div style='font-family:sans-serif;min-width:160px'>"
             f"<b>{name_safe}</b><br>"
             f"Elev: {v['elev']}m | VEI max: {v['vei_max']}<br>"
             f"Type: {html_module.escape(v['type'])}<br>"
@@ -141,6 +141,9 @@ def _build_map(volcanoes: list, center: tuple, zoom: int) -> folium.Map:
 
 def render_volcano_live_maps_tab():
     """Main render function for the Live Volcano & Eruption Monitor tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header red"><h4>\U0001f30b Live Volcano & Eruption Monitor</h4>'
@@ -183,7 +186,7 @@ def render_volcano_live_maps_tab():
         for lbl, c in ACTIVITY_COLORS.items()
     )
     st.markdown(
-        f"<div style='background:#111827;padding:6px 12px;border-radius:6px;font-size:0.85rem;"
+        "<div style='background:#111827;padding:6px 12px;border-radius:6px;font-size:0.85rem;"
         f"color:#8b97b0'>{legend_items}</div>", unsafe_allow_html=True,
     )
 
@@ -208,7 +211,7 @@ def render_volcano_live_maps_tab():
                             "Place": p.get("place", ""),
                         })
                     sdf = pd.DataFrame(rows)
-                    st.dataframe(sdf, width="stretch")
+                    st.dataframe(sdf, width='stretch')
                     st.caption(f"{len(rows)} earthquakes within 100 km in the last 7 days")
                 else:
                     st.info("No seismic events found near this volcano in the past 7 days.")
@@ -219,7 +222,7 @@ def render_volcano_live_maps_tab():
     display_cols = ["name", "lat", "lon", "elev", "country", "type", "status", "vei_max"]
     display_df = df[[c for c in display_cols if c in df.columns]].copy()
     display_df.columns = ["Name", "Lat", "Lon", "Elev (m)", "Country", "Type", "Status", "VEI Max"]
-    st.dataframe(display_df, width="stretch")
+    st.dataframe(display_df, width='stretch')
 
     # ── Download ──
     csv_buf = io.StringIO()

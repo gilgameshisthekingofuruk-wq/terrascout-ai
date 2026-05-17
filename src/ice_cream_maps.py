@@ -13,7 +13,6 @@ try:
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
-import requests
 import html as html_module
 from streamlit.components.v1 import html as st_html
 
@@ -271,6 +270,9 @@ MAP_MODES = {
 # ═══════════════════════════════════════════
 def render_ice_cream_maps_tab():
     """Main render function for the Ice Cream & Gelato Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -341,12 +343,12 @@ def render_ice_cream_maps_tab():
         safe_desc = html_module.escape(item["desc"])
 
         popup_html = (
-            f'<div style="max-width:240px; background:#1a2235; color:#e8ecf4; '
+            '<div style="max-width:240px; background:#1a2235; color:#e8ecf4; '
             f'padding:10px; border-radius:8px; border-left:4px solid {accent};">'
             f'<b style="color:{accent}; font-size:0.9rem;">{safe_name}</b><br/>'
             f'<span style="color:#8b97b0; font-size:0.8rem;">{safe_city}</span><br/>'
             f'<span style="color:#e8ecf4; font-size:0.78rem;">{safe_desc}</span>'
-            f'</div>'
+            '</div>'
         )
 
         folium.CircleMarker(
@@ -404,7 +406,7 @@ def render_ice_cream_maps_tab():
         })
 
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # CSV DOWNLOAD

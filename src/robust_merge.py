@@ -2,8 +2,12 @@ import os
 import glob
 import logging
 import numpy as np
-import rasterio
-from rasterio.merge import merge
+try:
+    import rasterio
+    from rasterio.merge import merge
+except ImportError:
+    rasterio = None
+    merge = None
 
 logger = logging.getLogger(__name__)
 

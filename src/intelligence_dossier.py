@@ -128,7 +128,7 @@ def _pct_bar(value, max_val=100, color=OPS_CYAN, height="6px"):
     pct = min(100, max(0, (value / max(max_val, 0.01)) * 100))
     return (
         f'<div style="background: #1a2035; border-radius: 3px; height: {height}; '
-        f'width: 100%; margin: 4px 0;">'
+        'width: 100%; margin: 4px 0;">'
         f'<div style="background: {color}; height: 100%; border-radius: 3px; '
         f'width: {pct:.1f}%;"></div></div>'
     )
@@ -141,6 +141,9 @@ def _pct_bar(value, max_val=100, color=OPS_CYAN, height="6px"):
 def render_intelligence_dossier():
     """Main entry point -- renders the complete intelligence dossier page."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")
 
     # --- Page background ---
@@ -201,9 +204,10 @@ def render_intelligence_dossier():
 
     scores = hub.get("scores", {})
     details = hub.get("details", {})
-    raw_data = hub.get("raw_data", {})
+    raw_data = dict(hub.get("raw_data", {}))
     _conf_raw = hub.get("confidence", 0.5)
     confidence = float(_conf_raw.get("overall", 0.5)) if isinstance(_conf_raw, dict) else float(_conf_raw or 0)
+    raw_data["confidence"] = confidence
 
     # --- IMPORT ADVANCED MODULES (lazy, all optional) ---
     analytics = {}
@@ -289,9 +293,9 @@ def render_intelligence_dossier():
     # Strategic assessment
     try:
         from src.strategic_synthesis import compute_strategic_assessment
-        cvi_val = cvi.get("cvi", 0.5) if isinstance(cvi, dict) else 0.5
+        cvi_dict = cvi if isinstance(cvi, dict) else {"cvi_score": float(cvi or 0.5)}
         strategic = compute_strategic_assessment(
-            scores, details, analytics, ds_fusion, cascade, cvi_val,
+            scores, details, analytics, ds_fusion, cascade, cvi_dict,
             [], {}, {}, bbn, raw_data,
         ) or {}
     except Exception as exc:
@@ -394,10 +398,10 @@ def _render_executive_summary(hub, threats, strategic, location_name):
 
     narrative_paras = []
     narrative_paras.append(
-        f"This intelligence dossier presents a comprehensive multi-source analysis of "
+        "This intelligence dossier presents a comprehensive multi-source analysis of "
         f"<strong>{html_module.escape(location_name)}</strong>. The location has been assessed across 10 analytical "
         f"domains using {len([k for k in hub.get('raw_data', {}) if hub['raw_data'].get(k)])} "
-        f"verified data sources, yielding an overall viability score of "
+        "verified data sources, yielding an overall viability score of "
         f"<strong>{overall_score:.1f}</strong> ({overall_label})."
     )
     narrative_paras.append(
@@ -451,7 +455,7 @@ def _render_geopolitical_context(geopolitical):
     if not geopolitical or not geopolitical.get("country"):
         st.markdown(
             f'<p style="color: {OPS_TEXT_DIM}; font-style: italic;">'
-            f'Geopolitical data not available for this location.</p>',
+            'Geopolitical data not available for this location.</p>',
             unsafe_allow_html=True,
         )
         _section_close()
@@ -533,7 +537,7 @@ def _render_geopolitical_context(geopolitical):
         if top_factors:
             st.markdown(
                 f'<div style="margin-top: 0.8rem; color: {OPS_TEXT_DIM}; font-size: 0.65rem; '
-                f'letter-spacing: 2px;">KEY GEOPOLITICAL FACTORS</div>',
+                'letter-spacing: 2px;">KEY GEOPOLITICAL FACTORS</div>',
                 unsafe_allow_html=True,
             )
             for factor in top_factors:
@@ -613,7 +617,7 @@ def _render_domain_analysis(scores):
                 font=dict(color=OPS_TEXT_DIM, size=12),
             ),
         )
-        st.plotly_chart(fig, use_container_width=True, key="dossier_domain_bars")
+        st.plotly_chart(fig, width='stretch', key="dossier_domain_bars")
     else:
         # Fallback: HTML bars
         for label, value in zip(domain_labels, domain_values):
@@ -633,7 +637,7 @@ def _render_domain_analysis(scores):
     with sc1:
         st.markdown(
             f'<div style="color: {OPS_GREEN}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin-bottom: 0.5rem;">STRENGTHS (Score &ge; 65)</div>',
+            'margin-bottom: 0.5rem;">STRENGTHS (Score &ge; 65)</div>',
             unsafe_allow_html=True,
         )
         if strengths:
@@ -657,7 +661,7 @@ def _render_domain_analysis(scores):
     with sc2:
         st.markdown(
             f'<div style="color: {OPS_RED}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin-bottom: 0.5rem;">WEAKNESSES (Score &lt; 40)</div>',
+            'margin-bottom: 0.5rem;">WEAKNESSES (Score &lt; 40)</div>',
             unsafe_allow_html=True,
         )
         if weaknesses:
@@ -791,7 +795,7 @@ def _render_threat_assessment(threats):
     if threat_sources and isinstance(threat_sources, list):
         st.markdown(
             f'<div style="color: {OPS_TEXT_DIM}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin: 0.8rem 0 0.5rem;">IDENTIFIED THREAT SOURCES</div>',
+            'margin: 0.8rem 0 0.5rem;">IDENTIFIED THREAT SOURCES</div>',
             unsafe_allow_html=True,
         )
         _source_icons = {
@@ -867,7 +871,7 @@ def _render_risk_simulation(mc_result, sensitivity, confidence):
     if not mc_result or not isinstance(mc_result, dict) or "overall" not in mc_result:
         st.markdown(
             f'<p style="color: {OPS_TEXT_DIM}; font-style: italic;">'
-            f'Monte Carlo simulation data not available.</p>',
+            'Monte Carlo simulation data not available.</p>',
             unsafe_allow_html=True,
         )
         _section_close()
@@ -926,7 +930,7 @@ def _render_risk_simulation(mc_result, sensitivity, confidence):
                     font=dict(color=OPS_TEXT_DIM, size=12),
                 ),
             )
-            st.plotly_chart(fig, use_container_width=True, key="dossier_mc_histogram")
+            st.plotly_chart(fig, width='stretch', key="dossier_mc_histogram")
         except Exception as exc:
             logger.warning("MC histogram render failed: %s", exc)
 
@@ -991,7 +995,7 @@ def _render_risk_simulation(mc_result, sensitivity, confidence):
         try:
             st.markdown(
                 f'<div style="color: {OPS_TEXT_DIM}; font-size: 0.65rem; letter-spacing: 2px; '
-                f'margin-top: 1.5rem; margin-bottom: 0.5rem;">SENSITIVITY ANALYSIS (TORNADO)</div>',
+                'margin-top: 1.5rem; margin-bottom: 0.5rem;">SENSITIVITY ANALYSIS (TORNADO)</div>',
                 unsafe_allow_html=True,
             )
             domains_sa = [s.get("domain", "") for s in sensitivity[:10]]
@@ -1034,7 +1038,7 @@ def _render_risk_simulation(mc_result, sensitivity, confidence):
                     font=dict(color=OPS_TEXT_DIM, size=12),
                 ),
             )
-            st.plotly_chart(fig_sa, use_container_width=True, key="dossier_sensitivity_tornado")
+            st.plotly_chart(fig_sa, width='stretch', key="dossier_sensitivity_tornado")
         except Exception as exc:
             logger.warning("Sensitivity chart render failed: %s", exc)
 
@@ -1053,7 +1057,7 @@ def _render_correlation_intelligence(correlation, hub):
     if not correlation or not isinstance(correlation, list):
         st.markdown(
             f'<p style="color: {OPS_TEXT_DIM}; font-style: italic;">'
-            f'Cross-correlation data not available.</p>',
+            'Cross-correlation data not available.</p>',
             unsafe_allow_html=True,
         )
         _section_close()
@@ -1088,7 +1092,7 @@ def _render_correlation_intelligence(correlation, hub):
     if positive:
         st.markdown(
             f'<div style="color: {OPS_GREEN}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin-bottom: 0.5rem;">POSITIVE CORRELATIONS</div>',
+            'margin-bottom: 0.5rem;">POSITIVE CORRELATIONS</div>',
             unsafe_allow_html=True,
         )
         for text, conf in positive[:5]:
@@ -1106,7 +1110,7 @@ def _render_correlation_intelligence(correlation, hub):
     if negative:
         st.markdown(
             f'<div style="color: {OPS_RED}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin: 1rem 0 0.5rem;">NEGATIVE CORRELATIONS</div>',
+            'margin: 1rem 0 0.5rem;">NEGATIVE CORRELATIONS</div>',
             unsafe_allow_html=True,
         )
         for text, conf in negative[:3]:
@@ -1124,7 +1128,7 @@ def _render_correlation_intelligence(correlation, hub):
     if anomalous:
         st.markdown(
             f'<div style="color: {OPS_AMBER}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin: 1rem 0 0.5rem;">ANOMALOUS RELATIONSHIPS</div>',
+            'margin: 1rem 0 0.5rem;">ANOMALOUS RELATIONSHIPS</div>',
             unsafe_allow_html=True,
         )
         for text, conf in anomalous[:3]:
@@ -1145,7 +1149,7 @@ def _render_correlation_intelligence(correlation, hub):
     if remaining:
         st.markdown(
             f'<div style="color: {OPS_BLUE}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin: 1rem 0 0.5rem;">KEY INSIGHTS</div>',
+            'margin: 1rem 0 0.5rem;">KEY INSIGHTS</div>',
             unsafe_allow_html=True,
         )
         for item in remaining[:5]:
@@ -1164,7 +1168,7 @@ def _render_correlation_intelligence(correlation, hub):
     if not positive and not negative and not anomalous and not remaining:
         st.markdown(
             f'<p style="color: {OPS_TEXT_DIM}; font-style: italic;">'
-            f'No significant cross-domain correlations detected.</p>',
+            'No significant cross-domain correlations detected.</p>',
             unsafe_allow_html=True,
         )
 
@@ -1183,7 +1187,7 @@ def _render_strategic_assessment(strategic):
     if not strategic or not isinstance(strategic, dict):
         st.markdown(
             f'<p style="color: {OPS_TEXT_DIM}; font-style: italic;">'
-            f'Strategic assessment data not available.</p>',
+            'Strategic assessment data not available.</p>',
             unsafe_allow_html=True,
         )
         _section_close()
@@ -1240,7 +1244,7 @@ def _render_strategic_assessment(strategic):
                     font=dict(color=OPS_TEXT_DIM, size=12),
                 ),
             )
-            st.plotly_chart(fig_radar, use_container_width=True, key="dossier_strategic_radar")
+            st.plotly_chart(fig_radar, width='stretch', key="dossier_strategic_radar")
         except Exception as exc:
             logger.warning("Strategic radar chart failed: %s", exc)
 
@@ -1272,7 +1276,7 @@ def _render_strategic_assessment(strategic):
     if dpq and isinstance(dpq, list):
         st.markdown(
             f'<div style="color: {OPS_TEXT_DIM}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin: 1rem 0 0.5rem;">DECISION PRIORITY QUEUE</div>',
+            'margin: 1rem 0 0.5rem;">DECISION PRIORITY QUEUE</div>',
             unsafe_allow_html=True,
         )
         for i, action in enumerate(dpq[:5], 1):
@@ -1316,7 +1320,7 @@ def _render_strategic_assessment(strategic):
     if multi_horizon and isinstance(multi_horizon, dict):
         st.markdown(
             f'<div style="color: {OPS_TEXT_DIM}; font-size: 0.65rem; letter-spacing: 2px; '
-            f'margin: 1.5rem 0 0.5rem;">MULTI-HORIZON OUTLOOK</div>',
+            'margin: 1.5rem 0 0.5rem;">MULTI-HORIZON OUTLOOK</div>',
             unsafe_allow_html=True,
         )
         horizon_configs = [
@@ -1412,7 +1416,7 @@ def _render_data_confidence(confidence, raw_data):
                 margin=dict(l=30, r=30, t=60, b=20),
                 height=250,
             )
-            st.plotly_chart(fig_gauge, use_container_width=True, key="dossier_confidence_gauge")
+            st.plotly_chart(fig_gauge, width='stretch', key="dossier_confidence_gauge")
         except Exception as exc:
             logger.warning("Confidence gauge failed: %s", exc)
 

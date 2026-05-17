@@ -18,8 +18,6 @@ import streamlit as st
 from src.deep_zone_analysis import (
     ANALYSIS_PRESETS,
     fetch_soil_data,
-    fetch_weather_data,
-    fetch_landuse_infrastructure,
     fetch_protected_areas,
 )
 
@@ -88,7 +86,7 @@ def fetch_power_infrastructure(lat: float, lon: float, radius: int = 5000) -> di
         f'  way["power"="generator"](around:{radius},{lat},{lon});\n'
         f'  way["building"](around:2000,{lat},{lon});\n'
         f");\n"
-        f"out body;"
+        "out body;"
     )
     try:
         resp = requests.post(
@@ -573,6 +571,10 @@ def render_renewable_grid_tab() -> None:
         unsafe_allow_html=True,
     )
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library is required for chart display. Install with: pip install plotly")
+        return
+
     # ── Location selector ──────────────────────────────────────────────────
     col_preset, col_lat, col_lon = st.columns([2, 1, 1])
     with col_preset:
@@ -666,7 +668,7 @@ def render_renewable_grid_tab() -> None:
     # ── Radar chart ────────────────────────────────────────────────────────
     st.subheader("Energy Dimension Radar")
     radar_fig = _build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="rengri_pchart1")
+    st.plotly_chart(radar_fig, width='stretch', key="rengri_pchart1")
 
     # ── 6 Metric cards (2 rows x 3 cols) ──────────────────────────────────
     st.subheader("Component Scores")
@@ -732,12 +734,12 @@ def render_renewable_grid_tab() -> None:
     # ── Solar vs Wind comparison ───────────────────────────────────────────
     st.subheader("Solar vs Wind Comparison")
     comparison_fig = _build_solar_wind_comparison(scores)
-    st.plotly_chart(comparison_fig, use_container_width=True, key="rengri_pchart2")
+    st.plotly_chart(comparison_fig, width='stretch', key="rengri_pchart2")
 
     # ── Daily radiation & wind chart ───────────────────────────────────────
     st.subheader("14-Day Radiation & Wind Forecast")
     daily_fig = _build_daily_chart(solar_wind_data)
-    st.plotly_chart(daily_fig, use_container_width=True, key="rengri_pchart3")
+    st.plotly_chart(daily_fig, width='stretch', key="rengri_pchart3")
 
     # ── Installation Recommendation Summary ────────────────────────────────
     st.subheader("Installation Recommendation")

@@ -168,28 +168,28 @@ def fetch_hydrology_data(lat, lon, radius=5000):
     query = (
         f"[out:json][timeout:30];\n"
         f"(\n"
-        f'  way["waterway"~"river|stream|canal|drain|ditch"]'
+        '  way["waterway"~"river|stream|canal|drain|ditch"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  way["natural"="water"]'
+        '  way["natural"="water"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  node["natural"="spring"]'
+        '  node["natural"="spring"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  node["man_made"="water_well"]'
+        '  node["man_made"="water_well"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  way["natural"="wetland"]'
+        '  way["natural"="wetland"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  way["waterway"="dam"]'
+        '  way["waterway"="dam"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  node["waterway"="dam"]'
+        '  node["waterway"="dam"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  way["landuse"="reservoir"]'
+        '  way["landuse"="reservoir"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  node["man_made"="water_works"]'
+        '  node["man_made"="water_works"]'
         f"(around:{radius},{lat},{lon});\n"
-        f'  node["man_made"="pumping_station"]'
+        '  node["man_made"="pumping_station"]'
         f"(around:{radius},{lat},{lon});\n"
         f");\n"
-        f"out body;"
+        "out body;"
     )
     try:
         resp = requests.post(
@@ -805,6 +805,9 @@ def _build_precip_bar(dates, values):
 def render_hydrology_ai_tab():
     """Render the Hydrology Intelligence AI tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header --------------------------------------------------------
     st.markdown(
         f"""
@@ -858,7 +861,7 @@ def render_hydrology_ai_tab():
         "Analyse Hydrology",
         type="primary",
         key="hydro_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -1053,7 +1056,7 @@ def render_hydrology_ai_tab():
         unsafe_allow_html=True,
     )
     radar_fig = _build_radar_chart(dim_scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="hydro_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="hydro_radar")
 
     # -- Water Feature Pie Chart + Precipitation Bar Chart side-by-side -
     left_col, right_col = st.columns(2)
@@ -1072,7 +1075,7 @@ def render_hydrology_ai_tab():
             unsafe_allow_html=True,
         )
         pie_fig = _build_feature_pie(counts)
-        st.plotly_chart(pie_fig, use_container_width=True, key="hydro_pie")
+        st.plotly_chart(pie_fig, width='stretch', key="hydro_pie")
 
     with right_col:
         st.markdown(
@@ -1090,7 +1093,7 @@ def render_hydrology_ai_tab():
         if daily_dates and daily_precip:
             precip_fig = _build_precip_bar(daily_dates, daily_precip)
             st.plotly_chart(
-                precip_fig, use_container_width=True, key="hydro_precip"
+                precip_fig, width='stretch', key="hydro_precip"
             )
         else:
             st.info("No precipitation forecast data available.")

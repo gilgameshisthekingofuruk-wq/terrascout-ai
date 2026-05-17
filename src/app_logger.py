@@ -6,6 +6,7 @@ Replaces generic exception handling with structured logging
 import logging
 import sys
 from datetime import datetime
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Optional
 import traceback
@@ -23,8 +24,17 @@ class TerraScoutLogger:
     """
 
     def __init__(self, log_dir: str = "logs"):
+        # Honor TS_LOG_DIR override and divert pytest runs to a separate dir
+        # so test fixtures (e.g. test_app_logger.py) don't pollute production
+        # logs/terrascout_*.log + logs/errors_*.log (L1.4/P1/Q3 finding).
+        import os
+        env_dir = os.environ.get("TS_LOG_DIR")
+        if env_dir:
+            log_dir = env_dir
+        elif os.environ.get("PYTEST_CURRENT_TEST"):
+            log_dir = "logs/test_runs"
         self.log_dir = Path(log_dir)
-        self.log_dir.mkdir(exist_ok=True)
+        self.log_dir.mkdir(parents=True, exist_ok=True)
 
         # Create logger
         self.logger = logging.getLogger("TerraScout")
@@ -34,14 +44,18 @@ class TerraScoutLogger:
         if self.logger.handlers:
             return
 
-        # File handler (all logs)
+        # File handler (all logs) — 10MB rotating cap, 7-file retention
         log_file = self.log_dir / f"terrascout_{datetime.now().strftime('%Y%m%d')}.log"
-        file_handler = logging.FileHandler(log_file, encoding='utf-8')
+        file_handler = RotatingFileHandler(
+            log_file, maxBytes=10 * 1024 * 1024, backupCount=7, encoding="utf-8",
+        )
         file_handler.setLevel(logging.DEBUG)
 
-        # Error file handler (errors only)
+        # Error file handler (errors only) — same rotation policy
         error_file = self.log_dir / f"errors_{datetime.now().strftime('%Y%m%d')}.log"
-        error_handler = logging.FileHandler(error_file, encoding='utf-8')
+        error_handler = RotatingFileHandler(
+            error_file, maxBytes=10 * 1024 * 1024, backupCount=7, encoding="utf-8",
+        )
         error_handler.setLevel(logging.ERROR)
 
         # Console handler (warnings and above)
@@ -50,8 +64,8 @@ class TerraScoutLogger:
 
         # Formatter
         formatter = logging.Formatter(
-            '%(asctime)s | %(levelname)-8s | %(name)s | %(funcName)s:%(lineno)d | %(message)s',
-            datefmt='%Y-%m-%d %H:%M:%S'
+            "%(asctime)s | %(levelname)-8s | %(name)s | %(funcName)s:%(lineno)d | %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
         )
 
         file_handler.setFormatter(formatter)
@@ -68,7 +82,7 @@ class TerraScoutLogger:
         endpoint: str,
         status: str,
         duration_ms: Optional[float] = None,
-        error: Optional[str] = None
+        error: Optional[str] = None,
     ):
         """Log API call with structured data."""
         msg = f"API Call | {api_name} | {endpoint} | Status: {status}"
@@ -86,7 +100,9 @@ class TerraScoutLogger:
         else:
             self.logger.warning(msg)
 
-    def log_module_load(self, module_id: str, success: bool, error: Optional[str] = None):
+    def log_module_load(
+        self, module_id: str, success: bool, error: Optional[str] = None
+    ):
         """Log module loading attempt."""
         if success:
             self.logger.info(f"Module Loaded | {module_id}")
@@ -94,10 +110,7 @@ class TerraScoutLogger:
             self.logger.error(f"Module Load Failed | {module_id} | Error: {error}")
 
     def log_exception(
-        self,
-        exception: Exception,
-        context: str = "",
-        severity: str = "ERROR"
+        self, exception: Exception, context: str = "", severity: str = "ERROR"
     ):
         """
         Log exception with full traceback.
@@ -109,7 +122,7 @@ class TerraScoutLogger:
         """
         exc_type = type(exception).__name__
         exc_msg = str(exception)
-        exc_traceback = ''.join(traceback.format_tb(exception.__traceback__))
+        exc_traceback = "".join(traceback.format_tb(exception.__traceback__))
 
         msg = f"Exception | {exc_type}: {exc_msg}"
         if context:
@@ -125,7 +138,9 @@ class TerraScoutLogger:
         else:
             self.logger.error(full_msg)
 
-    def log_performance(self, operation: str, duration_ms: float, threshold_ms: float = 1000):
+    def log_performance(
+        self, operation: str, duration_ms: float, threshold_ms: float = 1000
+    ):
         """Log performance metrics and warn on slow operations."""
         msg = f"Performance | {operation} | {duration_ms:.0f}ms"
 
@@ -179,6 +194,7 @@ def log_exceptions(context: str = ""):
         def get_weather():
             # ... code ...
     """
+
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
@@ -187,7 +203,9 @@ def log_exceptions(context: str = ""):
             except Exception as e:
                 log_exception(e, context or f"Function: {func.__name__}")
                 raise  # Re-raise after logging
+
         return wrapper
+
     return decorator
 
 

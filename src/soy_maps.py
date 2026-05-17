@@ -166,6 +166,9 @@ def _extract(data: dict, color: str) -> list:
 
 def render_soy_maps_tab():
     """Main render function for the World Soybean & Legume Heritage tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     header_html = '<div class="tab-header emerald"><h4>🫘 World Soybean & Legume Heritage Explorer</h4><p>Discover soy fields, tofu heritage, Asian legumes & global protein crops</p></div>'
@@ -191,7 +194,7 @@ def render_soy_maps_tab():
         lat, lon, radius = p["lat"], p["lon"], p["radius"]
 
     if st.button("Explore Soy Heritage", key="soy_search", type="primary",
-                 use_container_width=True):
+                 width='stretch'):
         st.session_state.soy_params = {
             "lat": lat, "lon": lon, "radius": radius, "mode": mode,
         }
@@ -277,7 +280,7 @@ def render_soy_maps_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Download ──
     buf = io.StringIO()

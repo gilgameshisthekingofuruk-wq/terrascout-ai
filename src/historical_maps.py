@@ -603,12 +603,12 @@ def _build_empire_map(empire_key: str, show_borders: bool) -> folium.Map:
 
     # Draw polygon(s)
     popup_text = (
-        f"<div style='max-width:250px;'>"
+        "<div style='max-width:250px;'>"
         f"<strong>{escape(empire_key)}</strong><br/>"
         f"<span style='font-size:0.8rem;'>{escape(emp['desc'][:200])}</span><br/>"
-        f"<span style='font-size:0.75rem; color:#888;'>"
+        "<span style='font-size:0.75rem; color:#888;'>"
         f"Capital: {escape(emp['capital'])} | Area: {escape(emp['area_km2'])} km2"
-        f"</span></div>"
+        "</span></div>"
     )
 
     if "coords" in emp:
@@ -625,7 +625,7 @@ def _build_empire_map(empire_key: str, show_borders: bool) -> folium.Map:
     else:
         for terr in emp.get("territories", []):
             terr_popup = (
-                f"<div style='max-width:200px;'>"
+                "<div style='max-width:200px;'>"
                 f"<strong>{escape(terr['name'])}</strong><br/>"
                 f"<span style='font-size:0.8rem;'>{escape(empire_key)}</span></div>"
             )
@@ -660,6 +660,9 @@ def _century_label(century: int) -> str:
 
 def render_historical_maps_tab():
     """Main render function for the Historical Maps Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -720,7 +723,7 @@ def _render_overlay_mode():
 
     layer_info = HISTORICAL_LAYERS[layer_key]
     st.markdown(
-        f'<div style="color:#8b97b0; font-size:0.85rem; margin-bottom:0.5rem;">'
+        '<div style="color:#8b97b0; font-size:0.85rem; margin-bottom:0.5rem;">'
         f'Era: <span style="color:#f59e0b;">{escape(layer_info["era"])}</span> | '
         f'{escape(layer_info["desc"])}</div>',
         unsafe_allow_html=True,
@@ -759,7 +762,7 @@ def _render_overlay_mode():
         col_hist, col_mod = st.columns(2)
         with col_hist:
             st.markdown(
-                f'<div style="text-align:center; color:#f59e0b; font-weight:600; '
+                '<div style="text-align:center; color:#f59e0b; font-weight:600; '
                 f'margin-bottom:0.3rem;">{escape(layer_key)}</div>',
                 unsafe_allow_html=True,
             )
@@ -804,7 +807,7 @@ def _render_overlay_mode():
                 "Max Zoom": info.get("max_zoom", 18),
             })
         df_layers = pd.DataFrame(rows)
-        st.dataframe(df_layers, width="stretch", hide_index=True)
+        st.dataframe(df_layers, width='stretch', hide_index=True)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -824,20 +827,20 @@ def _render_empire_mode():
 
     # Info panel
     st.markdown(
-        f'<div style="background:rgba(15,23,42,0.65); border:1px solid #2a3550; '
-        f'border-radius:12px; padding:1rem; margin-bottom:1rem; '
-        f'backdrop-filter:blur(16px);">'
-        f'<div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">'
+        '<div style="background:rgba(15,23,42,0.65); border:1px solid #2a3550; '
+        'border-radius:12px; padding:1rem; margin-bottom:1rem; '
+        'backdrop-filter:blur(16px);">'
+        '<div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">'
         f'<div style="width:14px; height:14px; border-radius:50%; background:{emp["color"]};"></div>'
         f'<span style="color:#e8ecf4; font-weight:700; font-size:1.1rem;">{escape(empire_key)}</span>'
-        f'</div>'
+        '</div>'
         f'<div style="color:#8b97b0; font-size:0.9rem; margin-bottom:0.5rem;">{escape(emp["desc"])}</div>'
-        f'<div style="display:flex; gap:1.5rem; flex-wrap:wrap; color:#5a6580; font-size:0.8rem;">'
+        '<div style="display:flex; gap:1.5rem; flex-wrap:wrap; color:#5a6580; font-size:0.8rem;">'
         f'<span>Capital: <span style="color:#06b6d4;">{escape(emp["capital"])}</span></span>'
         f'<span>Year: <span style="color:#f59e0b;">{escape(emp["year"])}</span></span>'
         f'<span>Area: <span style="color:#10b981;">{escape(emp["area_km2"])} km&sup2;</span></span>'
         f'<span>Population: <span style="color:#ec4899;">{escape(emp["population"])}</span></span>'
-        f'</div></div>',
+        '</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -914,7 +917,7 @@ def _render_empire_mode():
     df_emp = pd.DataFrame(rows)
 
     with st.expander(f"Empire Data Table ({len(df_emp)} empires)", expanded=False):
-        st.dataframe(df_emp, width="stretch", hide_index=True)
+        st.dataframe(df_emp, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df_emp.to_csv(csv_buf, index=False)
@@ -984,13 +987,13 @@ def _render_ancient_wonders():
         icon_char = "&#9733;" if "standing" in w["status"].lower() else "&#10005;"
 
         popup_html = (
-            f"<div style='max-width:230px;'>"
+            "<div style='max-width:230px;'>"
             f"<strong>{escape(w['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem; color:#666;'>{escape(w['year'])}</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(w['desc'][:180])}</span><br/>"
             f"<span style='font-size:0.75rem; color:{'green' if 'standing' in w['status'].lower() else 'red'};'>"
             f"Status: {escape(w['status'])}</span>"
-            f"</div>"
+            "</div>"
         )
 
         folium.CircleMarker(
@@ -1023,12 +1026,12 @@ def _render_ancient_wonders():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Wonders Data Table ({len(df)} wonders)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
-        f"Download Ancient Wonders Data (CSV)",
+        "Download Ancient Wonders Data (CSV)",
         data=csv_buf.getvalue(),
         file_name="ancient_wonders.csv",
         mime="text/csv",
@@ -1079,11 +1082,11 @@ def _render_battles():
 
     for b in filtered:
         popup_html = (
-            f"<div style='max-width:230px;'>"
+            "<div style='max-width:230px;'>"
             f"<strong>{escape(b['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem; color:#f59e0b;'>{escape(b['year'])}</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(b['desc'][:200])}</span>"
-            f"</div>"
+            "</div>"
         )
 
         folium.CircleMarker(
@@ -1109,13 +1112,13 @@ def _render_battles():
         st.markdown("##### Battle Details")
         for b in filtered:
             st.markdown(
-                f'<div style="background:rgba(15,23,42,0.5); border-left:3px solid #ef4444; '
-                f'border-radius:6px; padding:0.5rem 0.75rem; margin-bottom:0.4rem;">'
-                f'<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">'
+                '<div style="background:rgba(15,23,42,0.5); border-left:3px solid #ef4444; '
+                'border-radius:6px; padding:0.5rem 0.75rem; margin-bottom:0.4rem;">'
+                '<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">'
                 f'{escape(b["name"])}</div>'
                 f'<div style="color:#f59e0b; font-size:0.75rem;">{escape(b["year"])}</div>'
                 f'<div style="color:#8b97b0; font-size:0.75rem;">{escape(b["desc"][:120])}</div>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -1161,7 +1164,7 @@ def _render_battles():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Battles Data Table ({len(df)} battles)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1212,7 +1215,7 @@ def _render_exploration_routes():
         for r in selected_routes
     ])
     st.markdown(
-        f'<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
+        '<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">'
         f'{legend_items}</div>',
         unsafe_allow_html=True,
     )
@@ -1233,11 +1236,11 @@ def _render_exploration_routes():
 
         # Start marker
         start_popup = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(route_name)}</strong><br/>"
-            f"<span style='font-size:0.8rem; color:#888;'>Start</span><br/>"
+            "<span style='font-size:0.8rem; color:#888;'>Start</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(route['desc'][:150])}</span>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=coords[0],
@@ -1253,10 +1256,10 @@ def _render_exploration_routes():
 
         # End marker
         end_popup = (
-            f"<div style='max-width:220px;'>"
+            "<div style='max-width:220px;'>"
             f"<strong>{escape(route_name)}</strong><br/>"
-            f"<span style='font-size:0.8rem; color:#888;'>End / Destination</span>"
-            f"</div>"
+            "<span style='font-size:0.8rem; color:#888;'>End / Destination</span>"
+            "</div>"
         )
         folium.CircleMarker(
             location=coords[-1],
@@ -1280,12 +1283,12 @@ def _render_exploration_routes():
         route = EXPLORATION_ROUTES[rname]
         st.markdown(
             f'<div style="background:rgba(15,23,42,0.5); border-left:3px solid {route["color"]}; '
-            f'border-radius:6px; padding:0.5rem 0.75rem; margin-bottom:0.4rem;">'
-            f'<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">'
+            'border-radius:6px; padding:0.5rem 0.75rem; margin-bottom:0.4rem;">'
+            '<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">'
             f'{escape(rname)}</div>'
             f'<div style="color:#f59e0b; font-size:0.75rem;">{escape(route["year"])}</div>'
             f'<div style="color:#8b97b0; font-size:0.75rem;">{escape(route["desc"])}</div>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1306,12 +1309,12 @@ def _render_exploration_routes():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Routes Data Table ({len(df)} routes)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
-        f"Download Exploration Routes (CSV)",
+        "Download Exploration Routes (CSV)",
         data=csv_buf.getvalue(),
         file_name="exploration_routes.csv",
         mime="text/csv",
@@ -1360,11 +1363,11 @@ def _render_archaeological_sites():
 
     for s in filtered:
         popup_html = (
-            f"<div style='max-width:230px;'>"
+            "<div style='max-width:230px;'>"
             f"<strong>{escape(s['name'])}</strong><br/>"
             f"<span style='font-size:0.8rem; color:#10b981;'>{escape(s['year'])}</span><br/>"
             f"<span style='font-size:0.75rem;'>{escape(s['desc'][:200])}</span>"
-            f"</div>"
+            "</div>"
         )
 
         folium.CircleMarker(
@@ -1390,13 +1393,13 @@ def _render_archaeological_sites():
         st.markdown("##### Site Details")
         for s in filtered:
             st.markdown(
-                f'<div style="background:rgba(15,23,42,0.5); border-left:3px solid #10b981; '
-                f'border-radius:6px; padding:0.5rem 0.75rem; margin-bottom:0.4rem;">'
-                f'<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">'
+                '<div style="background:rgba(15,23,42,0.5); border-left:3px solid #10b981; '
+                'border-radius:6px; padding:0.5rem 0.75rem; margin-bottom:0.4rem;">'
+                '<div style="color:#e8ecf4; font-weight:600; font-size:0.85rem;">'
                 f'{escape(s["name"])}</div>'
                 f'<div style="color:#10b981; font-size:0.75rem;">{escape(s["year"])}</div>'
                 f'<div style="color:#8b97b0; font-size:0.75rem;">{escape(s["desc"][:120])}</div>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -1453,12 +1456,12 @@ def _render_archaeological_sites():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Sites Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(
-        f"Download Archaeological Sites (CSV)",
+        "Download Archaeological Sites (CSV)",
         data=csv_buf.getvalue(),
         file_name="archaeological_sites.csv",
         mime="text/csv",

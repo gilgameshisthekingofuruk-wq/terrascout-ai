@@ -290,7 +290,7 @@ def render_elevation_tab():
                 key="elev_sp_lng",
             )
 
-        if st.button("Get Elevation", key="elev_sp_btn", width="stretch"):
+        if st.button("Get Elevation", key="elev_sp_btn", width='stretch'):
             with st.spinner("Querying elevation..."):
                 elev = get_elevation(sp_lat, sp_lng, dataset)
 
@@ -357,7 +357,7 @@ def render_elevation_tab():
                 key="elev_end_lng",
             )
 
-        if st.button("Generate Profile", key="elev_prof_btn", width="stretch"):
+        if st.button("Generate Profile", key="elev_prof_btn", width='stretch'):
             with st.spinner("Interpolating points and querying elevations..."):
                 # Interpolate along the great circle
                 points = interpolate_points(start_lat, start_lng, end_lat, end_lng, 100)
@@ -430,7 +430,7 @@ def render_elevation_tab():
                     csv_profile,
                     "elevation_profile.csv",
                     "text/csv",
-                    use_container_width=True
+                    width='stretch'
                 )
             except Exception as e:
                 logger.warning(f"Export failed: {e}")

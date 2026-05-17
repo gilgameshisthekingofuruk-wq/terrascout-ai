@@ -10,7 +10,7 @@ enhanced intelligence summaries, and data quality panels.
 import html as html_module
 import logging
 import math
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from collections import Counter
 
 import streamlit as st
@@ -49,7 +49,7 @@ _PINK = "#ff66aa"
 _DIM = "#8b97b0"
 _TEXT = "#e0e6ed"
 _BG = "#0a0e14"
-_CARD_BG = "#0d1117"
+_CARD_BG = "#0d1118"
 _CRIMSON = "#dc143c"
 
 CATEGORY_COLORS = {
@@ -441,7 +441,7 @@ def _render_cluster_summary(clusters):
     if not clusters:
         st.markdown(
             f'<div style="color:{_DIM};font-size:0.75rem;padding:8px;">'
-            f'No spatial clusters detected (minimum 3 events within 100km).</div>',
+            'No spatial clusters detected (minimum 3 events within 100km).</div>',
             unsafe_allow_html=True,
         )
         return
@@ -451,7 +451,7 @@ def _render_cluster_summary(clusters):
         cat_color = CATEGORY_COLORS.get(cl["category"], _DIM)
         _, sev_color = _severity_label(cl["avg_severity"])
         rows_html += (
-            f'<tr style="border-bottom:1px solid #1a1f2e;">'
+            '<tr style="border-bottom:1px solid #1a1f2e;">'
             f'<td style="padding:5px 8px;font-size:0.7rem;color:{_AMBER};text-align:center;'
             f'font-weight:700;">#{ci}</td>'
             f'<td style="padding:5px 8px;font-size:0.7rem;color:{_TEXT};text-align:center;">'
@@ -462,23 +462,23 @@ def _render_cluster_summary(clusters):
             f'font-weight:600;">{html_module.escape(str(cl["category"]))}</td>'
             f'<td style="padding:5px 8px;font-size:0.68rem;color:{_DIM};text-align:center;">'
             f'{cl["lat"]:.1f}, {cl["lon"]:.1f}</td>'
-            f'</tr>'
+            '</tr>'
         )
 
     st.markdown(
-        f'<div style="overflow-x:auto;">'
-        f'<table style="width:100%;border-collapse:collapse;font-family:JetBrains Mono,monospace;">'
+        '<div style="overflow-x:auto;">'
+        '<table style="width:100%;border-collapse:collapse;font-family:JetBrains Mono,monospace;">'
         f'<thead><tr style="border-bottom:2px solid {_CYAN}44;">'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};letter-spacing:0.5px;">#</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">EVENTS</th>'
+        'letter-spacing:0.5px;">EVENTS</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">AVG SEV</th>'
+        'letter-spacing:0.5px;">AVG SEV</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">DOMINANT</th>'
+        'letter-spacing:0.5px;">DOMINANT</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">CENTROID</th>'
-        f'</tr></thead>'
+        'letter-spacing:0.5px;">CENTROID</th>'
+        '</tr></thead>'
         f'<tbody>{rows_html}</tbody></table></div>',
         unsafe_allow_html=True,
     )
@@ -490,7 +490,7 @@ def _section_header(title, color=None):
     return (
         f'<div style="border-left:3px solid {c};padding:6px 14px;margin:1.2rem 0 0.5rem 0;'
         f'background:{c}08;border-radius:0 6px 6px 0;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.85rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.85rem;'
         f'font-weight:700;color:{c};letter-spacing:1.5px;">{title}</span></div>'
     )
 
@@ -1109,21 +1109,21 @@ def _render_event_card(event):
     return (
         f'<div style="border:1px solid {sev_color}33;border-radius:8px;padding:12px;'
         f'background:{sev_color}08;margin:0.5rem 0;">'
-        f'<div style="display:flex;justify-content:space-between;align-items:center;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;">'
         f'<span style="font-size:1rem;font-weight:700;color:{_TEXT};">{title}</span>'
         f'<span style="background:{sev_color}22;border:1px solid {sev_color};'
         f'border-radius:4px;padding:2px 8px;font-size:0.65rem;color:{sev_color};'
         f'font-weight:700;">{sev_label}</span>'
-        f'</div>'
+        '</div>'
         f'<div style="margin-top:6px;font-size:0.72rem;color:{_DIM};">'
         f'<span style="color:{cat_color};font-weight:600;">{cat}</span>'
         f' &bull; {source} &bull; {date}'
-        f'</div>'
+        '</div>'
         f'<div style="margin-top:6px;font-size:0.75rem;color:{_TEXT};">{desc}</div>'
         f'<div style="margin-top:4px;font-size:0.68rem;color:{_DIM};">'
         f'Location: {event["lat"]:.3f}, {event["lon"]:.3f} {link_html}'
-        f'</div>'
-        f'</div>'
+        '</div>'
+        '</div>'
     )
 
 
@@ -1159,35 +1159,35 @@ def _generate_ai_analysis(event, nearby_events):
         f'<div style="border:1px solid {_CYAN}33;border-radius:8px;padding:12px;'
         f'background:{_CYAN}05;margin:0.5rem 0;">'
         f'<div style="font-size:0.7rem;color:{_CYAN};font-weight:700;letter-spacing:1px;'
-        f'margin-bottom:8px;">AI IMPACT ASSESSMENT</div>'
+        'margin-bottom:8px;">AI IMPACT ASSESSMENT</div>'
         # Severity classification
-        f'<div style="margin-bottom:6px;">'
+        '<div style="margin-bottom:6px;">'
         f'<span style="font-size:0.68rem;color:{_DIM};">Severity Classification:</span> '
         f'<span style="color:{sev_color};font-weight:700;font-size:0.75rem;">{sev_label}</span> '
         f'<span style="color:{_DIM};font-size:0.68rem;">({event["severity"]:.2f})</span>'
-        f'</div>'
+        '</div>'
         # Region
-        f'<div style="margin-bottom:6px;">'
+        '<div style="margin-bottom:6px;">'
         f'<span style="font-size:0.68rem;color:{_DIM};">Geographic Context:</span> '
         f'<span style="color:{_TEXT};font-size:0.72rem;">{region} region '
         f'({event["lat"]:.2f}N, {event["lon"]:.2f}E)</span>'
-        f'</div>'
+        '</div>'
         # Cascading effects
-        f'<div style="margin-bottom:6px;">'
+        '<div style="margin-bottom:6px;">'
         f'<span style="font-size:0.68rem;color:{_DIM};">Potential Cascading Effects:</span> '
         f'<span style="color:{_AMBER};font-size:0.72rem;">{cascading}</span>'
-        f'</div>'
+        '</div>'
         # Historical pattern
-        f'<div style="margin-bottom:6px;">'
+        '<div style="margin-bottom:6px;">'
         f'<span style="font-size:0.68rem;color:{_DIM};">Historical Pattern:</span> '
         f'<span style="color:{_TEXT};font-size:0.72rem;">{hist}</span>'
-        f'</div>'
+        '</div>'
         # Nearby events
-        f'<div>'
+        '<div>'
         f'<span style="font-size:0.68rem;color:{_DIM};">Nearby Events (500km):</span> '
         f'<span style="color:{_GREEN};font-size:0.72rem;">{len(nearby_events)} detected</span>'
-        f'</div>'
-        f'</div>'
+        '</div>'
+        '</div>'
     )
 
 
@@ -1287,27 +1287,27 @@ def _generate_intelligence_summary(events, timespan="24h"):
     if trend == "ESCALATING":
         trend_text = (
             f"<span style='color:{_RED};font-weight:700;'>THREAT TRAJECTORY: ESCALATING.</span> "
-            f"Recent events show increasing severity compared to earlier activity in this window. "
+            "Recent events show increasing severity compared to earlier activity in this window. "
             f"Global risk score has reached <b>{risk_score:.0f}/100</b> (DEFCON {defcon}). "
-            f"Situation requires heightened monitoring and potential activation of contingency protocols. "
+            "Situation requires heightened monitoring and potential activation of contingency protocols. "
             f"The upward severity trend across {len(set(ev['category'] for ev in events))} active categories "
-            f"indicates compounding risk factors."
+            "indicates compounding risk factors."
         )
     elif trend == "DE-ESCALATING":
         trend_text = (
             f"<span style='color:{_GREEN};font-weight:700;'>THREAT TRAJECTORY: DE-ESCALATING.</span> "
-            f"Severity metrics show a downward trend from peak levels. "
+            "Severity metrics show a downward trend from peak levels. "
             f"Global risk score stands at <b>{risk_score:.0f}/100</b> (DEFCON {defcon}). "
-            f"While the immediate threat profile is improving, continued surveillance is recommended "
-            f"to confirm stabilization and detect any secondary escalation vectors."
+            "While the immediate threat profile is improving, continued surveillance is recommended "
+            "to confirm stabilization and detect any secondary escalation vectors."
         )
     else:
         trend_text = (
             f"<span style='color:{_AMBER};font-weight:700;'>THREAT TRAJECTORY: STABLE.</span> "
-            f"No significant change in severity patterns detected within the analysis window. "
+            "No significant change in severity patterns detected within the analysis window. "
             f"Global risk score holds at <b>{risk_score:.0f}/100</b> (DEFCON {defcon}). "
-            f"The stable trajectory does not preclude rapid escalation; "
-            f"maintain current monitoring posture with attention to high-severity outliers."
+            "The stable trajectory does not preclude rapid escalation; "
+            "maintain current monitoring posture with attention to high-severity outliers."
         )
     p3 = trend_text
 
@@ -1316,7 +1316,7 @@ def _generate_intelligence_summary(events, timespan="24h"):
     if critical_n > 0:
         recs.append(
             f"Immediate attention required on {critical_n} CRITICAL-severity event(s); "
-            f"recommend real-time tracking and situation room activation"
+            "recommend real-time tracking and situation room activation"
         )
     if multi_region:
         recs.append(
@@ -1370,11 +1370,11 @@ def _render_threat_dashboard(events):
     pulse_css = ""
     if defcon <= 2:
         pulse_css = (
-            f'animation: globe-pulse 1.5s ease-in-out infinite;'
+            'animation: globe-pulse 1.5s ease-in-out infinite;'
         )
     elif defcon == 3:
         pulse_css = (
-            f'animation: globe-pulse 2.5s ease-in-out infinite;'
+            'animation: globe-pulse 2.5s ease-in-out infinite;'
         )
 
     # Trend arrow and color
@@ -1406,12 +1406,12 @@ def _render_threat_dashboard(events):
         st.markdown(
             f'<div style="text-align:center;padding:20px;border:2px solid {level_color};'
             f'border-radius:12px;background:{level_bg};{pulse_css}'
-            f'font-family:JetBrains Mono,monospace;">'
+            'font-family:JetBrains Mono,monospace;">'
             f'<div style="font-size:0.6rem;color:{_DIM};letter-spacing:2px;'
-            f'margin-bottom:8px;">GLOBAL THREAT LEVEL</div>'
+            'margin-bottom:8px;">GLOBAL THREAT LEVEL</div>'
             f'<div style="font-size:1.6rem;font-weight:900;color:{level_color};'
             f'letter-spacing:3px;">{level_label}</div>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1427,13 +1427,13 @@ def _render_threat_dashboard(events):
         st.markdown(
             f'<div style="text-align:center;padding:20px;border:1px solid {score_color}33;'
             f'border-radius:12px;background:{score_color}08;'
-            f'font-family:JetBrains Mono,monospace;">'
+            'font-family:JetBrains Mono,monospace;">'
             f'<div style="font-size:0.6rem;color:{_DIM};letter-spacing:2px;'
-            f'margin-bottom:8px;">GLOBAL RISK SCORE</div>'
+            'margin-bottom:8px;">GLOBAL RISK SCORE</div>'
             f'<div style="font-size:2.4rem;font-weight:900;color:{score_color};">'
             f'{risk_score:.0f}</div>'
             f'<div style="font-size:0.6rem;color:{_DIM};">/ 100</div>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1455,14 +1455,14 @@ def _render_threat_dashboard(events):
         st.markdown(
             f'<div style="text-align:center;padding:20px;border:1px solid {trend_color}33;'
             f'border-radius:12px;background:{trend_color}08;'
-            f'font-family:JetBrains Mono,monospace;">'
+            'font-family:JetBrains Mono,monospace;">'
             f'<div style="font-size:0.6rem;color:{_DIM};letter-spacing:2px;'
-            f'margin-bottom:8px;">THREAT TREND</div>'
+            'margin-bottom:8px;">THREAT TREND</div>'
             f'<div style="font-size:1.8rem;color:{trend_color};">{trend_arrow}</div>'
             f'<div style="font-size:0.85rem;font-weight:700;color:{trend_color};'
             f'letter-spacing:1px;">{trend}</div>'
             f'{delta_html}'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1475,15 +1475,15 @@ def _render_threat_dashboard(events):
             cc = CATEGORY_COLORS.get(cat, _DIM)
             pct = cnt / max_count * 100
             bars_html += (
-                f'<div style="display:flex;align-items:center;margin:2px 0;">'
+                '<div style="display:flex;align-items:center;margin:2px 0;">'
                 f'<span style="font-size:0.6rem;color:{cc};width:90px;font-weight:600;'
                 f'font-family:JetBrains Mono,monospace;">{cat}</span>'
                 f'<div style="flex:1;height:8px;background:{_BG};border-radius:4px;overflow:hidden;">'
                 f'<div style="width:{pct:.0f}%;height:100%;background:{cc};border-radius:4px;">'
-                f'</div></div>'
+                '</div></div>'
                 f'<span style="font-size:0.6rem;color:{_DIM};width:30px;text-align:right;'
                 f'margin-left:6px;">{cnt}</span>'
-                f'</div>'
+                '</div>'
             )
         st.markdown(
             f'<div style="margin-top:8px;padding:8px;border:1px solid {_DIM}22;'
@@ -1506,11 +1506,11 @@ def _render_threat_dashboard(events):
                 f'{html_module.escape(str(cev.get("category","")))}</span> '
                 f'<span style="color:{_TEXT};">{ct}</span> '
                 f'<span style="color:{sc};font-weight:700;margin-left:6px;">{sl}</span>'
-                f'</div>'
+                '</div>'
             )
         st.markdown(
             f'<div style="margin-top:6px;font-size:0.6rem;color:{_RED};'
-            f'font-weight:700;letter-spacing:1px;margin-bottom:2px;">'
+            'font-weight:700;letter-spacing:1px;margin-bottom:2px;">'
             f'TOP CRITICAL EVENTS</div>{crit_html}',
             unsafe_allow_html=True,
         )
@@ -1544,7 +1544,7 @@ def _render_live_ticker(events):
             f'<span style="color:{cat_color};font-weight:700;">[{cat}]</span> '
             f'<span style="color:{_TEXT};">{title}</span> '
             f'<span style="color:{_DIM};">&mdash; {source} &mdash; {ago}</span>'
-            f'</span>'
+            '</span>'
         )
 
     ticker_content = " ".join(ticker_items)
@@ -1579,19 +1579,19 @@ def _render_live_ticker(events):
 
     # Render ticker content separately
     st.markdown(
-        f'<div style="border:1px solid rgba(0,255,136,0.13);border-radius:8px;padding:10px 0;'
+        '<div style="border:1px solid rgba(0,255,136,0.13);border-radius:8px;padding:10px 0;'
         f'background:{_CARD_BG};overflow:hidden;margin:0.5rem 0;">'
-        f'<div style="display:flex;align-items:center;">'
+        '<div style="display:flex;align-items:center;">'
         f'<div style="background:{_RED};color:#fff;padding:4px 12px;font-size:0.65rem;'
-        f'font-weight:700;letter-spacing:1px;font-family:JetBrains Mono,monospace;'
-        f'white-space:nowrap;border-radius:4px;margin:0 12px;flex-shrink:0;">'
+        'font-weight:700;letter-spacing:1px;font-family:JetBrains Mono,monospace;'
+        'white-space:nowrap;border-radius:4px;margin:0 12px;flex-shrink:0;">'
         f'LIVE FEED{event_count_badge}</div>'
-        f'<div style="overflow:hidden;flex:1;">'
-        f'<div class="globe-ticker-track" style="display:inline-block;white-space:nowrap;'
+        '<div style="overflow:hidden;flex:1;">'
+        '<div class="globe-ticker-track" style="display:inline-block;white-space:nowrap;'
         f'animation:globe-marquee {duration}s linear infinite;'
-        f'font-family:JetBrains Mono,monospace;font-size:0.72rem;">'
+        'font-family:JetBrains Mono,monospace;font-size:0.72rem;">'
         f'{ticker_double}'
-        f'</div></div></div></div>',
+        '</div></div></div></div>',
         unsafe_allow_html=True,
     )
 
@@ -1601,7 +1601,7 @@ def _render_cascading_risk_network(events):
     if not events or len(events) < 2:
         st.markdown(
             f'<div style="color:{_DIM};font-size:0.75rem;padding:8px;">'
-            f'Insufficient event data for cascading risk analysis.</div>',
+            'Insufficient event data for cascading risk analysis.</div>',
             unsafe_allow_html=True,
         )
         return
@@ -1644,8 +1644,8 @@ def _render_cascading_risk_network(events):
         st.markdown(
             f'<div style="color:{_GREEN};font-size:0.75rem;padding:8px;'
             f'border:1px solid {_GREEN}22;border-radius:6px;background:{_GREEN}05;">'
-            f'No cross-category cascading risk pairs detected within 300km threshold. '
-            f'Low compound-threat environment.</div>',
+            'No cross-category cascading risk pairs detected within 300km threshold. '
+            'Low compound-threat environment.</div>',
             unsafe_allow_html=True,
         )
         return
@@ -1669,39 +1669,39 @@ def _render_cascading_risk_network(events):
         scenario_esc = html_module.escape(str(rp["scenario"]))
 
         rows_html += (
-            f'<tr style="border-bottom:1px solid #1a1f2e;">'
-            f'<td style="padding:6px 8px;font-size:0.68rem;">'
+            '<tr style="border-bottom:1px solid #1a1f2e;">'
+            '<td style="padding:6px 8px;font-size:0.68rem;">'
             f'<span style="color:{c1};font-weight:600;">{cat1}</span><br>'
             f'<span style="color:{_TEXT};">{t1}</span></td>'
-            f'<td style="padding:6px 8px;font-size:0.68rem;">'
+            '<td style="padding:6px 8px;font-size:0.68rem;">'
             f'<span style="color:{c2};font-weight:600;">{cat2}</span><br>'
             f'<span style="color:{_TEXT};">{t2}</span></td>'
             f'<td style="padding:6px 8px;font-size:0.68rem;color:{_AMBER};text-align:center;">'
             f'{rp["distance"]:.0f} km</td>'
-            f'<td style="padding:6px 8px;font-size:0.68rem;text-align:center;">'
+            '<td style="padding:6px 8px;font-size:0.68rem;text-align:center;">'
             f'<span style="color:{sev_color};font-weight:700;">{sev_avg:.2f}</span></td>'
             f'<td style="padding:6px 8px;font-size:0.65rem;color:{_AMBER};max-width:300px;">'
             f'{scenario_esc}</td>'
-            f'</tr>'
+            '</tr>'
         )
 
     st.markdown(
-        f'<div style="overflow-x:auto;">'
-        f'<table style="width:100%;border-collapse:collapse;font-family:JetBrains Mono,monospace;">'
+        '<div style="overflow-x:auto;">'
+        '<table style="width:100%;border-collapse:collapse;font-family:JetBrains Mono,monospace;">'
         f'<thead><tr style="border-bottom:2px solid {_CYAN}44;">'
         f'<th style="padding:8px;font-size:0.62rem;color:{_CYAN};text-align:left;'
-        f'letter-spacing:1px;">EVENT A</th>'
+        'letter-spacing:1px;">EVENT A</th>'
         f'<th style="padding:8px;font-size:0.62rem;color:{_CYAN};text-align:left;'
-        f'letter-spacing:1px;">EVENT B</th>'
+        'letter-spacing:1px;">EVENT B</th>'
         f'<th style="padding:8px;font-size:0.62rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:1px;">DISTANCE</th>'
+        'letter-spacing:1px;">DISTANCE</th>'
         f'<th style="padding:8px;font-size:0.62rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:1px;">RISK</th>'
+        'letter-spacing:1px;">RISK</th>'
         f'<th style="padding:8px;font-size:0.62rem;color:{_CYAN};text-align:left;'
-        f'letter-spacing:1px;">CASCADE SCENARIO</th>'
-        f'</tr></thead>'
+        'letter-spacing:1px;">CASCADE SCENARIO</th>'
+        '</tr></thead>'
         f'<tbody>{rows_html}</tbody>'
-        f'</table></div>',
+        '</table></div>',
         unsafe_allow_html=True,
     )
 
@@ -1738,7 +1738,7 @@ def _render_regional_ranking_table(events):
         threat_score = data["count"] * avg_sev
 
         rows_html += (
-            f'<tr style="border-bottom:1px solid #1a1f2e;">'
+            '<tr style="border-bottom:1px solid #1a1f2e;">'
             f'<td style="padding:5px 8px;font-size:0.7rem;color:{_AMBER};text-align:center;'
             f'font-weight:700;">#{rank}</td>'
             f'<td style="padding:5px 8px;font-size:0.72rem;color:{_TEXT};font-weight:600;">'
@@ -1753,28 +1753,28 @@ def _render_regional_ranking_table(events):
             f'{n_cats}</td>'
             f'<td style="padding:5px 8px;font-size:0.7rem;color:{_AMBER};text-align:center;'
             f'font-weight:700;">{threat_score:.1f}</td>'
-            f'</tr>'
+            '</tr>'
         )
 
     st.markdown(
         f'<div style="margin-top:8px;font-size:0.7rem;color:{_CYAN};font-weight:700;'
-        f'letter-spacing:1px;margin-bottom:4px;">REGIONAL THREAT RANKING</div>'
-        f'<table style="width:100%;border-collapse:collapse;font-family:JetBrains Mono,monospace;">'
+        'letter-spacing:1px;margin-bottom:4px;">REGIONAL THREAT RANKING</div>'
+        '<table style="width:100%;border-collapse:collapse;font-family:JetBrains Mono,monospace;">'
         f'<thead><tr style="border-bottom:2px solid {_CYAN}44;">'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};letter-spacing:0.5px;">#</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:left;'
-        f'letter-spacing:0.5px;">REGION</th>'
+        'letter-spacing:0.5px;">REGION</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">EVENTS</th>'
+        'letter-spacing:0.5px;">EVENTS</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">AVG SEV</th>'
+        'letter-spacing:0.5px;">AVG SEV</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">CRITICAL</th>'
+        'letter-spacing:0.5px;">CRITICAL</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">CATS</th>'
+        'letter-spacing:0.5px;">CATS</th>'
         f'<th style="padding:5px 8px;font-size:0.6rem;color:{_CYAN};text-align:center;'
-        f'letter-spacing:0.5px;">THREAT</th>'
-        f'</tr></thead>'
+        'letter-spacing:0.5px;">THREAT</th>'
+        '</tr></thead>'
         f'<tbody>{rows_html}</tbody></table>',
         unsafe_allow_html=True,
     )
@@ -1815,18 +1815,18 @@ def _render_source_freshness(events):
             freshness_label = "STALE"
 
         items_html += (
-            f'<div style="display:inline-block;margin:3px 6px;padding:4px 10px;'
+            '<div style="display:inline-block;margin:3px 6px;padding:4px 10px;'
             f'border:1px solid {freshness_color}33;border-radius:4px;background:{freshness_color}08;">'
             f'<span style="font-size:0.68rem;color:{_TEXT};font-weight:600;">{src_esc}</span>'
             f'<span style="font-size:0.6rem;color:{_DIM};margin-left:6px;">{ago}</span>'
             f'<span style="font-size:0.55rem;color:{freshness_color};margin-left:6px;'
             f'font-weight:700;">{freshness_label}</span>'
-            f'</div>'
+            '</div>'
         )
 
     st.markdown(
         f'<div style="margin-top:8px;font-size:0.65rem;color:{_DIM};margin-bottom:4px;'
-        f'letter-spacing:0.5px;">SOURCE FRESHNESS:</div>'
+        'letter-spacing:0.5px;">SOURCE FRESHNESS:</div>'
         f'<div>{items_html}</div>',
         unsafe_allow_html=True,
     )
@@ -1868,32 +1868,32 @@ def _render_data_quality_panel(events, raw_count):
     st.markdown(
         f'<div style="border:1px solid {_DIM}22;border-radius:8px;padding:12px;'
         f'background:{_CARD_BG};font-family:JetBrains Mono,monospace;">'
-        f'<div style="display:flex;flex-wrap:wrap;gap:16px;">'
+        '<div style="display:flex;flex-wrap:wrap;gap:16px;">'
         # Raw vs deduped
-        f'<div style="flex:1;min-width:140px;">'
+        '<div style="flex:1;min-width:140px;">'
         f'<div style="font-size:0.58rem;color:{_DIM};letter-spacing:1px;">EVENTS (RAW / DEDUPED)</div>'
         f'<div style="font-size:1rem;color:{_TEXT};font-weight:700;">'
         f'{raw_count} &rarr; {total} '
         f'<span style="font-size:0.65rem;color:{_AMBER};">(-{dedup_pct:.0f}%)</span></div>'
-        f'</div>'
+        '</div>'
         # Date range
-        f'<div style="flex:1;min-width:200px;">'
+        '<div style="flex:1;min-width:200px;">'
         f'<div style="font-size:0.58rem;color:{_DIM};letter-spacing:1px;">DATA WINDOW</div>'
         f'<div style="font-size:0.72rem;color:{_TEXT};">{oldest}</div>'
         f'<div style="font-size:0.72rem;color:{_TEXT};">&rarr; {newest}</div>'
-        f'</div>'
+        '</div>'
         # Coverage
-        f'<div style="flex:1;min-width:140px;">'
+        '<div style="flex:1;min-width:140px;">'
         f'<div style="font-size:0.58rem;color:{_DIM};letter-spacing:1px;">CATEGORY COVERAGE</div>'
         f'<div style="font-size:1rem;color:{_GREEN if coverage_pct >= 75 else _AMBER};'
         f'font-weight:700;">{coverage}/{total_cats} '
         f'<span style="font-size:0.65rem;">({coverage_pct:.0f}%)</span></div>'
-        f'</div>'
-        f'</div>'
+        '</div>'
+        '</div>'
         # Source breakdown
         f'<div style="margin-top:8px;font-size:0.6rem;color:{_DIM};letter-spacing:0.5px;">'
         f'SOURCE BREAKDOWN: {source_str}</div>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -1905,6 +1905,9 @@ def _render_data_quality_panel(events, raw_count):
 def render_globe_intelligence():
     """Render the Global Situational Awareness page."""
 
+    if not HAS_FOLIUM:
+        st.warning("Folium library required. Install with: pip install folium")
+        return
     # ─── HERO HEADER ───
     st.markdown(
         '<div style="text-align:center;padding:1.2rem 0 0.8rem 0;">'
@@ -1953,7 +1956,7 @@ def render_globe_intelligence():
 
     with c5:
         st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
-        refresh = st.button("Refresh", key="globe_refresh", use_container_width=True)
+        refresh = st.button("Refresh", key="globe_refresh", width='stretch')
 
     # ─── FETCH DATA ───
     with st.spinner("Fetching global intelligence data from 7 sources..."):
@@ -1993,9 +1996,9 @@ def render_globe_intelligence():
         col.markdown(
             f'<div style="text-align:center;padding:6px 2px;border:1px solid {color}22;'
             f'border-radius:6px;background:{color}08;">'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.52rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.52rem;'
             f'color:{_DIM};letter-spacing:0.5px;">{label}</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:1.2rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:1.2rem;'
             f'font-weight:700;color:{color};">{value}</div></div>',
             unsafe_allow_html=True,
         )
@@ -2074,12 +2077,12 @@ def render_globe_intelligence():
             clusters=globe_clusters,
         )
         if globe_fig:
-            st.plotly_chart(globe_fig, use_container_width=True, key="globe_main")
+            st.plotly_chart(globe_fig, width='stretch', key="globe_main")
     else:
         st.markdown(
             f'<div style="text-align:center;padding:3rem;color:{_DIM};'
             f'border:1px dashed {_DIM}33;border-radius:8px;">'
-            f'No events match current filters.</div>',
+            'No events match current filters.</div>',
             unsafe_allow_html=True,
         )
 
@@ -2090,19 +2093,19 @@ def render_globe_intelligence():
         with col_tl:
             timeline_fig = _build_timeline_chart(events)
             if timeline_fig:
-                st.plotly_chart(timeline_fig, use_container_width=True, key="globe_timeline")
+                st.plotly_chart(timeline_fig, width='stretch', key="globe_timeline")
 
         with col_dn:
             donut_fig = _build_category_donut(events)
             if donut_fig:
-                st.plotly_chart(donut_fig, use_container_width=True, key="globe_donut")
+                st.plotly_chart(donut_fig, width='stretch', key="globe_donut")
 
     # ─── SECTION 7: TEMPORAL HEATMAP ───
     if events:
         st.markdown(_section_header("TEMPORAL ANALYSIS", _CYAN), unsafe_allow_html=True)
         heatmap_fig = _build_temporal_heatmap(events)
         if heatmap_fig:
-            st.plotly_chart(heatmap_fig, use_container_width=True, key="globe_temporal_heatmap")
+            st.plotly_chart(heatmap_fig, width='stretch', key="globe_temporal_heatmap")
 
     # ─── SECTION 8: REGIONAL ANALYSIS PANEL ───
     if events:
@@ -2113,7 +2116,7 @@ def render_globe_intelligence():
         with col_reg_chart:
             regional_fig = _build_regional_bar_chart(events)
             if regional_fig:
-                st.plotly_chart(regional_fig, use_container_width=True, key="globe_regional_bar")
+                st.plotly_chart(regional_fig, width='stretch', key="globe_regional_bar")
 
         with col_reg_table:
             _render_regional_ranking_table(events)
@@ -2124,7 +2127,7 @@ def render_globe_intelligence():
 
         source_fig = _build_source_reliability_chart(events)
         if source_fig:
-            st.plotly_chart(source_fig, use_container_width=True, key="globe_source_reliability")
+            st.plotly_chart(source_fig, width='stretch', key="globe_source_reliability")
         _render_source_freshness(events)
 
     # ─── SECTION 10: CASCADING RISK NETWORK ───
@@ -2132,8 +2135,8 @@ def render_globe_intelligence():
         st.markdown(_section_header("CASCADING RISK NETWORK", _RED), unsafe_allow_html=True)
         st.markdown(
             f'<div style="font-size:0.68rem;color:{_DIM};margin-bottom:8px;">'
-            f'Cross-category event pairs within 300km threshold. Compound risk scenarios '
-            f'identified through proximity and category interaction analysis.</div>',
+            'Cross-category event pairs within 300km threshold. Compound risk scenarios '
+            'identified through proximity and category interaction analysis.</div>',
             unsafe_allow_html=True,
         )
         _render_cascading_risk_network(events)
@@ -2166,7 +2169,7 @@ def render_globe_intelligence():
             if nearby:
                 st.markdown(
                     f'<div style="font-size:0.7rem;color:{_CYAN};font-weight:600;'
-                    f'margin:8px 0 4px 0;">NEARBY EVENTS (within 500km):</div>',
+                    'margin:8px 0 4px 0;">NEARBY EVENTS (within 500km):</div>',
                     unsafe_allow_html=True,
                 )
                 for nev, dist in nearby[:5]:
@@ -2222,15 +2225,15 @@ def render_globe_intelligence():
         st.markdown(_section_header("GLOBAL EVENT DENSITY", _CYAN), unsafe_allow_html=True)
         density_fig = _build_density_map(events)
         if density_fig:
-            st.plotly_chart(density_fig, use_container_width=True, key="globe_density")
+            st.plotly_chart(density_fig, width='stretch', key="globe_density")
 
     # ─── SECTION 12B: SPATIAL CLUSTER ANALYSIS (Phase 2E) ───
     if events and len(events) >= 3:
         st.markdown(_section_header("SPATIAL CLUSTER ANALYSIS", _AMBER), unsafe_allow_html=True)
         st.markdown(
             f'<div style="font-size:0.68rem;color:{_DIM};margin-bottom:8px;">'
-            f'DBSCAN clustering with haversine distance. eps=100km, min_samples=3. '
-            f'Identifies geographic hotspots of correlated events.</div>',
+            'DBSCAN clustering with haversine distance. eps=100km, min_samples=3. '
+            'Identifies geographic hotspots of correlated events.</div>',
             unsafe_allow_html=True,
         )
         # Use pre-computed clusters if available, else compute
@@ -2243,10 +2246,10 @@ def render_globe_intelligence():
 
     # Classified header
     st.markdown(
-        f'<div style="text-align:center;margin-bottom:6px;">'
+        '<div style="text-align:center;margin-bottom:6px;">'
         f'<span style="background:{_RED};color:#fff;padding:3px 18px;font-size:0.6rem;'
-        f'font-weight:900;letter-spacing:3px;font-family:JetBrains Mono,monospace;'
-        f'border-radius:2px;">CLASSIFIED — SITUATIONAL ANALYSIS</span></div>',
+        'font-weight:900;letter-spacing:3px;font-family:JetBrains Mono,monospace;'
+        'border-radius:2px;">CLASSIFIED — SITUATIONAL ANALYSIS</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -2262,17 +2265,17 @@ def render_globe_intelligence():
     st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
     st.markdown(
         f'<div style="font-size:0.7rem;color:{_DIM};font-weight:600;'
-        f'letter-spacing:1px;margin-bottom:4px;">DATA QUALITY METRICS</div>',
+        'letter-spacing:1px;margin-bottom:4px;">DATA QUALITY METRICS</div>',
         unsafe_allow_html=True,
     )
     _render_data_quality_panel(events, raw_count)
 
     # ─── FOOTER ───
     st.markdown(
-        f'<div style="text-align:center;padding:1.2rem 0 0.5rem 0;'
+        '<div style="text-align:center;padding:1.2rem 0 0.5rem 0;'
         f'font-family:JetBrains Mono,monospace;font-size:0.55rem;color:{_DIM};'
         f'letter-spacing:1px;border-top:1px solid {_DIM}15;margin-top:1rem;">'
-        f'TERRASCOUT AI &bull; GLOBAL SITUATIONAL AWARENESS &bull; '
-        f'7 API SOURCES &bull; CLASSIFICATION: OPERATIONAL INTELLIGENCE</div>',
+        'TERRASCOUT AI &bull; GLOBAL SITUATIONAL AWARENESS &bull; '
+        '7 API SOURCES &bull; CLASSIFICATION: OPERATIONAL INTELLIGENCE</div>',
         unsafe_allow_html=True,
     )

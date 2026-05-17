@@ -479,26 +479,29 @@ def _fmap(lat, lon, raw):
     wdir = raw.get("wind_dir",0); wspd = raw.get("wind_speed",0); wcmp = raw.get("wind_compass","N")
     olat = 0.003*math.cos(math.radians(wdir)); olon = 0.003*math.sin(math.radians(wdir))
     folium.Marker([lat+olat, lon+olon], popup=f"Wind: {wspd:.0f} km/h {wcmp}",
-        icon=folium.DivIcon(html=f'<div style="font-size:11px;color:#06b6d4;font-weight:bold;'
+        icon=folium.DivIcon(html='<div style="font-size:11px;color:#06b6d4;font-weight:bold;'
              f'text-shadow:1px 1px 2px black;white-space:nowrap;">Wind {wspd:.0f} km/h {wcmp}</div>')).add_to(m)
     return m
 
 # ── Main Render ──────────────────────────────────────────────────────────────
 def render_landing_zone_tab():
     """Single entry point for Landing Zone & Drop Zone Assessment."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{CLR_BG},{CLR_SURFACE});'
         f'padding:24px 28px;border-radius:12px;border:1px solid {CLR_BORDER};margin-bottom:20px;">'
         f'<h2 style="margin:0;color:{CLR_TEXT};font-size:26px;">Landing Zone &amp; Drop Zone Assessment</h2>'
         f'<p style="margin:6px 0 0;color:{CLR_DIM};font-size:14px;">'
-        f'Helicopter LZ &amp; parachute DZ suitability analysis across 7 operational dimensions.</p></div>',
+        'Helicopter LZ &amp; parachute DZ suitability analysis across 7 operational dimensions.</p></div>',
         unsafe_allow_html=True)
 
     c1, c2 = st.columns(2)
     lat = c1.number_input("Latitude", value=41.9, format="%.4f", min_value=-90.0, max_value=90.0, key="lz_lat")
     lon = c2.number_input("Longitude", value=12.5, format="%.4f", min_value=-180.0, max_value=180.0, key="lz_lon")
 
-    if not st.button("Assess Landing Zone", type="primary", key="lz_btn", use_container_width=True):
+    if not st.button("Assess Landing Zone", type="primary", key="lz_btn", width='stretch'):
         st.info("Enter coordinates and click **Assess Landing Zone** to evaluate the area.")
         return
 
@@ -514,13 +517,13 @@ def render_landing_zone_tab():
         f'<div style="background:linear-gradient(135deg,{vc}22,{CLR_BG});padding:24px 28px;'
         f'border-radius:12px;border:2px solid {vc}88;margin:10px 0 18px;text-align:center;">'
         f'<span style="font-size:13px;color:{CLR_DIM};text-transform:uppercase;letter-spacing:2px;">'
-        f'Landing Zone Assessment</span>'
+        'Landing Zone Assessment</span>'
         f'<h1 style="margin:8px 0 4px;color:{vc};font-size:52px;font-weight:800;">{ov}/10</h1>'
-        f'<div style="display:inline-block;padding:6px 28px;border-radius:20px;'
+        '<div style="display:inline-block;padding:6px 28px;border-radius:20px;'
         f'background:{vc}33;border:1px solid {vc}66;">'
         f'<span style="font-size:22px;font-weight:700;color:{vc};letter-spacing:3px;">'
         f'{escape(verdict)}</span></div>'
-        f'<div style="margin-top:10px;"><span style="display:inline-block;padding:4px 16px;'
+        '<div style="margin-top:10px;"><span style="display:inline-block;padding:4px 16px;'
         f'border-radius:12px;background:{CLR_CARD};border:1px solid {CLR_BORDER};'
         f'font-size:13px;color:{CLR_ACCENT};font-weight:600;">'
         f'LZ Class: {escape(lzc)} ({escape(lzd)})</span></div>'
@@ -536,18 +539,18 @@ def render_landing_zone_tab():
 
     # Radar
     st.markdown(f"<h3 style='color:{CLR_TEXT};margin:20px 0 8px;'>Performance Radar</h3>", unsafe_allow_html=True)
-    st.plotly_chart(_radar(sc, key="lanzon_pchart1"), use_container_width=True, key="lz_radar")
+    st.plotly_chart(_radar(sc), width='stretch', key="lz_radar")
 
     # Wind & Slope side-by-side
     w1, w2 = st.columns(2)
     with w1:
         st.markdown(f"<h4 style='color:{CLR_TEXT};'>Wind Indicator</h4>", unsafe_allow_html=True)
-        st.plotly_chart(_wind_plot(raw.get("wind_speed",0, key="lanzon_pchart2"), raw.get("wind_gusts",0),
-                                   raw.get("wind_dir",0)), use_container_width=True, key="lz_wind_fig")
+        st.plotly_chart(_wind_plot(raw.get("wind_speed",0), raw.get("wind_gusts",0),
+                                   raw.get("wind_dir",0)), width='stretch', key="lz_wind_fig")
     with w2:
         st.markdown(f"<h4 style='color:{CLR_TEXT};'>Slope Heatmap</h4>", unsafe_allow_html=True)
         sf = _slope_hm(raw.get("elevations",[]), raw.get("grid_steps",7))
-        if sf: st.plotly_chart(sf, use_container_width=True, key="lz_slope_fig")
+        if sf: st.plotly_chart(sf, width='stretch', key="lz_slope_fig")
         else:  st.caption("Elevation data insufficient for slope heatmap.")
 
     # Folium map
@@ -629,7 +632,7 @@ def render_landing_zone_tab():
     st.markdown(
         f'<div style="background:{CLR_CARD};border-radius:10px;padding:14px 16px;'
         f'border:1px solid {dzc}55;margin-bottom:10px;">'
-        f'<div style="display:flex;justify-content:space-between;align-items:center;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;">'
         f'<span style="font-size:14px;color:{CLR_TEXT};font-weight:600;">DZ Assessment</span>'
         f'<span style="padding:3px 14px;border-radius:10px;background:{dzc}33;'
         f'color:{dzc};font-weight:700;font-size:13px;">{dzv}</span></div>'

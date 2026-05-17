@@ -108,7 +108,7 @@ def _fetch_urban_proximity(lat: float, lon: float) -> dict:
 def _fetch_cloud_cover(lat: float, lon: float) -> dict:
     """7-day hourly cloud-cover forecast from Open-Meteo."""
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-           f"&hourly=cloud_cover&timezone=auto&forecast_hours=168")
+           "&hourly=cloud_cover&timezone=auto&forecast_hours=168")
     try:
         r = requests.get(url, timeout=10)
         r.raise_for_status()
@@ -312,14 +312,17 @@ def _radar_chart(scores):
 # ---------------------------------------------------------------------------
 
 def _night_map(lat, lon, bortle, scores):
-    import folium
+    try:
+        import folium
+    except ImportError:
+        return None
     m = folium.Map(location=[lat, lon], zoom_start=11,
                    tiles="CartoDB dark_matter", attr="CartoDB")
     info = BORTLE_SCALE[bortle]
     comp = _composite(scores)
-    popup = (f'<div style="font-family:monospace;font-size:12px;min-width:200px;'
-             f'background:#111;color:#ddd;padding:8px;border-radius:6px;">'
-             f'<b style="color:#7799ff;">Night Ops Assessment</b><hr style="border-color:#333;margin:4px 0;">'
+    popup = ('<div style="font-family:monospace;font-size:12px;min-width:200px;'
+             'background:#111;color:#ddd;padding:8px;border-radius:6px;">'
+             '<b style="color:#7799ff;">Night Ops Assessment</b><hr style="border-color:#333;margin:4px 0;">'
              f'Bortle: <b style="color:#ffcc44;">{bortle}</b> - {info["label"]}<br>'
              f'Darkness: <b style="color:#44ddff;">{comp}/100</b><hr style="border-color:#333;margin:4px 0;">'
              f'Light: {scores.get("light_pollution",0)}/100 | Urban: {scores.get("urban_proximity",0)}/100<br>'
@@ -441,6 +444,9 @@ def _assess_ops(bortle, comp, star_vis, moon, conceal, elev):
 
 def render_night_ops_tab():
     """Render the Night Operations & Darkness Assessment tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## \U0001F319 Night Operations & Darkness Assessment")
     st.caption("Night-sky quality, concealment, visibility & darkness analysis")
 
@@ -494,7 +500,7 @@ def render_night_ops_tab():
     # -- Bortle gauge + Moon phase card --
     col_g, col_m = st.columns([3, 2])
     with col_g:
-        st.plotly_chart(_bortle_gauge(bortle, key="nigops_pchart1"), use_container_width=True,
+        st.plotly_chart(_bortle_gauge(bortle, key="nigops_pchart1"), width='stretch',
                         key="nops_bortle_gauge")
     with col_m:
         moon_advice = ("Excellent for dark-sky ops" if moon_d["illumination"] < 15
@@ -503,12 +509,12 @@ def render_night_ops_tab():
                        else "Significant moonlight -- plan accordingly")
         adv_col = "44cc88" if moon_d["illumination"] < 30 else "ff8844"
         st.markdown(
-            f'<div style="background:#0e0e24;border:1px solid #333366;border-radius:10px;'
-            f'padding:20px;text-align:center;">'
+            '<div style="background:#0e0e24;border:1px solid #333366;border-radius:10px;'
+            'padding:20px;text-align:center;">'
             f'<div style="font-size:72px;line-height:1;">{moon_d["icon"]}</div>'
-            f'<div style="color:#c0c0e0;font-size:18px;margin-top:8px;font-weight:bold;">'
+            '<div style="color:#c0c0e0;font-size:18px;margin-top:8px;font-weight:bold;">'
             f'{moon_d["phase_name"]}</div>'
-            f'<div style="color:#888;font-size:13px;margin-top:4px;">'
+            '<div style="color:#888;font-size:13px;margin-top:4px;">'
             f'Age: {moon_d["age_days"]} days | Illumination: {moon_d["illumination"]}%</div>'
             f'<div style="color:#{adv_col};font-size:13px;margin-top:6px;">'
             f'{moon_advice}</div></div>', unsafe_allow_html=True)
@@ -518,7 +524,7 @@ def render_night_ops_tab():
     # -- Cloud forecast --
     if cloud_d["ok"] and cloud_d["hours"]:
         st.plotly_chart(_cloud_chart(cloud_d["hours"], cloud_d["values"], key="nigops_pchart2"),
-                        use_container_width=True, key="nops_cloud_chart")
+                        width='stretch', key="nops_cloud_chart")
         windows = _night_windows(cloud_d["values"], cloud_d["hours"])
         if windows:
             st.markdown("#### Clear Night-Sky Windows (< 40% cloud, 20:00-05:00)")
@@ -547,14 +553,14 @@ def render_night_ops_tab():
             val = scores[key]
             bc = "#44cc88" if val >= 60 else "#ffaa33" if val >= 35 else "#ee4444"
             st.markdown(
-                f'<div style="margin-bottom:8px;">'
+                '<div style="margin-bottom:8px;">'
                 f'<span style="color:#c0c0e0;font-size:13px;">{label}</span>'
                 f'<span style="color:{bc};font-weight:bold;float:right;">{val}/100</span>'
-                f'<div style="background:#1a1a3a;border-radius:4px;height:10px;margin-top:3px;">'
+                '<div style="background:#1a1a3a;border-radius:4px;height:10px;margin-top:3px;">'
                 f'<div style="background:{bc};width:{val}%;height:10px;border-radius:4px;">'
-                f'</div></div></div>', unsafe_allow_html=True)
+                '</div></div></div>', unsafe_allow_html=True)
     with col_b:
-        st.plotly_chart(_radar_chart(scores, key="nigops_pchart3"), use_container_width=True, key="nops_radar")
+        st.plotly_chart(_radar_chart(scores, key="nigops_pchart3"), width='stretch', key="nops_radar")
 
     st.divider()
 
@@ -585,13 +591,13 @@ def render_night_ops_tab():
     for ops in _assess_ops(bortle, comp, sv, moon_d, conceal_d, elev_d):
         st.markdown(
             f'<div style="background:#0e0e24;border-left:4px solid {ops["color"]};'
-            f'padding:10px 14px;margin-bottom:8px;border-radius:0 6px 6px 0;">'
+            'padding:10px 14px;margin-bottom:8px;border-radius:0 6px 6px 0;">'
             f'<span style="font-size:16px;">{ops["icon"]}</span>'
             f'<b style="color:#c0c0e0;margin-left:6px;">{ops["activity"]}</b>'
             f'<span style="color:{ops["color"]};float:right;font-weight:bold;">'
             f'{ops["suitability"]}</span>'
             f'<div style="color:#888;font-size:12px;margin-top:4px;">{ops["note"]}</div>'
-            f'</div>', unsafe_allow_html=True)
+            '</div>', unsafe_allow_html=True)
 
     st.divider()
 
@@ -606,7 +612,7 @@ def render_night_ops_tab():
             tag = " << YOUR LOCATION" if b == bortle else ""
             st.markdown(
                 f'<div style="background:{info["color"]};color:#eee;padding:6px 12px;'
-                f'margin-bottom:2px;border-radius:4px;font-size:13px;">'
+                'margin-bottom:2px;border-radius:4px;font-size:13px;">'
                 f'<b>Bortle {b}</b> - {info["label"]}{tag}'
-                f'<span style="float:right;font-size:11px;color:#ccc;">'
+                '<span style="float:right;font-size:11px;color:#ccc;">'
                 f'{info["desc"]}</span></div>', unsafe_allow_html=True)

@@ -389,7 +389,7 @@ def _add_volcanoes(m, lat, lon, raw):
                 location=[float(v_lat), float(v_lon)],
                 icon=folium.DivIcon(html=(
                     f'<div style="color:{circle_color};font-size:18px;text-shadow:0 0 4px {circle_color}">'
-                    f'&#9650;</div>'
+                    '&#9650;</div>'
                 )),
             ).add_to(fg)
 

@@ -7,9 +7,7 @@ barriers, arms trade, conflict zones, and demilitarized zones.
 All data is either hardcoded or sourced from free APIs (Overpass).
 """
 
-import io
 import streamlit as st
-import requests
 import pandas as pd
 try:
     import folium
@@ -1058,8 +1056,8 @@ def _build_nuclear_map() -> folium.Map:
         folium.Marker(
             location=[n["lat"], n["lon"]],
             icon=folium.DivIcon(html=(
-                f"<div style='font-size:10px;color:#fca5a5;text-align:center;"
-                f"text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
+                "<div style='font-size:10px;color:#fca5a5;text-align:center;"
+                "text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
                 f"{escape(n['country'])}<br>{n['warheads']:,}</div>"
             )),
         ).add_to(fmap)
@@ -1089,7 +1087,7 @@ def _build_disputed_map(selected_territories: list[str]) -> folium.Map:
             location=[center_lat, center_lon],
             icon=folium.DivIcon(html=(
                 f"<div style='font-size:9px;color:{d['color']};text-align:center;"
-                f"text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
+                "text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
                 f"{escape(d['name'])}</div>"
             )),
         ).add_to(fmap)
@@ -1118,7 +1116,7 @@ def _build_maritime_map() -> folium.Map:
             location=[center_lat, center_lon],
             icon=folium.DivIcon(html=(
                 f"<div style='font-size:9px;color:{mz['color']};text-align:center;"
-                f"text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
+                "text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
                 f"{escape(mz['name'])}</div>"
             )),
         ).add_to(fmap)
@@ -1147,7 +1145,7 @@ def _build_border_walls_map() -> folium.Map:
             location=w["coords"][mid_idx],
             icon=folium.DivIcon(html=(
                 f"<div style='font-size:9px;color:{w['color']};text-align:center;"
-                f"text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
+                "text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
                 f"{escape(w['name'][:30])}</div>"
             )),
         ).add_to(fmap)
@@ -1259,7 +1257,7 @@ def _build_conflict_map(severity_filter: list[str]) -> folium.Map:
             location=[c["lat"], c["lon"]],
             icon=folium.DivIcon(html=(
                 f"<div style='font-size:9px;color:{c['color']};text-align:center;"
-                f"text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
+                "text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
                 f"{escape(c['name'][:25])}</div>"
             )),
         ).add_to(fmap)
@@ -1299,7 +1297,7 @@ def _build_dmz_map() -> folium.Map:
             location=d["coords"][mid_idx],
             icon=folium.DivIcon(html=(
                 f"<div style='font-size:9px;color:{d['color']};text-align:center;"
-                f"text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
+                "text-shadow:1px 1px 2px #000;white-space:nowrap;'>"
                 f"{escape(d['name'][:30])}</div>"
             )),
         ).add_to(fmap)
@@ -1450,6 +1448,9 @@ def _build_alliance_timeline_chart() -> plt.Figure:
 # =====================================================================
 def render_military_maps_tab():
     """Render the Military & Geopolitical Maps tab in the Streamlit app."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header red"><h4>Military &amp; Geopolitical Maps</h4>'
         '<p>10 thematic maps: bases, alliances, nuclear arsenals, disputes, '
@@ -1505,7 +1506,7 @@ def render_military_maps_tab():
             if bases:
                 st.subheader("Military Installations Data")
                 df = pd.DataFrame(bases)
-                st.dataframe(df, width="stretch")
+                st.dataframe(df, width='stretch')
                 csv = df.to_csv(index=False).encode("utf-8")
                 st.download_button(
                     "Download Military Bases CSV", csv,
@@ -1537,12 +1538,12 @@ def render_military_maps_tab():
         st.subheader("NATO Members")
         df_nato = get_nato_data()[["country", "code", "year"]]
         df_nato.columns = ["Country", "Code", "Joined"]
-        st.dataframe(df_nato, width="stretch")
+        st.dataframe(df_nato, width='stretch')
 
         st.subheader("CSTO Members")
         df_csto = get_csto_data()[["country", "code", "year"]]
         df_csto.columns = ["Country", "Code", "Joined"]
-        st.dataframe(df_csto, width="stretch")
+        st.dataframe(df_csto, width='stretch')
 
         # Combined download
         rows = []
@@ -1585,7 +1586,7 @@ def render_military_maps_tab():
         st.subheader("Nuclear Powers Data")
         df = get_nuclear_data()[["country", "warheads", "first_test", "status"]]
         df.columns = ["Country", "Warheads (est.)", "First Test", "Status"]
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Nuclear Powers CSV", csv,
@@ -1621,7 +1622,7 @@ def render_military_maps_tab():
         df = get_disputed_data()
         if selected:
             df = df[df["Name"].isin(selected)]
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Disputed Territories CSV", csv,
@@ -1647,7 +1648,7 @@ def render_military_maps_tab():
 
         st.subheader("Maritime Boundary Disputes")
         df = get_maritime_data()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Maritime Boundaries CSV", csv,
@@ -1680,7 +1681,7 @@ def render_military_maps_tab():
 
         st.subheader("Border Walls & Fences Data")
         df = get_border_walls_data()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Border Walls CSV", csv,
@@ -1721,7 +1722,7 @@ def render_military_maps_tab():
 
         st.subheader("All Alliances Data")
         df = get_alliances_data()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Alliances CSV", csv,
@@ -1768,7 +1769,7 @@ def render_military_maps_tab():
         df = get_arms_trade_data()
         if selected_exporters:
             df = df[df["Exporter"].isin(selected_exporters)]
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Arms Trade CSV", csv,
@@ -1813,7 +1814,7 @@ def render_military_maps_tab():
         df = get_conflict_data()
         if severity_filter:
             df = df[df["Severity"].isin(severity_filter)]
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download Conflicts CSV", csv,
@@ -1844,7 +1845,7 @@ def render_military_maps_tab():
 
         st.subheader("Demilitarized Zones Data")
         df = get_dmz_data()
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download DMZs CSV", csv,

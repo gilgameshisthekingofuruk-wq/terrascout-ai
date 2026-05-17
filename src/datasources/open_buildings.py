@@ -10,12 +10,34 @@ License: Open Data (CC-BY 4.0)
 
 import streamlit as st
 import pandas as pd
-import geopandas as gpd
-from shapely.geometry import box, Polygon
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None
+try:
+    from shapely.geometry import box, Polygon
+except ImportError:
+    box = None
+    Polygon = None
 from typing import Optional, Tuple, List, Dict, Any
 import requests
-import time
-from ..error_handler import with_retry, safe_api_call
+from ..error_handler import with_retry
+
+
+@st.cache_data(ttl=3600, show_spinner=False, max_entries=128)
+def _read_tile_csv_cached(url: str, timeout: int) -> Optional[pd.DataFrame]:
+    """
+    Module-level cached pull for a Google Open Buildings tile.
+
+    Multi-MB GZipped CSVs from public GCS — caching here means re-clicks within
+    the TTL skip the network entirely. Bounded `max_entries` prevents the
+    cache from inflating beyond ~128 tiles per session.
+    """
+    try:
+        return pd.read_csv(url, compression="gzip", timeout=timeout)
+    except Exception as e:
+        st.warning(f"⚠️ Failed to fetch tile {url}: {e}")
+        return None
 
 
 class OpenBuildingsClient:
@@ -168,13 +190,7 @@ class OpenBuildingsClient:
             DataFrame with building data, or None if failed
         """
         url = self.get_tile_url(s2_token)
-
-        try:
-            df = pd.read_csv(url, compression='gzip', timeout=timeout)
-            return df
-        except Exception as e:
-            st.warning(f"⚠️ Failed to fetch tile {s2_token}: {e}")
-            return None
+        return _read_tile_csv_cached(url, int(timeout))
 
     def bbox_to_s2_tokens(
         self,

@@ -586,6 +586,9 @@ def _score_label(score):
 def render_cultural_heritage_tab():
     """Main render function for the Cultural Heritage AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("""
     <div class="tab-header" style="border-image:linear-gradient(90deg,#eab308,#a855f7) 1;">
         <h4>Cultural Heritage Index</h4>
@@ -619,7 +622,7 @@ def render_cultural_heritage_tab():
             )
 
     # -- Run button ---------------------------------------------------------
-    if st.button("Assess Cultural Heritage", type="primary", use_container_width=True):
+    if st.button("Assess Cultural Heritage", type="primary", width='stretch'):
         progress = st.progress(0, text="Initializing cultural heritage analysis...")
         progress.progress(10, text="Fetching cultural sites from OpenStreetMap...")
         progress.progress(30, text="Querying geological context...")
@@ -725,7 +728,7 @@ def render_cultural_heritage_tab():
         margin=dict(t=40, b=40, l=80, r=80),
         showlegend=False,
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="culher_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="culher_pchart1")
 
     # -- Site Type Distribution Pie Chart -----------------------------------
     st.markdown("### Cultural Site Types")
@@ -760,7 +763,7 @@ def render_cultural_heritage_tab():
                 showlegend=True,
                 legend=dict(font=dict(color="#94a3b8")),
             )
-            st.plotly_chart(fig_pie, use_container_width=True, key="culher_pchart2")
+            st.plotly_chart(fig_pie, width='stretch', key="culher_pchart2")
         else:
             st.info("No cultural sites found in this area.")
 
@@ -814,7 +817,7 @@ def render_cultural_heritage_tab():
         height=300,
         margin=dict(t=60, b=30, l=40, r=40),
     )
-    st.plotly_chart(fig_gauge, use_container_width=True, key="culher_pchart3")
+    st.plotly_chart(fig_gauge, width='stretch', key="culher_pchart3")
 
     # -- Cultural Sites Table -----------------------------------------------
     st.markdown("### Cultural Sites Inventory")
@@ -849,7 +852,7 @@ def render_cultural_heritage_tab():
 
         st.dataframe(
             table_data,
-            use_container_width=True,
+            width='stretch',
             height=min(400, 35 * len(table_data) + 38),
         )
     else:

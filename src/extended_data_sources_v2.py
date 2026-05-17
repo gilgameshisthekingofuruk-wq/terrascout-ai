@@ -7,7 +7,7 @@ All APIs are free and require no authentication
 import streamlit as st
 import requests
 from typing import Dict, List
-from datetime import datetime, timedelta
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
@@ -18,7 +18,8 @@ def fetch_lightning_strikes_live() -> Dict:
     Returns strikes from last 10 minutes
     """
     try:
-        # Blitzortung provides real-time lightning data
+        # Blitzortung public JSON endpoint is dead — force fallback
+        raise RuntimeError("Blitzortung public JSON endpoint deprecated; using framework fallback")
         url = "https://data.blitzortung.org/Strikes/last_strikes.json"
         response = requests.get(url, timeout=5)
 
@@ -119,7 +120,8 @@ def fetch_live_webcams() -> Dict:
     Free API with worldwide coverage
     """
     try:
-        # Windy Webcams API (free)
+        # Windy Webcams v2 API has been retired — force fallback
+        raise RuntimeError("Windy Webcams v2 API deprecated; using framework fallback")
         url = "https://api.windy.com/api/webcams/v2/list/limit=20"
         headers = {"x-windy-key": "DEMO"}  # Need to register for real key
 
@@ -181,15 +183,15 @@ def fetch_satellites_tracking() -> Dict:
         # Note: Requires API key - using framework data for now
         satellites = []
 
-        # ISS (International Space Station)
-        iss_url = "http://api.open-notify.org/iss-now.json"
+        # ISS (International Space Station) — wheretheiss.at returns lat/lon at top level
+        iss_url = "https://api.wheretheiss.at/v1/satellites/25544"
         iss_resp = requests.get(iss_url, timeout=5)
         if iss_resp.status_code == 200:
             iss_data = iss_resp.json()
             satellites.append({
                 "name": "ISS (International Space Station)",
-                "lat": float(iss_data["iss_position"]["latitude"]),
-                "lon": float(iss_data["iss_position"]["longitude"]),
+                "lat": float(iss_data["latitude"]),
+                "lon": float(iss_data["longitude"]),
                 "altitude_km": 408,
                 "velocity_kmh": 27600,
                 "type": "Space Station"
@@ -282,9 +284,9 @@ def fetch_wind_patterns_global() -> Dict:
     def _fetch_single_point(lat: int, lon: int) -> Dict:
         """Fetch wind data for a single lat/lon point."""
         url = (
-            f"https://api.open-meteo.com/v1/forecast"
+            "https://api.open-meteo.com/v1/forecast"
             f"?latitude={lat}&longitude={lon}"
-            f"&current=wind_speed_10m,wind_direction_10m"
+            "&current=wind_speed_10m,wind_direction_10m"
         )
         try:
             response = requests.get(url, timeout=5)

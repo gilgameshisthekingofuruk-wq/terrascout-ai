@@ -316,7 +316,7 @@ def _chart_radar(top: dict) -> go.Figure:
 def _card(label: str, value: str, sub: str = "", color: str = CLR_TEXT) -> str:
     """HTML metric card."""
     return (f'<div style="background:{CLR_CARD};border:1px solid {CLR_BORDER};'
-            f'border-radius:8px;padding:14px 16px;text-align:center;">'
+            'border-radius:8px;padding:14px 16px;text-align:center;">'
             f'<div style="color:{CLR_TEXT_SEC};font-size:0.78rem;">{label}</div>'
             f'<div style="color:{color};font-size:1.6rem;font-weight:700;'
             f'margin:4px 0;">{value}</div>'
@@ -354,12 +354,16 @@ def _summary_table(monthly: dict, daylight: list) -> str:
 def render_seasonal_analysis_tab():
     """Render the complete Seasonal Pattern Analysis tab."""
     st.markdown(
-        f'<div style="background:linear-gradient(135deg,#0f3460,#1a1a2e);'
-        f'border:1px solid #1a4080;border-radius:10px;padding:18px 22px;margin-bottom:18px;">'
-        f'<h3 style="margin:0;color:#e8ecf4;">&#127810; Seasonal Pattern Analysis</h3>'
-        f'<p style="margin:6px 0 0;color:#8b97b0;font-size:0.92rem;">'
-        f'How temperature, rain, daylight &amp; wind change across the year</p></div>',
+        '<div style="background:linear-gradient(135deg,#0f3460,#1a1a2e);'
+        'border:1px solid #1a4080;border-radius:10px;padding:18px 22px;margin-bottom:18px;">'
+        '<h3 style="margin:0;color:#e8ecf4;">&#127810; Seasonal Pattern Analysis</h3>'
+        '<p style="margin:6px 0 0;color:#8b97b0;font-size:0.92rem;">'
+        'How temperature, rain, daylight &amp; wind change across the year</p></div>',
         unsafe_allow_html=True)
+
+    if not HAS_PLOTLY:
+        st.warning("Plotly library is required for chart display. Install with: pip install plotly")
+        return
 
     # -- Inputs --
     c1, c2 = st.columns(2)
@@ -369,7 +373,7 @@ def render_seasonal_analysis_tab():
                           format="%.4f", key="season_lon")
 
     if st.button("Analyze Seasons", key="season_btn", type="primary",
-                 use_container_width=True):
+                 width='stretch'):
         with st.spinner("Fetching seasonal climate data for 2023..."):
             raw = _fetch_all_seasonal_data(lat, lon)
         if not raw or "daily" not in raw:
@@ -425,7 +429,7 @@ def render_seasonal_analysis_tab():
     # 1. Monthly Temperature Profile
     # ======================================================================
     st.markdown("### 1. Monthly Temperature Profile")
-    st.plotly_chart(_chart_temperature_profile(monthly, key="seaana_pchart1"), use_container_width=True,
+    st.plotly_chart(_chart_temperature_profile(monthly, key="seaana_pchart1"), width='stretch',
                     key="season_temp_chart")
     temp_range = monthly[warmest_m]["avg_max"] - monthly[coldest_m]["avg_min"]
     tc1, tc2, tc3 = st.columns(3)
@@ -439,7 +443,7 @@ def render_seasonal_analysis_tab():
     # 2. Precipitation Calendar
     # ======================================================================
     st.markdown("### 2. Precipitation Calendar")
-    st.plotly_chart(_chart_precipitation(monthly, key="seaana_pchart2"), use_container_width=True,
+    st.plotly_chart(_chart_precipitation(monthly, key="seaana_pchart2"), width='stretch',
                     key="season_precip_chart")
     avg_p = precips_total / 12
     wet = [MONTH_NAMES[m] for m in range(12) if monthly[m]["total_precip"] > avg_p]
@@ -456,7 +460,7 @@ def render_seasonal_analysis_tab():
     # ======================================================================
     st.markdown("### 3. Growing Season Analysis")
     if growing["length"] > 0:
-        st.plotly_chart(_chart_growing(growing, key="seaana_pchart3"), use_container_width=True,
+        st.plotly_chart(_chart_growing(growing, key="seaana_pchart3"), width='stretch',
                         key="season_grow_chart")
         gc1, gc2, gc3 = st.columns(3)
         gc1.markdown(_card("Growing Season Length", f"{growing['length']} months",
@@ -477,7 +481,7 @@ def render_seasonal_analysis_tab():
     # 4. Daylight Hours
     # ======================================================================
     st.markdown("### 4. Daylight Hours")
-    st.plotly_chart(_chart_daylight(daylight, key="seaana_pchart4"), use_container_width=True,
+    st.plotly_chart(_chart_daylight(daylight, key="seaana_pchart4"), width='stretch',
                     key="season_daylight_chart")
     longest_m = max(range(12), key=lambda m: daylight[m])
     shortest_m = min(range(12), key=lambda m: daylight[m])
@@ -496,7 +500,7 @@ def render_seasonal_analysis_tab():
     # 5. Wind Patterns
     # ======================================================================
     st.markdown("### 5. Wind Patterns")
-    st.plotly_chart(_chart_wind(monthly, key="seaana_pchart5"), use_container_width=True,
+    st.plotly_chart(_chart_wind(monthly, key="seaana_pchart5"), width='stretch',
                     key="season_wind_chart")
     calmest_m = min(range(12), key=lambda m: monthly[m]["avg_wind"])
     avg_wind_yr = sum(monthly[m]["avg_wind"] for m in range(12)) / 12
@@ -522,11 +526,11 @@ def render_seasonal_analysis_tab():
         b1, b2 = st.columns([1, 1])
         with b1:
             st.markdown(
-                f'<div style="background:linear-gradient(135deg,#065f46,#0f3460);'
+                '<div style="background:linear-gradient(135deg,#065f46,#0f3460);'
                 f'border:2px solid {CLR_GREEN};border-radius:12px;'
-                f'padding:22px;text-align:center;">'
+                'padding:22px;text-align:center;">'
                 f'<div style="color:{CLR_TEXT_SEC};font-size:0.85rem;'
-                f'margin-bottom:4px;">BEST MONTH TO VISIT</div>'
+                'margin-bottom:4px;">BEST MONTH TO VISIT</div>'
                 f'<div style="color:{CLR_GREEN};font-size:2.4rem;'
                 f'font-weight:800;">{best["month_full"]}</div>'
                 f'<div style="color:{CLR_TEXT};font-size:1.1rem;margin-top:6px;">'
@@ -538,7 +542,7 @@ def render_seasonal_analysis_tab():
                 f'Wind {best["wind"]:.1f} km/h</div></div>',
                 unsafe_allow_html=True)
         with b2:
-            st.plotly_chart(_chart_radar(best, key="seaana_pchart6"), use_container_width=True,
+            st.plotly_chart(_chart_radar(best), width='stretch',
                             key="season_radar_chart")
 
         # Top-3 + worst
@@ -571,11 +575,11 @@ def render_seasonal_analysis_tab():
     k_desc = koppen.split(" - ")[1] if " - " in koppen else ""
     st.markdown(
         f'<div style="background:{CLR_CARD};border:1px solid {CLR_BORDER};'
-        f'border-radius:10px;padding:16px 20px;">'
+        'border-radius:10px;padding:16px 20px;">'
         f'<div style="color:{CLR_ACCENT};font-size:1.5rem;font-weight:700;">{k_code}</div>'
         f'<div style="color:{CLR_TEXT};font-size:1rem;margin-top:4px;">{k_desc}</div>'
         f'<div style="color:{CLR_TEXT_SEC};font-size:0.82rem;margin-top:8px;">'
-        f'Estimated from 2023 monthly temperature and precipitation patterns '
+        'Estimated from 2023 monthly temperature and precipitation patterns '
         f'at ({res["lat"]:.4f}, {res["lon"]:.4f}).</div></div>',
         unsafe_allow_html=True)
     st.markdown("---")

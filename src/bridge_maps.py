@@ -24,7 +24,6 @@ from html import escape
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -1212,6 +1211,9 @@ def _build_overpass_map(features: list[dict], center_lat: float, center_lon: flo
 
 def render_bridge_maps_tab():
     """Main render function for the Bridges & Engineering Marvels tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab Header ──
     st.markdown(
@@ -1262,7 +1264,7 @@ def render_bridge_maps_tab():
 
     st.markdown("#### Rankings Chart")
     fig = _make_chart(df, mode)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # ══════════════════════════════════════════════════════════════
@@ -1291,7 +1293,7 @@ def render_bridge_maps_tab():
     # DATA TABLE
     # ══════════════════════════════════════════════════════════════
     st.markdown("#### Data Table")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     # ══════════════════════════════════════════════════════════════
     # CSV DOWNLOAD
@@ -1405,7 +1407,7 @@ def render_bridge_maps_tab():
                 }
                 for f in features
             ])
-            st.dataframe(osm_df, width="stretch")
+            st.dataframe(osm_df, width='stretch')
 
             # Download
             osm_csv = io.StringIO()

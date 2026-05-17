@@ -31,8 +31,8 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import pandas as pd
-import requests
 import html as html_module
+from src._safe_row import safe_iterrows  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -1194,7 +1194,7 @@ def _build_map(df: pd.DataFrame, color: str, mode: str) -> folium.Map:
     icon_char = MODE_ICONS.get(mode, "\U0001f483")
 
     # Add a CircleMarker for each location
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = _build_popup_html(row, color, icon_char)
         safe_name = html_module.escape(str(row["name"]))
         safe_city = html_module.escape(str(row["city"]))
@@ -1259,7 +1259,7 @@ def _render_country_breakdown(df: pd.DataFrame):
     st.bar_chart(
         country_counts.set_index("Country"),
         height=280,
-        use_container_width=True,
+        width='stretch',
     )
 
 
@@ -1277,7 +1277,7 @@ def _render_style_breakdown(df: pd.DataFrame):
     style_counts.columns = ["Dance Style", "Count"]
     st.dataframe(
         style_counts,
-        use_container_width=True,
+        width='stretch',
         height=220,
         hide_index=True,
     )
@@ -1358,7 +1358,7 @@ def _render_data_table(df: pd.DataFrame, mode: str):
 
     st.dataframe(
         display_df,
-        use_container_width=True,
+        width='stretch',
         height=380,
         hide_index=True,
     )
@@ -1391,6 +1391,9 @@ def render_dance_maps_tab():
     - A location detail viewer
     - A full data table with CSV download
     """
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Tab header ----
     st.markdown(

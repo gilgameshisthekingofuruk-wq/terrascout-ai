@@ -6,7 +6,7 @@ Parallel API calls without blocking UI using ThreadPoolExecutor and aiohttp
 import streamlit as st
 import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Dict, Any, Optional, Callable
+from typing import List, Dict, Any, Optional
 import time
 from functools import partial
 
@@ -32,11 +32,7 @@ class AsyncAPIClient:
         self.session = requests.Session()
 
     def fetch_single(
-        self,
-        url: str,
-        method: str = "GET",
-        timeout: Optional[int] = None,
-        **kwargs
+        self, url: str, method: str = "GET", timeout: Optional[int] = None, **kwargs
     ) -> Dict[str, Any]:
         """
         Fetch a single URL.
@@ -55,17 +51,14 @@ class AsyncAPIClient:
             "data": None,
             "error": None,
             "status_code": None,
-            "elapsed": None
+            "elapsed": None,
         }
 
         start_time = time.time()
 
         try:
             response = self.session.request(
-                method=method,
-                url=url,
-                timeout=timeout or self.timeout,
-                **kwargs
+                method=method, url=url, timeout=timeout or self.timeout, **kwargs
             )
 
             result["status_code"] = response.status_code
@@ -86,11 +79,7 @@ class AsyncAPIClient:
         return result
 
     def fetch_parallel(
-        self,
-        urls: List[str],
-        method: str = "GET",
-        show_progress: bool = True,
-        **kwargs
+        self, urls: List[str], method: str = "GET", show_progress: bool = True, **kwargs
     ) -> List[Dict[str, Any]]:
         """
         Fetch multiple URLs in parallel.
@@ -124,11 +113,7 @@ class AsyncAPIClient:
             status_text = st.empty()
 
         # Create a partial function with fixed parameters
-        fetch_func = partial(
-            self.fetch_single,
-            method=method,
-            **kwargs
-        )
+        fetch_func = partial(self.fetch_single, method=method, **kwargs)
 
         # Execute in parallel
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
@@ -145,12 +130,11 @@ class AsyncAPIClient:
                 if show_progress:
                     progress = completed / total
                     progress_bar.progress(
-                        progress,
-                        text=f"Fetching {completed}/{total} URLs..."
+                        progress, text=f"Fetching {completed}/{total} URLs..."
                     )
 
                     # Show status
-                    success_count = sum(1 for r in results if r['error'] is None)
+                    success_count = sum(1 for r in results if r["error"] is None)
                     error_count = completed - success_count
                     status_text.text(
                         f"✅ {success_count} successful | ❌ {error_count} failed"
@@ -164,11 +148,7 @@ class AsyncAPIClient:
         return results
 
     def fetch_with_fallback(
-        self,
-        primary_url: str,
-        fallback_urls: List[str],
-        method: str = "GET",
-        **kwargs
+        self, primary_url: str, fallback_urls: List[str], method: str = "GET", **kwargs
     ) -> Dict[str, Any]:
         """
         Fetch from primary URL, falling back to alternatives if it fails.
@@ -195,22 +175,24 @@ class AsyncAPIClient:
         # Try primary
         result = self.fetch_single(primary_url, method=method, **kwargs)
 
-        if result['error'] is None:
-            result['source'] = 'primary'
+        if result["error"] is None:
+            result["source"] = "primary"
             return result
 
         # Try fallbacks
         for i, fallback_url in enumerate(fallback_urls):
-            st.warning(f"⚠️ Primary failed, trying fallback {i+1}/{len(fallback_urls)}...")
+            st.warning(
+                f"⚠️ Primary failed, trying fallback {i+1}/{len(fallback_urls)}..."
+            )
 
             result = self.fetch_single(fallback_url, method=method, **kwargs)
 
-            if result['error'] is None:
-                result['source'] = f'fallback_{i+1}'
+            if result["error"] is None:
+                result["source"] = f"fallback_{i+1}"
                 return result
 
         # All failed
-        result['source'] = 'none'
+        result["source"] = "none"
         st.error(f"❌ All {len(fallback_urls) + 1} endpoints failed")
         return result
 
@@ -220,7 +202,7 @@ class AsyncAPIClient:
         params_list: List[Dict[str, Any]],
         method: str = "GET",
         show_progress: bool = True,
-        **kwargs
+        **kwargs,
     ) -> List[Dict[str, Any]]:
         """
         Fetch a batch of requests with different parameters.
@@ -281,7 +263,7 @@ class AsyncAPIClient:
                     progress = completed / total
                     progress_bar.progress(progress)
 
-                    success_count = sum(1 for r in results if r['error'] is None)
+                    success_count = sum(1 for r in results if r["error"] is None)
                     error_count = completed - success_count
                     status_text.text(
                         f"Batch: {completed}/{total} | ✅ {success_count} | ❌ {error_count}"
@@ -299,7 +281,7 @@ class AsyncAPIClient:
         max_retries: int = 2,
         retry_delay: float = 1.0,
         show_progress: bool = True,
-        **kwargs
+        **kwargs,
     ) -> List[Dict[str, Any]]:
         """
         Fetch URLs with automatic retry for failed requests.
@@ -322,23 +304,23 @@ class AsyncAPIClient:
             attempt += 1
 
             if show_progress and attempt > 1:
-                st.info(f"🔄 Retry attempt {attempt}/{max_retries + 1} for {len(retry_queue)} failed URLs...")
+                st.info(
+                    f"🔄 Retry attempt {attempt}/{max_retries + 1} for {len(retry_queue)} failed URLs..."
+                )
 
             # Fetch current batch
             batch_results = self.fetch_parallel(
-                retry_queue,
-                show_progress=show_progress,
-                **kwargs
+                retry_queue, show_progress=show_progress, **kwargs
             )
 
             # Separate successes and failures
             new_retry_queue = []
             for result in batch_results:
-                if result['error'] is None:
+                if result["error"] is None:
                     results.append(result)
                 else:
                     if attempt <= max_retries:
-                        new_retry_queue.append(result['url'])
+                        new_retry_queue.append(result["url"])
                     else:
                         # Max retries exceeded, add failed result
                         results.append(result)
@@ -366,10 +348,7 @@ class AsyncAPIClient:
 
 # Convenience function for quick parallel fetches
 def fetch_urls_parallel(
-    urls: List[str],
-    max_workers: int = 5,
-    timeout: int = 30,
-    show_progress: bool = True
+    urls: List[str], max_workers: int = 5, timeout: int = 30, show_progress: bool = True
 ) -> List[Dict[str, Any]]:
     """
     Quick helper to fetch multiple URLs in parallel.

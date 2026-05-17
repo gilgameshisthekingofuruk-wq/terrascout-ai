@@ -7,7 +7,6 @@ feature querying from OpenStreetMap data.
 
 import streamlit as st
 import streamlit.components.v1 as components
-import requests
 import json
 import io
 import csv
@@ -275,10 +274,13 @@ def _create_bbox_map(center_lat=41.8902, center_lon=12.4922, zoom=12):
         zoom: initial zoom level
 
     Returns:
-        folium.Map object
+        folium.Map object, or None if folium is not installed
     """
-    import folium
-    from folium.plugins import Draw
+    try:
+        import folium
+        from folium.plugins import Draw
+    except ImportError:
+        return None
 
     m = folium.Map(
         location=[center_lat, center_lon],
@@ -318,9 +320,12 @@ def _create_results_map(geojson, bbox):
         bbox: tuple (south, west, north, east)
 
     Returns:
-        folium.Map object
+        folium.Map object, or None if folium is not installed
     """
-    import folium
+    try:
+        import folium
+    except ImportError:
+        return None
 
     center_lat = (bbox[0] + bbox[2]) / 2
     center_lon = (bbox[1] + bbox[3]) / 2
@@ -392,7 +397,7 @@ def render_osm_explorer():
     - After search: stats metrics, results map, download buttons
     """
     try:
-        import folium
+        pass
     except ImportError:
         st.error("folium is required for OSM Explorer. Install it with: pip install folium")
         return
@@ -487,9 +492,9 @@ def render_osm_explorer():
         if st.session_state.osm_bbox:
             bbox = st.session_state.osm_bbox
             st.markdown(
-                f'<div class="glass-card" style="margin:0.5rem 0;">'
-                f'<span style="color:#06b6d4; font-weight:600; font-size:0.85rem;">Bounding Box</span><br/>'
-                f'<span style="color:#8b97b0; font-size:0.82rem;">'
+                '<div class="glass-card" style="margin:0.5rem 0;">'
+                '<span style="color:#06b6d4; font-weight:600; font-size:0.85rem;">Bounding Box</span><br/>'
+                '<span style="color:#8b97b0; font-size:0.82rem;">'
                 f"S: {bbox[0]:.5f}, W: {bbox[1]:.5f}<br/>"
                 f"N: {bbox[2]:.5f}, E: {bbox[3]:.5f}</span></div>",
                 unsafe_allow_html=True,
@@ -506,7 +511,7 @@ def render_osm_explorer():
             with mcol2:
                 man_north = st.number_input("North", value=41.895, format="%.5f", key="osm_man_north")
                 man_east = st.number_input("East", value=12.500, format="%.5f", key="osm_man_east")
-            if st.button("Set Manual Bbox", width="stretch", key="osm_set_manual"):
+            if st.button("Set Manual Bbox", width='stretch', key="osm_set_manual"):
                 st.session_state.osm_bbox = (man_south, man_west, man_north, man_east)
                 st.rerun()
 
@@ -515,7 +520,7 @@ def render_osm_explorer():
         if st.button(
             "Search OSM",
             type="primary",
-            width="stretch",
+            width='stretch',
             disabled=not can_search,
             key="osm_search_btn",
         ):
@@ -558,7 +563,9 @@ def render_osm_explorer():
 
             results_map = _create_results_map(geojson, st.session_state.osm_bbox)
 
-            if has_st_folium:
+            if results_map is None:
+                st.warning("Map rendering unavailable (folium not installed).")
+            elif has_st_folium:
                 try:
                     st_folium(
                         results_map,
@@ -584,7 +591,7 @@ def render_osm_explorer():
                     data=geojson_str,
                     file_name=f"osm_{st.session_state.osm_category.lower().replace(' ', '_')}.geojson",
                     mime="application/json",
-                    width="stretch",
+                    width='stretch',
                     key="osm_dl_geojson",
                 )
 
@@ -595,7 +602,7 @@ def render_osm_explorer():
                     data=csv_str,
                     file_name=f"osm_{st.session_state.osm_category.lower().replace(' ', '_')}.csv",
                     mime="text/csv",
-                    width="stretch",
+                    width='stretch',
                     key="osm_dl_csv",
                 )
 
@@ -623,7 +630,7 @@ def render_osm_explorer():
 
                     if rows:
                         df = pd.DataFrame(rows)
-                        st.dataframe(df, width="stretch", hide_index=True)
+                        st.dataframe(df, width='stretch', hide_index=True)
                     else:
                         st.info("No features to display.")
                 except ImportError:

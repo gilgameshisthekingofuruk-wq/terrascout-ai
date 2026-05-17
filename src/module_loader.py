@@ -4,12 +4,31 @@ Lazy-loads modules on demand to reduce startup time from 15-20s to 2-3s
 """
 
 import importlib
-import sys
+from collections import OrderedDict
 from typing import Callable, Optional, Dict
 import streamlit as st
 
-# Cache for loaded render functions
-_render_function_cache: Dict[str, Callable] = {}
+# Cache for loaded render functions (bounded LRU — caps memory at ~64 modules)
+_RENDER_CACHE_MAX = 64
+_render_function_cache: "OrderedDict[str, Callable]" = OrderedDict()
+
+
+def _cache_set(key: str, fn: Callable) -> None:
+    """LRU insert: evicts oldest if cache exceeds _RENDER_CACHE_MAX."""
+    if key in _render_function_cache:
+        _render_function_cache.move_to_end(key)
+        return
+    _render_function_cache[key] = fn
+    while len(_render_function_cache) > _RENDER_CACHE_MAX:
+        _render_function_cache.popitem(last=False)
+
+
+def _cache_get(key: str) -> Optional[Callable]:
+    """LRU read: moves key to most-recent position."""
+    if key not in _render_function_cache:
+        return None
+    _render_function_cache.move_to_end(key)
+    return _render_function_cache[key]
 
 # Special cases: modules whose render function names don't follow the standard pattern
 # Standard pattern: render_{module_id}_tab
@@ -122,6 +141,60 @@ CUSTOM_FUNCTION_NAMES = {
     "osm_explorer": "render_osm_explorer",
     "olive": "render_olive_maps_tab",
     "open_buildings": "render_open_buildings_explorer_tab",
+    "stage1_cv": "render_stage1_cv_tab",
+    "terrain_3d_explorer": "render_terrain_3d_explorer_tab",
+    "timelapse_satellite": "render_timelapse_satellite_tab",
+    "hillshade_relief": "render_hillshade_relief_tab",
+    "heatmap_animator": "render_heatmap_animator_tab",
+    "wind_flow_3d": "render_wind_flow_3d_tab",
+    "aurora_density_3d": "render_aurora_density_3d_tab",
+    "spatial_stats_lab": "render_spatial_stats_lab_tab",
+    "stochastic_field_lab": "render_stochastic_field_lab_tab",
+    "manifold_dynamics_lab": "render_manifold_dynamics_lab_tab",
+    "hyperdimensional_terrain_lab": "render_hyperdimensional_terrain_lab_tab",
+    "computational_dynamics_lab": "render_computational_dynamics_lab_tab",
+    "geophysical_inverse_lab": "render_geophysical_inverse_lab_tab",
+    "quantum_field_lab": "render_quantum_field_lab_tab",
+    "topological_climate_lab": "render_topological_climate_lab_tab",
+    "cosmological_field_lab": "render_cosmological_field_lab_tab",
+    "plasma_mhd_field_lab": "render_plasma_mhd_field_lab_tab",
+    "neural_active_field_lab": "render_neural_active_field_lab_tab",
+    "info_geometric_lab": "render_info_geometric_lab_tab",
+    "string_geometry_lab": "render_string_geometry_lab_tab",
+    "crystallography_band_lab": "render_crystallography_band_lab_tab",
+    "turbulence_spectral_lab": "render_turbulence_spectral_lab_tab",
+    "lie_group_geometry_lab": "render_lie_group_geometry_lab_tab",
+    "soft_matter_polymer_lab": "render_soft_matter_polymer_lab_tab",
+    "quantum_gravity_lab": "render_quantum_gravity_lab_tab",
+    "computational_biology_lab": "render_computational_biology_lab_tab",
+    "climate_dynamics_lab": "render_climate_dynamics_lab_tab",
+    "cryptography_number_lab": "render_cryptography_number_lab_tab",
+    "optics_photonics_lab": "render_optics_photonics_lab_tab",
+    "holographic_spacetime_lab": "render_holographic_spacetime_lab_tab",
+    "qcd_particle_lab": "render_qcd_particle_lab_tab",
+    "symplectic_chaos_lab": "render_symplectic_chaos_lab_tab",
+    "fractal_geometry_lab": "render_fractal_geometry_lab_tab",
+    "wave_acoustics_lab": "render_wave_acoustics_lab_tab",
+    "game_theory_lab": "render_game_theory_lab_tab",
+    "topology_info_lab": "render_topology_info_lab_tab",
+    "dynamical_spectral_lab": "render_dynamical_spectral_lab_tab",
+    "voxel_cosmos": "render_voxel_cosmos_tab",
+    "solar_pathfinder_globe": "render_solar_pathfinder_globe_tab",
+    "magnetic_globe_3d": "render_magnetic_globe_3d_tab",
+    "climate_phase_space": "render_climate_phase_space_tab",
+    "quantum_info_lab": "render_quantum_info_lab_tab",
+    "bloch_sphere_3d": "render_bloch_sphere_3d_tab",
+    "nbody_gravity_sandbox": "render_nbody_gravity_sandbox_tab",
+    "differential_geometry_lab": "render_differential_geometry_lab_tab",
+    "hyperbolic_geometry_3d": "render_hyperbolic_geometry_3d_tab",
+    "em_field_lab_3d": "render_em_field_lab_3d_tab",
+    "spherical_harmonic_globe": "render_spherical_harmonic_globe_tab",
+    "fluid_dynamics_3d": "render_fluid_dynamics_3d_tab",
+    "crystal_lattice_3d": "render_crystal_lattice_3d_tab",
+    "black_hole_spacetime": "render_black_hole_spacetime_tab",
+    "cellular_automata_3d": "render_cellular_automata_3d_tab",
+    "stochastic_mc_lab": "render_stochastic_mc_lab_tab",
+    "knot_theory_3d": "render_knot_theory_3d_tab",
     "opera": "render_opera_maps_tab",
     "origami": "render_origami_maps_tab",
     "pandemic": "render_pandemic_maps_tab",
@@ -309,23 +382,77 @@ CUSTOM_FUNCTION_NAMES = {
     "ground_truth": "render_ground_truth_tab",
     "intelligence_briefing": "render_intelligence_briefing_tab",
     "fusion_console": "render_fusion_console",
+    "browser_use_chat": "render_browser_use_chat_tab",
 }
 
 # Module ID to import path mapping
+#
+# Only modules that expose a `render_<id>_tab()` (or a CUSTOM_FUNCTION_NAMES
+# override) belong here — clicking such an entry from the catalog calls the
+# render function. Side-effect-only utility modules that need to be imported
+# at startup live in CORE_PRELOAD_MODULES below, not here.
 MODULE_IMPORT_MAP = {
-    # Core modules (always loaded)
-    "analyzer": "src.analyzer",
-    "ui": "src.ui",
-    "project_manager": "src.project_manager",
-
     # Analysis & AI
     "open_buildings": "src.open_buildings_explorer",
+    "stage1_cv": "src.stage1_cv",
+    "terrain_3d_explorer": "src.terrain_3d_explorer",
+    "timelapse_satellite": "src.timelapse_satellite",
+    "hillshade_relief": "src.hillshade_relief",
+    "heatmap_animator": "src.heatmap_animator",
+    "wind_flow_3d": "src.wind_flow_3d",
+    "aurora_density_3d": "src.aurora_density_3d",
+    "spatial_stats_lab": "src.spatial_stats_lab",
+    "stochastic_field_lab": "src.stochastic_field_lab",
+    "manifold_dynamics_lab": "src.manifold_dynamics_lab",
+    "hyperdimensional_terrain_lab": "src.hyperdimensional_terrain_lab",
+    "computational_dynamics_lab": "src.computational_dynamics_lab",
+    "geophysical_inverse_lab": "src.geophysical_inverse_lab",
+    "quantum_field_lab": "src.quantum_field_lab",
+    "topological_climate_lab": "src.topological_climate_lab",
+    "cosmological_field_lab": "src.cosmological_field_lab",
+    "plasma_mhd_field_lab": "src.plasma_mhd_field_lab",
+    "neural_active_field_lab": "src.neural_active_field_lab",
+    "info_geometric_lab": "src.info_geometric_lab",
+    "string_geometry_lab": "src.string_geometry_lab",
+    "crystallography_band_lab": "src.crystallography_band_lab",
+    "turbulence_spectral_lab": "src.turbulence_spectral_lab",
+    "lie_group_geometry_lab": "src.lie_group_geometry_lab",
+    "soft_matter_polymer_lab": "src.soft_matter_polymer_lab",
+    "quantum_gravity_lab": "src.quantum_gravity_lab",
+    "computational_biology_lab": "src.computational_biology_lab",
+    "climate_dynamics_lab": "src.climate_dynamics_lab",
+    "cryptography_number_lab": "src.cryptography_number_lab",
+    "optics_photonics_lab": "src.optics_photonics_lab",
+    "holographic_spacetime_lab": "src.holographic_spacetime_lab",
+    "qcd_particle_lab": "src.qcd_particle_lab",
+    "symplectic_chaos_lab": "src.symplectic_chaos_lab",
+    "fractal_geometry_lab": "src.fractal_geometry_lab",
+    "wave_acoustics_lab": "src.wave_acoustics_lab",
+    "game_theory_lab": "src.game_theory_lab",
+    "topology_info_lab": "src.topology_info_lab",
+    "dynamical_spectral_lab": "src.dynamical_spectral_lab",
+    "voxel_cosmos": "src.voxel_cosmos",
+    "solar_pathfinder_globe": "src.solar_pathfinder_globe",
+    "magnetic_globe_3d": "src.magnetic_globe_3d",
+    "climate_phase_space": "src.climate_phase_space",
+    "quantum_info_lab": "src.quantum_info_lab",
+    "bloch_sphere_3d": "src.bloch_sphere_3d",
+    "nbody_gravity_sandbox": "src.nbody_gravity_sandbox",
+    "differential_geometry_lab": "src.differential_geometry_lab",
+    "hyperbolic_geometry_3d": "src.hyperbolic_geometry_3d",
+    "em_field_lab_3d": "src.em_field_lab_3d",
+    "spherical_harmonic_globe": "src.spherical_harmonic_globe",
+    "fluid_dynamics_3d": "src.fluid_dynamics_3d",
+    "crystal_lattice_3d": "src.crystal_lattice_3d",
+    "black_hole_spacetime": "src.black_hole_spacetime",
+    "cellular_automata_3d": "src.cellular_automata_3d",
+    "stochastic_mc_lab": "src.stochastic_mc_lab",
+    "knot_theory_3d": "src.knot_theory_3d",
     "remote_explorer": "src.remote_explorer",
     "map_catalog": "src.map_catalog",
     "zone_intel": "src.zone_intelligence",
     "deep_analysis": "src.deep_zone_analysis",
     "api_health": "src.api_health_dashboard",
-
     # Data Explorer
     "osm_explorer": "src.osm_explorer",
     "elevation": "src.elevation",
@@ -349,7 +476,6 @@ MODULE_IMPORT_MAP = {
     "climate": "src.climate_monitor",
     "global_health": "src.global_health",
     "energy": "src.energy_explorer",
-
     # Thematic Maps
     "thematic": "src.thematic_maps",
     "historical": "src.historical_maps",
@@ -510,7 +636,6 @@ MODULE_IMPORT_MAP = {
     "hidden_structures": "src.hidden_structures_maps",
     "biodiv_global": "src.biodiversity_global_maps",  # Function: render_biodiversity_global_maps_tab
     "isolated_buildings": "src.isolated_buildings_maps",
-
     # New modules (v2)
     "compare_locations": "src.compare_locations",
     "route_analysis": "src.route_analysis",
@@ -635,10 +760,13 @@ MODULE_IMPORT_MAP = {
     "ground_truth": "src.ground_truth",
     "intelligence_briefing": "src.intelligence_briefing",
     "fusion_console": "src.fusion_console",
+    "browser_use_chat": "src.browser_use_chat",
 }
 
 
-def load_module_render_function(module_id: str, render_function_name: Optional[str] = None) -> Optional[Callable]:
+def load_module_render_function(
+    module_id: str, render_function_name: Optional[str] = None
+) -> Optional[Callable]:
     """
     Dynamically load a module's render function on demand.
 
@@ -653,10 +781,11 @@ def load_module_render_function(module_id: str, render_function_name: Optional[s
         >>> render_fn = load_module_render_function("remote_explorer")
         >>> render_fn()  # Calls render_remote_explorer_tab()
     """
-    # Check cache first
+    # Check cache first (LRU-bounded; see _RENDER_CACHE_MAX)
     cache_key = f"{module_id}:{render_function_name or 'default'}"
-    if cache_key in _render_function_cache:
-        return _render_function_cache[cache_key]
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
 
     # Get module import path
     if module_id not in MODULE_IMPORT_MAP:
@@ -685,17 +814,51 @@ def load_module_render_function(module_id: str, render_function_name: Optional[s
 
         render_function = getattr(module, render_function_name)
 
-        # Cache it
-        _render_function_cache[cache_key] = render_function
+        # Cache it (LRU-bounded)
+        _cache_set(cache_key, render_function)
 
         return render_function
 
     except ImportError as e:
-        st.error(f"⚠️ Failed to import {module_path}: {e}")
+        msg = str(e)
+        # Friendly hint for common missing optional deps
+        hint = ""
+        if "matplotlib" in msg:
+            hint = " — pip install matplotlib"
+        elif "google.cloud" in msg or "bigquery" in msg:
+            hint = " — pip install google-cloud-bigquery"
+        elif "lonboard" in msg:
+            hint = " — pip install lonboard"
+        elif "laspy" in msg:
+            hint = " — pip install 'laspy[lazrs]'"
+        elif "earthengine" in msg or "ee " in msg:
+            hint = " — pip install earthengine-api"
+        elif "geemap" in msg:
+            hint = " — pip install geemap"
+        elif "yfinance" in msg:
+            hint = " — pip install yfinance"
+        elif "browser_use" in msg:
+            hint = " — pip install browser-use"
+        st.error(f"⚠️ Failed to import {module_path}: {e}{hint}")
         return None
     except Exception as e:
         st.error(f"⚠️ Error loading {module_id}: {e}")
+        import traceback
+
+        with st.expander("Traceback", expanded=False):
+            st.code(traceback.format_exc())
         return None
+
+
+# Side-effect-only modules imported at startup. These have no render_*_tab —
+# they are utility libraries used elsewhere whose import-time work (logging
+# setup, registries, signal handlers, etc.) needs to happen before any module
+# tries to use them.
+CORE_PRELOAD_MODULES = (
+    "src.analyzer",
+    "src.ui",
+    "src.project_manager",
+)
 
 
 def preload_core_modules():
@@ -703,14 +866,11 @@ def preload_core_modules():
     Preload essential modules that are needed on every startup.
     Called once during app initialization.
     """
-    core_modules = ["analyzer", "ui", "project_manager"]
-
-    for module_id in core_modules:
-        if module_id in MODULE_IMPORT_MAP:
-            try:
-                importlib.import_module(MODULE_IMPORT_MAP[module_id])
-            except Exception as e:
-                st.warning(f"⚠️ Could not preload {module_id}: {e}")
+    for dotted_path in CORE_PRELOAD_MODULES:
+        try:
+            importlib.import_module(dotted_path)
+        except Exception as e:
+            st.warning(f"⚠️ Could not preload {dotted_path}: {e}")
 
 
 def get_loaded_modules_count() -> int:
@@ -720,7 +880,6 @@ def get_loaded_modules_count() -> int:
 
 def clear_module_cache():
     """Clear the module cache. Useful for development/debugging."""
-    global _render_function_cache
     _render_function_cache.clear()
 
 
@@ -739,4 +898,5 @@ def lazy_render(module_id: str, render_function_name: Optional[str] = None):
         except Exception as e:
             st.error(f"⚠️ Error rendering {module_id}: {e}")
             import traceback
+
             st.code(traceback.format_exc())

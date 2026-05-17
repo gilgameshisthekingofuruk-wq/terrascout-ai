@@ -9,9 +9,11 @@ Lonboard uses deck.gl under the hood for WebGL rendering, supporting:
 """
 
 import streamlit as st
-import geopandas as gpd
-import pandas as pd
-from typing import Optional, Tuple, Dict, Any, List
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None
+from typing import Optional, List
 import numpy as np
 
 
@@ -35,7 +37,7 @@ class GPUMapRenderer:
             return self._lonboard_available
 
         try:
-            import lonboard
+            import lonboard  # noqa: F401
             self._lonboard_available = True
             return True
         except ImportError:
@@ -87,7 +89,6 @@ class GPUMapRenderer:
 
         try:
             from lonboard import Map, ScatterplotLayer
-            from lonboard.colormap import apply_continuous_cmap
 
             st.markdown(f"### {title}")
             st.info(f"🎮 GPU Rendering ({len(gdf):,} points)")
@@ -240,7 +241,6 @@ class GPUMapRenderer:
             return
 
         try:
-            from lonboard import Map
             import pydeck as pdk
 
             st.markdown(f"### {title}")
@@ -345,7 +345,7 @@ class GPUMapRenderer:
         if feature_count >= gpu_threshold:
             st.info(
                 f"📊 Large dataset ({feature_count:,} features). "
-                f"Switching to GPU-accelerated rendering..."
+                "Switching to GPU-accelerated rendering..."
             )
 
             renderer = GPUMapRenderer()
@@ -403,8 +403,12 @@ def auto_render_map(
     else:
         st.info(f"🗺️ Using Folium for {len(gdf):,} features")
         # Fallback to standard Folium rendering
-        import folium
-        from streamlit_folium import st_folium
+        try:
+            import folium
+            from streamlit_folium import st_folium
+        except ImportError:
+            st.warning("Folium is required for map rendering.")
+            return
 
         bounds = gdf.total_bounds
         center_lat = (bounds[1] + bounds[3]) / 2

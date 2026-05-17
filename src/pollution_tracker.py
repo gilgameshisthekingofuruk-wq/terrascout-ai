@@ -7,8 +7,6 @@ Noise Pollution, Waste Infrastructure, and Green Buffer Zones.
 Uses Open-Meteo Air Quality API and Overpass API (all free, no API key).
 """
 
-import math
-import json
 import logging
 
 import streamlit as st
@@ -423,22 +421,22 @@ def _pollutant_bar_html(name: str, value: float, who_limit: float, color: str) -
     pct = min(ratio * 33.33, 100.0)
     sc = "#22c55e" if ratio <= 1 else ("#f59e0b" if ratio <= 2 else "#ef4444")
     ex = f" ({ratio:.1f}x WHO)" if ratio > 1 else ""
-    return (f'<div style="margin-bottom:8px;">'
-            f'<div style="display:flex;justify-content:space-between;font-size:13px;color:#e8ecf4;">'
+    return ('<div style="margin-bottom:8px;">'
+            '<div style="display:flex;justify-content:space-between;font-size:13px;color:#e8ecf4;">'
             f'<span>{name}</span><span style="color:{sc};">{value:.1f} ug/m3{ex}</span></div>'
-            f'<div style="background:#1a1a2e;border-radius:4px;height:8px;margin-top:2px;">'
+            '<div style="background:#1a1a2e;border-radius:4px;height:8px;margin-top:2px;">'
             f'<div style="background:{color};width:{pct:.0f}%;height:100%;border-radius:4px;"></div>'
-            f'</div></div>')
+            '</div></div>')
 
 
 def _metric_card(label: str, score: float, detail: str, icon: str) -> str:
     c = _score_color(score)
-    return (f'<div style="background:#16213e;border:1px solid #1a4080;border-radius:10px;'
+    return ('<div style="background:#16213e;border:1px solid #1a4080;border-radius:10px;'
             f'padding:14px;margin-bottom:10px;border-left:4px solid {c};">'
-            f'<div style="display:flex;justify-content:space-between;align-items:center;"><div>'
+            '<div style="display:flex;justify-content:space-between;align-items:center;"><div>'
             f'<span style="color:#8b97b0;font-size:12px;text-transform:uppercase;">{label}</span>'
             f'<div style="color:{c};font-size:28px;font-weight:700;">{score:.1f}'
-            f'<span style="font-size:14px;color:#8b97b0;">/10</span></div></div>'
+            '<span style="font-size:14px;color:#8b97b0;">/10</span></div></div>'
             f'<div style="font-size:28px;color:{c};opacity:0.6;">'
             f'<i class="fa fa-{icon}"></i></div></div>'
             f'<div style="color:#8b97b0;font-size:11px;margin-top:6px;">{detail}</div></div>')
@@ -475,14 +473,14 @@ def _risk_assessment_html(scores: dict, details: dict) -> str:
         rhtml = f'<ul style="margin:0;padding-left:18px;">{items}</ul>'
     else:
         rhtml = '<div style="color:#22c55e;padding:8px;">No significant risks identified.</div>'
-    return (f'<div style="background:#16213e;border:1px solid #1a4080;border-radius:10px;padding:16px;">'
-            f'<h4 style="color:#e8ecf4;margin-top:0;">Risk Assessment</h4>'
-            f'<div style="display:flex;align-items:center;margin-bottom:12px;">'
+    return ('<div style="background:#16213e;border:1px solid #1a4080;border-radius:10px;padding:16px;">'
+            '<h4 style="color:#e8ecf4;margin-top:0;">Risk Assessment</h4>'
+            '<div style="display:flex;align-items:center;margin-bottom:12px;">'
             f'<div style="font-size:36px;font-weight:800;color:{oc};margin-right:12px;">{overall:.1f}</div>'
             f'<div><div style="color:{oc};font-size:16px;font-weight:600;">{ol}</div>'
-            f'<div style="color:#8b97b0;font-size:12px;">Overall Environmental Health</div></div></div>'
-            f'<div style="border-top:1px solid #1a4080;padding-top:10px;">'
-            f'<div style="color:#8b97b0;font-size:12px;margin-bottom:6px;text-transform:uppercase;">'
+            '<div style="color:#8b97b0;font-size:12px;">Overall Environmental Health</div></div></div>'
+            '<div style="border-top:1px solid #1a4080;padding-top:10px;">'
+            '<div style="color:#8b97b0;font-size:12px;margin-bottom:6px;text-transform:uppercase;">'
             f'Identified Concerns</div>{rhtml}</div></div>')
 
 
@@ -491,6 +489,9 @@ def _risk_assessment_html(scores: dict, details: dict) -> str:
 # ---------------------------------------------------------------------------
 def render_pollution_tracker_tab():
     """Single entry point for the Pollution & Contamination Tracker tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Pollution & Contamination Tracker")
     st.caption("Environmental pollution analysis & source identification across 6 dimensions")
 
@@ -531,10 +532,10 @@ def render_pollution_tracker_tab():
 
     # Overall score header
     st.markdown(
-        f'<div style="background:linear-gradient(135deg,#16213e,#0f3460);border:1px solid #1a4080;'
-        f'border-radius:12px;padding:20px;text-align:center;margin-bottom:16px;">'
-        f'<div style="color:#8b97b0;font-size:13px;text-transform:uppercase;letter-spacing:1px;">'
-        f'Overall Environmental Health</div>'
+        '<div style="background:linear-gradient(135deg,#16213e,#0f3460);border:1px solid #1a4080;'
+        'border-radius:12px;padding:20px;text-align:center;margin-bottom:16px;">'
+        '<div style="color:#8b97b0;font-size:13px;text-transform:uppercase;letter-spacing:1px;">'
+        'Overall Environmental Health</div>'
         f'<div style="font-size:56px;font-weight:800;color:{oc};line-height:1.1;">'
         f'{overall:.1f}<span style="font-size:20px;color:#8b97b0;">/10</span></div>'
         f'<div style="color:{oc};font-size:18px;font-weight:600;">{ol}</div>'
@@ -544,13 +545,13 @@ def render_pollution_tracker_tab():
 
     # AQI gauge and pollutant bars
     if "status" not in aq_det:
-        st.plotly_chart(_build_aqi_gauge(aq_det.get("european_aqi", 50, key="poltra_pchart1")), use_container_width=True, key="poltrack_aqi_gauge")
+        st.plotly_chart(_build_aqi_gauge(aq_det.get("european_aqi", 50)), width='stretch', key="poltrack_aqi_gauge")
         st.markdown("#### Pollutant Concentrations vs WHO Guidelines")
         bars = ""
         for pkey, (pname, pcolor) in POLLUTANT_DISPLAY.items():
             val = aq_det.get(pkey, 0) or 0
             bars += _pollutant_bar_html(pname, val, WHO_LIMITS.get(pkey, 100), pcolor)
-        st.markdown(f'<div style="background:#16213e;border:1px solid #1a4080;'
+        st.markdown('<div style="background:#16213e;border:1px solid #1a4080;'
                     f'border-radius:10px;padding:16px;">{bars}</div>', unsafe_allow_html=True)
     else:
         st.warning("Air quality data unavailable for this location.")
@@ -580,7 +581,7 @@ def render_pollution_tracker_tab():
 
     # Radar chart
     st.markdown("#### Environmental Health Radar")
-    st.plotly_chart(_build_radar_chart(scores, key="poltra_pchart2"), use_container_width=True, key="poltrack_radar")
+    st.plotly_chart(_build_radar_chart(scores), width='stretch', key="poltrack_radar")
 
     st.markdown("---")
 

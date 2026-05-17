@@ -15,7 +15,6 @@ Author: TerraScout AI Platform
 """
 
 import logging
-import math
 import requests
 import streamlit as st
 

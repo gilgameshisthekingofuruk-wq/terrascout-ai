@@ -10,6 +10,9 @@ import pandas as pd
 
 
 def render_jewelry_maps_tab():
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header amber"><h4>Jewelry & Gemstones Explorer</h4>'
         "<p>Diamond mines, gemstone origins, famous jewelers & precious stone trade routes</p></div>",
@@ -99,7 +102,7 @@ def render_jewelry_maps_tab():
                 icon=folium.Icon(color="blue", icon="diamond", prefix="fa"),
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "diamond_mines.csv", "text/csv", key="dl_diamond")
 
     # ------------------------------------------------------------------ #
@@ -169,7 +172,7 @@ def render_jewelry_maps_tab():
                 icon=folium.Icon(color=color_map.get(loc["status"], "blue"), icon="gem", prefix="fa"),
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "gemstone_regions.csv", "text/csv", key="dl_gems")
 
     # ------------------------------------------------------------------ #
@@ -228,7 +231,7 @@ def render_jewelry_maps_tab():
                 icon=folium.Icon(color="purple", icon="crown", prefix="fa"),
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "jewelry_houses.csv", "text/csv", key="dl_houses")
 
     # ------------------------------------------------------------------ #
@@ -296,7 +299,7 @@ def render_jewelry_maps_tab():
                 fill_opacity=0.8,
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "pearl_farms.csv", "text/csv", key="dl_pearls")
 
     # ------------------------------------------------------------------ #
@@ -362,7 +365,7 @@ def render_jewelry_maps_tab():
                 icon=folium.Icon(color="orange", icon="university", prefix="fa"),
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "ancient_jewelry_sites.csv", "text/csv", key="jwlm_dl_ancient")
 
     # ------------------------------------------------------------------ #
@@ -424,7 +427,7 @@ def render_jewelry_maps_tab():
                 icon=folium.Icon(color="orange", icon="fire", prefix="fa"),
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "smithing_traditions.csv", "text/csv", key="dl_smithing")
 
     # ------------------------------------------------------------------ #
@@ -500,7 +503,7 @@ def render_jewelry_maps_tab():
                 fill_opacity=0.7,
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "amber_trade_routes.csv", "text/csv", key="dl_amber")
 
     # ------------------------------------------------------------------ #
@@ -567,7 +570,7 @@ def render_jewelry_maps_tab():
                 fill_opacity=0.7,
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "jade_sources.csv", "text/csv", key="dl_jade")
 
     # ------------------------------------------------------------------ #
@@ -628,7 +631,7 @@ def render_jewelry_maps_tab():
                 icon=folium.Icon(color="red", icon="crown", prefix="fa"),
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "crown_jewels.csv", "text/csv", key="dl_crowns")
 
     # ------------------------------------------------------------------ #
@@ -700,5 +703,5 @@ def render_jewelry_maps_tab():
                 icon=folium.Icon(color="lightblue", icon="cut", prefix="fa"),
             ).add_to(m)
         st_html(m._repr_html_(), height=500)
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
         st.download_button("Download CSV", df.to_csv(index=False), "cutting_centers.csv", "text/csv", key="dl_cutting")

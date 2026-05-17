@@ -13,6 +13,7 @@ import streamlit as st
 import requests
 import pandas as pd
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import streamlit.components.v1 as components
 
@@ -133,7 +134,10 @@ def _fmt_pop(n: float) -> str:
 
 def _dark_map(location=None, zoom=2):
     """Create a folium map with dark tiles."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        return None
     loc = location or [20, 0]
     m = folium.Map(location=loc, zoom_start=zoom, tiles=None)
     folium.TileLayer(
@@ -187,7 +191,13 @@ def fetch_world_bank_indicator(indicator: str, date: str = "2022") -> list:
     """Fetch a World Bank indicator for all countries."""
     results = []
     page = 1
-    while True:
+    # Hard cap independent of API-reported `total_pages` so a malformed
+    # response (or upstream regression that always returns "more pages")
+    # cannot turn this into an unbounded request loop on the Streamlit
+    # thread. 50 pages × 300 rows = 15 000 records — well above the ~250
+    # countries World Bank actually returns per indicator.
+    MAX_PAGES = 50
+    while page <= MAX_PAGES:
         try:
             url = f"{WORLD_BANK_API}/{indicator}"
             resp = requests.get(url, params={
@@ -198,10 +208,11 @@ def fetch_world_bank_indicator(indicator: str, date: str = "2022") -> list:
             }, timeout=20)
             resp.raise_for_status()
             data = resp.json()
-            if len(data) < 2 or not data[1]:
+            if not isinstance(data, list) or len(data) < 2 or not data[1]:
                 break
             results.extend(data[1])
-            total_pages = data[0].get("pages", 1)
+            meta = data[0] if isinstance(data[0], dict) else {}
+            total_pages = int(meta.get("pages", 1) or 1)
             if page >= total_pages:
                 break
             page += 1
@@ -398,7 +409,11 @@ FUTURE_PROJECTIONS = [
 
 def _render_world_population():
     """Mode 1: World Population by Country — choropleth with population circles."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### World Population by Country")
     st.markdown(
@@ -462,17 +477,17 @@ def _render_world_population():
 
     # Map
     m = _dark_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _pop_color(row["population"])
         radius = _pop_radius(row["population"])
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(str(row["country"]))}</strong><br/>'
             f'Population: {row["population"]:,}<br/>'
             f'<span style="font-size:0.8rem;">Area: {row["area_km2"]:,.0f} km\u00b2</span><br/>'
             f'<span style="font-size:0.8rem;">Density: {row["density"]:,.1f}/km\u00b2</span><br/>'
             f'<span style="font-size:0.8rem;">Capital: {escape(str(row["capital"]))}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -509,7 +524,7 @@ def _render_world_population():
 
     # Data table + download
     with st.expander(f"Full Data Table ({len(df)} countries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -524,7 +539,11 @@ def _render_world_population():
 
 def _render_megacities():
     """Mode 2: Megacities (10M+) — Top 50 megacities with population, growth rate, area."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### Megacities of the World (10M+ metro population)")
     st.markdown(
@@ -565,17 +584,17 @@ def _render_megacities():
     """, unsafe_allow_html=True)
 
     m = _dark_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _growth_color(row["growth"])
         radius = max(4, math.sqrt(row["pop"] / 1_000_000) * 2)
         popup_html = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{escape(str(row["city"]))}</strong>, {escape(str(row["country"]))}<br/>'
             f'Metro Pop: {row["pop"]:,}<br/>'
             f'<span style="font-size:0.8rem;">Area: {row["area_km2"]:,} km\u00b2</span><br/>'
             f'<span style="font-size:0.8rem;">Density: {row["density"]:,}/km\u00b2</span><br/>'
             f'<span style="font-size:0.8rem;">Growth: {row["growth"]:+.1f}%/yr</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -611,7 +630,7 @@ def _render_megacities():
     plt.close(fig)
 
     with st.expander(f"Full Data Table ({len(df)} cities)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -626,7 +645,11 @@ def _render_megacities():
 
 def _render_population_density():
     """Mode 3: Population Density — Persons/km2 by country, color-coded world map."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### Population Density by Country")
     st.markdown(
@@ -682,16 +705,16 @@ def _render_population_density():
     """, unsafe_allow_html=True)
 
     m = _dark_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _density_color(row["density"])
         radius = min(18, max(3, math.log10(max(row["density"], 1)) * 4))
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(str(row["country"]))}</strong><br/>'
             f'Density: {row["density"]:,.1f}/km\u00b2<br/>'
             f'<span style="font-size:0.8rem;">Pop: {row["population"]:,}</span><br/>'
             f'<span style="font-size:0.8rem;">Area: {row["area_km2"]:,.0f} km\u00b2</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -727,7 +750,7 @@ def _render_population_density():
     plt.close(fig)
 
     with st.expander(f"Full Data Table ({len(df)} countries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -742,7 +765,11 @@ def _render_population_density():
 
 def _render_urban_vs_rural():
     """Mode 4: Urban vs Rural — Urbanization rates by country (World Bank)."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### Urban vs Rural Population")
     st.markdown(
@@ -840,15 +867,15 @@ def _render_urban_vs_rural():
     """, unsafe_allow_html=True)
 
     m = _dark_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _urb_color(row["urban_pct"])
         radius = max(3, row["urban_pct"] / 10)
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(str(row["country"]))}</strong><br/>'
             f'Urban: {row["urban_pct"]:.1f}%<br/>'
             f'Rural: {row["rural_pct"]:.1f}%'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -905,7 +932,7 @@ def _render_urban_vs_rural():
         plt.close(fig2)
 
     with st.expander(f"Full Data Table ({len(df)} countries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -920,7 +947,11 @@ def _render_urban_vs_rural():
 
 def _render_population_growth():
     """Mode 5: Population Growth Rate — Annual growth rates from World Bank."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### Population Growth Rate by Country")
     st.markdown(
@@ -992,14 +1023,14 @@ def _render_population_growth():
     """, unsafe_allow_html=True)
 
     m = _dark_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _growth_color(row["growth_rate"])
         radius = max(3, abs(row["growth_rate"]) * 3 + 2)
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(str(row["country"]))}</strong><br/>'
             f'Growth: {row["growth_rate"]:+.2f}%/yr'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -1054,7 +1085,7 @@ def _render_population_growth():
         plt.close(fig2)
 
     with st.expander(f"Full Data Table ({len(df)} countries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1112,7 +1143,7 @@ def _render_historical_population():
     )
 
     # Annotate billion milestones
-    for _, row in modern.iterrows():
+    for _, row in safe_iterrows(modern):
         if row["pop"] >= 1_000_000_000 and row["pop"] % 1_000_000_000 == 0:
             ax.annotate(
                 f'{int(row["pop"] / 1_000_000_000)}B\n({int(row["year"])})',
@@ -1146,7 +1177,7 @@ def _render_historical_population():
         markeredgecolor="#ec4899",
     )
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         ax2.annotate(
             row["label"],
             xy=(row["year"], row["pop"]),
@@ -1173,7 +1204,7 @@ def _render_historical_population():
     display_df = display_df[["year", "population", "label"]].rename(columns={
         "year": "Year", "population": "Population", "label": "Milestone / Era"
     })
-    st.dataframe(display_df, width="stretch", hide_index=True)
+    st.dataframe(display_df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1188,7 +1219,11 @@ def _render_historical_population():
 
 def _render_age_demographics():
     """Mode 7: Age Demographics — Median age by country, youth bulge vs aging societies."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### Age Demographics: Youth Bulge vs Aging Societies")
     st.markdown(
@@ -1238,17 +1273,17 @@ def _render_age_demographics():
     """, unsafe_allow_html=True)
 
     m = _dark_map()
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = age_colors.get(row["category"], "#8b97b0")
         radius = max(4, row["median_age"] / 4)
         popup_html = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{escape(str(row["country"]))}</strong><br/>'
             f'Median Age: {row["median_age"]:.1f} yrs<br/>'
             f'<span style="font-size:0.8rem;">Youth (&lt;15): {row["youth_pct"]:.1f}%</span><br/>'
             f'<span style="font-size:0.8rem;">Elderly (65+): {row["elderly_pct"]:.1f}%</span><br/>'
             f'<span style="font-size:0.8rem;">Category: {escape(str(row["category"]))}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -1286,7 +1321,7 @@ def _render_age_demographics():
     # Youth vs Elderly scatter
     st.markdown("##### Youth vs Elderly Population")
     fig2, ax2 = _dark_chart(figsize=(8, 5))
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = age_colors.get(row["category"], "#8b97b0")
         ax2.scatter(
             row["youth_pct"], row["elderly_pct"],
@@ -1304,7 +1339,7 @@ def _render_age_demographics():
     plt.close(fig2)
 
     with st.expander(f"Full Data Table ({len(df)} countries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1319,7 +1354,11 @@ def _render_age_demographics():
 
 def _render_crowded_places():
     """Mode 8: Most Crowded Places — Densest cities, neighborhoods, islands."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### Most Crowded Places on Earth")
     st.markdown(
@@ -1364,18 +1403,18 @@ def _render_crowded_places():
         return "#ef4444"
 
     m = _dark_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _crowd_color(row["density"])
         radius = min(20, max(4, math.log10(max(row["density"], 1)) * 3))
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(str(row["name"]))}</strong> ({escape(str(row["type"]))})<br/>'
             f'{escape(str(row["country"]))}<br/>'
             f'Density: {row["density"]:,}/km\u00b2<br/>'
             f'<span style="font-size:0.8rem;">Pop: {row["pop"]:,}</span><br/>'
             f'<span style="font-size:0.8rem;">Area: {row["area_km2"]:,.2f} km\u00b2</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(str(row["note"]))}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -1411,7 +1450,7 @@ def _render_crowded_places():
     plt.close(fig)
 
     with st.expander(f"Full Data Table ({len(df)} places)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1426,7 +1465,11 @@ def _render_crowded_places():
 
 def _render_depopulating_regions():
     """Mode 9: Depopulating Regions — Shrinking cities, rural exodus, ghost towns."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### Depopulating Regions & Shrinking Cities")
     st.markdown(
@@ -1475,17 +1518,17 @@ def _render_depopulating_regions():
     """, unsafe_allow_html=True)
 
     m = _dark_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _decline_color(row["decline_pct"])
         radius = max(4, abs(row["decline_pct"]) / 5)
         popup_html = (
-            f'<div style="max-width:280px;">'
+            '<div style="max-width:280px;">'
             f'<strong>{escape(str(row["name"]))}</strong>, {escape(str(row["country"]))}<br/>'
             f'Peak Pop: {row["peak_pop"]:,} ({row["peak_year"]})<br/>'
             f'Current Pop: {row["current_pop"]:,}<br/>'
             f'<span style="color:{color}; font-weight:bold;">Decline: {row["decline_pct"]:+.1f}%</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(str(row["note"]))}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -1534,7 +1577,7 @@ def _render_depopulating_regions():
     plt.close(fig)
 
     with st.expander(f"Full Data Table ({len(df)} places)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1549,7 +1592,11 @@ def _render_depopulating_regions():
 
 def _render_future_projections():
     """Mode 10: Future Projections — UN projected populations for 2050, 2100 by region."""
-    import folium
+    try:
+        import folium
+    except ImportError:
+        st.warning("Folium is required for this module.")
+        return
 
     st.markdown("##### Future Population Projections (UN Medium Variant)")
     st.markdown(
@@ -1602,16 +1649,16 @@ def _render_future_projections():
     df_regions = df[df["region"] != "World"].reset_index(drop=True)
 
     m = _dark_map()
-    for _, row in df_regions.iterrows():
+    for _, row in safe_iterrows(df_regions):
         color = _proj_color(row["change_2100"])
         radius = max(6, math.sqrt(row["pop_2050"] / 1_000_000_000) * 10)
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(str(row["region"]))}</strong><br/>'
             f'2024: {_fmt_pop(row["pop_2024"])}<br/>'
             f'2050: {_fmt_pop(row["pop_2050"])} ({row["change_2050"]:+.1f}%)<br/>'
             f'2100: {_fmt_pop(row["pop_2100"])} ({row["change_2100"]:+.1f}%)'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -1688,7 +1735,7 @@ def _render_future_projections():
     plt.close(fig2)
 
     with st.expander(f"Full Data Table ({len(df)} regions)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)

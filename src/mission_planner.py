@@ -5,9 +5,7 @@ risk mitigation, and resource analysis.
 Uses: Open-Meteo, Open Topo Data, ISRIC SoilGrids, Overpass, USGS, Macrostrat.
 """
 
-import math
 import logging
-from datetime import datetime
 
 try:
     import plotly.graph_objects as go
@@ -26,7 +24,6 @@ from src.deep_zone_analysis import (
     fetch_earthquakes,
     compute_risk_assessment,
 )
-from src.overpass_client import query_overpass
 
 def _hex_rgba(hc, a=1.0):
     """Convert #RRGGBB + alpha float to rgba() for Plotly compatibility."""
@@ -282,6 +279,9 @@ def _generate_plan(lat: float, lon: float, mission_type: str) -> dict:
 
 def render_mission_planner_tab():
     """Render the Mission Planner AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Mission Planner AI")
     st.caption("AI-powered project planning with environmental intelligence")
 
@@ -304,14 +304,14 @@ def render_mission_planner_tab():
     selected_mission = None
     for idx, (m_id, m_info) in enumerate(MISSION_TYPES.items()):
         with mission_cols[idx % 3]:
-            if st.button(f"{m_info['name']}", key=f"mp_btn_{m_id}", use_container_width=True):
+            if st.button(f"{m_info['name']}", key=f"mp_btn_{m_id}", width='stretch'):
                 st.session_state["mp_selected"] = m_id
 
     mission_type = st.session_state.get("mp_selected", "agriculture")
     current_mission = MISSION_TYPES[mission_type]
     st.info(f"Selected: **{current_mission['name']}** — {current_mission['desc']}")
 
-    if st.button("Generate Mission Plan", type="primary", use_container_width=True):
+    if st.button("Generate Mission Plan", type="primary", width='stretch'):
         with st.spinner(f"Planning {current_mission['name']} mission..."):
             plan = _generate_plan(lat, lon, mission_type)
 
@@ -368,7 +368,7 @@ def render_mission_planner_tab():
             height=380,
             margin=dict(t=30, b=30),
         )
-        st.plotly_chart(fig, use_container_width=True, key="mispla_pchart1")
+        st.plotly_chart(fig, width='stretch', key="mispla_pchart1")
 
         # ── Factor bars ──
         fig2 = go.Figure()
@@ -386,7 +386,7 @@ def render_mission_planner_tab():
             margin=dict(t=10, b=20, l=150),
             xaxis=dict(range=[0, 10], title="Score"),
         )
-        st.plotly_chart(fig2, use_container_width=True, key="mispla_pchart2")
+        st.plotly_chart(fig2, width='stretch', key="mispla_pchart2")
 
         # ── Metrics ──
         st.markdown("### Site Metrics")

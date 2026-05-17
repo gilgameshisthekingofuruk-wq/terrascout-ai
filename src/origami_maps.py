@@ -9,13 +9,11 @@ All data is curated; no external API key required.
 import streamlit as st
 try:
     import folium
-    from folium.plugins import MarkerCluster
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import pandas as pd
-import requests
 import html as html_module
 
 # =====================================================================
@@ -967,7 +965,7 @@ def _render_stats(cols_data):
 
 def _render_table_download(df, filename, key):
     """Show a dataframe and CSV download button."""
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     csv_data = df.to_csv(index=False).encode("utf-8")
     st.download_button(
         f"Download {filename}",
@@ -1291,6 +1289,9 @@ def _render_paper_architecture():
 # =====================================================================
 def render_origami_maps_tab():
     """Render the Origami & Paper Arts Explorer tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header violet">'

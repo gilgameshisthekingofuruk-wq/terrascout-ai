@@ -14,6 +14,7 @@ import math
 import statistics
 from typing import Any, Dict, List, Optional, Tuple
 
+from html import escape as _esc
 import requests
 import streamlit as st
 
@@ -250,8 +251,8 @@ def _render_signal_bars(score: int, label: str, colour: str) -> None:
         h = 8 + i * 7
         c = colour if score >= i * 2 else "#e5e7eb"
         bars += (f'<div style="width:12px;height:{h}px;background:{c};'
-                 f'border-radius:2px;margin-right:3px;display:inline-block;'
-                 f'vertical-align:bottom;"></div>')
+                 'border-radius:2px;margin-right:3px;display:inline-block;'
+                 'vertical-align:bottom;"></div>')
     st.markdown(
         f'<div style="display:flex;align-items:flex-end;margin-bottom:4px;">{bars}'
         f'<span style="margin-left:8px;font-weight:700;color:{colour};">'
@@ -265,7 +266,7 @@ def _render_dimension_card(title: str, score: int, details: Dict[str, Any],
     label, lbl_c = _classify_signal(score)
     st.markdown(
         f"<div style='border-left:4px solid {colour};padding:8px 12px;"
-        f"margin-bottom:10px;border-radius:4px;background:rgba(0,0,0,0.02);'>"
+        "margin-bottom:10px;border-radius:4px;background:rgba(0,0,0,0.02);'>"
         f"<strong>{title}</strong></div>", unsafe_allow_html=True)
     _render_signal_bars(score, label, lbl_c)
     items = [f"**{k.replace('_',' ').title()}:** {v}" for k, v in details.items()]
@@ -298,7 +299,7 @@ def _render_radar_chart(dim_scores: Dict[str, int]) -> None:
         showlegend=False, margin=dict(l=60, r=60, t=30, b=30),
         height=370, paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(fig, use_container_width=True, key="sigcov_radar")
+    st.plotly_chart(fig, width='stretch', key="sigcov_radar")
 
 # ── UI: folium map ────────────────────────────────────────────────────────
 
@@ -337,7 +338,7 @@ def _render_coverage_map(lat: float, lon: float,
                    tags.get("building", ""), tags.get("telecom", "")]:
             if tv in _COLOUR_MAP:
                 clr = _COLOUR_MAP[tv]; break  # noqa: E702
-        popup_txt = "<br>".join(f"{k}={v}" for k, v in list(tags.items())[:6]) or "node"
+        popup_txt = "<br>".join(f"{_esc(str(k))}={_esc(str(v))}" for k, v in list(tags.items())[:6]) or "node"
         folium.CircleMarker(
             location=[el_lat, el_lon], radius=5, color=clr,
             fill=True, fill_opacity=0.7,
@@ -358,16 +359,16 @@ def _render_overall_gauge(overall: float) -> None:
     label, colour = _classify_signal(overall)
     pct = overall * 10
     st.markdown(
-        f"<div style='text-align:center;margin-bottom:6px;'>"
+        "<div style='text-align:center;margin-bottom:6px;'>"
         f"<span style='font-size:2.5rem;font-weight:800;color:{colour};'>"
         f"{overall:.1f}</span>"
-        f"<span style='font-size:1.1rem;color:#6b7280;'> / 10</span></div>",
+        "<span style='font-size:1.1rem;color:#6b7280;'> / 10</span></div>",
         unsafe_allow_html=True)
     st.markdown(
-        f"<div style='background:#e5e7eb;border-radius:8px;height:18px;"
-        f"overflow:hidden;margin:0 auto;max-width:500px;'>"
+        "<div style='background:#e5e7eb;border-radius:8px;height:18px;"
+        "overflow:hidden;margin:0 auto;max-width:500px;'>"
         f"<div style='width:{pct}%;height:100%;background:{colour};"
-        f"border-radius:8px;transition:width 0.6s;'></div></div>",
+        "border-radius:8px;transition:width 0.6s;'></div></div>",
         unsafe_allow_html=True)
     st.markdown(
         f"<p style='text-align:center;font-weight:700;color:{colour};"
@@ -384,13 +385,13 @@ def _generate_narrative(dim_scores: Dict[str, int], overall: float,
     p: List[str] = [f"**Overall Signal Coverage Index: {overall:.1f}/10 -- {label}.**"]
 
     p.append(f"Cell infrastructure: **{counts.get('cell_towers', 0)}** "
-             f"towers/masts detected within 10 km.")
+             "towers/masts detected within 10 km.")
     p.append(f"Radio/broadcast infrastructure: **{counts.get('radio_infra', 0)}** "
-             f"antennas or broadcast towers.")
+             "antennas or broadcast towers.")
     p.append(f"Internet infrastructure: **{counts.get('internet_infra', 0)}** "
-             f"telecom nodes, exchanges, or data centres within 20 km.")
+             "telecom nodes, exchanges, or data centres within 20 km.")
     p.append(f"Emergency communications: **{counts.get('emergency_comms', 0)}** "
-             f"police/fire stations and sirens.")
+             "police/fire stations and sirens.")
 
     std = terrain_data.get("std_dev", 0)
     if std < 15:     topo = "flat terrain favourable for signal propagation"
@@ -425,8 +426,8 @@ def _render_map_legend() -> None:
              ("#f97316", "Emergency Siren"), ("#ef4444", "Analysis Centre")]
     html = "<div style='display:flex;flex-wrap:wrap;gap:12px;'>"
     for clr, lbl in items:
-        html += (f"<span style='display:inline-flex;align-items:center;gap:4px;'>"
-                 f"<span style='width:12px;height:12px;border-radius:50%;"
+        html += ("<span style='display:inline-flex;align-items:center;gap:4px;'>"
+                 "<span style='width:12px;height:12px;border-radius:50%;"
                  f"background:{clr};display:inline-block;'></span>"
                  f"<span style='font-size:0.82rem;'>{lbl}</span></span>")
     st.markdown(html + "</div>", unsafe_allow_html=True)

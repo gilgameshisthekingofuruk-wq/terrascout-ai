@@ -120,6 +120,9 @@ def _extract_features(data: dict, mode_color: str) -> list:
 
 def render_waterway_maps_tab():
     """Main render function for the World Rivers & Waterways Heritage Explorer."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     header_html = '<div class="tab-header cyan"><h4>\U0001f3de\ufe0f World Rivers & Waterways Heritage Explorer</h4><p>Discover great rivers, canals, locks, river deltas & waterway heritage worldwide</p></div>'
     st.markdown(header_html, unsafe_allow_html=True)
 
@@ -234,7 +237,7 @@ def render_waterway_maps_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} features)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Download ──
     buf = io.StringIO()

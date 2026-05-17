@@ -861,9 +861,9 @@ def _popup_html(lines: list[tuple[str, str]], max_width: int = 260) -> folium.Po
         if value:
             safe_val = _safe(value)
             rows += (
-                f'<tr><td style="color:#8b97b0;font-size:0.7rem;padding:1px 6px 1px 0;">'
+                '<tr><td style="color:#8b97b0;font-size:0.7rem;padding:1px 6px 1px 0;">'
                 f'{_safe(label)}</td>'
-                f'<td style="color:#e8ecf4;font-size:0.75rem;padding:1px 0;">'
+                '<td style="color:#e8ecf4;font-size:0.75rem;padding:1px 0;">'
                 f'{safe_val}</td></tr>'
             )
     inner = f"""
@@ -892,7 +892,7 @@ def _stats_row(metrics: list[tuple[str, str | int]]):
 def _show_table_and_download(df: pd.DataFrame, label: str, key_suffix: str):
     """Display dataframe + CSV download button."""
     with st.expander(f"Data Table ({len(df)} records)", expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
@@ -1039,11 +1039,11 @@ def _render_mode_1_street_art_capitals():
         st.markdown("##### City Profiles")
         for c in STREET_ART_CAPITALS:
             st.markdown(
-                f'<div style="border-left:3px solid #06b6d4;padding:6px 12px;margin-bottom:8px;">'
+                '<div style="border-left:3px solid #06b6d4;padding:6px 12px;margin-bottom:8px;">'
                 f'<strong style="color:#e8ecf4;">{_safe(c["city"])}, {_safe(c["country"])}</strong><br/>'
                 f'<span style="color:#8b97b0;font-size:0.8rem;">{_safe(c["description"])}</span><br/>'
                 f'<span style="color:#06b6d4;font-size:0.75rem;">Artists: {_safe(c["notable_artists"])}</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -1136,7 +1136,7 @@ def _render_mode_2_banksy():
                 f'<strong style="color:#e8ecf4;">{_safe(b["title"])}</strong> '
                 f'<span style="color:#8b97b0;font-size:0.8rem;">({b["year"]})</span><br/>'
                 f'<span style="color:#8b97b0;font-size:0.75rem;">{_safe(b["city"])} -- {_safe(b["status"])}</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -1318,12 +1318,12 @@ def _render_mode_4_political_murals():
     st.markdown("##### Site Details")
     for p in POLITICAL_MURALS:
         st.markdown(
-            f'<div style="border-left:3px solid #ef4444;padding:6px 12px;margin-bottom:8px;">'
+            '<div style="border-left:3px solid #ef4444;padding:6px 12px;margin-bottom:8px;">'
             f'<strong style="color:#e8ecf4;">{_safe(p["name"])}</strong> '
             f'<span style="color:#8b97b0;font-size:0.8rem;">({_safe(p["city"])})</span><br/>'
             f'<span style="color:#5a6580;font-size:0.75rem;">{_safe(p["side"])} | {_safe(p["period"])}</span><br/>'
             f'<span style="color:#8b97b0;font-size:0.8rem;">{_safe(p["description"])}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1394,12 +1394,12 @@ def _render_mode_5_3d_art():
         st.markdown("##### Artworks")
         for a in THREE_D_ART:
             st.markdown(
-                f'<div style="border-left:3px solid #a855f7;padding:4px 10px;margin-bottom:6px;">'
+                '<div style="border-left:3px solid #a855f7;padding:4px 10px;margin-bottom:6px;">'
                 f'<strong style="color:#e8ecf4;">{_safe(a["title"])}</strong><br/>'
                 f'<span style="color:#a855f7;font-size:0.8rem;">{_safe(a["artist"])}</span> '
                 f'<span style="color:#5a6580;font-size:0.75rem;">| {_safe(a["city"])} ({a["year"]})</span><br/>'
                 f'<span style="color:#8b97b0;font-size:0.75rem;">{_safe(a["description"][:120])}</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
     with col_chart:
@@ -1498,7 +1498,7 @@ def _render_mode_6_graffiti_history():
             f'<span style="color:#5a6580;font-size:0.75rem;">| {_safe(g["city"])}</span><br/>'
             f'<span style="color:#8b97b0;font-size:0.75rem;">{_safe(g["description"][:150])}</span><br/>'
             f'<span style="color:#06b6d4;font-size:0.7rem;font-style:italic;">{_safe(g["significance"])}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1565,13 +1565,13 @@ def _render_mode_7_museums():
     st.markdown("##### Museum Profiles")
     for mu in STREET_ART_MUSEUMS:
         st.markdown(
-            f'<div style="border-left:3px solid #8b5cf6;padding:6px 12px;margin-bottom:8px;">'
+            '<div style="border-left:3px solid #8b5cf6;padding:6px 12px;margin-bottom:8px;">'
             f'<strong style="color:#e8ecf4;">{_safe(mu["name"])}</strong> '
             f'<span style="color:#5a6580;font-size:0.8rem;">({_safe(mu["city"])})</span><br/>'
             f'<span style="color:#8b5cf6;font-size:0.75rem;">{_safe(mu["type"])} | Est. {mu["year_opened"]}</span><br/>'
             f'<span style="color:#8b97b0;font-size:0.8rem;">{_safe(mu["description"])}</span><br/>'
             f'<span style="color:#06b6d4;font-size:0.75rem;">Collection: {_safe(mu["collection"])}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1683,12 +1683,12 @@ def _render_mode_8_sculpture():
         st.markdown("##### Artwork Profiles")
         for s in SCULPTURE_INSTALLATIONS:
             st.markdown(
-                f'<div style="border-left:3px solid #10b981;padding:4px 10px;margin-bottom:6px;">'
+                '<div style="border-left:3px solid #10b981;padding:4px 10px;margin-bottom:6px;">'
                 f'<strong style="color:#e8ecf4;">{_safe(s["name"])}</strong><br/>'
                 f'<span style="color:#10b981;font-size:0.8rem;">{_safe(s["artist"])}</span> '
                 f'<span style="color:#5a6580;font-size:0.75rem;">| {_safe(s["city"])} ({s["year"]})</span><br/>'
                 f'<span style="color:#8b97b0;font-size:0.75rem;">{_safe(s["description"][:120])}</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
     with col_chart:
@@ -1780,7 +1780,7 @@ def _render_mode_9_indigenous():
             f'<span style="color:#5a6580;font-size:0.75rem;">| {_safe(ig["city"])} | {_safe(ig["period"])}</span><br/>'
             f'<span style="color:#8b97b0;font-size:0.8rem;">{_safe(ig["description"])}</span><br/>'
             f'<span style="color:#06b6d4;font-size:0.75rem;font-style:italic;">{_safe(ig["significance"])}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -1877,7 +1877,7 @@ def _render_mode_10_light_art():
                 f'<span style="color:{color};font-size:0.7rem;">{badge}</span><br/>'
                 f'<span style="color:#5a6580;font-size:0.75rem;">{_safe(la["city"])} | Since {la["year_started"]}</span><br/>'
                 f'<span style="color:#8b97b0;font-size:0.75rem;">{_safe(la["description"][:120])}</span>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
     with col_chart:
@@ -1921,6 +1921,9 @@ _MODE_RENDERERS = {
 
 def render_street_art_maps_tab():
     """Main render function for the Street Art & Murals Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab header ──
     st.markdown(
@@ -1945,9 +1948,9 @@ def render_street_art_maps_tab():
     mode_color = MODE_COLORS.get(selected_mode, "#ec4899")
     st.markdown(
         f'<div style="border-left:3px solid {mode_color};padding:6px 12px;margin-bottom:12px;">'
-        f'<span style="color:#e8ecf4;font-size:0.85rem;">'
+        '<span style="color:#e8ecf4;font-size:0.85rem;">'
         f'{_safe(MODE_DESCRIPTIONS.get(selected_mode, ""))}'
-        f'</span></div>',
+        '</span></div>',
         unsafe_allow_html=True,
     )
 

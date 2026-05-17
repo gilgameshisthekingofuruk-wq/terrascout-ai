@@ -6,7 +6,6 @@ on a given location using free APIs (Open Topo Data, Overpass, Open-Meteo).
 
 import streamlit as st
 import requests
-import json
 import math
 
 try:
@@ -231,9 +230,9 @@ def _fetch_marine_weather(lat, lon):
     try:
         url = (
             f"{MARINE_API}?latitude={lat}&longitude={lon}"
-            f"&current=wave_height,wave_direction,wave_period,wind_wave_height"
-            f"&daily=wave_height_max,wave_period_max"
-            f"&timezone=auto"
+            "&current=wave_height,wave_direction,wave_period,wind_wave_height"
+            "&daily=wave_height_max,wave_period_max"
+            "&timezone=auto"
         )
         resp = requests.get(url, timeout=10)
         resp.raise_for_status()
@@ -248,8 +247,8 @@ def _fetch_weather(lat, lon):
     try:
         url = (
             f"{WEATHER_API}?latitude={lat}&longitude={lon}"
-            f"&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m"
-            f"&timezone=auto"
+            "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m"
+            "&timezone=auto"
         )
         resp = requests.get(url, timeout=10)
         resp.raise_for_status()
@@ -552,6 +551,9 @@ def _build_infrastructure_map(lat, lon, categories):
 # ---------------------------------------------------------------------------
 def render_ocean_proximity_tab():
     """Entry point for Ocean Proximity Analysis module."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Ocean Proximity Analysis")
     st.markdown(
         "Analyze proximity to ocean and sea, coastal features, maritime weather, "
@@ -671,7 +673,7 @@ def render_ocean_proximity_tab():
         st.markdown("**Marine Conditions**")
         if wave_height is not None:
             fig_wave = _wave_gauge(wave_height, "Current Wave Height")
-            st.plotly_chart(fig_wave, use_container_width=True, key="ocp_wave_gauge")
+            st.plotly_chart(fig_wave, width='stretch', key="ocp_wave_gauge")
         else:
             st.info("Marine wave data not available for this location. "
                     "The point may be too far inland.")
@@ -711,7 +713,7 @@ def render_ocean_proximity_tab():
                     {"range": [70, 100], "color": "#3b82f6"},
                 ],
             )
-            st.plotly_chart(humidity_gauge, use_container_width=True, key="ocp_humidity_gauge")
+            st.plotly_chart(humidity_gauge, width='stretch', key="ocp_humidity_gauge")
 
     # ──────────────────────────────────────────────────────────────────
     # SECTION 3: Coastal Infrastructure
@@ -760,7 +762,7 @@ def render_ocean_proximity_tab():
                 xaxis_title="Category", yaxis_title="Count",
                 height=300, margin=dict(t=40, b=40, l=40, r=20),
             )
-            st.plotly_chart(fig_bar, use_container_width=True, key="ocp_infra_bar")
+            st.plotly_chart(fig_bar, width='stretch', key="ocp_infra_bar")
 
         # Folium map
         if HAS_FOLIUM:
@@ -802,7 +804,7 @@ def render_ocean_proximity_tab():
                     {"range": [200, 500], "color": "#3b82f6"},
                 ],
             )
-            st.plotly_chart(elev_gauge, use_container_width=True, key="ocp_elev_gauge")
+            st.plotly_chart(elev_gauge, width='stretch', key="ocp_elev_gauge")
         else:
             st.warning("Elevation data not available.")
 
@@ -821,7 +823,7 @@ def render_ocean_proximity_tab():
                     {"range": [80, 100], "color": "#ef4444"},
                 ],
             )
-            st.plotly_chart(risk_gauge, use_container_width=True, key="ocp_risk_gauge")
+            st.plotly_chart(risk_gauge, width='stretch', key="ocp_risk_gauge")
         else:
             st.info("Insufficient data to compute coastal risk.")
 
@@ -880,7 +882,7 @@ def render_ocean_proximity_tab():
             {"range": [70, 100], "color": "#10b981"},
         ],
     )
-    st.plotly_chart(bio_gauge, use_container_width=True, key="ocp_bio_gauge")
+    st.plotly_chart(bio_gauge, width='stretch', key="ocp_bio_gauge")
 
     with st.expander("Biodiversity scoring details", expanded=False):
         st.markdown(
@@ -926,7 +928,7 @@ def render_ocean_proximity_tab():
 
     with sc2:
         radar = _radar_chart(dimensions)
-        st.plotly_chart(radar, use_container_width=True, key="ocp_radar_chart")
+        st.plotly_chart(radar, width='stretch', key="ocp_radar_chart")
 
     # Interpretation
     with st.expander("Score interpretation", expanded=True):

@@ -13,7 +13,10 @@ Dataset: GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL
 import streamlit as st
 import numpy as np
 from typing import Tuple, List, Dict, Any, Optional
-import geopandas as gpd
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None
 
 
 class AlphaEarthClient:
@@ -38,7 +41,6 @@ class AlphaEarthClient:
             return self._ee_available
 
         try:
-            import ee
             self._ee_available = True
             return True
         except ImportError:
@@ -240,8 +242,12 @@ class AlphaEarthClient:
             results: Results from find_similar_locations()
             reference_location: Optional (lat, lon) of reference point
         """
-        import folium
-        from streamlit_folium import st_folium
+        try:
+            import folium
+            from streamlit_folium import st_folium
+        except ImportError:
+            st.warning("Folium is required for map visualization.")
+            return
 
         if not results:
             st.warning("⚠️ No results to visualize")

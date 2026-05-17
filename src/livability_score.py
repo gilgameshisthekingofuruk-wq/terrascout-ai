@@ -8,7 +8,6 @@ Part of TerraScout AI.
 """
 
 import logging
-import math
 import requests
 try:
     import plotly.graph_objects as go
@@ -67,8 +66,8 @@ REFERENCE_CITIES = {
 def _fetch_climate_data(lat: float, lon: float) -> dict:
     """Fetch 30-day climate data from Open-Meteo."""
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-           f"&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration"
-           f"&past_days=30&timezone=auto")
+           "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration"
+           "&past_days=30&timezone=auto")
     try:
         resp = requests.get(url, timeout=10)
         resp.raise_for_status()
@@ -81,7 +80,7 @@ def _fetch_climate_data(lat: float, lon: float) -> dict:
 @st.cache_data(ttl=900)
 def _fetch_air_quality(lat: float, lon: float) -> dict:
     """Fetch current air-quality data from Open-Meteo AQ API."""
-    url = (f"https://air-quality-api.open-meteo.com/v1/air-quality?"
+    url = ("https://air-quality-api.open-meteo.com/v1/air-quality?"
            f"latitude={lat}&longitude={lon}&current=pm10,pm2_5,european_aqi")
     try:
         resp = requests.get(url, timeout=10)
@@ -394,7 +393,7 @@ def _render_score_gauge(score: float, label: str, color: str):
                "threshold": {"line": {"color": "#111827", "width": 3},
                              "thickness": 0.8, "value": score}}))
     fig.update_layout(height=280, margin=dict(t=60, b=20, l=40, r=40))
-    st.plotly_chart(fig, use_container_width=True, key="livsco_pchart1")
+    st.plotly_chart(fig, width='stretch', key="livsco_pchart1")
 
 
 def _render_radar_chart(scores: dict):
@@ -411,7 +410,7 @@ def _render_radar_chart(scores: dict):
     fig.update_layout(
         polar=dict(radialaxis=dict(visible=True, range=[0, 10])),
         showlegend=False, height=400, margin=dict(t=40, b=40, l=80, r=80))
-    st.plotly_chart(fig, use_container_width=True, key="livsco_pchart2")
+    st.plotly_chart(fig, width='stretch', key="livsco_pchart2")
 
 
 def _render_dimension_cards(scores: dict, details: dict):
@@ -426,14 +425,14 @@ def _render_dimension_cards(scores: dict, details: dict):
             st.markdown(
                 f"<div style='border:1px solid {dim['color']}33; border-radius:10px; "
                 f"padding:14px; margin-bottom:10px; background:{dim['color']}08;'>"
-                f"<div style='display:flex; justify-content:space-between; align-items:center;'>"
-                f"<span style='font-size:1.1rem; font-weight:600;'>"
+                "<div style='display:flex; justify-content:space-between; align-items:center;'>"
+                "<span style='font-size:1.1rem; font-weight:600;'>"
                 f"{dim['icon']} {dim['name']}</span>"
                 f"<span style='font-size:1.3rem; font-weight:700; color:{rating_color};'>"
                 f"{s}/10</span></div>"
-                f"<div style='background:#e5e7eb; border-radius:6px; height:8px; margin:8px 0;'>"
+                "<div style='background:#e5e7eb; border-radius:6px; height:8px; margin:8px 0;'>"
                 f"<div style='background:{dim['color']}; width:{s * 10}%; "
-                f"height:100%; border-radius:6px;'></div></div>"
+                "height:100%; border-radius:6px;'></div></div>"
                 f"<div style='font-size:0.78rem; color:#6b7280;'>{dim['desc']}</div></div>",
                 unsafe_allow_html=True)
             if det:
@@ -510,7 +509,7 @@ def _render_weight_breakdown(scores: dict):
                       xaxis_title="Contribution", yaxis_title="", height=340,
                       margin=dict(l=160, r=40, t=50, b=40),
                       yaxis=dict(autorange="reversed"))
-    st.plotly_chart(fig, use_container_width=True, key="livsco_pchart3")
+    st.plotly_chart(fig, width='stretch', key="livsco_pchart3")
 
 
 def _render_summary_insights(scores: dict, overall: float):
@@ -518,7 +517,7 @@ def _render_summary_insights(scores: dict, overall: float):
     label, color = _get_rating(overall)
     st.markdown(
         f"<div style='background:{color}18; border-left:4px solid {color}; "
-        f"padding:16px; border-radius:8px; margin-bottom:16px;'>"
+        "padding:16px; border-radius:8px; margin-bottom:16px;'>"
         f"<h3 style='margin:0 0 8px 0; color:{color};'>Livability Rating: {label}</h3>"
         f"<p style='margin:0; color:#374151;'>Overall Index: <b>{overall}/10</b></p></div>",
         unsafe_allow_html=True)
@@ -570,6 +569,9 @@ def _render_summary_insights(scores: dict, overall: float):
 
 def render_livability_score_tab():
     """Render the Livability Score AI module."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Livability Score AI")
     st.caption("Comprehensive quality-of-life assessment for any location")
 

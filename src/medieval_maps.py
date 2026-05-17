@@ -132,6 +132,9 @@ def _extract(data: dict) -> list[dict]:
 # ═══════════════════════════════════════════════
 def render_medieval_maps_tab():
     """Render the Medieval World Heritage Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     header_html = (
@@ -166,7 +169,7 @@ def render_medieval_maps_tab():
     if default:
         lat, lon, radius = default["lat"], default["lon"], default["r"]
 
-    if st.button("Explore Medieval Sites", key="med_go", width="stretch"):
+    if st.button("Explore Medieval Sites", key="med_go", width='stretch'):
         st.session_state.med_params = {
             "lat": lat, "lon": lon, "radius": radius,
             "mode": mode, "tags": mode_info["tags"],
@@ -236,9 +239,9 @@ def render_medieval_maps_tab():
             lang, title = (parts[0], parts[1]) if len(parts) == 2 else ("en", parts[0])
             wiki_link = (f'<br/><a href="https://{html_module.escape(lang)}'
                          f'.wikipedia.org/wiki/{html_module.escape(title)}" '
-                         f'target="_blank">Wikipedia</a>')
+                         'target="_blank">Wikipedia</a>')
         popup = (f'<div style="max-width:200px;"><strong>{safe_name}</strong>'
-                 f'<br/><span style="font-size:0.8rem;color:#666;">'
+                 '<br/><span style="font-size:0.8rem;color:#666;">'
                  f'{html_module.escape(f["historic"])}</span>'
                  f'<br/><span style="font-size:0.75rem;">{safe_desc}</span>'
                  f'{wiki_link}</div>')
@@ -263,12 +266,12 @@ def render_medieval_maps_tab():
             badge = ' <span style="color:#3b82f6;font-size:0.7rem;">WIKI</span>'
         safe = html_module.escape(f["name"])
         st.markdown(
-            f'<div style="display:flex;align-items:center;margin-bottom:0.4rem;">'
+            '<div style="display:flex;align-items:center;margin-bottom:0.4rem;">'
             f'<div style="width:8px;height:40px;border-radius:4px;background:{color};'
-            f'margin-right:0.6rem;flex-shrink:0;"></div>'
-            f'<div><div style="color:#e8ecf4;font-weight:600;font-size:0.85rem;">'
+            'margin-right:0.6rem;flex-shrink:0;"></div>'
+            '<div><div style="color:#e8ecf4;font-weight:600;font-size:0.85rem;">'
             f'{safe}{badge}</div>'
-            f'<div style="color:#5a6580;font-size:0.7rem;">'
+            '<div style="color:#5a6580;font-size:0.7rem;">'
             f'{f["lat"]:.4f}, {f["lon"]:.4f}</div></div></div>',
             unsafe_allow_html=True,
         )
@@ -283,7 +286,7 @@ def render_medieval_maps_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     buf = io.StringIO()
     df.to_csv(buf, index=False)

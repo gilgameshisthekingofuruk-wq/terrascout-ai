@@ -18,6 +18,7 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import html as html_module
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -185,7 +186,7 @@ def _render_game_studios():
 
     m = _base_map(zoom=2)
     cluster = MarkerCluster().add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{html_module.escape(row['studio'])}</b><br>"
             f"City: {html_module.escape(row['city'])}, {html_module.escape(row['country'])}<br>"
@@ -204,7 +205,7 @@ def _render_game_studios():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["studio", "city", "country", "founded", "notes"]], width="stretch")
+    st.dataframe(df[["studio", "city", "country", "founded", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "game_studios.csv", "text/csv",
                        key="dl_game_studios")
 
@@ -279,7 +280,7 @@ def _render_esports_arenas():
 
     m = _base_map(zoom=2)
     cluster = MarkerCluster().add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{html_module.escape(row['venue'])}</b><br>"
             f"City: {html_module.escape(row['city'])}, {html_module.escape(row['country'])}<br>"
@@ -299,7 +300,7 @@ def _render_esports_arenas():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["venue", "city", "country", "capacity", "games", "notes"]], width="stretch")
+    st.dataframe(df[["venue", "city", "country", "capacity", "games", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "esports_arenas.csv", "text/csv",
                        key="dl_esports_arenas")
 
@@ -369,7 +370,7 @@ def _render_game_museums():
 
     m = _base_map(zoom=2)
     cluster = MarkerCluster().add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{html_module.escape(row['museum'])}</b><br>"
             f"City: {html_module.escape(row['city'])}, {html_module.escape(row['country'])}<br>"
@@ -388,7 +389,7 @@ def _render_game_museums():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["museum", "city", "country", "year_opened", "notes"]], width="stretch")
+    st.dataframe(df[["museum", "city", "country", "year_opened", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "game_museums.csv", "text/csv",
                        key="dl_game_museums")
 
@@ -459,7 +460,7 @@ def _render_arcade_culture():
     m = _base_map(center=[35, 100], zoom=3)
     cluster = MarkerCluster().add_to(m)
     type_colors = {t: _color_for(i) for i, t in enumerate(df["type"].unique())}
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = type_colors.get(row["type"], ACCENT_PINK)
         popup_html = (
             f"<b>{html_module.escape(row['name'])}</b><br>"
@@ -479,7 +480,7 @@ def _render_arcade_culture():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["name", "city", "country", "type", "notes"]], width="stretch")
+    st.dataframe(df[["name", "city", "country", "type", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "arcade_culture.csv", "text/csv",
                        key="dl_arcade_culture")
 
@@ -550,7 +551,7 @@ def _render_board_game_capitals():
     m = _base_map(zoom=2)
     cluster = MarkerCluster().add_to(m)
     type_colors = {t: _color_for(i) for i, t in enumerate(df["type"].unique())}
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = type_colors.get(row["type"], ACCENT_AMBER)
         popup_html = (
             f"<b>{html_module.escape(row['name'])}</b><br>"
@@ -570,7 +571,7 @@ def _render_board_game_capitals():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["name", "city", "country", "type", "notes"]], width="stretch")
+    st.dataframe(df[["name", "city", "country", "type", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "board_game_capitals.csv", "text/csv",
                        key="dl_board_game_capitals")
 
@@ -642,7 +643,7 @@ def _render_chess_history():
     m = _base_map(center=[48, 20], zoom=3)
     cluster = MarkerCluster().add_to(m)
     type_colors = {t: _color_for(i) for i, t in enumerate(df["type"].unique())}
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = type_colors.get(row["type"], ACCENT_AMBER)
         popup_html = (
             f"<b>{html_module.escape(row['name'])}</b><br>"
@@ -662,7 +663,7 @@ def _render_chess_history():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["name", "city", "country", "type", "notes"]], width="stretch")
+    st.dataframe(df[["name", "city", "country", "type", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "chess_history.csv", "text/csv",
                        key="dl_chess_history")
 
@@ -729,7 +730,7 @@ def _render_pinball_retro():
     m = _base_map(center=[38, -40], zoom=3)
     cluster = MarkerCluster().add_to(m)
     type_colors = {t: _color_for(i) for i, t in enumerate(df["type"].unique())}
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = type_colors.get(row["type"], ACCENT_RED)
         popup_html = (
             f"<b>{html_module.escape(row['name'])}</b><br>"
@@ -749,7 +750,7 @@ def _render_pinball_retro():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["name", "city", "country", "type", "notes"]], width="stretch")
+    st.dataframe(df[["name", "city", "country", "type", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "pinball_retro.csv", "text/csv",
                        key="dl_pinball_retro")
 
@@ -818,7 +819,7 @@ def _render_game_dev_hubs():
     st.image(_fig_to_bytes(fig2), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         radius = max(6, min(18, row["studios_estimate"] / 40))
         popup_html = (
             f"<b>{html_module.escape(row['hub'])}</b><br>"
@@ -838,7 +839,7 @@ def _render_game_dev_hubs():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["hub", "city", "country", "studios_estimate", "notes"]], width="stretch")
+    st.dataframe(df[["hub", "city", "country", "studios_estimate", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "game_dev_hubs.csv", "text/csv",
                        key="dl_game_dev_hubs")
 
@@ -912,7 +913,7 @@ def _render_real_world_locations():
     cluster = MarkerCluster().add_to(m)
     game_list = list(df["game"].unique())
     game_colors = {g: _color_for(i) for i, g in enumerate(game_list)}
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = game_colors.get(row["game"], ACCENT_PINK)
         popup_html = (
             f"<b>{html_module.escape(row['location'])}</b><br>"
@@ -932,7 +933,7 @@ def _render_real_world_locations():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["location", "city", "country", "game", "notes"]], width="stretch")
+    st.dataframe(df[["location", "city", "country", "game", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "real_world_game_locations.csv", "text/csv",
                        key="dl_real_world_locations")
 
@@ -1001,7 +1002,7 @@ def _render_gaming_conventions():
 
     m = _base_map(zoom=2)
     cluster = MarkerCluster().add_to(m)
-    for idx, row in df.iterrows():
+    for idx, row in safe_iterrows(df):
         color = _color_for(idx)
         popup_html = (
             f"<b>{html_module.escape(row['convention'])}</b><br>"
@@ -1021,7 +1022,7 @@ def _render_gaming_conventions():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["convention", "city", "country", "frequency", "notes"]], width="stretch")
+    st.dataframe(df[["convention", "city", "country", "frequency", "notes"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "gaming_conventions.csv", "text/csv",
                        key="dl_gaming_conventions")
 
@@ -1048,6 +1049,9 @@ MAP_OPTIONS = {
 # =====================================================================
 def render_games_maps_tab():
     """Main entry point for the Video Games & Board Games Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header violet">'
         '<h4>\U0001f3ae Video Games & Board Games Maps</h4>'

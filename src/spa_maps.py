@@ -19,7 +19,6 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import html as html_module
-import requests
 
 # ═══════════════════════════════════════════════════════════════
 # CONSTANTS & COLOR PALETTE
@@ -344,7 +343,7 @@ def _popup_html(title, fields, color="#06b6d4"):
     """Build a styled popup HTML string with escaped content."""
     safe_title = html_module.escape(str(title))
     lines = [
-        f'<div style="min-width:200px;max-width:260px;font-family:sans-serif;">',
+        '<div style="min-width:200px;max-width:260px;font-family:sans-serif;">',
         f'<strong style="color:{color};font-size:1rem;">{safe_title}</strong><br/>',
     ]
     for label, value in fields:
@@ -366,7 +365,7 @@ def _render_japanese_onsen():
     st.markdown("#### Japanese Onsen")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Japan\'s finest hot spring towns &mdash; from ancient Dogo Onsen '
-        f'to the steaming hells of Beppu. Click markers for details.</p>',
+        'to the steaming hells of Beppu. Click markers for details.</p>',
         unsafe_allow_html=True,
     )
 
@@ -429,7 +428,7 @@ def _render_japanese_onsen():
     } for o in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} onsen)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "japanese_onsen.csv",
                   f"Download {len(df)} Onsen (CSV)", "onsen_dl")
@@ -440,7 +439,7 @@ def _render_roman_baths():
     st.markdown("#### Roman Baths & Ancient Thermae")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">From Aquae Sulis to Caracalla &mdash; the bathing culture '
-        f'of the ancient world, including still-active thermal baths.</p>',
+        'of the ancient world, including still-active thermal baths.</p>',
         unsafe_allow_html=True,
     )
 
@@ -502,7 +501,7 @@ def _render_roman_baths():
     } for b in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "roman_baths.csv",
                   f"Download {len(df)} Roman Baths (CSV)", "roman_dl")
@@ -581,7 +580,7 @@ def _render_iceland_geothermal():
     } for s in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} springs)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "iceland_geothermal.csv",
                   f"Download {len(df)} Iceland Springs (CSV)", "ice_dl")
@@ -592,7 +591,7 @@ def _render_european_spa_towns():
     st.markdown("#### European Spa Towns")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Historic wellness destinations from Baden-Baden to Budapest &mdash; '
-        f'centuries of European spa culture and thermal heritage.</p>',
+        'centuries of European spa culture and thermal heritage.</p>',
         unsafe_allow_html=True,
     )
 
@@ -661,7 +660,7 @@ def _render_european_spa_towns():
     } for s in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} spa towns)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "european_spa_towns.csv",
                   f"Download {len(df)} Spa Towns (CSV)", "euspa_dl")
@@ -672,7 +671,7 @@ def _render_us_hot_springs():
     st.markdown("#### Yellowstone & US Hot Springs")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">America\'s geothermal treasures &mdash; from Yellowstone\'s '
-        f'Grand Prismatic to backcountry soaking pools across the West.</p>',
+        'Grand Prismatic to backcountry soaking pools across the West.</p>',
         unsafe_allow_html=True,
     )
 
@@ -745,7 +744,7 @@ def _render_us_hot_springs():
     } for s in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} springs)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "us_hot_springs.csv",
                   f"Download {len(df)} US Hot Springs (CSV)", "us_dl")
@@ -756,7 +755,7 @@ def _render_turkish_hammam():
     st.markdown("#### Turkish Hammam Heritage")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Ottoman bathhouse culture &mdash; from Mimar Sinan\'s masterpieces '
-        f'in Istanbul to ancient thermal baths across Anatolia.</p>',
+        'in Istanbul to ancient thermal baths across Anatolia.</p>',
         unsafe_allow_html=True,
     )
 
@@ -820,7 +819,7 @@ def _render_turkish_hammam():
     } for h in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} hammams)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "turkish_hammam.csv",
                   f"Download {len(df)} Hammams (CSV)", "ham_dl")
@@ -831,7 +830,7 @@ def _render_nz_geothermal():
     st.markdown("#### New Zealand Geothermal")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Aotearoa\'s volcanic wonderland &mdash; from Rotorua\'s geysers '
-        f'to alpine hot pools in the Southern Alps.</p>',
+        'to alpine hot pools in the Southern Alps.</p>',
         unsafe_allow_html=True,
     )
 
@@ -894,7 +893,7 @@ def _render_nz_geothermal():
     } for s in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "nz_geothermal.csv",
                   f"Download {len(df)} NZ Geothermal Sites (CSV)", "nz_dl")
@@ -970,7 +969,7 @@ def _render_south_american_springs():
     } for s in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} springs)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "south_american_springs.csv",
                   f"Download {len(df)} SA Hot Springs (CSV)", "sa_dl")
@@ -1060,7 +1059,7 @@ def _render_african_springs():
     } for s in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} springs)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "african_springs.csv",
                   f"Download {len(df)} African Springs (CSV)", "af_dl")
@@ -1140,7 +1139,7 @@ def _render_asian_springs():
     } for s in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} springs)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "asian_springs.csv",
                   f"Download {len(df)} Asian Springs (CSV)", "asia_dl")
@@ -1152,6 +1151,9 @@ def _render_asian_springs():
 
 def render_spa_maps_tab():
     """Main render function for the Hot Springs & Spa Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # -- Header --
     st.markdown(

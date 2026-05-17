@@ -3,7 +3,6 @@ AI Agent architecture for Pocket GIS AI.
 Provides rule-based guidance now, with LLM integration stub for future use.
 """
 from abc import ABC, abstractmethod
-import re
 
 
 class BaseAgent(ABC):
@@ -12,17 +11,14 @@ class BaseAgent(ABC):
     @abstractmethod
     def parse_intent(self, user_input):
         """Parses user input and returns an intent string."""
-        pass
 
     @abstractmethod
     def execute(self, intent, context=None):
         """Executes an action based on the parsed intent."""
-        pass
 
     @abstractmethod
     def format_response(self, result):
         """Formats the execution result into a user-friendly message."""
-        pass
 
     def run(self, user_input, context=None):
         """Full pipeline: parse -> execute -> format."""

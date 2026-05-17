@@ -8,7 +8,6 @@ Part of TerraScout AI (264+ modules).
 """
 
 import logging
-import math
 import re
 from datetime import datetime
 
@@ -1020,6 +1019,9 @@ def _metric_card_html(title, score, color, detail_lines):
 def render_infrastructure_age_tab():
     """Entry point: Infrastructure Age & Condition AI tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         """
         <div style="
@@ -1076,7 +1078,7 @@ def render_infrastructure_age_tab():
         "Analyze Infrastructure Age",
         type="primary",
         key="ia_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -1111,7 +1113,7 @@ def render_infrastructure_age_tab():
     # -- Radar chart ------------------------------------------------------
     st.subheader("Infrastructure Profile Radar")
     radar_fig = _build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="infage_pchart1")
+    st.plotly_chart(radar_fig, width='stretch', key="infage_pchart1")
 
     # -- 5 metric cards (3 + 2 layout) ------------------------------------
     st.subheader("Dimension Breakdown")
@@ -1233,21 +1235,21 @@ def render_infrastructure_age_tab():
     with chart_c1:
         decade_fig = _build_decade_histogram(decade_distribution)
         if decade_fig is not None:
-            st.plotly_chart(decade_fig, use_container_width=True, key="infage_pchart2")
+            st.plotly_chart(decade_fig, width='stretch', key="infage_pchart2")
         else:
             st.info("No building date data available for decade distribution.")
 
     with chart_c2:
         surface_fig = _build_surface_pie(surface_counts)
         if surface_fig is not None:
-            st.plotly_chart(surface_fig, use_container_width=True, key="infage_pchart3")
+            st.plotly_chart(surface_fig, width='stretch', key="infage_pchart3")
         else:
             st.info("No road surface data available for this location.")
 
     # Utility breakdown chart (full width)
     util_fig = _build_utility_bar(details)
     if util_fig is not None:
-        st.plotly_chart(util_fig, use_container_width=True, key="infage_pchart4")
+        st.plotly_chart(util_fig, width='stretch', key="infage_pchart4")
 
     # -- AI Interpretation ------------------------------------------------
     st.subheader("AI Interpretation")

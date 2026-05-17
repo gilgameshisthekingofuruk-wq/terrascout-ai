@@ -122,6 +122,9 @@ def _get_taxon_color(obs: dict) -> str:
 
 def render_biodiversity_tab():
     """Main render function for the Biodiversity tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Header
     st.markdown("""
@@ -146,7 +149,7 @@ def render_biodiversity_tab():
 
     taxon_id = TAXON_GROUPS[taxon_name]
 
-    if st.button("Search Observations", key="bio_search", width="stretch"):
+    if st.button("Search Observations", key="bio_search", width='stretch'):
         st.session_state.bio_search_params = {
             "lat": lat, "lng": lng, "radius": radius, "taxon_id": taxon_id
         }
@@ -263,7 +266,7 @@ def render_biodiversity_tab():
                     "Group": taxon.get("iconic_taxon_name", "—"),
                 })
             df_species = pd.DataFrame(species_rows)
-            st.dataframe(df_species, width="stretch", hide_index=True)
+            st.dataframe(df_species, width='stretch', hide_index=True)
         else:
             st.info("No species data available.")
 

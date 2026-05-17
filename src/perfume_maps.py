@@ -13,7 +13,6 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import pandas as pd
-import requests
 import html as html_module
 
 
@@ -1267,6 +1266,9 @@ def _country_breakdown(df: pd.DataFrame) -> pd.DataFrame:
 
 def render_perfume_maps_tab():
     """Render the Perfume & Fragrance Maps tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ---- Tab header ----
     st.markdown(
@@ -1301,8 +1303,8 @@ def render_perfume_maps_tab():
     if description:
         st.markdown(
             f'<div style="background:rgba(15,23,42,0.5);border-left:3px solid {color};'
-            f'padding:10px 14px;border-radius:6px;margin-bottom:12px;'
-            f'color:#8b97b0;font-size:13px;">'
+            'padding:10px 14px;border-radius:6px;margin-bottom:12px;'
+            'color:#8b97b0;font-size:13px;">'
             f"{html_module.escape(description)}</div>",
             unsafe_allow_html=True,
         )
@@ -1356,7 +1358,7 @@ def render_perfume_maps_tab():
         with st.expander("Country Breakdown", expanded=False):
             st.dataframe(
                 country_df,
-                use_container_width=True,
+                width='stretch',
                 hide_index=True,
             )
 
@@ -1365,7 +1367,7 @@ def render_perfume_maps_tab():
     display_cols = [c for c in df.columns if c not in ("lat", "lon")]
     st.dataframe(
         df[display_cols],
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )
 
@@ -1376,7 +1378,7 @@ def render_perfume_maps_tab():
         if available:
             st.dataframe(
                 df[available],
-                use_container_width=True,
+                width='stretch',
                 hide_index=True,
             )
 

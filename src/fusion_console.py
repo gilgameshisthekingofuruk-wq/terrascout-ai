@@ -50,15 +50,12 @@ from src.location_context import (
 from src.data_hub import get_hub_data
 from src.unified_intelligence import (
     INTELLIGENCE_DOMAINS,
-    _classify_score,
-    _compute_overall_score,
     compute_advanced_analytics,
 )
 from src.decision_matrix import (
     DECISION_SCENARIOS,
     VERDICT_GO,
     VERDICT_CAUTION,
-    VERDICT_COLORS,
     _collect_location_data,
     _evaluate_scenario,
 )
@@ -89,7 +86,7 @@ from src.scenario_wargaming import (
     run_scenario_wargame, get_predefined_scenarios,
     compute_intervention_matrix, generate_wargame_narrative,
 )
-from src.ensemble_intelligence import compute_ensemble_assessment, generate_executive_verdict
+from src.ensemble_intelligence import compute_ensemble_assessment
 from src.satellite_intelligence import fetch_complete_satellite_profile
 from src.next_gen_algorithms import (
     fuzzy_logic_assessment,
@@ -104,10 +101,6 @@ from src.advanced_algorithms import (
     pareto_frontier_analysis,
 )
 from src.palantir_visualizations import (
-    create_radar_chart,
-    create_sankey_diagram,
-    create_waterfall_chart,
-    create_sunburst_chart,
     create_transition_heatmap,
     create_pareto_scatter,
 )
@@ -118,13 +111,6 @@ from src.apex_algorithms import (
     wavelet_analysis,
 )
 from src.omniscient_engine import compute_omniscient_assessment, search_and_visualize
-from src.palantir_charts_v2 import (
-    create_3d_globe,
-    create_gauge_dashboard,
-    create_bullet_chart,
-    create_polar_bar,
-    create_ridgeline,
-)
 
 logger = logging.getLogger(__name__)
 
@@ -187,6 +173,8 @@ def _ops_layout(title="", height=350, **kwargs):
 
 def _gauge_chart(value, title, max_val=100, color=_CYAN, height=180):
     """Small gauge indicator."""
+    if go is None:
+        return None
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=value,
@@ -525,14 +513,14 @@ def render_fusion_console():
     badge_color = _GREEN if belief_pct >= 65 else (_AMBER if belief_pct >= 40 else _RED)
     if ds:
         st.markdown(
-            f'<div style="text-align:center;padding:12px;margin:0.5rem 0 1rem 0;'
+            '<div style="text-align:center;padding:12px;margin:0.5rem 0 1rem 0;'
             f'border:1px solid {badge_color}33;border-radius:8px;'
             f'background:{badge_color}0a;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_DIM};letter-spacing:1px;">DEMPSTER-SHAFER FUSED BELIEF</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:2rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:2rem;'
             f'font-weight:700;color:{badge_color};">{belief_pct:.1f}%</span>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
             f'color:{_DIM};margin-left:8px;">for {html_module.escape(loc_name)}</span></div>',
             unsafe_allow_html=True,
         )
@@ -546,7 +534,7 @@ def render_fusion_console():
         from src.intelligence_map import build_intelligence_map
         st.markdown(
             f'<div style="font-size:0.72rem;color:{_DIM};letter-spacing:2px;margin:18px 0 8px">'
-            f'INTERACTIVE INTELLIGENCE MAP</div>',
+            'INTERACTIVE INTELLIGENCE MAP</div>',
             unsafe_allow_html=True,
         )
         build_intelligence_map(lat, lon, hub, height=500)
@@ -572,9 +560,9 @@ def render_fusion_console():
     st.markdown(
         f'<div style="text-align:center;padding:8px;border:1px solid {sit_color}44;'
         f'border-radius:6px;background:{sit_color}0d;margin-bottom:0.8rem;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
         f'color:{_DIM};">SITUATION STATUS</span>&nbsp;&nbsp;'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
         f'font-weight:700;color:{sit_color};letter-spacing:2px;">{sit_status}</span></div>',
         unsafe_allow_html=True,
     )
@@ -596,10 +584,10 @@ def render_fusion_console():
     g1, g2 = st.columns(2)
     with g1:
         st.plotly_chart(_gauge_chart(belief_pct, "Fused Belief", 100, badge_color, 200),
-                        use_container_width=True, key="fic_gauge_belief")
+                        width='stretch', key="fic_gauge_belief")
     with g2:
         st.plotly_chart(_gauge_chart(_cascade_systemic, "Systemic Risk", 100, _RED, 200),
-                        use_container_width=True, key="fic_gauge_risk")
+                        width='stretch', key="fic_gauge_risk")
 
     # Bullet chart: 10 domains with Monte Carlo CI bands
     mc = analytics.get("monte_carlo", {})
@@ -642,7 +630,7 @@ def render_fusion_console():
         s1, s2 = st.columns([2, 3])
         with s1:
             st.plotly_chart(_gauge_chart(cascade["systemic_score"], "SYSTEMIC RISK", 100, _RED, 200),
-                            use_container_width=True, key="fic_gauge_systemic")
+                            width='stretch', key="fic_gauge_systemic")
         with s2:
             chain = cascade.get("most_vulnerable_chain", [])
             if chain:
@@ -651,9 +639,9 @@ def render_fusion_console():
                 st.markdown(
                     f'<div style="padding:12px;border:1px solid {_RED}33;border-radius:6px;'
                     f'background:{_RED}08;margin-top:0.5rem;">'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
                     f'color:{_DIM};letter-spacing:1px;">MOST VULNERABLE CHAIN</span><br/>'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.85rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.85rem;'
                     f'color:{_RED};">{chain_str}</span></div>',
                     unsafe_allow_html=True,
                 )
@@ -958,9 +946,9 @@ def _section_header(num, title, color):
     st.markdown(
         f'<div style="border-left:3px solid {color};padding:8px 16px;margin:1.2rem 0 0.6rem 0;'
         f'background:{color}08;border-radius:0 6px 6px 0;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
         f'color:{_DIM};">[{num}]</span>&nbsp;'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.9rem;'
         f'font-weight:700;color:{color};letter-spacing:1.5px;">{title}</span></div>',
         unsafe_allow_html=True,
     )
@@ -970,9 +958,9 @@ def _metric_card(col, label, value, color):
     col.markdown(
         f'<div style="text-align:center;padding:8px 4px;border:1px solid {color}22;'
         f'border-radius:6px;background:{color}08;">'
-        f'<div style="font-family:JetBrains Mono,monospace;font-size:0.58rem;'
+        '<div style="font-family:JetBrains Mono,monospace;font-size:0.58rem;'
         f'color:{_DIM};letter-spacing:0.5px;">{label}</div>'
-        f'<div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
+        '<div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
         f'font-weight:700;color:{color};">{value}</div></div>',
         unsafe_allow_html=True,
     )
@@ -1010,6 +998,8 @@ def _build_scenario_results(lat, lon):
 
 def _render_domain_bullet_chart(scores, mc):
     """Horizontal bullet chart: 10 domains with Monte Carlo 90% CI."""
+    if go is None:
+        return None
     domains = sorted(scores.keys())
     if not domains:
         return
@@ -1046,7 +1036,7 @@ def _render_domain_bullet_chart(scores, mc):
         yaxis=dict(autorange="reversed"),
         barmode="overlay",
     ))
-    st.plotly_chart(fig, use_container_width=True, key="fic_bullet_domains")
+    st.plotly_chart(fig, width='stretch', key="fic_bullet_domains")
 
 
 # ---------------------------------------------------------------------------
@@ -1055,6 +1045,8 @@ def _render_domain_bullet_chart(scores, mc):
 
 def _render_conflict_heatmap(ds, scores):
     """10x10 D-S conflict heatmap."""
+    if go is None:
+        return None
     domains = sorted(scores.keys())
     n = len(domains)
     if n < 2:
@@ -1079,7 +1071,7 @@ def _render_conflict_heatmap(ds, scores):
         hovertemplate="<b>%{x}</b> vs <b>%{y}</b><br>Conflict: %{z:.3f}<extra></extra>",
     ))
     fig.update_layout(**_ops_layout("D-S CONFLICT MATRIX", height=400))
-    st.plotly_chart(fig, use_container_width=True, key="fic_conflict_heatmap")
+    st.plotly_chart(fig, width='stretch', key="fic_conflict_heatmap")
 
     # Top 3 conflicts
     conflict_pairs = sorted(
@@ -1100,7 +1092,7 @@ def _render_conflict_heatmap(ds, scores):
         st.markdown(
             f'<div style="padding:10px;border:1px solid {_AMBER}33;border-radius:6px;'
             f'background:{_AMBER}08;margin-bottom:0.8rem;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_AMBER};letter-spacing:1px;">CONFLICTING SIGNALS</span></div>',
             unsafe_allow_html=True,
         )
@@ -1114,6 +1106,8 @@ def _render_conflict_heatmap(ds, scores):
 
 def _render_belief_vs_plausibility(ds, scores):
     """Bar chart: Belief vs Plausibility per domain."""
+    if go is None:
+        return None
     db = ds.get("domain_beliefs", {})
     if not db:
         return
@@ -1139,7 +1133,7 @@ def _render_belief_vs_plausibility(ds, scores):
         yaxis=dict(autorange="reversed"),
         legend=dict(font=dict(size=9, color=_DIM), bgcolor="rgba(0,0,0,0)"),
     ))
-    st.plotly_chart(fig, use_container_width=True, key="fic_belief_plaus")
+    st.plotly_chart(fig, width='stretch', key="fic_belief_plaus")
 
 
 # ---------------------------------------------------------------------------
@@ -1148,6 +1142,8 @@ def _render_belief_vs_plausibility(ds, scores):
 
 def _render_cascade_sankey(cascade, scores):
     """Sankey diagram: risk propagation between domains."""
+    if go is None:
+        return None
     from src.fusion_engine import _CASCADE_GRAPH
 
     domains = sorted(scores.keys())
@@ -1200,7 +1196,7 @@ def _render_cascade_sankey(cascade, scores):
         ),
     ))
     fig.update_layout(**_ops_layout("RISK PROPAGATION CASCADE", height=420))
-    st.plotly_chart(fig, use_container_width=True, key="fic_sankey_cascade")
+    st.plotly_chart(fig, width='stretch', key="fic_sankey_cascade")
 
 
 # ---------------------------------------------------------------------------
@@ -1209,6 +1205,8 @@ def _render_cascade_sankey(cascade, scores):
 
 def _render_decision_intelligence(topsis, electre, ahp, scenario_results, scores):
     """TOPSIS ranking, ELECTRE kernel, AHP weights."""
+    if go is None:
+        return None
 
     # AHP Treemap
     ahp_weights = ahp.get("weights", {})
@@ -1230,7 +1228,7 @@ def _render_decision_intelligence(topsis, electre, ahp, scenario_results, scores
             textfont=dict(size=11),
         ))
         fig_tree.update_layout(**_ops_layout("AHP PRIORITY WEIGHTS", height=300))
-        st.plotly_chart(fig_tree, use_container_width=True, key="fic_ahp_treemap")
+        st.plotly_chart(fig_tree, width='stretch', key="fic_ahp_treemap")
 
         cr = ahp.get("consistency_ratio", 0)
         cr_ok = cr < 0.10
@@ -1247,7 +1245,7 @@ def _render_decision_intelligence(topsis, electre, ahp, scenario_results, scores
     st.markdown(
         f'<div style="padding:8px;border:1px solid {_GREEN}33;border-radius:6px;'
         f'background:{_GREEN}08;margin:0.6rem 0;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
         f'color:{_GREEN};letter-spacing:1px;">SCENARIO RANKING (TOPSIS + ELECTRE)</span></div>',
         unsafe_allow_html=True,
     )
@@ -1292,13 +1290,13 @@ def _render_decision_intelligence(topsis, electre, ahp, scenario_results, scores
         yaxis=dict(title="Score", gridcolor=_GRID),
         legend=dict(font=dict(size=9, color=_DIM), bgcolor="rgba(0,0,0,0)"),
     ))
-    st.plotly_chart(fig_comp, use_container_width=True, key="fic_topsis_vs_simple")
+    st.plotly_chart(fig_comp, width='stretch', key="fic_topsis_vs_simple")
 
     # Top 3 with GO/CAUTION/NO-GO
     st.markdown(
         f'<div style="padding:8px;border:1px solid {_CYAN}33;border-radius:6px;'
         f'background:{_CYAN}08;margin:0.6rem 0;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
         f'color:{_CYAN};letter-spacing:1px;">TOP 3 RECOMMENDATIONS</span></div>',
         unsafe_allow_html=True,
     )
@@ -1328,6 +1326,8 @@ def _render_decision_intelligence(topsis, electre, ahp, scenario_results, scores
 
 def _render_vulnerability_profile(cvi):
     """Radar chart: Exposure, Sensitivity, Adaptive Capacity."""
+    if go is None:
+        return None
     exp = cvi["exposure"]
     sens = cvi["sensitivity"]
     ac = cvi["adaptive_capacity"]
@@ -1339,9 +1339,9 @@ def _render_vulnerability_profile(cvi):
     st.markdown(
         f'<div style="text-align:center;padding:8px;border:1px solid {vc}44;'
         f'border-radius:6px;background:{vc}0d;margin-bottom:0.8rem;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
         f'color:{_DIM};">VULNERABILITY CLASS</span>&nbsp;&nbsp;'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
         f'font-weight:700;color:{vc};letter-spacing:2px;">{vclass}</span>'
         f'&nbsp;(CVI = {cvi["cvi_score"]:.3f})</div>',
         unsafe_allow_html=True,
@@ -1365,7 +1365,7 @@ def _render_vulnerability_profile(cvi):
                 angularaxis=dict(gridcolor=_GRID, tickfont=dict(size=10, color=_TEXT)),
             ),
         ))
-        st.plotly_chart(fig, use_container_width=True, key="fic_vuln_radar")
+        st.plotly_chart(fig, width='stretch', key="fic_vuln_radar")
 
     with c2:
         # Weakest link callout
@@ -1374,9 +1374,9 @@ def _render_vulnerability_profile(cvi):
         st.markdown(
             f'<div style="padding:12px;border:1px solid {_RED}33;border-radius:6px;'
             f'background:{_RED}08;margin-top:1rem;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1px;">WEAKEST LINK</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1rem;'
             f'font-weight:700;color:{_RED};">{wl_label}</span></div>',
             unsafe_allow_html=True,
         )
@@ -1389,13 +1389,13 @@ def _render_vulnerability_profile(cvi):
         ]:
             pct = val * 100
             st.markdown(
-                f'<div style="margin:6px 0;">'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.62rem;'
+                '<div style="margin:6px 0;">'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.62rem;'
                 f'color:{_DIM};">{label}</span>'
                 f'<div style="background:{_GRID};border-radius:3px;height:8px;margin-top:2px;">'
                 f'<div style="background:{color};width:{pct:.0f}%;height:8px;border-radius:3px;">'
-                f'</div></div>'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.58rem;'
+                '</div></div>'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.58rem;'
                 f'color:{color};">{val:.2f}</span></div>',
                 unsafe_allow_html=True,
             )
@@ -1407,6 +1407,8 @@ def _render_vulnerability_profile(cvi):
 
 def _render_anomaly_intelligence(anomalies):
     """Anomaly table and scatter plot."""
+    if go is None:
+        return None
     if not anomalies:
         st.caption("No significant anomalies detected (all metrics within normal range).")
         return
@@ -1458,7 +1460,7 @@ def _render_anomaly_intelligence(anomalies):
         # Quadrant lines
         fig.add_hline(y=1.0, line_dash="dot", line_color=_DIM, opacity=0.3)
         fig.add_vline(x=2.5, line_dash="dot", line_color=_DIM, opacity=0.3)
-        st.plotly_chart(fig, use_container_width=True, key="fic_anomaly_scatter")
+        st.plotly_chart(fig, width='stretch', key="fic_anomaly_scatter")
 
 
 # ---------------------------------------------------------------------------
@@ -1467,6 +1469,8 @@ def _render_anomaly_intelligence(anomalies):
 
 def _render_temporal_outlook(trends, analytics, scores):
     """Trend sparklines and composite outlook."""
+    if go is None:
+        return None
     composite = trends.get("composite_trend", "STABLE")
     t_colors = {"IMPROVING": _GREEN, "STABLE": _CYAN, "DEGRADING": _RED}
     tc = t_colors.get(composite, _CYAN)
@@ -1474,9 +1478,9 @@ def _render_temporal_outlook(trends, analytics, scores):
     st.markdown(
         f'<div style="text-align:center;padding:8px;border:1px solid {tc}44;'
         f'border-radius:6px;background:{tc}0d;margin-bottom:0.8rem;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
         f'color:{_DIM};">COMPOSITE OUTLOOK</span>&nbsp;&nbsp;'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
         f'font-weight:700;color:{tc};letter-spacing:2px;">{composite}</span></div>',
         unsafe_allow_html=True,
     )
@@ -1506,11 +1510,11 @@ def _render_temporal_outlook(trends, analytics, scores):
         col.markdown(
             f'<div style="text-align:center;padding:6px;border:1px solid {color}22;'
             f'border-radius:4px;margin:2px 0;background:{color}08;">'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
             f'color:{_DIM};">{dname}</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:1rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:1rem;'
             f'font-weight:700;color:{color};">{icon}</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.5rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.5rem;'
             f'color:{color};">{trend_label}</div></div>',
             unsafe_allow_html=True,
         )
@@ -1527,7 +1531,7 @@ def _render_temporal_outlook(trends, analytics, scores):
             hole=0.4,
         ))
         fig_m.update_layout(**_ops_layout("MARKOV STATIONARY DISTRIBUTION (Precip.)", height=280))
-        st.plotly_chart(fig_m, use_container_width=True, key="fic_markov_pie")
+        st.plotly_chart(fig_m, width='stretch', key="fic_markov_pie")
 
     # Weibull hazard rate
     wk = trends.get("weibull_k", 1.0)
@@ -1559,23 +1563,23 @@ def _render_intelligence_summary(ds, cascade, cvi, anomalies, trends, topsis,
         st.markdown(
             f'<div style="padding:8px;border:1px solid {_CYAN}33;border-radius:6px;'
             f'background:{_CYAN}08;margin:0.4rem 0;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_CYAN};letter-spacing:1px;">SWOT ANALYSIS</span></div>',
             unsafe_allow_html=True,
         )
         s1, s2 = st.columns(2)
         with s1:
-            st.markdown(f"**Strengths**")
+            st.markdown("**Strengths**")
             for s in (swot.get("strengths") or [])[:5]:
                 st.markdown(f"- {s}")
-            st.markdown(f"**Opportunities**")
+            st.markdown("**Opportunities**")
             for o in (swot.get("opportunities") or [])[:5]:
                 st.markdown(f"- {o}")
         with s2:
-            st.markdown(f"**Weaknesses**")
+            st.markdown("**Weaknesses**")
             for w in (swot.get("weaknesses") or [])[:5]:
                 st.markdown(f"- {w}")
-            st.markdown(f"**Threats**")
+            st.markdown("**Threats**")
             for t in (swot.get("threats") or [])[:5]:
                 st.markdown(f"- {t}")
 
@@ -1585,7 +1589,7 @@ def _render_intelligence_summary(ds, cascade, cvi, anomalies, trends, topsis,
         st.markdown(
             f'<div style="padding:8px;border:1px solid {_GREEN}33;border-radius:6px;'
             f'background:{_GREEN}08;margin:0.6rem 0;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_GREEN};letter-spacing:1px;">TOP 5 ACTIONABLE CONCLUSIONS</span></div>',
             unsafe_allow_html=True,
         )
@@ -1597,7 +1601,7 @@ def _render_intelligence_summary(ds, cascade, cvi, anomalies, trends, topsis,
         st.markdown(
             f'<div style="padding:8px;border:1px solid {_BLUE}33;border-radius:6px;'
             f'background:{_BLUE}08;margin:0.6rem 0;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_BLUE};letter-spacing:1px;">RECOMMENDED NEXT STEPS</span></div>',
             unsafe_allow_html=True,
         )
@@ -1627,6 +1631,8 @@ def _render_intelligence_summary(ds, cascade, cvi, anomalies, trends, topsis,
 
 def _render_kriging_section(kriging, lat, lon):
     """Render Kriging interpolation heatmap with variance overlay."""
+    if go is None:
+        return None
     estimates = kriging.get("estimates", [])
     variance = kriging.get("variance", [])
     vario = kriging.get("semivariogram", {})
@@ -1674,7 +1680,7 @@ def _render_kriging_section(kriging, lat, lon):
             xaxis=dict(title="Longitude", gridcolor=_GRID),
             yaxis=dict(title="Latitude", gridcolor=_GRID, scaleanchor="x"),
         ))
-        st.plotly_chart(fig, use_container_width=True, key="fic_kriging_est")
+        st.plotly_chart(fig, width='stretch', key="fic_kriging_est")
 
     with c2:
         # Variance heatmap
@@ -1688,7 +1694,7 @@ def _render_kriging_section(kriging, lat, lon):
             xaxis=dict(title="Longitude", gridcolor=_GRID),
             yaxis=dict(title="Latitude", gridcolor=_GRID, scaleanchor="x"),
         ))
-        st.plotly_chart(fig_v, use_container_width=True, key="fic_kriging_var")
+        st.plotly_chart(fig_v, width='stretch', key="fic_kriging_var")
 
     # Semivariogram info
     with st.expander("SEMIVARIOGRAM PARAMETERS"):
@@ -1698,8 +1704,8 @@ def _render_kriging_section(kriging, lat, lon):
         _metric_card(v3, "Range", f"{vario.get('range', 0):.4f}", _AMBER)
         _metric_card(v4, "Nugget", f"{vario.get('nugget', 0):.3f}", _DIM)
         st.markdown(
-            f"*Sill = total variance; Range = distance of spatial autocorrelation; "
-            f"Nugget = measurement noise at zero distance.*"
+            "*Sill = total variance; Range = distance of spatial autocorrelation; "
+            "Nugget = measurement noise at zero distance.*"
         )
 
 
@@ -1709,6 +1715,8 @@ def _render_kriging_section(kriging, lat, lon):
 
 def _render_pca_section(pca):
     """Render PCA scree plot, biplot, and dominant factors."""
+    if go is None:
+        return None
     components = pca.get("components", [])
     scree = pca.get("scree_data", {})
     biplot = pca.get("biplot_data", {})
@@ -1758,7 +1766,7 @@ def _render_pca_section(pca):
                 yaxis=dict(title="Variance %", gridcolor=_GRID, range=[0, 105]),
                 legend=dict(font=dict(size=9, color=_DIM), bgcolor="rgba(0,0,0,0)"),
             ))
-            st.plotly_chart(fig_s, use_container_width=True, key="fic_pca_scree")
+            st.plotly_chart(fig_s, width='stretch', key="fic_pca_scree")
 
     # Biplot
     with c2:
@@ -1800,14 +1808,14 @@ def _render_pca_section(pca):
                 yaxis=dict(title="PC2", gridcolor=_GRID, zeroline=True,
                           zerolinecolor=_DIM, zerolinewidth=1, scaleanchor="x"),
             ))
-            st.plotly_chart(fig_b, use_container_width=True, key="fic_pca_biplot")
+            st.plotly_chart(fig_b, width='stretch', key="fic_pca_biplot")
 
     # Dominant factors
     if dominant:
         st.markdown(
             f'<div style="padding:10px;border:1px solid {_BLUE}33;border-radius:6px;'
             f'background:{_BLUE}08;margin:0.6rem 0;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_BLUE};letter-spacing:1px;">DOMINANT FACTORS</span></div>',
             unsafe_allow_html=True,
         )
@@ -1819,11 +1827,11 @@ def _render_pca_section(pca):
             col.markdown(
                 f'<div style="text-align:center;padding:8px;border:1px solid {color}22;'
                 f'border-radius:6px;background:{color}08;">'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{_DIM};">{name}</div>'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
                 f'font-weight:700;color:{color};">{pct:.0f}%</div>'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.5rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.5rem;'
                 f'color:{_DIM};">importance</div></div>',
                 unsafe_allow_html=True,
             )
@@ -1841,6 +1849,8 @@ def _render_pca_section(pca):
 
 def _render_bayesian_section(bbn, scores):
     """Render Bayesian Belief Network graph and what-if simulation."""
+    if go is None:
+        return None
     posteriors = bbn.get("posteriors", {})
     priors = bbn.get("priors", {})
     edges = bbn.get("edge_strengths", [])
@@ -1936,13 +1946,15 @@ def _render_bayesian_section(bbn, scores):
                               zeroline=True, zerolinecolor=_DIM),
                     yaxis=dict(autorange="reversed"),
                 ))
-                st.plotly_chart(fig_wi, use_container_width=True, key="fic_whatif_chart")
+                st.plotly_chart(fig_wi, width='stretch', key="fic_whatif_chart")
         else:
             st.info("Move the slider to simulate an intervention.")
 
 
 def _render_bbn_network_graph(posteriors, edges, node_importance):
     """Render interactive Plotly network graph for Bayesian Belief Network."""
+    if go is None:
+        return None
     if not edges:
         return
 
@@ -2026,7 +2038,7 @@ def _render_bbn_network_graph(posteriors, edges, node_importance):
         xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
         yaxis=dict(showgrid=False, zeroline=False, showticklabels=False, scaleanchor="x"),
     ))
-    st.plotly_chart(fig, use_container_width=True, key="fic_bbn_network")
+    st.plotly_chart(fig, width='stretch', key="fic_bbn_network")
 
 
 # ---------------------------------------------------------------------------
@@ -2035,6 +2047,8 @@ def _render_bbn_network_graph(posteriors, edges, node_importance):
 
 def _render_active_threats_section(details, raw_data):
     """Render GDACS disasters, OpenAQ stations, and population data."""
+    if go is None:
+        return None
 
     # GDACS Events
     gdacs = details.get("gdacs_events", raw_data.get("gdacs", []))
@@ -2044,20 +2058,20 @@ def _render_active_threats_section(details, raw_data):
 
     # Summary strip
     st.markdown(
-        f'<div class="fusion-metric-strip">'
-        f'<div class="fusion-strip-item">'
-        f'<div class="fusion-strip-label">Active Disasters</div>'
+        '<div class="fusion-metric-strip">'
+        '<div class="fusion-strip-item">'
+        '<div class="fusion-strip-label">Active Disasters</div>'
         f'<div class="fusion-strip-value" style="color:{_RED if active_count > 0 else _GREEN};">'
         f'{active_count}</div></div>'
-        f'<div class="fusion-strip-item">'
-        f'<div class="fusion-strip-label">AQ Stations</div>'
+        '<div class="fusion-strip-item">'
+        '<div class="fusion-strip-label">AQ Stations</div>'
         f'<div class="fusion-strip-value" style="color:{_CYAN};">'
         f'{len(openaq) if openaq else 0}</div></div>'
-        f'<div class="fusion-strip-item">'
-        f'<div class="fusion-strip-label">Pop. Density</div>'
+        '<div class="fusion-strip-item">'
+        '<div class="fusion-strip-label">Pop. Density</div>'
         f'<div class="fusion-strip-value" style="color:{_AMBER};">'
         f'{pop_density:.0f}/km²</div></div>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -2066,8 +2080,8 @@ def _render_active_threats_section(details, raw_data):
     with t1:
         # GDACS events
         st.markdown(
-            f'<div class="fusion-glass-card glow-red">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<div class="fusion-glass-card glow-red">'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_RED};letter-spacing:1px;">GDACS ACTIVE EVENTS</span></div>',
             unsafe_allow_html=True,
         )
@@ -2080,9 +2094,9 @@ def _render_active_threats_section(details, raw_data):
                     f'<div style="padding:8px;border-left:3px solid {sev_color};'
                     f'margin:4px 0;background:{sev_color}08;border-radius:0 6px 6px 0;">'
                     f'<span class="fusion-severity-badge {badge_class}">{alert}</span>&nbsp;'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.78rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.78rem;'
                     f'color:{_TEXT};">{html_module.escape(evt.get("name", "Unknown"))}</span><br/>'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
                     f'color:{_DIM};">Type: {html_module.escape(str(evt.get("type", "?")))} | '
                     f'Distance: {evt.get("distance_km", "?")} km | '
                     f'Country: {html_module.escape(str(evt.get("country", "?")))}</span></div>',
@@ -2091,17 +2105,17 @@ def _render_active_threats_section(details, raw_data):
         else:
             st.markdown(
                 f'<div style="text-align:center;padding:20px;color:{_GREEN};">'
-                f'<span style="font-size:1.5rem;">&#10003;</span><br/>'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.75rem;">'
-                f'No active disasters in range</span></div>',
+                '<span style="font-size:1.5rem;">&#10003;</span><br/>'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.75rem;">'
+                'No active disasters in range</span></div>',
                 unsafe_allow_html=True,
             )
 
     with t2:
         # OpenAQ stations
         st.markdown(
-            f'<div class="fusion-glass-card">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<div class="fusion-glass-card">'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_CYAN};letter-spacing:1px;">NEAREST AQ MONITORING STATIONS</span></div>',
             unsafe_allow_html=True,
         )
@@ -2147,7 +2161,7 @@ def _render_active_threats_section(details, raw_data):
                     "PM2.5 by Station (µg/m³)", height=280,
                     yaxis=dict(title="PM2.5", gridcolor=_GRID),
                 ))
-                st.plotly_chart(fig_aq, use_container_width=True, key="fic_openaq_pm25")
+                st.plotly_chart(fig_aq, width='stretch', key="fic_openaq_pm25")
         else:
             st.caption("No air quality monitoring stations found within range.")
 
@@ -2168,6 +2182,8 @@ def _render_active_threats_section(details, raw_data):
 
 def _render_threat_radar_section(threats):
     """Render unified threat radar with all threat sources."""
+    if go is None:
+        return None
     level = threats.get("threat_level", "LOW")
     score = threats.get("threat_score", 0)
     sources = threats.get("threat_sources", [])
@@ -2182,32 +2198,32 @@ def _render_threat_radar_section(threats):
 
     # Threat level banner
     st.markdown(
-        f'<div class="fusion-glass-card glow-red" style="text-align:center;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+        '<div class="fusion-glass-card glow-red" style="text-align:center;">'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
         f'color:{_DIM};letter-spacing:2px;">UNIFIED THREAT LEVEL</span><br/>'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:2.5rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:2.5rem;'
         f'font-weight:800;color:{lc};letter-spacing:3px;">{level}</span><br/>'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
         f'color:{_DIM};">Score: {score:.0f}/100 | '
         f'{len(sources)} threat categories active</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
     if proximity:
         st.markdown(
-            f'<div class="fusion-severity-badge critical" '
-            f'style="display:block;text-align:center;margin:0.5rem 0;padding:8px;">'
-            f'PROXIMITY ALERT — Active threat within 25 km</div>',
+            '<div class="fusion-severity-badge critical" '
+            'style="display:block;text-align:center;margin:0.5rem 0;padding:8px;">'
+            'PROXIMITY ALERT — Active threat within 25 km</div>',
             unsafe_allow_html=True,
         )
 
     if not sources:
         st.markdown(
             f'<div style="text-align:center;padding:20px;color:{_GREEN};">'
-            f'<span style="font-size:2rem;">&#10003;</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.8rem;">'
-            f'No active threats detected — all clear</span></div>',
+            '<span style="font-size:2rem;">&#10003;</span><br/>'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.8rem;">'
+            'No active threats detected — all clear</span></div>',
             unsafe_allow_html=True,
         )
         return
@@ -2230,7 +2246,7 @@ def _render_threat_radar_section(threats):
             "THREAT CONTRIBUTION BY SOURCE", height=300,
             yaxis=dict(title="Threat Score", gridcolor=_GRID),
         ))
-        st.plotly_chart(fig, use_container_width=True, key="fic_threat_radar_bar")
+        st.plotly_chart(fig, width='stretch', key="fic_threat_radar_bar")
 
     # Source detail cards
     cols = st.columns(min(len(sources), 4))
@@ -2240,13 +2256,13 @@ def _render_threat_radar_section(threats):
         col.markdown(
             f'<div style="text-align:center;padding:10px;border:1px solid {sc}33;'
             f'border-radius:8px;background:{sc}08;">'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
             f'color:{_DIM};letter-spacing:1px;">{html_module.escape(src["source"])}</div>'
             f'<div class="fusion-severity-badge {src["level"].lower()}" '
             f'style="margin:4px 0;">{html_module.escape(src["level"])}</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
             f'color:{_TEXT};">{html_module.escape(src.get("detail", ""))}</div>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -2274,6 +2290,8 @@ def _render_threat_radar_section(threats):
 
 def _render_strategic_synthesis_section(strategic, scores):
     """Render the strategic synthesis — the brain output."""
+    if go is None:
+        return None
     grade = strategic.get("strategic_grade", "N/A")
     score = strategic.get("strategic_score", 0)
     dims = strategic.get("dimensions", {})
@@ -2296,16 +2314,16 @@ def _render_strategic_synthesis_section(strategic, scores):
 
     # Strategic score + grade hero
     st.markdown(
-        f'<div class="fusion-glass-card glow-green" style="text-align:center;">'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+        '<div class="fusion-glass-card glow-green" style="text-align:center;">'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
         f'color:{_DIM};letter-spacing:2px;">STRATEGIC INTELLIGENCE GRADE</span><br/>'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:4rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:4rem;'
         f'font-weight:900;color:{gc};text-shadow:0 0 30px {gc}44;">{grade}</span><br/>'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:1rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:1rem;'
         f'color:{gc};">{score:.0f}/100</span>&nbsp;&nbsp;'
-        f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+        '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
         f'color:{_DIM};">confidence: {confidence:.0%}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -2339,7 +2357,7 @@ def _render_strategic_synthesis_section(strategic, scores):
                                    tickfont=dict(size=10, color=_TEXT)),
                 ),
             ))
-            st.plotly_chart(fig, use_container_width=True, key="fic_strategic_radar")
+            st.plotly_chart(fig, width='stretch', key="fic_strategic_radar")
 
         with c2:
             # Dimension scores
@@ -2349,14 +2367,14 @@ def _render_strategic_synthesis_section(strategic, scores):
                 label = dim_key.replace("_", " ").title()
                 bar_color = _GREEN if s >= 65 else (_AMBER if s >= 40 else _RED)
                 st.markdown(
-                    f'<div style="margin:6px 0;">'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+                    '<div style="margin:6px 0;">'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
                     f'color:{_TEXT};">{label}</span>'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
                     f'color:{bar_color};float:right;">{s:.0f}</span>'
                     f'<div style="background:{_GRID};border-radius:3px;height:6px;margin-top:3px;">'
                     f'<div style="background:{bar_color};width:{s:.0f}%;height:6px;'
-                    f'border-radius:3px;"></div></div></div>',
+                    'border-radius:3px;"></div></div></div>',
                     unsafe_allow_html=True,
                 )
 
@@ -2367,11 +2385,11 @@ def _render_strategic_synthesis_section(strategic, scores):
                            "STABLE/LIMITED": _CYAN, "AVOID": _RED}
                 qc = q_colors.get(quad, _CYAN)
                 st.markdown(
-                    f'<div style="text-align:center;padding:10px;margin-top:12px;'
+                    '<div style="text-align:center;padding:10px;margin-top:12px;'
                     f'border:1px solid {qc}44;border-radius:8px;background:{qc}0a;">'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                     f'color:{_DIM};">OPPORTUNITY-RISK QUADRANT</span><br/>'
-                    f'<span style="font-family:JetBrains Mono,monospace;font-size:1rem;'
+                    '<span style="font-family:JetBrains Mono,monospace;font-size:1rem;'
                     f'font-weight:700;color:{qc};letter-spacing:1px;">{quad}</span></div>',
                     unsafe_allow_html=True,
                 )
@@ -2381,7 +2399,7 @@ def _render_strategic_synthesis_section(strategic, scores):
         st.markdown(
             f'<div style="padding:10px;border:1px solid {_CYAN}33;border-radius:6px;'
             f'background:{_CYAN}05;margin:0.8rem 0;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_CYAN};letter-spacing:1px;">INTELLIGENCE NARRATIVE</span></div>',
             unsafe_allow_html=True,
         )
@@ -2398,7 +2416,7 @@ def _render_strategic_synthesis_section(strategic, scores):
         st.markdown(
             f'<div style="padding:10px;border:1px solid {_GREEN}33;border-radius:6px;'
             f'background:{_GREEN}05;margin:0.8rem 0;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_GREEN};letter-spacing:1px;">KEY INTERPOLATED INSIGHTS</span></div>',
             unsafe_allow_html=True,
         )
@@ -2410,11 +2428,11 @@ def _render_strategic_synthesis_section(strategic, scores):
             st.markdown(
                 f'<div style="padding:10px;border-left:3px solid {ic};margin:6px 0;'
                 f'background:{ic}06;border-radius:0 6px 6px 0;">'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.72rem;'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.72rem;'
                 f'font-weight:700;color:{ic};">{html_module.escape(ins.get("title", ""))}</span>'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{_DIM};float:right;">{conf:.0f}% confidence</span><br/>'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
                 f'color:{_TEXT};line-height:1.5;">{html_module.escape(ins.get("text", ""))}</span></div>',
                 unsafe_allow_html=True,
             )
@@ -2424,7 +2442,7 @@ def _render_strategic_synthesis_section(strategic, scores):
         st.markdown(
             f'<div style="padding:10px;border:1px solid {_AMBER}33;border-radius:6px;'
             f'background:{_AMBER}05;margin:0.8rem 0;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_AMBER};letter-spacing:1px;">DECISION PRIORITY QUEUE</span></div>',
             unsafe_allow_html=True,
         )
@@ -2440,13 +2458,13 @@ def _render_strategic_synthesis_section(strategic, scores):
             st.markdown(
                 f'<div style="padding:8px 12px;border-left:3px solid {uc};margin:4px 0;'
                 f'background:{uc}06;border-radius:0 6px 6px 0;">'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
                 f'color:{uc};font-weight:700;">#{i} {action.get("urgency", "")}</span>'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{impact_color};float:right;">IMPACT: {impact}</span><br/>'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.72rem;'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.72rem;'
                 f'color:{_TEXT};">{html_module.escape(action.get("action", ""))}</span><br/>'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{_DIM};">{html_module.escape(action.get("rationale", ""))}</span></div>',
                 unsafe_allow_html=True,
             )
@@ -2456,7 +2474,7 @@ def _render_strategic_synthesis_section(strategic, scores):
         st.markdown(
             f'<div style="padding:10px;border:1px solid {_BLUE}33;border-radius:6px;'
             f'background:{_BLUE}05;margin:0.8rem 0;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
             f'color:{_BLUE};letter-spacing:1px;">MULTI-HORIZON OUTLOOK</span></div>',
             unsafe_allow_html=True,
         )
@@ -2478,13 +2496,13 @@ def _render_strategic_synthesis_section(strategic, scores):
             h_cols[i].markdown(
                 f'<div style="text-align:center;padding:12px;border:1px solid {oc}33;'
                 f'border-radius:8px;background:{oc}08;">'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{_DIM};letter-spacing:1px;">{label}</div>'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
                 f'font-weight:700;color:{oc};margin:4px 0;">{outlook}</div>'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{_DIM};">conf: {conf:.0f}%</div>'
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.55rem;'
                 f'color:{_TEXT};margin-top:4px;">{narr}</div></div>',
                 unsafe_allow_html=True,
             )
@@ -2590,6 +2608,8 @@ def _generate_conclusions(ds, cascade, cvi, anomalies, trends, topsis, scores, c
 
 def _render_monte_carlo_section(mc_sim, mc_sensitivity):
     """Render Monte Carlo risk simulation results."""
+    if go is None:
+        return None
     try:
         mc_sim = mc_sim or {}
         overall = mc_sim.get("overall", {})
@@ -2602,11 +2622,11 @@ def _render_monte_carlo_section(mc_sim, mc_sensitivity):
         st.markdown(
             f'<div style="text-align:center;padding:12px;border:1px solid {rc_color}44;'
             f'border-radius:8px;background:{rc_color}0d;margin-bottom:1rem;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1px;">RISK CLASSIFICATION</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1.2rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1.2rem;'
             f'font-weight:700;color:{rc_color};letter-spacing:2px;">{risk_class}</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
             f'color:{_DIM};">{mc_sim.get("n_iterations", 10000):,} iterations</span></div>',
             unsafe_allow_html=True,
         )
@@ -2650,7 +2670,7 @@ def _render_monte_carlo_section(mc_sim, mc_sensitivity):
             )
             fig.update_xaxes(gridcolor="#1a2035", range=[0, 100])
             fig.update_yaxes(gridcolor="#1a2035")
-            st.plotly_chart(fig, use_container_width=True, key="fic_mc_histogram")
+            st.plotly_chart(fig, width='stretch', key="fic_mc_histogram")
 
         # Probability metrics
         p1, p2, p3 = st.columns(3)
@@ -2715,7 +2735,7 @@ def _render_monte_carlo_section(mc_sim, mc_sensitivity):
                 )
                 fig.update_xaxes(gridcolor="#1a2035")
                 fig.update_yaxes(gridcolor="#1a2035")
-                st.plotly_chart(fig, use_container_width=True, key="fic_mc_tornado")
+                st.plotly_chart(fig, width='stretch', key="fic_mc_tornado")
 
         # Domain uncertainty
         domain_dists = mc_sim.get("domain_distributions", {})
@@ -2745,6 +2765,8 @@ def _render_monte_carlo_section(mc_sim, mc_sensitivity):
 
 def _render_correlation_section(corr_intel, scores):
     """Render cross-domain correlation intelligence."""
+    if go is None:
+        return None
     try:
         corr_matrix = corr_intel.get("correlation_matrix", {})
         influence = corr_intel.get("influence_network", {})
@@ -2757,7 +2779,7 @@ def _render_correlation_section(corr_intel, scores):
             st.markdown(
                 f'<div style="padding:12px;border:1px solid {_CYAN}33;border-radius:6px;'
                 f'background:{_CYAN}08;margin-bottom:1rem;">'
-                f'<span style="font-family:JetBrains Mono,monospace;font-size:0.75rem;'
+                '<span style="font-family:JetBrains Mono,monospace;font-size:0.75rem;'
                 f'color:{_TEXT};">{summary}</span></div>',
                 unsafe_allow_html=True,
             )
@@ -2790,7 +2812,7 @@ def _render_correlation_section(corr_intel, scores):
                 margin=dict(l=100, r=20, t=50, b=80),
                 height=420,
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_corr_heatmap")
+            st.plotly_chart(fig, width='stretch', key="fic_corr_heatmap")
 
         # Strongest correlations
         pos_corr = corr_matrix.get("strongest_positive", [])
@@ -2800,7 +2822,7 @@ def _render_correlation_section(corr_intel, scores):
             with c1:
                 st.markdown(
                     f'<div style="font-size:0.65rem;color:{_GREEN};letter-spacing:1px;'
-                    f'font-weight:700;margin-bottom:4px;">STRONGEST POSITIVE</div>',
+                    'font-weight:700;margin-bottom:4px;">STRONGEST POSITIVE</div>',
                     unsafe_allow_html=True,
                 )
                 for pc in pos_corr[:5]:
@@ -2817,7 +2839,7 @@ def _render_correlation_section(corr_intel, scores):
             with c2:
                 st.markdown(
                     f'<div style="font-size:0.65rem;color:{_RED};letter-spacing:1px;'
-                    f'font-weight:700;margin-bottom:4px;">STRONGEST NEGATIVE</div>',
+                    'font-weight:700;margin-bottom:4px;">STRONGEST NEGATIVE</div>',
                     unsafe_allow_html=True,
                 )
                 for nc in neg_corr[:3]:
@@ -2912,7 +2934,7 @@ def _render_correlation_section(corr_intel, scores):
                 margin=dict(l=20, r=20, t=40, b=20),
                 height=380,
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_corr_network")
+            st.plotly_chart(fig, width='stretch', key="fic_corr_network")
 
         # Anomalous relationships
         if anomalies:
@@ -2968,7 +2990,7 @@ def _render_correlation_section(corr_intel, scores):
                     avg_c = cl.get("avg_correlation", 0)
                     st.markdown(
                         f'<div style="padding:6px;border:1px solid {_CYAN}22;margin:3px 0;'
-                        f'border-radius:4px;">'
+                        'border-radius:4px;">'
                         f'<span style="font-size:0.78rem;color:{_CYAN};font-weight:600;">'
                         f'{cl.get("name", "Cluster")}</span> '
                         f'<span style="font-size:0.65rem;color:{_DIM};">avg r={avg_c:.2f}</span><br/>'
@@ -2987,6 +3009,8 @@ def _render_correlation_section(corr_intel, scores):
 
 def _render_predictive_section(predictive, scores):
     """Render predictive analytics and forecasting."""
+    if go is None:
+        return None
     try:
         traj = predictive.get("risk_trajectory", "STABLE")
         traj_color = _GREEN if traj == "IMPROVING" else (_RED if traj == "WORSENING" else _AMBER)
@@ -2996,9 +3020,9 @@ def _render_predictive_section(predictive, scores):
         st.markdown(
             f'<div style="text-align:center;padding:12px;border:1px solid {traj_color}44;'
             f'border-radius:8px;background:{traj_color}0d;margin-bottom:1rem;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1px;">RISK TRAJECTORY</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1.3rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1.3rem;'
             f'font-weight:700;color:{traj_color};">{traj}</span></div>',
             unsafe_allow_html=True,
         )
@@ -3044,7 +3068,7 @@ def _render_predictive_section(predictive, scores):
             )
             fig.update_xaxes(gridcolor="#1a2035", tickangle=45)
             fig.update_yaxes(gridcolor="#1a2035", range=[0, 100])
-            st.plotly_chart(fig, use_container_width=True, key="fic_predictive_bars")
+            st.plotly_chart(fig, width='stretch', key="fic_predictive_bars")
 
         # Early warnings
         inflection = predictive.get("inflection_points", [])
@@ -3074,7 +3098,7 @@ def _render_predictive_section(predictive, scores):
                 f'<div style="padding:10px;border:1px solid {_BLUE}22;border-radius:6px;'
                 f'background:{_BLUE}06;margin-top:0.8rem;">'
                 f'<span style="font-size:0.6rem;color:{_BLUE};letter-spacing:1px;font-weight:700;">'
-                f'PREDICTIVE NARRATIVE</span><br/>'
+                'PREDICTIVE NARRATIVE</span><br/>'
                 f'<span style="font-size:0.73rem;color:{_TEXT};line-height:1.5;">{narr}</span></div>',
                 unsafe_allow_html=True,
             )
@@ -3090,6 +3114,8 @@ def _render_predictive_section(predictive, scores):
 
 def _render_decision_tree_section(dt_results, dt_roadmap, scores):
     """Render decision tree assessment results."""
+    if go is None:
+        return None
     try:
         go_list = dt_results.get("go_scenarios", [])
         caution_list = dt_results.get("caution_scenarios", [])
@@ -3122,8 +3148,8 @@ def _render_decision_tree_section(dt_results, dt_roadmap, scores):
                     f'<td style="color:{_DIM};font-size:0.65rem;">{rec}</td></tr>'
                 )
             st.markdown(
-                f'<table style="width:100%;border-collapse:collapse;">'
-                f'<tr style="border-bottom:1px solid #1a2035;">'
+                '<table style="width:100%;border-collapse:collapse;">'
+                '<tr style="border-bottom:1px solid #1a2035;">'
                 f'<th style="text-align:left;color:{_CYAN};font-size:0.6rem;padding:6px;">SCENARIO</th>'
                 f'<th style="text-align:center;color:{_CYAN};font-size:0.6rem;">VERDICT</th>'
                 f'<th style="text-align:center;color:{_CYAN};font-size:0.6rem;">CONF</th>'
@@ -3166,6 +3192,8 @@ def _render_decision_tree_section(dt_results, dt_roadmap, scores):
 
 def _render_wargaming_section(scores, wg_scenarios, wg_intervention):
     """Render scenario wargaming and intervention analysis."""
+    if go is None:
+        return None
     try:
         wg_intervention = wg_intervention or {}
         # Intervention impact ranking
@@ -3177,7 +3205,7 @@ def _render_wargaming_section(scores, wg_scenarios, wg_intervention):
                 f'<div style="text-align:center;padding:10px;border:1px solid {_GREEN}33;'
                 f'border-radius:8px;background:{_GREEN}08;margin-bottom:1rem;">'
                 f'<span style="font-size:0.6rem;color:{_DIM};letter-spacing:1px;">'
-                f'HIGHEST IMPACT INTERVENTION</span><br/>'
+                'HIGHEST IMPACT INTERVENTION</span><br/>'
                 f'<span style="font-size:1.1rem;font-weight:700;color:{_GREEN};">'
                 f'{most_impactful.replace("_", " ").title()}</span></div>',
                 unsafe_allow_html=True,
@@ -3204,7 +3232,7 @@ def _render_wargaming_section(scores, wg_scenarios, wg_intervention):
             )
             fig.update_xaxes(gridcolor="#1a2035")
             fig.update_yaxes(gridcolor="#1a2035")
-            st.plotly_chart(fig, use_container_width=True, key="fic_wg_intervention")
+            st.plotly_chart(fig, width='stretch', key="fic_wg_intervention")
 
         # Scenario selector — run top 3 predefined scenarios
         if wg_scenarios:
@@ -3242,7 +3270,7 @@ def _render_wargaming_section(scores, wg_scenarios, wg_intervention):
         # Interactive scenario slider
         st.markdown(
             f'<div style="font-size:0.65rem;color:{_PURPLE};letter-spacing:1px;'
-            f'font-weight:700;margin-top:1rem;">CUSTOM INTERVENTION SIMULATOR</div>',
+            'font-weight:700;margin-top:1rem;">CUSTOM INTERVENTION SIMULATOR</div>',
             unsafe_allow_html=True,
         )
         wg_domain = st.selectbox(
@@ -3291,6 +3319,8 @@ def _render_wargaming_section(scores, wg_scenarios, wg_intervention):
 
 def _render_satellite_section(profile):
     """Render satellite intelligence data (NDVI, land cover, water)."""
+    if go is None:
+        return None
     try:
         ndvi = profile.get("ndvi", {})
         land = profile.get("land_cover", {})
@@ -3358,7 +3388,7 @@ def _render_satellite_section(profile):
                 height=300, margin=dict(l=20, r=20, t=30, b=20),
                 showlegend=True, legend=dict(font=dict(size=9, color=_DIM)),
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_sat_land_cover")
+            st.plotly_chart(fig, width='stretch', key="fic_sat_land_cover")
 
         # Water proximity
         water_dist = water.get("nearest_distance_km")
@@ -3385,6 +3415,8 @@ def _render_satellite_section(profile):
 
 def _render_ensemble_section(ensemble):
     """Render the Ensemble Meta-Assessment — the definitive final verdict."""
+    if go is None:
+        return None
     try:
         ens_score = ensemble.get("ensemble_score", 0)
         classification = ensemble.get("ensemble_classification", "UNKNOWN")
@@ -3398,14 +3430,14 @@ def _render_ensemble_section(ensemble):
 
         # Grand verdict badge
         st.markdown(
-            f'<div style="text-align:center;padding:18px;margin:0.5rem 0 1rem 0;'
+            '<div style="text-align:center;padding:18px;margin:0.5rem 0 1rem 0;'
             f'border:2px solid {cls_color};border-radius:12px;'
             f'background:linear-gradient(135deg, {cls_color}15, {cls_color}05);">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
             f'color:{_DIM};letter-spacing:2px;">ENSEMBLE META-ASSESSMENT</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:2.8rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:2.8rem;'
             f'font-weight:700;color:{cls_color};">{ens_score:.1f}</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1rem;'
             f'font-weight:700;color:{cls_color};letter-spacing:3px;">{html_module.escape(classification)}</span><br/>'
             f'<span style="font-size:0.65rem;color:{_DIM};">'
             f'Algorithm Agreement: {html_module.escape(agreement)}</span></div>',
@@ -3415,7 +3447,7 @@ def _render_ensemble_section(ensemble):
         # One-liner
         if one_liner:
             st.markdown(
-                f'<div style="text-align:center;padding:8px;margin:0 0 1rem 0;'
+                '<div style="text-align:center;padding:8px;margin:0 0 1rem 0;'
                 f'font-style:italic;font-size:0.8rem;color:{_TEXT};">'
                 f'{html_module.escape(one_liner)}</div>',
                 unsafe_allow_html=True,
@@ -3430,7 +3462,7 @@ def _render_ensemble_section(ensemble):
                 r=vals + [vals[0]],
                 theta=labels + [labels[0]],
                 fill="toself",
-                fillcolor=f"rgba(0,240,255,0.1)",
+                fillcolor="rgba(0,240,255,0.1)",
                 line=dict(color=_CYAN, width=2),
                 name="Component Scores",
             ))
@@ -3448,7 +3480,7 @@ def _render_ensemble_section(ensemble):
                 height=380, margin=dict(l=40, r=40, t=30, b=30),
                 showlegend=False,
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_ensemble_radar")
+            st.plotly_chart(fig, width='stretch', key="fic_ensemble_radar")
 
         # Convergence metrics — compute spread/CV from component_scores
         if component_scores:
@@ -3469,7 +3501,7 @@ def _render_ensemble_section(ensemble):
         if recs:
             st.markdown(
                 f'<div style="font-size:0.65rem;color:{_PURPLE};letter-spacing:1px;'
-                f'font-weight:700;margin-top:0.8rem;">DEFINITIVE RECOMMENDATIONS</div>',
+                'font-weight:700;margin-top:0.8rem;">DEFINITIVE RECOMMENDATIONS</div>',
                 unsafe_allow_html=True,
             )
             for i, rec in enumerate(recs[:6]):
@@ -3493,7 +3525,7 @@ def _render_ensemble_section(ensemble):
                 f'<div style="padding:12px;border:1px solid {_PURPLE}33;border-radius:8px;'
                 f'background:{_PURPLE}08;margin-top:0.8rem;">'
                 f'<span style="font-size:0.6rem;color:{_PURPLE};letter-spacing:1px;'
-                f'font-weight:700;">EXECUTIVE VERDICT</span><br/>'
+                'font-weight:700;">EXECUTIVE VERDICT</span><br/>'
                 f'<span style="font-size:0.75rem;color:{_TEXT};line-height:1.5;">'
                 f'{html_module.escape(verdict)}</span></div>',
                 unsafe_allow_html=True,
@@ -3598,6 +3630,8 @@ def _build_export_report(ds, cascade, cvi, anomalies, trends, topsis, electre,
 
 def _render_fuzzy_section(fuzzy):
     """Render fuzzy logic assessment section."""
+    if go is None:
+        return None
     try:
         overall = fuzzy.get("fuzzy_overall", {})
         domains = fuzzy.get("fuzzy_domains", {})
@@ -3608,13 +3642,13 @@ def _render_fuzzy_section(fuzzy):
         linguistic = overall.get("linguistic", "MODERATE")
         color = _GREEN if val >= 60 else (_AMBER if val >= 40 else _RED)
         st.markdown(
-            f'<div style="text-align:center;padding:12px;margin:0.5rem 0 1rem;'
+            '<div style="text-align:center;padding:12px;margin:0.5rem 0 1rem;'
             f'border:1px solid {color}33;border-radius:8px;background:{color}0a;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1.5px;">FUZZY LOGIC VERDICT</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1.8rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1.8rem;'
             f'font-weight:700;color:{color};">{val:.0f}</span>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.8rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.8rem;'
             f'color:{_DIM};margin-left:8px;">{linguistic}</span></div>',
             unsafe_allow_html=True,
         )
@@ -3650,12 +3684,12 @@ def _render_fuzzy_section(fuzzy):
                             x=0.5, xanchor="center", y=-0.15),
                 xaxis=dict(tickangle=-35, tickfont=dict(size=8, color=_DIM)),
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_fuzzy_membership")
+            st.plotly_chart(fig, width='stretch', key="fic_fuzzy_membership")
 
         # Fired rules
         if interactions:
             st.markdown(
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
                 f'color:{_DIM};margin:8px 0 4px;letter-spacing:1px;">'
                 f'FIRED RULES ({len(interactions)})</div>',
                 unsafe_allow_html=True,
@@ -3665,9 +3699,9 @@ def _render_fuzzy_section(fuzzy):
                 strength = rule.get("strength", 0)
                 scolor = _GREEN if strength > 0.5 else (_AMBER if strength > 0.25 else _DIM)
                 rules_html += (
-                    f'<div style="display:flex;align-items:center;gap:8px;'
-                    f'padding:4px 8px;margin:2px 0;background:rgba(0,240,255,0.03);'
-                    f'border-radius:4px;font-size:0.72rem;">'
+                    '<div style="display:flex;align-items:center;gap:8px;'
+                    'padding:4px 8px;margin:2px 0;background:rgba(0,240,255,0.03);'
+                    'border-radius:4px;font-size:0.72rem;">'
                     f'<span style="color:{scolor};font-weight:700;font-family:JetBrains Mono,monospace;'
                     f'min-width:40px;">{strength:.2f}</span>'
                     f'<span style="color:{_TEXT};">{html_module.escape(rule.get("rule", ""))}</span>'
@@ -3686,6 +3720,8 @@ def _render_fuzzy_section(fuzzy):
 
 def _render_graph_centrality_section(graph):
     """Render graph centrality and influence network section."""
+    if go is None:
+        return None
     try:
         nodes = graph.get("nodes", [])
         edges = graph.get("edges", [])
@@ -3693,8 +3729,8 @@ def _render_graph_centrality_section(graph):
 
         if insight:
             st.markdown(
-                f'<div style="background:rgba(68,136,255,0.06);border:1px solid rgba(68,136,255,0.15);'
-                f'border-radius:8px;padding:10px 14px;margin:0.5rem 0;font-size:0.82rem;'
+                '<div style="background:rgba(68,136,255,0.06);border:1px solid rgba(68,136,255,0.15);'
+                'border-radius:8px;padding:10px 14px;margin:0.5rem 0;font-size:0.82rem;'
                 f'color:{_TEXT};">{html_module.escape(insight)}</div>',
                 unsafe_allow_html=True,
             )
@@ -3747,22 +3783,22 @@ def _render_graph_centrality_section(graph):
                 xaxis=dict(visible=False),
                 yaxis=dict(visible=False, scaleanchor="x"),
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_graph_network")
+            st.plotly_chart(fig, width='stretch', key="fic_graph_network")
 
         # Centrality ranking table
         if nodes:
             sorted_nodes = sorted(nodes, key=lambda x: x["pagerank"], reverse=True)
             table_html = (
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.68rem;'
                 f'color:{_DIM};margin:8px 0 4px;letter-spacing:1px;">CENTRALITY RANKING</div>'
                 f'<div style="background:{_PANEL};border:1px solid rgba(0,240,255,0.1);'
-                f'border-radius:6px;padding:8px;font-size:0.72rem;">'
+                'border-radius:6px;padding:8px;font-size:0.72rem;">'
             )
             for i, nd in enumerate(sorted_nodes):
                 color = _DOMAIN_COLORS.get(nd["domain"], _CYAN)
                 table_html += (
-                    f'<div style="display:flex;align-items:center;gap:8px;'
-                    f'padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03);">'
+                    '<div style="display:flex;align-items:center;gap:8px;'
+                    'padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03);">'
                     f'<span style="color:{_DIM};min-width:18px;">#{i+1}</span>'
                     f'<span style="color:{color};font-weight:600;min-width:100px;">'
                     f'{nd["label"]}</span>'
@@ -3784,6 +3820,8 @@ def _render_graph_centrality_section(graph):
 
 def _render_clustering_section(clustering, scores):
     """Render DBSCAN domain clustering section."""
+    if go is None:
+        return None
     try:
         clusters = clustering.get("clusters", [])
         noise = clustering.get("noise_domains", [])
@@ -3792,11 +3830,11 @@ def _render_clustering_section(clustering, scores):
         # Silhouette score badge
         sil_color = _GREEN if sil > 0.5 else (_AMBER if sil > 0.2 else _RED)
         st.markdown(
-            f'<div style="text-align:center;padding:8px;margin:0.5rem 0;'
+            '<div style="text-align:center;padding:8px;margin:0.5rem 0;'
             f'border:1px solid {sil_color}33;border-radius:8px;background:{sil_color}0a;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1.5px;">SILHOUETTE SCORE</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1.5rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1.5rem;'
             f'font-weight:700;color:{sil_color};">{sil:.3f}</span></div>',
             unsafe_allow_html=True,
         )
@@ -3854,7 +3892,7 @@ def _render_clustering_section(clustering, scores):
                 **_ops_layout(height=300),
                 margin=dict(l=5, r=5, t=5, b=5),
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_dbscan_treemap")
+            st.plotly_chart(fig, width='stretch', key="fic_dbscan_treemap")
 
         # Cluster details
         for cl in clusters:
@@ -3866,7 +3904,7 @@ def _render_clustering_section(clustering, scores):
             st.markdown(
                 f'<div style="background:{_PANEL};border:1px solid {color}22;'
                 f'border-left:3px solid {color};border-radius:0 6px 6px 0;'
-                f'padding:8px 12px;margin:4px 0;font-size:0.78rem;">'
+                'padding:8px 12px;margin:4px 0;font-size:0.78rem;">'
                 f'<span style="color:{color};font-weight:700;">{cl.get("label", "")}</span>'
                 f' &mdash; {html_module.escape(char)}'
                 f'<br/><span style="color:{_DIM};font-size:0.7rem;">'
@@ -3893,6 +3931,8 @@ def _render_clustering_section(clustering, scores):
 
 def _render_robust_anomaly_section(anomaly_data):
     """Render robust anomaly detection ensemble section."""
+    if go is None:
+        return None
     try:
         anomalies = anomaly_data.get("anomalies", {})
         stats = anomaly_data.get("baseline_stats", {})
@@ -3902,11 +3942,11 @@ def _render_robust_anomaly_section(anomaly_data):
         # Profile badge
         prof_color = _GREEN if count == 0 else (_AMBER if count <= 2 else _RED)
         st.markdown(
-            f'<div style="text-align:center;padding:10px;margin:0.5rem 0;'
+            '<div style="text-align:center;padding:10px;margin:0.5rem 0;'
             f'border:1px solid {prof_color}33;border-radius:8px;background:{prof_color}0a;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1.5px;">ANOMALY PROFILE</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.85rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.85rem;'
             f'font-weight:700;color:{prof_color};">{html_module.escape(profile)}</span></div>',
             unsafe_allow_html=True,
         )
@@ -3967,7 +4007,7 @@ def _render_robust_anomaly_section(anomaly_data):
                                text=f"Mean: {mean:.0f}", showarrow=False,
                                font=dict(size=8, color=_CYAN))
 
-            st.plotly_chart(fig, use_container_width=True, key="fic_anomaly_strip")
+            st.plotly_chart(fig, width='stretch', key="fic_anomaly_strip")
 
         # Anomaly details
         for d, info in anomalies.items():
@@ -3992,7 +4032,7 @@ def _render_robust_anomaly_section(anomaly_data):
             st.markdown(
                 f'<div style="background:{_PANEL};border:1px solid {sev_color}22;'
                 f'border-left:3px solid {sev_color};border-radius:0 6px 6px 0;'
-                f'padding:6px 12px;margin:3px 0;font-size:0.75rem;">'
+                'padding:6px 12px;margin:3px 0;font-size:0.75rem;">'
                 f'<span style="color:{sev_color};font-weight:700;">{sev}</span>'
                 f' <span style="color:{_TEXT};font-weight:600;">{html_module.escape(label)}</span>'
                 f' &mdash; Z={z_val:.1f}, \u0394={dev:+.0f}, '
@@ -4011,6 +4051,8 @@ def _render_robust_anomaly_section(anomaly_data):
 
 def _render_vikor_section(vikor):
     """Render VIKOR compromise ranking section."""
+    if go is None:
+        return None
     try:
         rankings = vikor.get("rankings", [])
         compromise = vikor.get("compromise_label", "Unknown")
@@ -4018,13 +4060,13 @@ def _render_vikor_section(vikor):
 
         # Compromise badge
         st.markdown(
-            f'<div style="text-align:center;padding:10px;margin:0.5rem 0;'
+            '<div style="text-align:center;padding:10px;margin:0.5rem 0;'
             f'border:1px solid {_AMBER}33;border-radius:8px;background:{_AMBER}0a;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1.5px;">VIKOR COMPROMISE SOLUTION</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1.2rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1.2rem;'
             f'font-weight:700;color:{_AMBER};">{html_module.escape(compromise)}</span>'
-            f'<br/><span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<br/><span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{"#00ff88" if stability else "#ff3344"};">'
             f'Stability: {"CONFIRMED" if stability else "UNSTABLE"}</span></div>',
             unsafe_allow_html=True,
@@ -4050,7 +4092,7 @@ def _render_vikor_section(vikor):
                 xaxis=dict(tickangle=-35, tickfont=dict(size=8, color=_DIM)),
                 yaxis=dict(title="Q Value", gridcolor="rgba(255,255,255,0.03)"),
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_vikor_bar")
+            st.plotly_chart(fig, width='stretch', key="fic_vikor_bar")
 
     except Exception as exc:
         logger.warning("VIKOR section render failed: %s", exc)
@@ -4063,6 +4105,8 @@ def _render_vikor_section(vikor):
 
 def _render_markov_section(markov):
     """Render Markov chain stability section."""
+    if go is None:
+        return None
     try:
         stability_idx = markov.get("stability_index", 50)
         trajectory = markov.get("system_trajectory", "STABLE")
@@ -4073,11 +4117,11 @@ def _render_markov_section(markov):
 
         traj_color = _GREEN if trajectory == "IMPROVING" else (_AMBER if trajectory == "STABLE" else _RED)
         st.markdown(
-            f'<div style="text-align:center;padding:10px;margin:0.5rem 0;'
+            '<div style="text-align:center;padding:10px;margin:0.5rem 0;'
             f'border:1px solid {traj_color}33;border-radius:8px;background:{traj_color}0a;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1.5px;">SYSTEM TRAJECTORY</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1.3rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1.3rem;'
             f'font-weight:700;color:{traj_color};">{trajectory}</span>'
             f'<br/><span style="font-size:0.72rem;color:{_DIM};">'
             f'Stability: {stability_idx:.0f}/100 | '
@@ -4089,7 +4133,7 @@ def _render_markov_section(markov):
         if tm and states:
             fig = create_transition_heatmap(tm, states)
             if fig:
-                st.plotly_chart(fig, use_container_width=True, key="fic_markov_heatmap")
+                st.plotly_chart(fig, width='stretch', key="fic_markov_heatmap")
 
         # Steady state distribution
         if ss and states and go is not None:
@@ -4105,7 +4149,7 @@ def _render_markov_section(markov):
                 yaxis=dict(title="Probability", gridcolor="rgba(255,255,255,0.03)"),
                 xaxis=dict(tickfont=dict(size=10, color=_TEXT)),
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_markov_ss")
+            st.plotly_chart(fig, width='stretch', key="fic_markov_ss")
 
     except Exception as exc:
         logger.warning("Markov section render failed: %s", exc)
@@ -4118,6 +4162,8 @@ def _render_markov_section(markov):
 
 def _render_entropy_section(entropy):
     """Render entropy and information analysis section."""
+    if go is None:
+        return None
     try:
         H = entropy.get("system_entropy", 0)
         H_max = entropy.get("max_entropy", 0)
@@ -4130,11 +4176,11 @@ def _render_entropy_section(entropy):
 
         prof_color = _GREEN if "HIGH" in profile else (_AMBER if "BALANCED" in profile else _RED)
         st.markdown(
-            f'<div style="text-align:center;padding:10px;margin:0.5rem 0;'
+            '<div style="text-align:center;padding:10px;margin:0.5rem 0;'
             f'border:1px solid {prof_color}33;border-radius:8px;background:{prof_color}0a;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1.5px;">INFORMATION PROFILE</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;'
             f'font-weight:700;color:{prof_color};">{html_module.escape(profile)}</span>'
             f'<br/><span style="font-size:0.72rem;color:{_DIM};">'
             f'H={H:.3f} / H_max={H_max:.3f} | '
@@ -4165,7 +4211,7 @@ def _render_entropy_section(entropy):
                 xaxis=dict(tickangle=-35, tickfont=dict(size=8, color=_DIM)),
                 yaxis=dict(title="% Contribution", gridcolor="rgba(255,255,255,0.03)"),
             )
-            st.plotly_chart(fig, use_container_width=True, key="fic_entropy_chart")
+            st.plotly_chart(fig, width='stretch', key="fic_entropy_chart")
 
     except Exception as exc:
         logger.warning("Entropy section render failed: %s", exc)
@@ -4178,6 +4224,8 @@ def _render_entropy_section(entropy):
 
 def _render_pareto_section(pareto):
     """Render Pareto frontier optimization section."""
+    if go is None:
+        return None
     try:
         optimal = pareto.get("pareto_optimal", [])
         dominated = pareto.get("dominated", [])
@@ -4186,11 +4234,11 @@ def _render_pareto_section(pareto):
 
         eff_color = _GREEN if efficiency >= 0.6 else (_AMBER if efficiency >= 0.3 else _RED)
         st.markdown(
-            f'<div style="text-align:center;padding:10px;margin:0.5rem 0;'
+            '<div style="text-align:center;padding:10px;margin:0.5rem 0;'
             f'border:1px solid {eff_color}33;border-radius:8px;background:{eff_color}0a;">'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};letter-spacing:1.5px;">PARETO EFFICIENCY</span><br/>'
-            f'<span style="font-family:JetBrains Mono,monospace;font-size:1.5rem;'
+            '<span style="font-family:JetBrains Mono,monospace;font-size:1.5rem;'
             f'font-weight:700;color:{eff_color};">{efficiency:.0%}</span>'
             f'<br/><span style="font-size:0.72rem;color:{_DIM};">'
             f'{len(optimal)} optimal / {len(dominated)} dominated</span></div>',
@@ -4200,18 +4248,18 @@ def _render_pareto_section(pareto):
         # Pareto scatter chart
         fig = create_pareto_scatter(pareto)
         if fig:
-            st.plotly_chart(fig, use_container_width=True, key="fic_pareto_scatter")
+            st.plotly_chart(fig, width='stretch', key="fic_pareto_scatter")
 
         # Trade-off insights
         if trade_offs:
             st.markdown(
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
                 f'color:{_DIM};margin:8px 0 4px;letter-spacing:1px;">TRADE-OFF INSIGHTS</div>',
                 unsafe_allow_html=True,
             )
             for ti in trade_offs:
                 st.markdown(
-                    f'<div style="padding:4px 10px;margin:2px 0;font-size:0.75rem;'
+                    '<div style="padding:4px 10px;margin:2px 0;font-size:0.75rem;'
                     f'color:{_TEXT};border-left:2px solid {_GREEN}33;">'
                     f'{html_module.escape(ti)}</div>',
                     unsafe_allow_html=True,
@@ -4226,7 +4274,7 @@ def _render_pareto_section(pareto):
                 st.markdown(
                     f'<div style="background:{_PANEL};border:1px solid {pc}22;'
                     f'border-left:3px solid {pc};border-radius:0 6px 6px 0;'
-                    f'padding:6px 12px;margin:3px 0;font-size:0.75rem;">'
+                    'padding:6px 12px;margin:3px 0;font-size:0.75rem;">'
                     f'<span style="color:{pc};font-weight:700;">{priority}</span> '
                     f'<span style="color:{_TEXT};font-weight:600;">'
                     f'{html_module.escape(info.get("label", d))}</span>'
@@ -4247,6 +4295,8 @@ def _render_pareto_section(pareto):
 
 def _render_game_theory_section(gt, scores):
     """Render game theory analysis: Nash equilibrium & Shapley values."""
+    if go is None:
+        return None
     try:
         nash = gt.get("nash_equilibrium", {})
         shapley = gt.get("shapley_values", {})
@@ -4324,7 +4374,7 @@ def _render_game_theory_section(gt, scores):
                     xaxis=dict(title="Shapley Value", gridcolor="rgba(255,255,255,0.03)"),
                     yaxis=dict(autorange="reversed"),
                 )
-                st.plotly_chart(fig, use_container_width=True, key="fc_game_shapley")
+                st.plotly_chart(fig, width='stretch', key="fc_game_shapley")
         except Exception:
             pass
 
@@ -4339,6 +4389,8 @@ def _render_game_theory_section(gt, scores):
 
 def _render_cellular_automata_section(ca):
     """Render cellular automata evolution heatmap."""
+    if go is None:
+        return None
     try:
         evolution = ca.get("evolution", [])
         domain_order = ca.get("domain_order", [])
@@ -4409,7 +4461,7 @@ def _render_cellular_automata_section(ca):
                     xaxis=dict(tickfont=dict(size=8)),
                     yaxis=dict(autorange="reversed", tickfont=dict(size=8)),
                 )
-                st.plotly_chart(fig, use_container_width=True, key="fc_ca_heatmap")
+                st.plotly_chart(fig, width='stretch', key="fc_ca_heatmap")
         except Exception:
             pass
 
@@ -4424,6 +4476,8 @@ def _render_cellular_automata_section(ca):
 
 def _render_genetic_algorithm_section(ga, scores):
     """Render genetic algorithm resource optimization results."""
+    if go is None:
+        return None
     try:
         alloc = ga.get("optimal_allocation", {})
         fitness = ga.get("optimal_fitness", 0)
@@ -4491,7 +4545,7 @@ def _render_genetic_algorithm_section(ga, scores):
                         height=260, margin=dict(l=10, r=10, t=10, b=10),
                         showlegend=False,
                     )
-                    st.plotly_chart(fig, use_container_width=True, key="fc_ga_alloc")
+                    st.plotly_chart(fig, width='stretch', key="fc_ga_alloc")
             except Exception:
                 pass
 
@@ -4505,7 +4559,7 @@ def _render_genetic_algorithm_section(ga, scores):
                         mode="lines",
                         line=dict(color=_GREEN, width=2),
                         fill="tozeroy",
-                        fillcolor=f"rgba(0,255,136,0.08)",
+                        fillcolor="rgba(0,255,136,0.08)",
                     ))
                     fig.update_layout(
                         paper_bgcolor="rgba(0,0,0,0)",
@@ -4515,7 +4569,7 @@ def _render_genetic_algorithm_section(ga, scores):
                         xaxis=dict(title="Generation", gridcolor="rgba(255,255,255,0.03)"),
                         yaxis=dict(title="Fitness", gridcolor="rgba(255,255,255,0.03)"),
                     )
-                    st.plotly_chart(fig, use_container_width=True, key="fc_ga_conv")
+                    st.plotly_chart(fig, width='stretch', key="fc_ga_conv")
             except Exception:
                 pass
 
@@ -4530,6 +4584,8 @@ def _render_genetic_algorithm_section(ga, scores):
 
 def _render_wavelet_section(wv):
     """Render wavelet multi-resolution analysis."""
+    if go is None:
+        return None
     try:
         energy_dist = wv.get("energy_distribution", {})
         dominant = wv.get("dominant_scale", "")
@@ -4598,7 +4654,7 @@ def _render_wavelet_section(wv):
                     xaxis=dict(title="Wavelet Level"),
                     yaxis=dict(title="Energy %", gridcolor="rgba(255,255,255,0.03)"),
                 )
-                st.plotly_chart(fig, use_container_width=True, key="fc_wavelet_energy")
+                st.plotly_chart(fig, width='stretch', key="fc_wavelet_energy")
         except Exception:
             pass
 
@@ -4606,7 +4662,7 @@ def _render_wavelet_section(wv):
         if anomaly_coeffs:
             st.markdown(
                 f'<div style="font-size:0.72rem;color:{_DIM};margin-top:8px;letter-spacing:1px">'
-                f'ANOMALOUS WAVELET COEFFICIENTS</div>',
+                'ANOMALOUS WAVELET COEFFICIENTS</div>',
                 unsafe_allow_html=True,
             )
             for ac in anomaly_coeffs[:5]:
@@ -4634,6 +4690,8 @@ def _render_wavelet_section(wv):
 def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
     """Render the Omniscient Intelligence Synthesis section with full analytics.
     Phase 3A: integrated search via search_and_visualize()."""
+    if go is None:
+        return None
     try:
         # Phase 3A: Search integration at top
         search_query = st.text_input(
@@ -4659,7 +4717,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                     st.markdown(
                         f'<div style="border:1px solid {_CYAN}33;border-radius:8px;'
                         f'padding:12px;margin:8px 0;background:{_CYAN}05;'
-                        f'font-family:JetBrains Mono,monospace;font-size:0.72rem;'
+                        'font-family:JetBrains Mono,monospace;font-size:0.72rem;'
                         f'color:{_TEXT};line-height:1.6;">'
                         f'{html_module.escape(str(synthesis))}</div>',
                         unsafe_allow_html=True,
@@ -4697,7 +4755,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                                 fig_mini = _gauge_chart(d_score, d_name, 100,
                                                         _GREEN if d_score >= 60 else _AMBER,
                                                         160)
-                                st.plotly_chart(fig_mini, use_container_width=True,
+                                st.plotly_chart(fig_mini, width='stretch',
                                                 key=f"fic_search_gauge_{ci}")
                             elif ct == "radar" and isinstance(scores, dict):
                                 # Mini radar with just relevant domains
@@ -4720,7 +4778,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                                                                    gridcolor=_hex_rgba(_DIM, 0.13))),
                                         showlegend=False,
                                     )
-                                    st.plotly_chart(fig_r, use_container_width=True,
+                                    st.plotly_chart(fig_r, width='stretch',
                                                     key=f"fic_search_radar_{ci}")
                             else:
                                 # Default: simple bar
@@ -4735,7 +4793,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                                     xaxis=dict(range=[0, 100], showgrid=False),
                                     yaxis=dict(showticklabels=True),
                                 )
-                                st.plotly_chart(fig_b, use_container_width=True,
+                                st.plotly_chart(fig_b, width='stretch',
                                                 key=f"fic_search_bar_{ci}")
 
                 st.markdown("<hr style='border-color:#1a1f2e;margin:12px 0;'>",
@@ -4767,17 +4825,17 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
         # --- Row 1: Grade badge (centered) ---
         safe_grade = html_module.escape(str(grade))
         st.markdown(
-            f'<div style="text-align:center;padding:16px;margin:0.5rem 0;'
+            '<div style="text-align:center;padding:16px;margin:0.5rem 0;'
             f'border:1px solid {gc}33;border-radius:10px;background:{gc}08;">'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.6rem;'
             f'color:{_DIM};letter-spacing:1.5px;">OMNISCIENT INTELLIGENCE GRADE</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:3rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:3rem;'
             f'font-weight:900;color:{gc};margin:4px 0;">{safe_grade}</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:1.2rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:1.2rem;'
             f'color:{gc};">{omni_score:.1f}/100</div>'
-            f'<div style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
+            '<div style="font-family:JetBrains Mono,monospace;font-size:0.65rem;'
             f'color:{_DIM};margin-top:4px;">CI: [{ci[0]:.1f}, {ci[1]:.1f}]</div>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -4850,7 +4908,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                         showlegend=False,
                         font=dict(color=_TEXT),
                     )
-                    st.plotly_chart(fig_radar, use_container_width=True,
+                    st.plotly_chart(fig_radar, width='stretch',
                                     key="fic_omniscient_radar")
                 else:
                     st.caption("No domain scores available for radar chart.")
@@ -4922,7 +4980,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                         tickfont=dict(size=8, color=_TEXT),
                         autorange="reversed",
                     )
-                    st.plotly_chart(fig_bars, use_container_width=True,
+                    st.plotly_chart(fig_bars, width='stretch',
                                     key="fic_omniscient_bars")
                 else:
                     st.caption("No component scores available.")
@@ -4959,7 +5017,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
             )
             fig_conv.update_xaxes(color=_DIM, tickfont=dict(size=8))
             fig_conv.update_yaxes(color=_DIM, tickfont=dict(size=8))
-            st.plotly_chart(fig_conv, use_container_width=True,
+            st.plotly_chart(fig_conv, width='stretch',
                             key="fic_omniscient_convergence")
 
         # --- Row 5: Two columns — Dependency heatmap + Evidence gauge ---
@@ -5054,7 +5112,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                                     fig_dep.update_yaxes(
                                         tickfont=dict(size=8, color=_TEXT),
                                     )
-                                    st.plotly_chart(fig_dep, use_container_width=True,
+                                    st.plotly_chart(fig_dep, width='stretch',
                                                     key="fic_omniscient_deps")
                                 else:
                                     # Phase 3C: Network graph view
@@ -5110,7 +5168,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                                                    showticklabels=False),
                                         font=dict(color=_TEXT),
                                     )
-                                    st.plotly_chart(fig_net, use_container_width=True,
+                                    st.plotly_chart(fig_net, width='stretch',
                                                     key="fic_omniscient_network")
 
                                 # Phase 3C: strongest/weakest dependency callout
@@ -5129,16 +5187,16 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                                             weakest_pair = (dep_labels[i], dep_labels[j])
                                 if strongest_pair[0]:
                                     st.markdown(
-                                        f'<div style="font-size:0.65rem;margin-top:6px;">'
+                                        '<div style="font-size:0.65rem;margin-top:6px;">'
                                         f'<span style="color:{_GREEN};font-weight:700;">'
-                                        f'STRONGEST:</span> '
+                                        'STRONGEST:</span> '
                                         f'<span style="color:{_TEXT};">'
                                         f'{html_module.escape(strongest_pair[0])} &harr; '
                                         f'{html_module.escape(strongest_pair[1])} '
                                         f'({strongest_val:.2f})</span>'
-                                        f'&nbsp;&nbsp;'
+                                        '&nbsp;&nbsp;'
                                         f'<span style="color:{_RED};font-weight:700;">'
-                                        f'WEAKEST:</span> '
+                                        'WEAKEST:</span> '
                                         f'<span style="color:{_TEXT};">'
                                         f'{html_module.escape(weakest_pair[0])} &harr; '
                                         f'{html_module.escape(weakest_pair[1])} '
@@ -5200,7 +5258,7 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
                             margin=dict(l=30, r=30, t=60, b=10),
                             font=dict(color=_TEXT),
                         )
-                        st.plotly_chart(fig_gauge, use_container_width=True,
+                        st.plotly_chart(fig_gauge, width='stretch',
                                         key="fic_omniscient_gauge")
                     else:
                         st.caption("No conflict level data available.")
@@ -5208,9 +5266,9 @@ def _render_omniscient_section(omniscient, scores, details=None, raw_data=None):
         # --- Row 6: Key insights in 2 columns ---
         if insights:
             st.markdown(
-                f'<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
+                '<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;'
                 f'color:{_GREEN};font-weight:700;letter-spacing:1px;margin:12px 0 6px 0;">'
-                f'KEY INSIGHTS</div>',
+                'KEY INSIGHTS</div>',
                 unsafe_allow_html=True,
             )
             safe_insights = insights[:6]

@@ -24,13 +24,11 @@ from src.data_hub import get_hub_data
 from src.unified_intelligence import (
     INTELLIGENCE_DOMAINS,
     _classify_score,
-    _compute_overall_score,
 )
 from src.decision_matrix import (
     DECISION_SCENARIOS,
     VERDICT_GO,
     VERDICT_CAUTION,
-    VERDICT_COLORS,
     _collect_location_data,
     _evaluate_scenario,
 )
@@ -281,15 +279,15 @@ def render_intelligence_briefing_tab():
 
     st.markdown(
         f'<div class="tab-header" style="border-left:4px solid {OPS_PURPLE};'
-        f'background:rgba(170,85,255,0.06);padding:18px 24px;border-radius:12px;'
-        f'margin-bottom:18px;">'
+        'background:rgba(170,85,255,0.06);padding:18px 24px;border-radius:12px;'
+        'margin-bottom:18px;">'
         f"<h4 style='color:{OPS_TEXT};margin:0;font-family:JetBrains Mono,monospace;'>"
-        f"Intelligence Briefing</h4>"
+        "Intelligence Briefing</h4>"
         f"<p style='color:{OPS_TEXT_DIM};margin:6px 0 0 0;font-family:JetBrains Mono,monospace;"
-        f"font-size:0.82rem;'>Unified briefing combining "
-        f"all intelligence domains, 8 decision scenarios, cross-correlations, "
-        f"SWOT analysis, and actionable recommendations.</p>"
-        f"</div>",
+        "font-size:0.82rem;'>Unified briefing combining "
+        "all intelligence domains, 8 decision scenarios, cross-correlations, "
+        "SWOT analysis, and actionable recommendations.</p>"
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -298,15 +296,15 @@ def render_intelligence_briefing_tab():
 
     run = st.button(
         "Generate Intelligence Briefing",
-        type="primary", key="ib_run", use_container_width=True,
+        type="primary", key="ib_run", width='stretch',
     )
 
     if not run:
         st.markdown(
-            f'<div class="ops-terminal">'
-            f'<span class="ops-term-label">AWAITING COMMAND</span>'
-            f'Set a location and click Generate Intelligence Briefing.'
-            f'</div>',
+            '<div class="ops-terminal">'
+            '<span class="ops-term-label">AWAITING COMMAND</span>'
+            'Set a location and click Generate Intelligence Briefing.'
+            '</div>',
             unsafe_allow_html=True,
         )
         return
@@ -353,10 +351,10 @@ def render_intelligence_briefing_tab():
     # SECTION 1: EXECUTIVE SUMMARY
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-01</span>'
-        f'<span class="ops-section-title">Executive Summary</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-01</span>'
+        '<span class="ops-section-title">Executive Summary</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -374,15 +372,15 @@ def render_intelligence_briefing_tab():
 
     st.markdown(
         f'<div style="background:{OPS_BG};border:1px solid {OPS_GRID};'
-        f'border-radius:10px;padding:18px;margin:8px 0;">'
-        f'<div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;">'
+        'border-radius:10px;padding:18px;margin:8px 0;">'
+        '<div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;">'
         f'<div class="ops-badge ops-badge-lg {badge_class}">{overall:.0f}</div>'
         f'<div><h4 style="color:{OPS_TEXT};margin:0;font-family:JetBrains Mono,monospace;">'
         f'{safe_loc_name}</h4>'
         f'<p style="color:{OPS_CYAN};margin:2px 0 0;font-size:0.78rem;'
         f'font-family:JetBrains Mono,monospace;">{lat:.5f}, {lon:.5f}</p>'
         f'<p style="color:{overall_color};margin:4px 0 0;font-weight:600;'
-        f'font-family:JetBrains Mono,monospace;">'
+        'font-family:JetBrains Mono,monospace;">'
         f'{html_module.escape(overall_label)} | CONF: {int(confidence * 100)}%</p></div></div>'
         f'<p style="color:{OPS_TEXT};font-size:0.85rem;line-height:1.6;margin:0;">'
         f'{summary}</p></div>',
@@ -393,10 +391,10 @@ def render_intelligence_briefing_tab():
     # SECTION 2: 12 KEY METRICS DASHBOARD
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-02</span>'
-        f'<span class="ops-section-title">Key Metrics Dashboard</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-02</span>'
+        '<span class="ops-section-title">Key Metrics Dashboard</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -418,10 +416,10 @@ def render_intelligence_briefing_tab():
     for i, (label, value) in enumerate(metrics):
         with mc[i % 4]:
             st.markdown(
-                f'<div class="ops-metric">'
+                '<div class="ops-metric">'
                 f'<div class="ops-metric-value" style="font-size:1.3rem;">{value}</div>'
                 f'<div class="ops-metric-label">{label}</div>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -429,10 +427,10 @@ def render_intelligence_briefing_tab():
     # SECTION 3: 10 DOMAIN ANALYSIS
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-03</span>'
-        f'<span class="ops-section-title">10-Domain Intelligence Analysis</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-03</span>'
+        '<span class="ops-section-title">10-Domain Intelligence Analysis</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -440,12 +438,12 @@ def render_intelligence_briefing_tab():
     with col_r:
         st.plotly_chart(
             _build_polar_area(scores),
-            key="ib_polar", use_container_width=True,
+            key="ib_polar", width='stretch',
         )
     with col_b:
         st.plotly_chart(
             _build_domain_bar_chart(scores),
-            key="ib_bars", use_container_width=True,
+            key="ib_bars", width='stretch',
         )
 
     # Domain detail cards (2 rows of 5)
@@ -460,15 +458,15 @@ def render_intelligence_briefing_tab():
             with cols[idx]:
                 st.markdown(
                     f'<div style="background:{OPS_BG};border:1px solid {dom_color}33;'
-                    f'border-radius:8px;padding:10px;text-align:center;'
-                    f'font-family:JetBrains Mono,monospace;">'
+                    'border-radius:8px;padding:10px;text-align:center;'
+                    'font-family:JetBrains Mono,monospace;">'
                     f'<div style="font-size:20px;">{meta["icon"]}</div>'
                     f'<div style="color:{OPS_TEXT};font-size:0.72rem;font-weight:600;">'
                     f'{html_module.escape(meta["name"])}</div>'
                     f'<div style="font-size:1.3rem;font-weight:bold;color:{dom_color};">'
                     f'{sc:.0f}</div>'
                     f'<div style="color:{OPS_TEXT_DIM};font-size:0.65rem;">{sc_label}</div>'
-                    f'</div>',
+                    '</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -476,10 +474,10 @@ def render_intelligence_briefing_tab():
     # SECTION 4: CROSS-CORRELATIONS
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-04</span>'
-        f'<span class="ops-section-title">Cross-Correlation Insights</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-04</span>'
+        '<span class="ops-section-title">Cross-Correlation Insights</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -514,7 +512,7 @@ def render_intelligence_briefing_tab():
                 st.markdown(
                     f'<div style="border-left:3px solid {color};padding:8px 12px;'
                     f'margin:4px 0;background:{OPS_BG};border-radius:0 8px 8px 0;'
-                    f'font-family:JetBrains Mono,monospace;">'
+                    'font-family:JetBrains Mono,monospace;">'
                     f'<strong style="color:{color};font-size:0.78rem;">'
                     f'{html_module.escape(ins.get("title", ""))}</strong>'
                     f' <span style="color:{OPS_TEXT_DIM};font-size:0.68rem;">'
@@ -523,7 +521,7 @@ def render_intelligence_briefing_tab():
                     f'{html_module.escape(ins.get("text", ""))}</span><br/>'
                     f'<span style="color:{OPS_TEXT_DIM};font-size:0.65rem;">'
                     f'Domains: {html_module.escape(domains_str)}</span>'
-                    f'</div>',
+                    '</div>',
                     unsafe_allow_html=True,
                 )
     else:
@@ -533,10 +531,10 @@ def render_intelligence_briefing_tab():
     # SECTION 5: SWOT ANALYSIS
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-05</span>'
-        f'<span class="ops-section-title">SWOT Analysis</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-05</span>'
+        '<span class="ops-section-title">SWOT Analysis</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -549,9 +547,9 @@ def render_intelligence_briefing_tab():
         ) if s_items else f'<li style="color:{OPS_TEXT_DIM};">None identified</li>'
         st.markdown(
             f'<div style="background:rgba(0,255,136,0.04);border:1px solid {OPS_GREEN}44;'
-            f'border-radius:8px;padding:14px;">'
+            'border-radius:8px;padding:14px;">'
             f'<h5 style="color:{OPS_GREEN};margin:0 0 8px;font-family:JetBrains Mono,monospace;'
-            f'font-size:0.78rem;">STRENGTHS</h5>'
+            'font-size:0.78rem;">STRENGTHS</h5>'
             f'<ul style="margin:0;padding-left:18px;">{s_html}</ul></div>',
             unsafe_allow_html=True,
         )
@@ -562,9 +560,9 @@ def render_intelligence_briefing_tab():
         ) if o_items else f'<li style="color:{OPS_TEXT_DIM};">None identified</li>'
         st.markdown(
             f'<div style="background:rgba(0,240,255,0.04);border:1px solid {OPS_CYAN}44;'
-            f'border-radius:8px;padding:14px;margin-top:10px;">'
+            'border-radius:8px;padding:14px;margin-top:10px;">'
             f'<h5 style="color:{OPS_CYAN};margin:0 0 8px;font-family:JetBrains Mono,monospace;'
-            f'font-size:0.78rem;">OPPORTUNITIES</h5>'
+            'font-size:0.78rem;">OPPORTUNITIES</h5>'
             f'<ul style="margin:0;padding-left:18px;">{o_html}</ul></div>',
             unsafe_allow_html=True,
         )
@@ -577,9 +575,9 @@ def render_intelligence_briefing_tab():
         ) if w_items else f'<li style="color:{OPS_TEXT_DIM};">None identified</li>'
         st.markdown(
             f'<div style="background:rgba(255,51,68,0.04);border:1px solid {OPS_RED}44;'
-            f'border-radius:8px;padding:14px;">'
+            'border-radius:8px;padding:14px;">'
             f'<h5 style="color:{OPS_RED};margin:0 0 8px;font-family:JetBrains Mono,monospace;'
-            f'font-size:0.78rem;">WEAKNESSES</h5>'
+            'font-size:0.78rem;">WEAKNESSES</h5>'
             f'<ul style="margin:0;padding-left:18px;">{w_html}</ul></div>',
             unsafe_allow_html=True,
         )
@@ -590,9 +588,9 @@ def render_intelligence_briefing_tab():
         ) if t_items else f'<li style="color:{OPS_TEXT_DIM};">None identified</li>'
         st.markdown(
             f'<div style="background:rgba(255,170,0,0.04);border:1px solid {OPS_AMBER}44;'
-            f'border-radius:8px;padding:14px;margin-top:10px;">'
+            'border-radius:8px;padding:14px;margin-top:10px;">'
             f'<h5 style="color:{OPS_AMBER};margin:0 0 8px;font-family:JetBrains Mono,monospace;'
-            f'font-size:0.78rem;">THREATS</h5>'
+            'font-size:0.78rem;">THREATS</h5>'
             f'<ul style="margin:0;padding-left:18px;">{t_html}</ul></div>',
             unsafe_allow_html=True,
         )
@@ -601,16 +599,16 @@ def render_intelligence_briefing_tab():
     # SECTION 6: 8 DECISION SCENARIOS
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-06</span>'
-        f'<span class="ops-section-title">8 Decision Scenarios</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-06</span>'
+        '<span class="ops-section-title">8 Decision Scenarios</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
     st.plotly_chart(
         _build_scenario_comparison(scenario_results),
-        key="ib_scenario_cmp", use_container_width=True,
+        key="ib_scenario_cmp", width='stretch',
     )
 
     ops_verdict_colors = {"GO": OPS_GREEN, "CAUTION": OPS_AMBER, "NO-GO": OPS_RED}
@@ -622,14 +620,14 @@ def render_intelligence_briefing_tab():
             st.markdown(
                 f'<div style="text-align:center;padding:12px;border:2px solid {v_color};'
                 f'border-radius:10px;margin:4px 0;background:{OPS_BG};'
-                f'font-family:JetBrains Mono,monospace;">'
+                'font-family:JetBrains Mono,monospace;">'
                 f'<div style="font-size:24px;">{result.get("icon", "")}</div>'
                 f'<div style="color:{OPS_TEXT_DIM};font-size:0.7rem;">'
                 f'{html_module.escape(result["name"])}</div>'
                 f'<div style="font-size:1.5rem;font-weight:bold;color:{v_color};">'
                 f'{result["overall_score"]:.0f}</div>'
                 f'<div style="font-size:0.78rem;font-weight:bold;color:{v_color};">{v}</div>'
-                f'</div>',
+                '</div>',
                 unsafe_allow_html=True,
             )
 
@@ -664,10 +662,10 @@ def render_intelligence_briefing_tab():
     # SECTION 7: RECOMMENDATIONS
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-07</span>'
-        f'<span class="ops-section-title">Recommendations</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-07</span>'
+        '<span class="ops-section-title">Recommendations</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -678,8 +676,8 @@ def render_intelligence_briefing_tab():
             cc = conf_colors.get(conf, OPS_TEXT_DIM)
             st.markdown(
                 f'<div style="background:{OPS_BG};border:1px solid {OPS_GRID};'
-                f'border-radius:8px;padding:12px 16px;margin:6px 0;'
-                f'font-family:JetBrains Mono,monospace;">'
+                'border-radius:8px;padding:12px 16px;margin:6px 0;'
+                'font-family:JetBrains Mono,monospace;">'
                 f'<span style="color:{OPS_TEXT_DIM};font-size:0.7rem;">#{rank}</span> '
                 f'<span style="color:{OPS_TEXT};font-weight:bold;font-size:0.82rem;">'
                 f'{html_module.escape(rec.get("action", ""))}</span>'
@@ -696,10 +694,10 @@ def render_intelligence_briefing_tab():
     # SECTION 8: AGGREGATED CHARTS
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-08</span>'
-        f'<span class="ops-section-title">Aggregated Analysis Charts</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-08</span>'
+        '<span class="ops-section-title">Aggregated Analysis Charts</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -707,33 +705,33 @@ def render_intelligence_briefing_tab():
     with ch1:
         st.markdown(
             f'<span style="color:{OPS_TEXT_DIM};font-family:JetBrains Mono,monospace;'
-            f'font-size:0.7rem;text-transform:uppercase;">Domain Correlation Heatmap</span>',
+            'font-size:0.7rem;text-transform:uppercase;">Domain Correlation Heatmap</span>',
             unsafe_allow_html=True,
         )
         st.plotly_chart(
             _build_correlation_heatmap(scores),
-            key="ib_heatmap", use_container_width=True,
+            key="ib_heatmap", width='stretch',
         )
 
     with ch2:
         st.markdown(
             f'<span style="color:{OPS_TEXT_DIM};font-family:JetBrains Mono,monospace;'
-            f'font-size:0.7rem;text-transform:uppercase;">Environment Composite</span>',
+            'font-size:0.7rem;text-transform:uppercase;">Environment Composite</span>',
             unsafe_allow_html=True,
         )
         st.plotly_chart(
             _build_environment_stacked(scores),
-            key="ib_env_stack", use_container_width=True,
+            key="ib_env_stack", width='stretch',
         )
 
     # ================================================================
     # SECTION 9: MATH TRANSPARENCY
     # ================================================================
     st.markdown(
-        f'<div class="ops-section-header">'
-        f'<span class="ops-section-label">BRIEF-09</span>'
-        f'<span class="ops-section-title">Mathematical Transparency</span>'
-        f'</div>',
+        '<div class="ops-section-header">'
+        '<span class="ops-section-label">BRIEF-09</span>'
+        '<span class="ops-section-title">Mathematical Transparency</span>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -744,36 +742,36 @@ def render_intelligence_briefing_tab():
     humidity = details.get("humidity", 50)
 
     st.markdown(
-        f'<div class="ops-terminal">'
-        f'<span class="ops-term-label">SCORING ALGORITHMS</span>'
-        f'<br>'
+        '<div class="ops-terminal">'
+        '<span class="ops-term-label">SCORING ALGORITHMS</span>'
+        '<br>'
         f'<span style="color:{OPS_CYAN};">// Shannon-Wiener Diversity (Ecology)</span><br>'
         f"H' = -\u03A3(p_i * ln(p_i)) over kingdom proportions<br>"
         f"Normalized: H'/H'_max where H'_max = ln(5) = {math.log(5):.3f}<br>"
-        f'<br>'
+        '<br>'
         f'<span style="color:{OPS_CYAN};">// Bayesian Risk Posterior (Hazard Safety)</span><br>'
-        f'P(risk|evidence) = P(evidence|risk)*P(risk) / P(evidence)<br>'
+        'P(risk|evidence) = P(evidence|risk)*P(risk) / P(evidence)<br>'
         f'Prior: min(eq_count/100, 0.5) = {min(eq_count / 100.0, 0.5) if eq_count > 0 else 0.05:.3f}<br>'
         f'Likelihoods: seismic={min(max_mag / 9.0, 0.99):.3f}, flood, landslide, pollution<br>'
-        f'<br>'
+        '<br>'
         f'<span style="color:{OPS_CYAN};">// Sigmoid Normalization (Climate Comfort)</span><br>'
         f'\u03C3(x) = 1 / (1 + e^(-k*(x-m)))<br>'
         f'temp_score = \u03C3({avg_temp:.1f}, midpoint=20, k=0.3) = '
         f'{1.0 / (1.0 + math.exp(-0.3 * (avg_temp - 20))):.3f}<br>'
         f'humid_score = \u03C3({humidity:.0f}, midpoint=50, k=0.15) = '
         f'{1.0 / (1.0 + math.exp(-0.15 * (humidity - 50))):.3f}<br>'
-        f'<br>'
+        '<br>'
         f'<span style="color:{OPS_CYAN};">// Z-Score Confidence (Cross-Correlations)</span><br>'
-        f'z = (score - mean) / std<br>'
-        f'confidence = (z + 3) / 6, clamped to [0, 1]<br>'
-        f'<br>'
+        'z = (score - mean) / std<br>'
+        'confidence = (z + 3) / 6, clamped to [0, 1]<br>'
+        '<br>'
         f"<span style=\"color:{OPS_CYAN};\">// Moran's I Proxy (Geological Stability)</span><br>"
         f"I = n * \u03A3((x_i - x\u0304)(x_j - x\u0304)) / \u03A3((x_k - x\u0304)\u00b2)<br>"
-        f'High spatial autocorrelation = flat terrain = +stability bonus<br>'
-        f'<br>'
+        'High spatial autocorrelation = flat terrain = +stability bonus<br>'
+        '<br>'
         f'<span style="color:{OPS_CYAN};">// Data Confidence</span><br>'
         f'confidence = available_sources / total_sources = {int(confidence * 100)}%<br>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -781,8 +779,8 @@ def render_intelligence_briefing_tab():
     ts_loc_name = get_short_name() or f"{lat:.5f}, {lon:.5f}"
     st.markdown(
         f'<div style="text-align:center;color:{OPS_TEXT_DIM};font-size:0.68rem;'
-        f'margin-top:20px;font-family:JetBrains Mono,monospace;">'
-        f'INTELLIGENCE BRIEFING // '
+        'margin-top:20px;font-family:JetBrains Mono,monospace;">'
+        'INTELLIGENCE BRIEFING // '
         f'{datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")} UTC // '
         f'{html_module.escape(ts_loc_name)} ({lat:.5f}, {lon:.5f})</div>',
         unsafe_allow_html=True,

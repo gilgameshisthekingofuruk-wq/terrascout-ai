@@ -7,17 +7,16 @@ prison locations, drug trafficking routes, and Interpol activity.
 All static data is hardcoded; Overpass API is used for live amenity queries.
 """
 
-import io
 import html
 import streamlit as st
 import pandas as pd
 try:
     import folium
-    import folium.plugins as folium_plugins
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -670,7 +669,7 @@ def _render_global_peace_index():
 
     # Map
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         country = row["Country"]
         score = row["GPI Score"]
         coords = COUNTRY_COORDS.get(country)
@@ -695,11 +694,11 @@ def _render_global_peace_index():
     top_colors = [_gpi_color(v) for v in top_vals]
     fig = _dark_bar_chart(top_labels, top_vals, top_colors,
                           "Top 15 Most Peaceful Countries", "GPI Score", "")
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
     # Dataframe & download
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "global_peace_index.csv", "text/csv",
                        key="gpi_csv")
@@ -724,7 +723,7 @@ def _render_safest_cities():
     c4.metric("Avg Score", f"{df['score'].mean():.1f}" if len(df) > 0 else "N/A")
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = _city_score_color(row["score"])
         popup_html = (f"<b>{html.escape(row['city'])}</b><br>"
                       f"Country: {html.escape(row['country'])}<br>"
@@ -744,10 +743,10 @@ def _render_safest_cities():
     colors = [_city_score_color(v) for v in vals]
     fig = _dark_bar_chart(labels, vals, colors, "Top 20 Safest Cities",
                           "Safety Score", "")
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
-    st.dataframe(df[["city", "country", "score", "lat", "lon"]], width="stretch")
+    st.dataframe(df[["city", "country", "score", "lat", "lon"]], width='stretch')
     csv = df.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "safest_cities.csv", "text/csv",
                        key="safecity_csv")
@@ -776,7 +775,7 @@ def _render_travel_advisory():
     c4.metric("Level 4 (Do Not Travel)", level_counts.get(4, 0))
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         country = row["Country"]
         level = row["Level"]
         coords = COUNTRY_COORDS.get(country)
@@ -806,10 +805,10 @@ def _render_travel_advisory():
         t.set_color(_TEXT)
     ax.set_title("Advisory Level Distribution", color=_ACCENT, fontsize=12, fontweight="bold")
     plt.tight_layout()
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "travel_advisories.csv", "text/csv",
                        key="ta_csv")
@@ -829,7 +828,7 @@ def _render_piracy_hotspots():
     c4.metric("Avg Incidents", f"{df['incidents_year'].mean():.0f}")
 
     m = folium.Map(location=[10, 50], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = PIRACY_RISK_COLORS.get(row["risk"], "#f97316")
         popup_html = (f"<b>{html.escape(row['zone'])}</b><br>"
                       f"Risk: {html.escape(row['risk'])}<br>"
@@ -844,7 +843,7 @@ def _render_piracy_hotspots():
         ).add_to(m)
         folium.Marker(
             location=[row["lat"], row["lon"]],
-            icon=folium.DivIcon(html=f'<div style="font-size:18px;">&#x2620;</div>'),
+            icon=folium.DivIcon(html='<div style="font-size:18px;">&#x2620;</div>'),
             tooltip=row["zone"],
         ).add_to(m)
     components.html(m._repr_html_(), height=550)
@@ -855,10 +854,10 @@ def _render_piracy_hotspots():
     colors = [PIRACY_RISK_COLORS.get(r, "#f97316") for r in df["risk"].tolist()[::-1]]
     fig = _dark_bar_chart(labels, vals, colors, "Piracy Incidents by Zone",
                           "Incidents / Year", "", figsize=(10, 6))
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
-    st.dataframe(df[["zone", "risk", "incidents_year", "desc"]], width="stretch")
+    st.dataframe(df[["zone", "risk", "incidents_year", "desc"]], width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "piracy_hotspots.csv", "text/csv",
                        key="piracy_csv")
@@ -880,7 +879,7 @@ def _render_cybercrime():
     c4.metric("Max Score", f"{df['index'].max():.1f}")
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         coords = COUNTRY_COORDS.get(row["country"])
         if not coords:
             continue
@@ -903,10 +902,10 @@ def _render_cybercrime():
     colors = [_cyber_color(v) for v in vals]
     fig = _dark_bar_chart(labels, vals, colors, "Top 15 Cybercrime Countries",
                           "Cybercrime Index", "")
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
-    st.dataframe(df[["country", "index", "specialties"]], width="stretch")
+    st.dataframe(df[["country", "index", "specialties"]], width='stretch')
     csv = df.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "cybercrime_index.csv", "text/csv",
                        key="cyber_csv")
@@ -975,7 +974,7 @@ def _render_police_stations():
 
             df = pd.DataFrame(features)
             st.dataframe(df[["name", "lat", "lon", "phone", "addr", "operator"]],
-                         width="stretch")
+                         width='stretch')
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "police_stations.csv",
                                "text/csv", key="police_csv")
@@ -1045,7 +1044,7 @@ def _render_fire_stations():
 
             df = pd.DataFrame(features)
             st.dataframe(df[["name", "lat", "lon", "phone", "addr", "operator"]],
-                         width="stretch")
+                         width='stretch')
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button("Download CSV", csv, "fire_stations.csv",
                                "text/csv", key="fire_csv")
@@ -1080,7 +1079,7 @@ def _render_prisons():
     c3.metric("Closed / Historic", len(df) - active_count)
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         is_active = "active" in row["status"].lower()
         color = "#ef4444" if is_active else "#8b97b0"
         icon_color = "red" if is_active else "gray"
@@ -1099,7 +1098,7 @@ def _render_prisons():
     components.html(m._repr_html_(), height=550)
 
     st.dataframe(df[["name", "city", "country", "status", "type", "note"]],
-                 width="stretch")
+                 width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "notable_prisons.csv", "text/csv",
                        key="prison_csv")
@@ -1175,11 +1174,11 @@ def _render_drug_routes():
             spine.set_color(_MUTED)
         ax.grid(axis="y", color=_MUTED, alpha=0.3, linestyle="--")
         plt.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width='stretch')
         plt.close(fig)
 
     if len(df) > 0:
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button("Download CSV", csv, "drug_trafficking_routes.csv",
                            "text/csv", key="drug_csv")
@@ -1201,7 +1200,7 @@ def _render_interpol():
     c4.metric("Avg Notices", f"{df['red_notices'].mean():.0f}")
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         coords = COUNTRY_COORDS.get(row["country"])
         if not coords:
             continue
@@ -1224,10 +1223,10 @@ def _render_interpol():
     colors = [_interpol_color(v) for v in vals]
     fig = _dark_bar_chart(labels, vals, colors, "Top 15 Interpol Red Notice Countries",
                           "Approximate Red Notices", "")
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width='stretch')
     plt.close(fig)
 
-    st.dataframe(df[["country", "red_notices", "focus"]], width="stretch")
+    st.dataframe(df[["country", "red_notices", "focus"]], width='stretch')
     csv = df.to_csv(index=True).encode("utf-8")
     st.download_button("Download CSV", csv, "interpol_red_notices.csv", "text/csv",
                        key="interpol_csv")
@@ -1266,6 +1265,9 @@ _MODE_RENDERERS = {
 
 def render_crime_safety_maps_tab():
     """Main render function for the Crime & Safety Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab header ──
     st.markdown(

@@ -6,7 +6,6 @@ Uses multi-criteria decision analysis with weighted scoring.
 """
 
 import logging
-import math
 import pandas as pd
 import streamlit as st
 try:
@@ -520,6 +519,9 @@ def _evaluate_criteria(profile_key, weather, elevation, soil, water, landuse,
 
 def render_suitability_analyzer_tab():
     """Main render function for Suitability Analyzer tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("""
     <div class="tab-header emerald">
         <h4>🎯 Land Suitability Analyzer</h4>
@@ -553,7 +555,7 @@ def render_suitability_analyzer_tab():
         for cname, cinfo in profile["criteria"].items():
             st.markdown(f"- **{cname}** (weight: {cinfo['weight']*100:.0f}%) — {cinfo['desc']}")
 
-    if st.button(f"{profile['icon']} Analyze Suitability", type="primary", use_container_width=True):
+    if st.button(f"{profile['icon']} Analyze Suitability", type="primary", width='stretch'):
         progress = st.progress(0, text="Collecting data...")
 
         # Fetch data
@@ -691,7 +693,7 @@ def render_suitability_analyzer_tab():
         polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
         height=400, margin=dict(t=30, b=30, l=60, r=60),
     )
-    st.plotly_chart(fig, use_container_width=True, key="suiana_pchart1")
+    st.plotly_chart(fig, width='stretch', key="suiana_pchart1")
 
     # Recommendations
     st.markdown("### Recommendations")

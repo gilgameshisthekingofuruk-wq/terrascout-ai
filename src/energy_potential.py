@@ -8,7 +8,6 @@ figures and infrastructure readiness scores.
 """
 
 import logging
-import math
 
 try:
     import plotly.graph_objects as go
@@ -403,15 +402,15 @@ def compute_energy_potential(lat: float, lon: float) -> dict:
         )
     else:
         recommendations.append(
-            f"No single source exceeds 45/100. A hybrid micro-grid approach "
-            f"combining multiple low-output sources may be viable."
+            "No single source exceeds 45/100. A hybrid micro-grid approach "
+            "combining multiple low-output sources may be viable."
         )
 
     viable = [name for name, sc in sorted_sources if sc >= 40]
     if len(viable) >= 2:
         recommendations.append(
             f"Hybrid opportunity: combine {viable[0]} + {viable[1]} for "
-            f"diversified generation and improved reliability."
+            "diversified generation and improved reliability."
         )
 
     if infra_score < 30:
@@ -447,6 +446,9 @@ def compute_energy_potential(lat: float, lon: float) -> dict:
 
 def render_energy_potential_tab():
     """Render the Renewable Energy Potential AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Renewable Energy Potential AI")
     st.caption("Evaluate renewable energy generation potential across 5 sources")
 
@@ -473,7 +475,7 @@ def render_energy_potential_tab():
             )
 
     if not st.button("Assess Energy Potential", type="primary",
-                     use_container_width=True):
+                     width='stretch'):
         return
 
     with st.spinner("Evaluating renewable energy potential across 5 sources..."):
@@ -597,7 +599,7 @@ def render_energy_potential_tab():
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="enepot_pchart1")
+    st.plotly_chart(fig_bar, width='stretch', key="enepot_pchart1")
 
     # ── Radar chart ──
     st.markdown("### Energy Dimensions Radar")
@@ -624,7 +626,7 @@ def render_energy_potential_tab():
         height=420,
         margin=dict(t=40, b=40, l=80, r=80),
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="enepot_pchart2")
+    st.plotly_chart(fig_radar, width='stretch', key="enepot_pchart2")
 
     # ── Infrastructure readiness ──
     st.markdown("### Infrastructure Readiness")
@@ -678,8 +680,8 @@ def render_energy_potential_tab():
                 continue
             label = k.replace("_", " ").title()
             detail_lines.append(
-                f'<div style="display:flex; justify-content:space-between; '
-                f'padding:3px 0; border-bottom:1px solid #ffffff08;">'
+                '<div style="display:flex; justify-content:space-between; '
+                'padding:3px 0; border-bottom:1px solid #ffffff08;">'
                 f'<span style="color:#aaa; font-size:11px;">{label}</span>'
                 f'<span style="color:{color}; font-weight:bold; font-size:11px;">'
                 f'{v}</span></div>'

@@ -10,11 +10,8 @@ All free, no API key required.
 """
 
 import logging
-import math
-from datetime import datetime
 
 import numpy as np
-import pandas as pd
 import requests
 import streamlit as st
 try:
@@ -767,6 +764,9 @@ def compute_climate_adaptation(lat: float, lon: float) -> dict:
 
 def render_climate_adaptation_tab() -> None:
     """Render the Climate Adaptation AI tab in Streamlit."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         "<h2 style='color:#10b981;'>Climate Adaptation AI</h2>"
         "<p style='color:#8b97b0;'>Climate change resilience assessment across 6 "
@@ -799,7 +799,7 @@ def render_climate_adaptation_tab() -> None:
 
     run = st.button(
         "Assess Climate Resilience", type="primary",
-        key="climate_adapt_run", use_container_width=True,
+        key="climate_adapt_run", width='stretch',
     )
 
     if not run:
@@ -823,16 +823,16 @@ def render_climate_adaptation_tab() -> None:
 
     # -- Overall score header --------------------------------------------------
     st.markdown(
-        f"<div style='background:#1a1a2e;padding:20px;border-radius:12px;"
+        "<div style='background:#1a1a2e;padding:20px;border-radius:12px;"
         f"border-left:5px solid {class_color};margin-bottom:16px;'>"
         f"<h1 style='color:{class_color};margin:0;'>{overall} / 100</h1>"
         f"<h3 style='color:{class_color};margin:4px 0 8px 0;'>"
         f"Climate Resilience: {classification}</h3>"
-        f"<p style='color:#ccc;margin:0;font-size:0.95em;'>"
+        "<p style='color:#ccc;margin:0;font-size:0.95em;'>"
         f"Location: {lat:.4f}, {lon:.4f} | "
         f"Elevation: {result['elevation']:.0f} m | "
         f"Warming: {warming_rate:+.2f} C/decade</p>"
-        f"</div>",
+        "</div>",
         unsafe_allow_html=True,
     )
 
@@ -868,16 +868,16 @@ def render_climate_adaptation_tab() -> None:
             dim_color = DIMENSION_COLORS.get(label, "#06b6d4")
             dim_level, _ = _classify_resilience(score)
             st.markdown(
-                f"<div style='background:#1a1a2e;padding:14px;border-radius:10px;"
-                f"margin-bottom:10px;'>"
-                f"<p style='color:#8b97b0;margin:0 0 4px 0;font-size:0.85em;'>"
+                "<div style='background:#1a1a2e;padding:14px;border-radius:10px;"
+                "margin-bottom:10px;'>"
+                "<p style='color:#8b97b0;margin:0 0 4px 0;font-size:0.85em;'>"
                 f"{label}</p>"
                 f"<h3 style='color:{dim_color};margin:0;'>{score}</h3>"
-                f"<div style='background:#2a2a3e;border-radius:6px;height:8px;"
-                f"margin-top:6px;'>"
+                "<div style='background:#2a2a3e;border-radius:6px;height:8px;"
+                "margin-top:6px;'>"
                 f"<div style='background:{dim_color};width:{score}%;"
-                f"height:8px;border-radius:6px;'></div></div>"
-                f"<p style='color:#8b97b0;margin:4px 0 0 0;font-size:0.75em;'>"
+                "height:8px;border-radius:6px;'></div></div>"
+                "<p style='color:#8b97b0;margin:4px 0 0 0;font-size:0.75em;'>"
                 f"{dim_level}</p></div>",
                 unsafe_allow_html=True,
             )
@@ -915,7 +915,7 @@ def render_climate_adaptation_tab() -> None:
         height=420,
         margin=dict(t=30, b=30, l=60, r=60),
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="cliada_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="cliada_pchart1")
 
     # -- Temperature Trend (30 years) ------------------------------------------
     years = trends.get("years", [])
@@ -972,7 +972,7 @@ def render_climate_adaptation_tab() -> None:
                 font=dict(color="#ccc"),
             ),
         )
-        st.plotly_chart(fig_temp, use_container_width=True, key="cliada_pchart2")
+        st.plotly_chart(fig_temp, width='stretch', key="cliada_pchart2")
 
     # -- Precipitation Trend ---------------------------------------------------
     if years and precip_totals:
@@ -1023,7 +1023,7 @@ def render_climate_adaptation_tab() -> None:
                 font=dict(color="#ccc"),
             ),
         )
-        st.plotly_chart(fig_precip, use_container_width=True, key="cliada_pchart3")
+        st.plotly_chart(fig_precip, width='stretch', key="cliada_pchart3")
 
     # -- Warming rate highlight metric -----------------------------------------
     st.markdown("### Climate Change Signal")
@@ -1111,8 +1111,8 @@ def render_climate_adaptation_tab() -> None:
     st.markdown("### Adaptation Recommendations")
     for rec in recs:
         st.markdown(
-            f"<div style='background:#1a1a2e;padding:12px 16px;"
-            f"border-radius:8px;margin-bottom:8px;border-left:3px solid #10b981;'>"
+            "<div style='background:#1a1a2e;padding:12px 16px;"
+            "border-radius:8px;margin-bottom:8px;border-left:3px solid #10b981;'>"
             f"<p style='color:#ccc;margin:0;'>{rec}</p></div>",
             unsafe_allow_html=True,
         )

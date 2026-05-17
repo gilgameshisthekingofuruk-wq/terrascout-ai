@@ -16,7 +16,6 @@ import pandas as pd
 from html import escape
 try:
     import folium
-    from streamlit_folium import st_folium
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -184,8 +183,8 @@ def _fetch_soilgrids(lat: float, lon: float) -> dict:
 @st.cache_data(ttl=900)
 def _fetch_weather(lat: float, lon: float) -> dict:
     url = (f"{OPEN_METEO_API}?latitude={lat}&longitude={lon}"
-           f"&daily=precipitation_sum,et0_fao_evapotranspiration,temperature_2m_max"
-           f"&past_days=30&timezone=auto")
+           "&daily=precipitation_sum,et0_fao_evapotranspiration,temperature_2m_max"
+           "&past_days=30&timezone=auto")
     try:
         r = requests.get(url, timeout=10)
         r.raise_for_status()
@@ -508,6 +507,9 @@ def _generate_recommendations(scores, details):
 # ═══════════════════════════════════════════
 def render_water_security_tab():
     """Render the Water Security & Access AI tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("## \U0001F4A7 Water Security & Access AI")
     st.caption("Water availability, quality, infrastructure & drought vulnerability")
 
@@ -530,7 +532,7 @@ def render_water_security_tab():
     radius = st.slider("Analysis radius (m)", 1000, 15000, 5000, 500,
                         key="watersec_radius")
     run = st.button("\U0001F4A7 Analyze Water Security", key="watersec_run",
-                    use_container_width=True, type="primary")
+                    width='stretch', type="primary")
     if not run:
         st.info("Select a location and click **Analyze Water Security** to begin.")
         return
@@ -594,13 +596,13 @@ def render_water_security_tab():
 
     # ── Radar chart ──
     st.markdown("### Radar Profile")
-    st.image(_render_radar_chart(scores, DIM_NAMES), use_container_width=True)
+    st.image(_render_radar_chart(scores, DIM_NAMES), width='stretch')
 
     # ── Water balance chart ──
     st.markdown("### 30-Day Water Balance")
     wb_buf = _render_water_balance_chart(d3)
     if wb_buf:
-        st.image(wb_buf, use_container_width=True)
+        st.image(wb_buf, width='stretch')
         bal, ratio = d3.get("balance_mm"), d3.get("ratio")
         if bal is not None:
             fn = st.success if bal >= 0 else st.warning
@@ -623,7 +625,7 @@ def render_water_security_tab():
         rows.append({"Dimension": lbl, "Score": round(sc, 1), "Rating": cn,
                       "Weight": f"{DIM_WEIGHTS[i]*100:.0f}%",
                       "Contribution": round(sc * DIM_WEIGHTS[i], 2)})
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True,
+    st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True,
                  key="watersec_summary_table")
 
     # ── Detailed expanders ──

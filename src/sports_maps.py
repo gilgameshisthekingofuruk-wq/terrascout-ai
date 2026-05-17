@@ -8,7 +8,6 @@ motorsport circuits. All data is either hardcoded or sourced from
 Overpass API (for football stadiums).
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
@@ -19,6 +18,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -637,7 +637,7 @@ def _build_olympics_map(df: pd.DataFrame) -> folium.Map:
     fmap = folium.Map(location=[30, 0], zoom_start=2,
                       tiles="CartoDB dark_matter")
     cluster = MarkerCluster().add_to(fmap)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         color = "blue" if row["Season"] == "Summer" else "lightblue"
         icon_name = "sun-o" if row["Season"] == "Summer" else "snowflake-o"
         popup_html = (
@@ -891,6 +891,9 @@ def _build_motorsport_map() -> folium.Map:
 # =====================================================================
 def render_sports_maps_tab():
     """Render the Sports & Events Maps tab in the Streamlit app."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header amber"><h4>Sports &amp; Events</h4>'
         '<p>10 sports maps: Olympics, FIFA, F1, tennis, marathons, '
@@ -940,7 +943,7 @@ def render_sports_maps_tab():
         plt.close(fig)
 
         st.subheader("Olympic Host Cities Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -976,7 +979,7 @@ def render_sports_maps_tab():
         plt.close(fig)
 
         st.subheader("FIFA World Cup Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1007,7 +1010,7 @@ def render_sports_maps_tab():
         components.html(fmap._repr_html_(), height=550)
 
         st.subheader("F1 Circuits Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1046,7 +1049,7 @@ def render_sports_maps_tab():
         components.html(fmap._repr_html_(), height=550)
 
         st.subheader("Tennis Venues Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1082,7 +1085,7 @@ def render_sports_maps_tab():
         plt.close(fig)
 
         st.subheader("World Marathons Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1121,7 +1124,7 @@ def render_sports_maps_tab():
             if stadiums:
                 st.subheader("Football Stadiums Data")
                 df = pd.DataFrame(stadiums)
-                st.dataframe(df, width="stretch")
+                st.dataframe(df, width='stretch')
                 csv = df.to_csv(index=False).encode("utf-8")
                 st.download_button(
                     "Download Stadiums CSV", csv,
@@ -1171,7 +1174,7 @@ def render_sports_maps_tab():
         plt.close(fig)
 
         st.subheader("Ski Resorts Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1202,7 +1205,7 @@ def render_sports_maps_tab():
         components.html(fmap._repr_html_(), height=550)
 
         st.subheader("Surf Spots Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1251,7 +1254,7 @@ def render_sports_maps_tab():
         plt.close(fig)
 
         st.subheader("Cycling Climbs Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -1282,7 +1285,7 @@ def render_sports_maps_tab():
         components.html(fmap._repr_html_(), height=550)
 
         st.subheader("Motorsport Circuits Data")
-        st.dataframe(df.drop(columns=["Lat", "Lon"]), width="stretch")
+        st.dataframe(df.drop(columns=["Lat", "Lon"]), width='stretch')
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(

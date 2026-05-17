@@ -6,7 +6,6 @@ drainage, compaction risk, erosion vulnerability, carbon sequestration
 potential, nutrient retention, and water holding capacity.
 """
 
-import math
 import logging
 
 import streamlit as st
@@ -435,6 +434,9 @@ def compute_soil_intelligence(lat: float, lon: float) -> dict:
 def render_soil_intelligence_tab():
     """Render the Soil Intelligence AI tab in Streamlit."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div style="background:linear-gradient(135deg,#92400e 0%,#1a1a2e 100%);'
         'border-radius:14px;padding:18px 24px;margin-bottom:18px;'
@@ -470,7 +472,7 @@ def render_soil_intelligence_tab():
 
     run = st.button(
         "Analyze Soil", type="primary",
-        key="si_run", use_container_width=True,
+        key="si_run", width='stretch',
     )
 
     if not run:
@@ -494,9 +496,9 @@ def render_soil_intelligence_tab():
     st.markdown(
         f'<div style="background:{_SOIL_COLORS["card"]};border:1px solid '
         f'{_SOIL_COLORS["border"]};border-radius:12px;padding:16px 22px;'
-        f'margin:12px 0;text-align:center;">'
+        'margin:12px 0;text-align:center;">'
         f'<span style="color:{_SOIL_COLORS["accent"]};font-size:14px;">'
-        f'USDA Soil Texture Classification</span><br/>'
+        'USDA Soil Texture Classification</span><br/>'
         f'<span style="color:{_SOIL_COLORS["text"]};font-size:28px;'
         f'font-weight:bold;">{tex}</span><br/>'
         f'<span style="color:{_SOIL_COLORS["muted"]};font-size:12px;">'
@@ -511,7 +513,7 @@ def render_soil_intelligence_tab():
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SOIL_COLORS["accent"]};margin-top:18px;">'
-        f'Fertility Index</h5>',
+        'Fertility Index</h5>',
         unsafe_allow_html=True,
     )
     fig_gauge = go.Figure(go.Indicator(
@@ -544,14 +546,14 @@ def render_soil_intelligence_tab():
         height=260,
         margin=dict(t=40, b=10, l=30, r=30),
     )
-    st.plotly_chart(fig_gauge, use_container_width=True, key="soiint_pchart1")
+    st.plotly_chart(fig_gauge, width='stretch', key="soiint_pchart1")
 
     # ================================================================
     # Soil Texture Triangle (ternary plot)
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SOIL_COLORS["accent"]};margin-top:12px;">'
-        f'Soil Texture Triangle</h5>',
+        'Soil Texture Triangle</h5>',
         unsafe_allow_html=True,
     )
     clay_v = soil_props.get("clay") or 0
@@ -584,14 +586,14 @@ def render_soil_intelligence_tab():
         margin=dict(t=30, b=30, l=50, r=50),
         showlegend=False,
     )
-    st.plotly_chart(fig_ternary, use_container_width=True, key="soiint_pchart2")
+    st.plotly_chart(fig_ternary, width='stretch', key="soiint_pchart2")
 
     # ================================================================
     # 8 Score cards (4 columns x 2 rows)
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SOIL_COLORS["accent"]};margin-top:12px;">'
-        f'Soil Health Scores</h5>',
+        'Soil Health Scores</h5>',
         unsafe_allow_html=True,
     )
     score_keys = list(scores.keys())
@@ -614,17 +616,17 @@ def render_soil_intelligence_tab():
             col.markdown(
                 f'<div style="background:{_SOIL_COLORS["card"]};border:1px solid '
                 f'{_SOIL_COLORS["border"]};border-radius:10px;padding:12px;'
-                f'text-align:center;min-height:120px;">'
+                'text-align:center;min-height:120px;">'
                 f'<span style="color:{_SOIL_COLORS["muted"]};font-size:11px;">'
                 f'{key}</span><br/>'
                 f'<span style="color:{color};font-size:26px;font-weight:bold;">'
                 f'{val}</span>'
                 f'<span style="color:{_SOIL_COLORS["muted"]};font-size:12px;">'
                 f'/100</span>{extra}<br/>'
-                f'<div style="background:#2a2a3e;border-radius:4px;height:8px;'
-                f'margin-top:6px;overflow:hidden;">'
+                '<div style="background:#2a2a3e;border-radius:4px;height:8px;'
+                'margin-top:6px;overflow:hidden;">'
                 f'<div style="width:{bar_pct}%;background:{color};height:100%;'
-                f'border-radius:4px;"></div></div>'
+                'border-radius:4px;"></div></div>'
                 f'<span style="color:{_SOIL_COLORS["muted"]};font-size:10px;">'
                 f'{level}</span></div>',
                 unsafe_allow_html=True,
@@ -635,7 +637,7 @@ def render_soil_intelligence_tab():
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SOIL_COLORS["accent"]};margin-top:18px;">'
-        f'Soil Health Radar</h5>',
+        'Soil Health Radar</h5>',
         unsafe_allow_html=True,
     )
     radar_cats = list(scores.keys())
@@ -674,7 +676,7 @@ def render_soil_intelligence_tab():
         height=420,
         margin=dict(t=30, b=30, l=60, r=60),
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="soiint_pchart3")
+    st.plotly_chart(fig_radar, width='stretch', key="soiint_pchart3")
 
     # ================================================================
     # Depth profile bar chart
@@ -682,7 +684,7 @@ def render_soil_intelligence_tab():
     if depth_prof:
         st.markdown(
             f'<h5 style="color:{_SOIL_COLORS["accent"]};margin-top:18px;">'
-            f'Depth Profile</h5>',
+            'Depth Profile</h5>',
             unsafe_allow_html=True,
         )
         depth_order = ["0-5cm", "5-15cm", "15-30cm", "30-60cm",
@@ -716,14 +718,14 @@ def render_soil_intelligence_tab():
             height=360,
             margin=dict(t=20, b=40, l=50, r=20),
         )
-        st.plotly_chart(fig_depth, use_container_width=True, key="soiint_pchart4")
+        st.plotly_chart(fig_depth, width='stretch', key="soiint_pchart4")
 
     # ================================================================
     # Recommendations
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SOIL_COLORS["accent"]};margin-top:18px;">'
-        f'Agricultural Recommendations</h5>',
+        'Agricultural Recommendations</h5>',
         unsafe_allow_html=True,
     )
     priority_colors = {
@@ -736,7 +738,7 @@ def render_soil_intelligence_tab():
         st.markdown(
             f'<div style="background:{_SOIL_COLORS["card"]};'
             f'border-left:4px solid {pcolor};border-radius:0 10px 10px 0;'
-            f'padding:12px 16px;margin:8px 0;">'
+            'padding:12px 16px;margin:8px 0;">'
             f'<span style="color:{pcolor};font-weight:bold;font-size:13px;">'
             f'{rec["title"]}</span><br/>'
             f'<span style="color:{_SOIL_COLORS["text"]};font-size:13px;">'
@@ -749,7 +751,7 @@ def render_soil_intelligence_tab():
     # ================================================================
     st.markdown(
         f'<h5 style="color:{_SOIL_COLORS["accent"]};margin-top:18px;">'
-        f'Raw Soil Properties</h5>',
+        'Raw Soil Properties</h5>',
         unsafe_allow_html=True,
     )
     prop_labels = {

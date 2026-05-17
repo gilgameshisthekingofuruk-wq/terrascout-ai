@@ -605,7 +605,7 @@ def _render_power_plants():
         st.metric("Plants Found", f"{len(rows):,}")
     with c2:
         countries = set(r["country"] for r in rows if r["country"])
-        st.metric("Countries", f"{len(countries) if countries else '30+':}")
+        st.metric("Countries", f"{len(countries) if countries else '30+'}")
     with c3:
         types = set(r["reactor_type"] for r in rows if r["reactor_type"] != "Unknown")
         st.metric("Reactor Types", f"{len(types)}")
@@ -623,13 +623,13 @@ def _render_power_plants():
                 color = clr
                 break
         popup_html = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{escape(r["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">Type: {escape(r["reactor_type"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Capacity: {escape(r["capacity"] or "N/A")}</span><br/>'
             f'<span style="font-size:0.85rem;">Operator: {escape(r["operator"] or "N/A")}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{r["lat"]:.4f}, {r["lon"]:.4f}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[r["lat"], r["lon"]], radius=6,
@@ -648,7 +648,7 @@ def _render_power_plants():
     # Data table
     df = pd.DataFrame(rows)
     with st.expander(f"Full Data Table ({len(df)} plants)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "nuclear_power_plants.csv", f"Download {len(df)} Plants (CSV)", "nuc_plants_dl")
 
 
@@ -684,14 +684,14 @@ def _render_disasters():
     for d in data:
         color = ines_colors.get(d["ines"], "#8b97b0")
         popup_html = (
-            f'<div style="max-width:280px;">'
+            '<div style="max-width:280px;">'
             f'<strong style="color:{color};">{escape(d["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">INES Level: <b>{d["ines"]}</b></span><br/>'
             f'<span style="font-size:0.85rem;">Date: {escape(d["date"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Country: {escape(d["country"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Deaths: {escape(d["deaths"])}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(d["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[d["lat"], d["lon"]], radius=8 + d["ines"],
@@ -734,7 +734,7 @@ def _render_disasters():
     # Data table
     df = pd.DataFrame(data)
     with st.expander(f"Full Data Table ({len(df)} incidents)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "nuclear_disasters.csv", f"Download {len(df)} Disasters (CSV)", "nuc_disaster_dl")
 
 
@@ -778,14 +778,14 @@ def _render_test_sites():
 
         radius = max(5, min(15, d["tests"] / 50 + 5))
         popup_html = (
-            f'<div style="max-width:280px;">'
+            '<div style="max-width:280px;">'
             f'<strong>{escape(d["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">Country: {escape(d["country"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Tests: <b>{d["tests"]}</b></span><br/>'
             f'<span style="font-size:0.85rem;">Period: {escape(d["period"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Type: {escape(d["type"])}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(d["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[d["lat"], d["lon"]], radius=radius,
@@ -820,7 +820,7 @@ def _render_test_sites():
     # Data table
     df = pd.DataFrame(data)
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "nuclear_test_sites.csv", f"Download {len(df)} Test Sites (CSV)", "nuc_test_dl")
 
 
@@ -856,14 +856,14 @@ def _render_uranium_mines():
         color = COLORS["uranium"] if is_operating else COLORS["shutdown"]
         radius = max(5, min(12, d["production_t"] / 500 + 4))
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(d["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">Country: {escape(d["country"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Production: {d["production_t"]:,} tU/yr</span><br/>'
             f'<span style="font-size:0.85rem;">Status: {escape(d["status"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Type: {escape(d["type"])}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(d["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[d["lat"], d["lon"]], radius=radius,
@@ -892,7 +892,7 @@ def _render_uranium_mines():
     # Data table
     df = pd.DataFrame(data)
     with st.expander(f"Full Data Table ({len(df)} mines)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "uranium_mines.csv", f"Download {len(df)} Mines (CSV)", "nuc_uranium_dl")
 
 
@@ -925,14 +925,14 @@ def _render_weapons_states():
         radius = max(6, min(18, d["warheads"] / 400 + 5))
         color = COLORS["weapons"]
         popup_html = (
-            f'<div style="max-width:300px;">'
+            '<div style="max-width:300px;">'
             f'<strong style="color:#dc2626;">{escape(d["country"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">Warheads: <b>{d["warheads"]:,}</b></span><br/>'
             f'<span style="font-size:0.85rem;">First Test: {escape(str(d["first_test"]))}</span><br/>'
             f'<span style="font-size:0.85rem;">Delivery: {escape(d["delivery"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Treaty: {escape(d["treaty"])}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(d["status"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[d["lat"], d["lon"]], radius=radius,
@@ -958,7 +958,7 @@ def _render_weapons_states():
     # Data table
     df = pd.DataFrame(data)
     with st.expander(f"Full Data Table ({len(df)} states)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "nuclear_weapons_states.csv", f"Download {len(df)} States (CSV)", "nuc_weapons_dl")
 
 
@@ -1013,12 +1013,12 @@ def _render_radiation_monitoring():
     m = _make_dark_map(zoom=3)
     for r in rows:
         popup_html = (
-            f'<div style="max-width:220px;">'
+            '<div style="max-width:220px;">'
             f'<strong>{escape(r["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">Operator: {escape(r["operator"] or "N/A")}</span><br/>'
             f'<span style="font-size:0.85rem;">Ref: {escape(r["ref"] or "N/A")}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{r["lat"]:.4f}, {r["lon"]:.4f}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[r["lat"], r["lon"]], radius=5,
@@ -1042,12 +1042,12 @@ def _render_radiation_monitoring():
         ("Acute radiation syndrome", "1,000+ mSv", "Single acute dose"),
     ]
     ref_df = pd.DataFrame(ref_data, columns=["Source", "Dose", "Notes"])
-    st.dataframe(ref_df, width="stretch", hide_index=True)
+    st.dataframe(ref_df, width='stretch', hide_index=True)
 
     # Data table
     df = pd.DataFrame(rows)
     with st.expander(f"Full Data Table ({len(df)} stations)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "radiation_monitors.csv", f"Download {len(df)} Stations (CSV)", "nuc_monitor_dl")
 
 
@@ -1081,13 +1081,13 @@ def _render_waste_storage():
         is_active = "Operating" in d["status"] or "construction" in d["status"].lower()
         color = COLORS["waste"] if is_active else COLORS["shutdown"]
         popup_html = (
-            f'<div style="max-width:280px;">'
+            '<div style="max-width:280px;">'
             f'<strong>{escape(d["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">Country: {escape(d["country"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Type: {escape(d["type"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Status: {escape(d["status"])}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(d["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[d["lat"], d["lon"]], radius=8,
@@ -1117,7 +1117,7 @@ def _render_waste_storage():
     # Data table
     df = pd.DataFrame(data)
     with st.expander(f"Full Data Table ({len(df)} sites)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "nuclear_waste_sites.csv", f"Download {len(df)} Sites (CSV)", "nuc_waste_dl")
 
 
@@ -1177,14 +1177,14 @@ def _render_decommissioned():
         radius = 7 if is_curated else 5
         name = d["name"]
         popup_html = (
-            f'<div style="max-width:260px;">'
+            '<div style="max-width:260px;">'
             f'<strong>{escape(name)}</strong><br/>'
             f'<span style="font-size:0.85rem;">Country: {escape(d.get("country", ""))}</span><br/>'
             f'<span style="font-size:0.85rem;">Shutdown: {escape(str(d.get("shutdown", "N/A")))}</span><br/>'
             f'<span style="font-size:0.85rem;">Capacity: {d.get("capacity_mw", 0):,} MW</span><br/>'
             f'<span style="font-size:0.85rem;">Type: {escape(d.get("type", "Unknown"))}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(d.get("description", ""))}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[d["lat"], d["lon"]], radius=radius,
@@ -1205,7 +1205,7 @@ def _render_decommissioned():
     # Data table
     df = pd.DataFrame(combined)
     with st.expander(f"Full Data Table ({len(df)} plants)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "decommissioned_plants.csv", f"Download {len(df)} Plants (CSV)", "nuc_decom_dl")
 
 
@@ -1250,13 +1250,13 @@ def _render_research():
                 color = clr
                 break
         popup_html = (
-            f'<div style="max-width:280px;">'
+            '<div style="max-width:280px;">'
             f'<strong>{escape(d["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">Country: {escape(d["country"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Type: {escape(d["type"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Status: {escape(d["status"])}</span><br/>'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(d["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[d["lat"], d["lon"]], radius=8,
@@ -1277,7 +1277,7 @@ def _render_research():
     # Data table
     df = pd.DataFrame(data)
     with st.expander(f"Full Data Table ({len(df)} facilities)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "nuclear_research.csv", f"Download {len(df)} Facilities (CSV)", "nuc_research_dl")
 
 
@@ -1369,14 +1369,14 @@ def _render_hiroshima_nagasaki():
         yield_line = f'<span style="font-size:0.85rem;">Yield: {d["yield_kt"]} kt at {d["altitude_m"]}m altitude</span><br/>' if d["yield_kt"] > 0 else ""
 
         popup_html = (
-            f'<div style="max-width:280px;">'
+            '<div style="max-width:280px;">'
             f'<strong>{escape(d["name"])}</strong><br/>'
             f'<span style="font-size:0.85rem;">Event: {escape(d["event"])}</span><br/>'
             f'<span style="font-size:0.85rem;">Date: {escape(d["date"])}</span><br/>'
             f'{yield_line}'
             f'{deaths_line}'
             f'<span style="font-size:0.8rem; color:#8b97b0;">{escape(d["description"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[d["lat"], d["lon"]], radius=radius,
@@ -1410,18 +1410,18 @@ def _render_hiroshima_nagasaki():
     ]
     for date, event, desc in timeline:
         st.markdown(
-            f'<div style="margin-bottom:0.5rem;">'
+            '<div style="margin-bottom:0.5rem;">'
             f'<span style="color:#06b6d4; font-weight:600;">{date}</span> — '
             f'<span style="color:#e8ecf4; font-weight:600;">{event}</span><br/>'
             f'<span style="color:#8b97b0; font-size:0.85rem;">{desc}</span>'
-            f'</div>',
+            '</div>',
             unsafe_allow_html=True,
         )
 
     # Data table
     df = pd.DataFrame(data)
     with st.expander(f"Full Data Table ({len(df)} locations)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "hiroshima_nagasaki.csv", f"Download {len(df)} Locations (CSV)", "nuc_hn_dl")
 
 
@@ -1431,6 +1431,9 @@ def _render_hiroshima_nagasaki():
 
 def render_nuclear_maps_tab():
     """Main render function for the Nuclear & Radiation Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown(

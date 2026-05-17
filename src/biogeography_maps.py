@@ -118,9 +118,9 @@ def _popup_html(title: str, rows: dict, color: str = "#06b6d4") -> str:
         for k, v in rows.items()
     )
     return (
-        f"<div style='min-width:220px;max-width:320px;font-family:Inter,sans-serif;"
-        f"background:#1a2235;border:1px solid #2a3550;border-radius:8px;padding:12px;"
-        f"color:#e8ecf4;'>"
+        "<div style='min-width:220px;max-width:320px;font-family:Inter,sans-serif;"
+        "background:#1a2235;border:1px solid #2a3550;border-radius:8px;padding:12px;"
+        "color:#e8ecf4;'>"
         f"<div style='font-size:14px;font-weight:600;color:{color};margin-bottom:8px;"
         f"border-bottom:1px solid #2a3550;padding-bottom:6px;'>{escape(str(title))}</div>"
         f"<table style='font-size:12px;'>{body}</table></div>"
@@ -1739,6 +1739,9 @@ MAP_BUILDERS = {
 
 def render_biogeography_maps_tab():
     """Render the Biogeography & Species Distribution Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header emerald">'
         "<h4>Biogeography &amp; Species Maps</h4>"
@@ -1845,7 +1848,7 @@ def render_biogeography_maps_tab():
 
     # Data table
     st.markdown("### Detailed Data")
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     # Download CSV
     csv_buffer = io.StringIO()

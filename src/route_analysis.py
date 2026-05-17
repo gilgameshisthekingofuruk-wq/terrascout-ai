@@ -5,14 +5,11 @@ Supports manual waypoint entry and preset routes.
 """
 
 import logging
-import math
-import numpy as np
 import pandas as pd
 import requests
 import streamlit as st
 try:
     import folium
-    from streamlit_folium import st_folium
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -30,7 +27,6 @@ from src.deep_zone_analysis import (
     haversine_distance,
     fetch_weather_data,
     fetch_earthquakes,
-    ANALYSIS_PRESETS,
 )
 
 try:
@@ -165,6 +161,12 @@ def _compute_route_stats(points):
 
 def render_route_analysis_tab():
     """Main render function for Route Analysis tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("""
     <div class="tab-header cyan">
         <h4>🛤️ Route Analyzer</h4>
@@ -196,7 +198,7 @@ def render_route_analysis_tab():
                                      key=f"ra_lon_{i}", format="%.4f")
                 waypoints.append({"lat": la, "lon": lo})
 
-    if st.button("Analyze Route", type="primary", use_container_width=True):
+    if st.button("Analyze Route", type="primary", width='stretch'):
         with st.spinner("Fetching elevation profile..."):
             points = _fetch_route_elevations(waypoints, num_samples=num_samples)
 
@@ -264,7 +266,7 @@ def render_route_analysis_tab():
             height=400,
             margin=dict(t=30, b=40),
         )
-        st.plotly_chart(fig, use_container_width=True, key="rta_elev")
+        st.plotly_chart(fig, width='stretch', key="rta_elev")
 
         # Route map
         st.markdown("### Route Map")
@@ -338,7 +340,7 @@ def render_route_analysis_tab():
         if all_quakes:
             df_eq = pd.DataFrame(all_quakes).drop_duplicates(subset=["Lat", "Lon"])
             st.dataframe(df_eq.sort_values("Magnitude", ascending=False).head(10),
-                         use_container_width=True, hide_index=True)
+                         width='stretch', hide_index=True)
             st.caption(f"{len(df_eq)} earthquakes within 50km of route (past year)")
         else:
             st.success("No significant seismic activity detected along this route.")

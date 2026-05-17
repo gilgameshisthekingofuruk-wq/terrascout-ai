@@ -18,11 +18,11 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 # =====================================================================
 # COLOUR PALETTE  (TerraScout dark theme)
@@ -130,7 +130,7 @@ def _popup_html(fields: dict) -> str:
         for k, v in fields.items()
     )
     return (
-        f"<div style='background:#111827;border-radius:8px;padding:6px;'>"
+        "<div style='background:#111827;border-radius:8px;padding:6px;'>"
         f"<table style='font-size:12px;'>{rows}</table></div>"
     )
 
@@ -211,7 +211,7 @@ def _render_ancient_observatories():
 
     st.markdown("##### Global Distribution of Ancient Astronomical Observatories")
     m = _base_map([25, 10], 2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         html = _popup_html({
             "Site": row["name"], "Country": row["country"],
             "Era": row["era"], "Alignment": row["alignment"],
@@ -234,9 +234,9 @@ def _render_ancient_observatories():
     ax.set_xlabel("")
     ax.set_title("Ancient Observatory Sites by Era", color=TEXT_PRIMARY, fontsize=11)
     ax.get_xaxis().set_visible(False)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "ancient_observatories.csv", "text/csv")
 
@@ -324,7 +324,7 @@ def _render_mayan_sites():
 
     m = _base_map([18.5, -89.0], 6)
     cluster = MarkerCluster().add_to(m)
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "Site": row["name"], "Country": row["country"],
             "Period": row["period"], "Calendar": row["calendar_feature"],
@@ -347,9 +347,9 @@ def _render_mayan_sites():
     ax.set_yticklabels(period_counts.index, fontsize=8, color=TEXT_SECONDARY)
     ax.set_xlabel("Number of Sites", fontsize=9)
     ax.set_title("Mayan Sites by Period", color=TEXT_PRIMARY, fontsize=11)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "mayan_calendar_sites.csv", "text/csv")
 
@@ -436,7 +436,7 @@ def _render_egyptian_temples():
                "the Nile flood and the start of the Egyptian New Year.")
 
     m = _base_map([26.0, 31.5], 6)
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "Temple": row["name"], "Pharaoh": row["pharaoh"],
             "Era": row["era"], "Alignment": row["alignment"],
@@ -456,9 +456,9 @@ def _render_egyptian_temples():
     ax.set_xlabel("Latitude (south to north along Nile)", fontsize=9)
     ax.set_title("Egyptian Sun Temples along the Nile", color=TEXT_PRIMARY, fontsize=11)
     ax.invert_yaxis()
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "egyptian_sun_temples.csv", "text/csv")
 
@@ -541,7 +541,7 @@ def _render_stone_circles():
 
     st.markdown("##### Stone Circles & Henges Worldwide")
     m = _base_map([45, 0], 3)
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "Name": row["name"], "Country": row["country"],
             "Era": row["era"], "Diameter": f"{row['diameter_m']}m",
@@ -562,9 +562,9 @@ def _render_stone_circles():
     ax.set_xlabel("Number of Stones", fontsize=9)
     ax.set_title("Stone Circles by Stone Count", color=TEXT_PRIMARY, fontsize=11)
     ax.set_xscale("log")
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "stone_circles.csv", "text/csv")
 
@@ -653,7 +653,7 @@ def _render_time_zones():
         color=ACCENT_RED, weight=2, dash_array="8", opacity=0.6,
         tooltip="International Date Line (approximate)",
     ).add_to(m)
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "Location": row["name"], "Country": row["country"],
             "UTC Offset": row["utc_offset"],
@@ -674,9 +674,9 @@ def _render_time_zones():
                         fontsize=7, color=TEXT_SECONDARY)
     ax.set_title("World Time Zone Landmarks", color=TEXT_PRIMARY, fontsize=11)
     ax.get_xaxis().set_visible(False)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "time_zone_landmarks.csv", "text/csv")
 
@@ -758,7 +758,7 @@ def _render_ancient_sundials():
                "Samrat Yantra in Jaipur accurate to 2 seconds.")
 
     m = _base_map([30, 30], 2)
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "Sundial": row["name"], "City": row["city"],
             "Country": row["country"], "Era": row["era"],
@@ -783,9 +783,9 @@ def _render_ancient_sundials():
                fontsize=7, labelcolor=TEXT_SECONDARY,
                facecolor=SURFACE, edgecolor="#2a3550")
     ax.set_title("Sundial Types", color=TEXT_PRIMARY, fontsize=11)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "ancient_sundials.csv", "text/csv")
 
@@ -879,7 +879,7 @@ def _render_modern_observatories():
                "modern observatories push the boundaries of our understanding of the cosmos.")
 
     m = _base_map([20, 0], 2)
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "Observatory": row["name"], "Country": row["country"],
             "Altitude": f"{row['altitude_m']}m", "Type": row["type"],
@@ -910,9 +910,9 @@ def _render_modern_observatories():
     ax.set_yticklabels(sorted_df["name"].values, fontsize=7, color=TEXT_SECONDARY)
     ax.set_xlabel("Altitude (m)", fontsize=9)
     ax.set_title("Observatories by Altitude", color=TEXT_PRIMARY, fontsize=11)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "modern_observatories.csv", "text/csv")
 
@@ -1008,7 +1008,7 @@ def _render_solstice_sites():
         "Feb 22 / Oct 22": ACCENT_PINK,
         "Summer Solstice / Equinox": ACCENT_AMBER,
     }
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "Site": row["name"], "Country": row["country"],
             "Event": row["event"], "Era": row["era"],
@@ -1029,9 +1029,9 @@ def _render_solstice_sites():
     ax.set_xticklabels(event_counts.index, fontsize=7, color=TEXT_SECONDARY, rotation=25, ha="right")
     ax.set_ylabel("Number of Sites", fontsize=9)
     ax.set_title("Sites by Astronomical Event", color=TEXT_PRIMARY, fontsize=11)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "solstice_equinox_sites.csv", "text/csv")
 
@@ -1134,7 +1134,7 @@ def _render_navigation():
         "Indigenous Australian": "#f97316",
         "Inuit wayfinding": "#38bdf8",
     }
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "Site": row["name"], "Region": row["region"],
             "Era": row["era"], "Tradition": row["tradition"],
@@ -1161,9 +1161,9 @@ def _render_navigation():
     ax.set_yticklabels(region_counts.index, fontsize=8, color=TEXT_SECONDARY)
     ax.set_xlabel("Number of Sites", fontsize=9)
     ax.set_title("Navigation Heritage by Region", color=TEXT_PRIMARY, fontsize=11)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "navigation_star_maps.csv", "text/csv")
 
@@ -1271,7 +1271,7 @@ def _render_calendar_origins():
         "Vigesimal count": ACCENT_RED,
         "Dual count": ACCENT_PINK,
     }
-    for i, row in df.iterrows():
+    for i, row in safe_iterrows(df):
         html = _popup_html({
             "System": row["system"], "Location": row["name"],
             "Origin": row["origin_year"], "Type": row["type"],
@@ -1295,7 +1295,7 @@ def _render_calendar_origins():
     for t in autotexts:
         t.set_color(TEXT_PRIMARY)
     ax.set_title("Calendar Systems by Type", color=TEXT_PRIMARY, fontsize=11)
-    st.image(_fig_to_bytes(fig), use_container_width=True)
+    st.image(_fig_to_bytes(fig), width='stretch')
 
     # Month comparison chart
     fig2, ax2 = _dark_fig(figsize=(10, 4))
@@ -1309,9 +1309,9 @@ def _render_calendar_origins():
     ax2.set_xlabel("Months per Year", fontsize=9)
     ax2.set_title("Calendar Systems by Months per Year", color=TEXT_PRIMARY, fontsize=11)
     ax2.axvline(x=12, color=TEXT_SECONDARY, linestyle="--", alpha=0.4, label="12 months")
-    st.image(_fig_to_bytes(fig2), use_container_width=True)
+    st.image(_fig_to_bytes(fig2), width='stretch')
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     st.download_button("Download CSV", _df_to_csv(df),
                         "calendar_origins.csv", "text/csv")
 
@@ -1361,6 +1361,9 @@ out body;
 # =====================================================================
 def render_calendar_maps_tab():
     """Main entry point -- renders the Ancient Calendars & Observatories tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header violet">'
@@ -1524,7 +1527,7 @@ def render_calendar_maps_tab():
                 color=ACCENT_RED, fill=True, fill_opacity=0.8,
                 tooltip="Search Center",
             ).add_to(rm)
-            for _, row in res_df.iterrows():
+            for _, row in safe_iterrows(res_df):
                 html = _popup_html({
                     "Name": row["name"], "Type": row["type"],
                     "Lat": f"{row['lat']:.4f}", "Lon": f"{row['lon']:.4f}",
@@ -1533,7 +1536,7 @@ def render_calendar_maps_tab():
                              color=ACCENT_VIOLET, radius=6)
             _show_map(rm)
 
-            st.dataframe(res_df, use_container_width=True)
+            st.dataframe(res_df, width='stretch')
             st.download_button("Download Search Results CSV",
                                 _df_to_csv(res_df),
                                 "nearby_heritage.csv", "text/csv",

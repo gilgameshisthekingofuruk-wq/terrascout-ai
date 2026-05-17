@@ -11,7 +11,6 @@ All functions return Plotly Figure objects for embedding via st.plotly_chart.
 """
 
 import logging
-import math
 
 try:
     import plotly.graph_objects as go

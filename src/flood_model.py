@@ -673,6 +673,9 @@ def _build_radar_chart(scores: dict) -> go.Figure:
 def render_flood_model_tab():
     """Render the Flood Risk Modeling tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ---------------------------------------------------------------
     st.markdown(
         f"""
@@ -718,7 +721,7 @@ def render_flood_model_tab():
         "Model Flood Risk",
         type="primary",
         key="fm_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -778,7 +781,7 @@ def render_flood_model_tab():
 
     # -- Gauge chart ----------------------------------------------------------
     gauge_fig = _build_gauge(overall, r_color)
-    st.plotly_chart(gauge_fig, use_container_width=True, key="fm_gauge")
+    st.plotly_chart(gauge_fig, width='stretch', key="fm_gauge")
 
     # -- Component score cards ------------------------------------------------
     st.markdown(
@@ -833,7 +836,7 @@ def render_flood_model_tab():
     # -- Precipitation chart --------------------------------------------------
     st.markdown("<div style='margin-top:20px;'></div>", unsafe_allow_html=True)
     precip_fig = _build_precip_chart(precip_a)
-    st.plotly_chart(precip_fig, use_container_width=True, key="fm_precip")
+    st.plotly_chart(precip_fig, width='stretch', key="fm_precip")
 
     # -- Summary metrics row --------------------------------------------------
     m1, m2, m3, m4 = st.columns(4)
@@ -849,7 +852,7 @@ def render_flood_model_tab():
     # -- Terrain chart --------------------------------------------------------
     st.markdown("<div style='margin-top:16px;'></div>", unsafe_allow_html=True)
     terrain_fig = _build_terrain_chart(terrain_a)
-    st.plotly_chart(terrain_fig, use_container_width=True, key="fm_terrain")
+    st.plotly_chart(terrain_fig, width='stretch', key="fm_terrain")
 
     t1, t2, t3, t4 = st.columns(4)
     with t1:
@@ -865,7 +868,7 @@ def render_flood_model_tab():
     # -- Radar chart ----------------------------------------------------------
     st.markdown("<div style='margin-top:16px;'></div>", unsafe_allow_html=True)
     radar_fig = _build_radar_chart(comp)
-    st.plotly_chart(radar_fig, use_container_width=True, key="fm_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="fm_radar")
 
     # -- Soil and water summary -----------------------------------------------
     st.markdown(

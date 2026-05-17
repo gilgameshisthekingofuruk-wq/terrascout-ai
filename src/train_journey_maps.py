@@ -10,7 +10,6 @@ import streamlit as st
 import pandas as pd
 try:
     import folium
-    from folium.plugins import MarkerCluster
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -312,6 +311,9 @@ def _get_route_elevation_profile(stops: list) -> list:
 
 def render_train_journey_maps_tab():
     """Main render function for the Epic Train Journeys Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -454,7 +456,7 @@ def render_train_journey_maps_tab():
         })
 
     df = pd.DataFrame(table_rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # SECTION 4: Station Cards
@@ -504,7 +506,7 @@ def render_train_journey_maps_tab():
         if "train_elevations" in st.session_state:
             elev_data = st.session_state.train_elevations
             elev_df = pd.DataFrame(elev_data)
-            st.dataframe(elev_df, width="stretch", hide_index=True)
+            st.dataframe(elev_df, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # SECTION 6: Compare All Routes
@@ -522,7 +524,7 @@ def render_train_journey_maps_tab():
                 "Country": rdata["country"],
             })
         compare_df = pd.DataFrame(compare_rows)
-        st.dataframe(compare_df, width="stretch", hide_index=True)
+        st.dataframe(compare_df, width='stretch', hide_index=True)
 
     # ══════════════════════════════════════════
     # SECTION 7: CSV Download

@@ -6,7 +6,6 @@ espresso machine heritage, visitor plantations, barista championships,
 and coffee museums worldwide.
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
@@ -48,20 +47,20 @@ def _popup(name, details):
         safe_key = html_module.escape(str(k))
         safe_val = html_module.escape(str(v))
         rows += (
-            f"<tr>"
-            f"<td style='padding:4px 10px;color:#10b981;font-weight:600;"
+            "<tr>"
+            "<td style='padding:4px 10px;color:#10b981;font-weight:600;"
             f"white-space:nowrap;vertical-align:top;'>{safe_key}</td>"
             f"<td style='padding:4px 10px;color:#e8ecf4;'>{safe_val}</td>"
-            f"</tr>"
+            "</tr>"
         )
     return (
         f"<div style=\"font-family:'Segoe UI',Arial,sans-serif;"
-        f"background:#1a1a2e;border:1px solid #10b981;border-radius:10px;"
+        "background:#1a1a2e;border:1px solid #10b981;border-radius:10px;"
         f"padding:12px 14px;min-width:240px;max-width:360px;\">"
         f"<h4 style=\"margin:0 0 8px 0;color:#10b981;font-size:14px;\">"
         f"{safe_name}</h4>"
         f"<table style=\"border-collapse:collapse;width:100%;\">{rows}</table>"
-        f"</div>"
+        "</div>"
     )
 
 
@@ -105,7 +104,7 @@ def _show_map_and_data(locations, zoom=3, center=None, csv_prefix="coffee"):
     st.markdown("#### Data Table")
     df = pd.DataFrame(locations)
     display_cols = [c for c in df.columns if c != "color"]
-    st.dataframe(df[display_cols], use_container_width=True)
+    st.dataframe(df[display_cols], width='stretch')
 
     csv = df[display_cols].to_csv(index=False).encode("utf-8")
     st.download_button(
@@ -445,6 +444,9 @@ COFFEE_MUSEUMS = [
 # ========================================================================
 def render_coffee_maps_tab():
     """Render the Coffee & Cafe Culture Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header emerald"><h4>Coffee &amp; Cafe Culture Explorer</h4>'
         '<p>Coffee origins, roasters, cafe traditions, processing methods &amp; global coffee heritage</p></div>',

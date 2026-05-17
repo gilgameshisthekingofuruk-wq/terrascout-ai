@@ -7,9 +7,7 @@ medical tourism, pharmaceutical HQs, traditional medicine, and mental health.
 Overpass API for live hospital queries; all other data is hardcoded.
 """
 
-import io
 import html
-import json
 import streamlit as st
 import pandas as pd
 try:
@@ -531,7 +529,7 @@ def _render_world_hospitals():
 
         # DataFrame
         df = pd.DataFrame(hospitals)
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         # CSV download
         csv = df.to_csv(index=False).encode("utf-8")
@@ -598,7 +596,7 @@ def _render_disease_outbreaks():
 
     # DataFrame
     df = pd.DataFrame(filtered)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "disease_outbreaks.csv", "text/csv", key="med_outbreak_dl")
 
@@ -702,7 +700,7 @@ def _render_life_expectancy():
 
     # DataFrame
     df = pd.DataFrame(records).sort_values("life_expectancy", ascending=False)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "life_expectancy.csv", "text/csv", key="med_le_dl")
 
@@ -783,7 +781,7 @@ def _render_vaccination_coverage():
 
     # DataFrame
     df = pd.DataFrame(records).sort_values("coverage", ascending=False)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, f"vaccination_{vax_key}.csv", "text/csv", key="med_vax_dl")
 
@@ -852,7 +850,7 @@ def _render_malaria_risk():
 
     # DataFrame
     df = pd.DataFrame(filtered)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "malaria_risk_zones.csv", "text/csv", key="med_malaria_dl")
 
@@ -943,7 +941,7 @@ def _render_healthcare_access():
 
     # DataFrame
     df = pd.DataFrame(records).sort_values("index", ascending=False)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "healthcare_access.csv", "text/csv", key="med_hca_dl")
 
@@ -1020,7 +1018,7 @@ def _render_medical_tourism():
 
     # DataFrame
     df = pd.DataFrame(filtered)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "medical_tourism.csv", "text/csv", key="med_tourism_dl")
 
@@ -1106,7 +1104,7 @@ def _render_pharma_hqs():
 
     # DataFrame
     df = pd.DataFrame(filtered).sort_values("revenue_b", ascending=False)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "pharma_hqs.csv", "text/csv", key="med_pharma_dl")
 
@@ -1187,7 +1185,7 @@ def _render_traditional_medicine():
 
     # DataFrame
     df = pd.DataFrame(filtered)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "traditional_medicine.csv", "text/csv", key="med_trad_dl")
 
@@ -1306,7 +1304,7 @@ def _render_mental_health():
 
     # DataFrame
     df = pd.DataFrame(records).sort_values(metric_key, ascending=False)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("Download CSV", csv, "mental_health.csv", "text/csv", key="med_mh_dl")
 
@@ -1316,6 +1314,9 @@ def _render_mental_health():
 # ══════════════════════════════════════════════════════════════════════
 def render_medical_maps_tab():
     """Main entry point for the Medical & Health Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink"><h4>Medical & Health Maps</h4>'
         "<p>Explore global healthcare infrastructure, disease history, vaccination coverage, "

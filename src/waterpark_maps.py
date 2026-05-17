@@ -21,7 +21,6 @@ try:
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
-import requests
 import html as html_module
 from streamlit.components.v1 import html as st_html
 
@@ -583,13 +582,13 @@ def _render_water_parks():
     cluster = MarkerCluster().add_to(m)
     for p in WATER_PARKS:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(p["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(p["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(p["desc"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Highlights:</b> {html_module.escape(p["highlights"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Opened:</b> {p["year_opened"]}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[p["lat"], p["lon"]],
@@ -609,7 +608,7 @@ def _render_water_parks():
     } for p in WATER_PARKS])
 
     with st.expander(f"Full Data Table ({len(df)} parks)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "water_parks.csv",
                   f"Download {len(df)} Water Parks (CSV)", "wp_dl")
@@ -620,7 +619,7 @@ def _render_natural_pools():
     st.markdown("#### Natural Swimming Pools")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Cenotes, rock pools, grottos and natural swimming holes '
-        f'around the world. Click markers for details.</p>',
+        'around the world. Click markers for details.</p>',
         unsafe_allow_html=True,
     )
 
@@ -640,13 +639,13 @@ def _render_natural_pools():
     m = _make_dark_map([20, 0], zoom=2)
     for p in filtered:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(p["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(p["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Type:</b> {html_module.escape(p["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(p["desc"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Depth:</b> {p["depth_m"]} m</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[p["lat"], p["lon"]],
@@ -666,7 +665,7 @@ def _render_natural_pools():
     } for p in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} pools)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "natural_pools.csv",
                   f"Download {len(df)} Natural Pools (CSV)", "np_dl")
@@ -693,13 +692,13 @@ def _render_infinity_pools():
     m = _make_dark_map([15, 50], zoom=2)
     for p in INFINITY_POOLS:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(p["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(p["hotel"])}</span><br/>'
             f'<span style="font-size:0.8rem;color:#888;">{html_module.escape(p["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(p["desc"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Elevation:</b> {p["elevation_m"]} m</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[p["lat"], p["lon"]],
@@ -719,7 +718,7 @@ def _render_infinity_pools():
     } for p in INFINITY_POOLS])
 
     with st.expander(f"Full Data Table ({len(df)} pools)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "infinity_pools.csv",
                   f"Download {len(df)} Infinity Pools (CSV)", "ip_dl")
@@ -730,7 +729,7 @@ def _render_historic_baths():
     st.markdown("#### Historic Public Baths")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Roman thermae, Turkish hammams, Japanese sento and onsen &mdash; '
-        f'thousands of years of bathing culture mapped worldwide.</p>',
+        'thousands of years of bathing culture mapped worldwide.</p>',
         unsafe_allow_html=True,
     )
 
@@ -749,13 +748,13 @@ def _render_historic_baths():
     m = _make_dark_map([35, 30], zoom=3)
     for b in filtered:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(b["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(b["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Type:</b> {html_module.escape(b["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(b["desc"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Era:</b> {html_module.escape(b["era"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[b["lat"], b["lon"]],
@@ -775,7 +774,7 @@ def _render_historic_baths():
     } for b in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} baths)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "historic_baths.csv",
                   f"Download {len(df)} Historic Baths (CSV)", "hb_dl")
@@ -786,7 +785,7 @@ def _render_olympic_venues():
     st.markdown("#### Olympic Swimming Venues")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Historic and current Olympic aquatics venues &mdash; '
-        f'from Helsinki 1952 to Brisbane 2032. Click markers for architectural details.</p>',
+        'from Helsinki 1952 to Brisbane 2032. Click markers for architectural details.</p>',
         unsafe_allow_html=True,
     )
 
@@ -801,14 +800,14 @@ def _render_olympic_venues():
     m = _make_dark_map([30, 0], zoom=2)
     for v in OLYMPIC_VENUES:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(v["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(v["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Olympics:</b> {v["year"]}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Architect:</b> {html_module.escape(v["architect"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(v["desc"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Legacy:</b> {html_module.escape(v["legacy"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[v["lat"], v["lon"]],
@@ -828,7 +827,7 @@ def _render_olympic_venues():
     } for v in OLYMPIC_VENUES])
 
     with st.expander(f"Full Data Table ({len(df)} venues)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "olympic_swimming_venues.csv",
                   f"Download {len(df)} Olympic Venues (CSV)", "ov_dl")
@@ -857,7 +856,7 @@ def _render_water_slides():
     m = _make_dark_map([25, -20], zoom=2)
     for s in WATER_SLIDES:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(s["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(s["park"])}</span><br/>'
             f'<span style="font-size:0.8rem;color:#888;">{html_module.escape(s["location"])}</span><br/>'
@@ -865,7 +864,7 @@ def _render_water_slides():
             f'<span style="font-size:0.75rem;"><b>Height:</b> {s["height_m"]} m | '
             f'<b>Speed:</b> {s["speed_kmh"]} km/h</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(s["desc"])}</span>'
-            f'</div>'
+            '</div>'
         )
         # Scale radius by height
         radius = max(5, min(14, s["height_m"] / 4))
@@ -887,7 +886,7 @@ def _render_water_slides():
     } for s in WATER_SLIDES])
 
     with st.expander(f"Full Data Table ({len(df)} slides)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "water_slides_records.csv",
                   f"Download {len(df)} Water Slides (CSV)", "ws_dl")
@@ -919,14 +918,14 @@ def _render_wave_pools():
     m = _make_dark_map([25, -10], zoom=2)
     for w in filtered:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(w["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(w["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Type:</b> {html_module.escape(w["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Tech:</b> {html_module.escape(w["tech"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Max Wave:</b> {w["wave_height_m"]} m</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(w["desc"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[w["lat"], w["lon"]],
@@ -946,7 +945,7 @@ def _render_wave_pools():
     } for w in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} venues)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "wave_pools_surf_parks.csv",
                   f"Download {len(df)} Wave/Surf Venues (CSV)", "wv_dl")
@@ -979,14 +978,14 @@ def _render_thermal_baths():
     m = _make_dark_map([35, 20], zoom=2)
     for t in filtered:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(t["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(t["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Culture:</b> {html_module.escape(t["culture"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Temp:</b> {t["temp_c"]} C</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Minerals:</b> {html_module.escape(t["mineral"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(t["desc"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[t["lat"], t["lon"]],
@@ -1006,7 +1005,7 @@ def _render_thermal_baths():
     } for t in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} baths)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "thermal_baths.csv",
                   f"Download {len(df)} Thermal Baths (CSV)", "tb_dl")
@@ -1017,7 +1016,7 @@ def _render_river_swimming():
     st.markdown("#### River Swimming Spots")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Safe and spectacular river swimming locations worldwide &mdash; '
-        f'from Swiss alpine rivers to tropical waterfall pools.</p>',
+        'from Swiss alpine rivers to tropical waterfall pools.</p>',
         unsafe_allow_html=True,
     )
 
@@ -1035,14 +1034,14 @@ def _render_river_swimming():
         quality_color = {"Excellent": "#10b981", "Good": "#f59e0b", "Moderate": "#f97316"}
         dot_color = quality_color.get(r["water_quality"], "#8b97b0")
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(r["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(r["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>River:</b> {html_module.escape(r["river"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(r["desc"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Water Quality:</b> {html_module.escape(r["water_quality"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Best Season:</b> {html_module.escape(r["best_season"])}</span>'
-            f'</div>'
+            '</div>'
         )
         folium.CircleMarker(
             location=[r["lat"], r["lon"]],
@@ -1072,7 +1071,7 @@ def _render_river_swimming():
     } for r in RIVER_SWIMMING])
 
     with st.expander(f"Full Data Table ({len(df)} spots)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "river_swimming.csv",
                   f"Download {len(df)} River Spots (CSV)", "rs_dl")
@@ -1083,7 +1082,7 @@ def _render_lake_swimming():
     st.markdown("#### Lake Swimming Destinations")
     st.markdown(
         f'<p style="color:{TEXT_SECONDARY};">Famous lake swimming destinations worldwide &mdash; '
-        f'from Alpine jewels like Lake Bled to the otherworldly Dead Sea.</p>',
+        'from Alpine jewels like Lake Bled to the otherworldly Dead Sea.</p>',
         unsafe_allow_html=True,
     )
 
@@ -1112,14 +1111,14 @@ def _render_lake_swimming():
     m = _make_dark_map([25, 10], zoom=2)
     for l in filtered:
         popup = (
-            f'<div style="max-width:240px;">'
+            '<div style="max-width:240px;">'
             f'<strong>{html_module.escape(l["name"])}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(l["location"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{html_module.escape(l["desc"])}</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Water Temp:</b> {l["water_temp_c"]} C</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Altitude:</b> {l["altitude_m"]} m</span><br/>'
             f'<span style="font-size:0.75rem;"><b>Best Season:</b> {html_module.escape(l["best_season"])}</span>'
-            f'</div>'
+            '</div>'
         )
         # Color intensity by water temp
         folium.CircleMarker(
@@ -1141,7 +1140,7 @@ def _render_lake_swimming():
     } for l in filtered])
 
     with st.expander(f"Full Data Table ({len(df)} lakes)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     _csv_download(df, "lake_swimming.csv",
                   f"Download {len(df)} Lake Destinations (CSV)", "ls_dl")
@@ -1153,6 +1152,9 @@ def _render_lake_swimming():
 
 def render_waterpark_maps_tab():
     """Main render function for the Water Parks & Swimming Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # -- Header --
     st.markdown(

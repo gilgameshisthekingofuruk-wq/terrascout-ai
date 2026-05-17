@@ -4,7 +4,6 @@ Displays hardcoded locations for tea gardens, ceremony traditions,
 historic trade routes, tea heritage sites, and famous teahouses worldwide.
 """
 
-import io
 import streamlit as st
 import pandas as pd
 try:
@@ -441,7 +440,7 @@ def _render_chinese_tea():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "chinese_tea_regions")
 
 
@@ -479,7 +478,7 @@ def _render_japanese_tea():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "japanese_tea_gardens")
 
 
@@ -520,7 +519,7 @@ def _render_indian_tea():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "indian_tea_estates")
 
 
@@ -578,7 +577,7 @@ def _render_sri_lankan_tea():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "sri_lankan_tea_highlands")
 
 
@@ -623,7 +622,7 @@ def _render_tea_ceremonies():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "tea_ceremony_traditions")
 
 
@@ -696,7 +695,7 @@ def _render_trade_routes():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "historic_tea_trade_routes")
 
 
@@ -740,7 +739,7 @@ def _render_african_tea():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "african_tea_growing")
 
 
@@ -781,7 +780,7 @@ def _render_yerba_mate():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "south_american_yerba_mate")
 
 
@@ -824,7 +823,7 @@ def _render_tea_museums():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "tea_museums_heritage")
 
 
@@ -868,7 +867,7 @@ def _render_teahouses():
     _render_map(m)
 
     df = pd.DataFrame(data)
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width='stretch')
     _show_download(df, "famous_teahouses_worldwide")
 
 
@@ -892,6 +891,9 @@ MODE_MAP = {
 
 def render_tea_maps_tab():
     """Main entry point for the Tea & Tea Culture Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header emerald">'
         '<h4>&#127861; Tea & Tea Culture Explorer</h4>'

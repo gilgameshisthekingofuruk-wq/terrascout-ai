@@ -6,7 +6,6 @@ Landslide, Storm, Drought.  Higher score = more resilient.
 Uses: SoilGrids, Open-Meteo, Open Topo Data, Overpass, USGS Earthquakes.
 """
 
-import math
 import logging
 
 try:
@@ -277,6 +276,9 @@ def _resilience_color(score: int) -> str:
 
 def render_disaster_resilience_tab():
     """Render the Disaster Resilience AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Disaster Resilience AI")
     st.caption("Evaluate how resilient a location is to 6 natural disaster types")
 
@@ -295,7 +297,7 @@ def render_disaster_resilience_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="dr_lon", format="%.4f")
 
-    if st.button("Assess Resilience", type="primary", use_container_width=True):
+    if st.button("Assess Resilience", type="primary", width='stretch'):
         with st.spinner("Assessing disaster resilience across 6 categories..."):
             result = compute_disaster_resilience(lat, lon)
 
@@ -382,7 +384,7 @@ def render_disaster_resilience_tab():
             paper_bgcolor="#1a1a2e",
             font=dict(color="#ccc"),
         )
-        st.plotly_chart(fig_radar, use_container_width=True, key="disres_pchart1")
+        st.plotly_chart(fig_radar, width='stretch', key="disres_pchart1")
 
         # ── Weakest Link Alert ──
         w_score = scores[weakest]
@@ -459,7 +461,7 @@ def render_disaster_resilience_tab():
             plot_bgcolor="#1a1a2e",
             font=dict(color="#ccc"),
         )
-        st.plotly_chart(fig_bar, use_container_width=True, key="disres_pchart2")
+        st.plotly_chart(fig_bar, width='stretch', key="disres_pchart2")
 
         # ── Adaptive Capacity ──
         st.markdown("### Adaptive Capacity")

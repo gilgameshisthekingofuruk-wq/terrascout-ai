@@ -190,6 +190,9 @@ TILE_SIZE = 256  # Standard WMTS tile pixel size
 
 def _latlon_to_tile(lat: float, lon: float, zoom: int) -> tuple:
     """Convert lat/lon to tile (x, y) at a given zoom level (Web Mercator)."""
+    # Clamp to Web-Mercator's defined range. At |lat|=90 cos(lat_rad)=0 and the
+    # formula divides by zero; 85.05112878 is the standard tile-system cutoff.
+    lat = max(-85.05112878, min(85.05112878, lat))
     n = 2 ** zoom
     x = int((lon + 180.0) / 360.0 * n)
     lat_rad = math.radians(lat)
@@ -278,7 +281,7 @@ def _fetch_s2_snapshot(year: int, lat: float, lon: float,
             if tx < 0 or ty < 0 or tx >= n_tiles or ty >= n_tiles:
                 continue
             url = (
-                f"https://tiles.maps.eox.at/wmts/1.0.0/"
+                "https://tiles.maps.eox.at/wmts/1.0.0/"
                 f"s2cloudless-{year}_3857/default/"
                 f"GoogleMapsCompatible/{z}/{ty}/{tx}.jpg"
             )
@@ -329,7 +332,7 @@ def _build_satellite_map(lat, lon, zoom, selected_layers, user_date, s2_year, sh
     # Sentinel-2 Cloudless
     if show_s2:
         s2_url = (
-            f"https://tiles.maps.eox.at/wmts/1.0.0/"
+            "https://tiles.maps.eox.at/wmts/1.0.0/"
             f"s2cloudless-{s2_year}_3857/default/"
             f"GoogleMapsCompatible/{{z}}/{{y}}/{{x}}.jpg"
         )
@@ -406,6 +409,9 @@ def _build_comparison_maps(lat, lon, zoom, layer_name, date_a, date_b):
 
 def render_satellite_imagery_tab():
     """Render the Satellite Imagery page."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## \U0001f6f0\ufe0f Satellite Imagery")
     st.caption(
         "Real-time satellite views — MODIS, VIIRS, Sentinel-2, NDVI, "
@@ -530,7 +536,7 @@ def render_satellite_imagery_tab():
             key="satimg_date_b",
         )
 
-    if st.button("Compare Dates", key="satimg_compare_btn", type="primary", use_container_width=True):
+    if st.button("Compare Dates", key="satimg_compare_btn", type="primary", width='stretch'):
         map_a, map_b = _build_comparison_maps(lat, lon, zoom, cmp_layer, date_a, date_b)
         if map_a and map_b:
             cfg = IMAGERY_LAYERS[cmp_layer]
@@ -598,7 +604,7 @@ def render_satellite_imagery_tab():
             px = snap_grid * TILE_SIZE
             st.caption(f"Output: {px} x {px} px")
 
-        if st.button("Generate Snapshot", key="satimg_snap_btn", type="primary", use_container_width=True):
+        if st.button("Generate Snapshot", key="satimg_snap_btn", type="primary", width='stretch'):
             is_s2 = snap_layer.startswith("Sentinel-2 Cloudless")
             with st.spinner("Downloading satellite tiles..."):
                 if is_s2:
@@ -615,7 +621,7 @@ def render_satellite_imagery_tab():
                 st.image(
                     snap_img,
                     caption=f"{snap_label} | {lat:.4f}, {lon:.4f} | Zoom {snap_zoom} ({snap_alt})",
-                    use_container_width=True,
+                    width='stretch',
                 )
                 # Download buttons
                 dl1, dl2 = st.columns(2)
@@ -629,7 +635,7 @@ def render_satellite_imagery_tab():
                         file_name=f"{fname}.png",
                         mime="image/png",
                         key="satimg_dl_png",
-                        use_container_width=True,
+                        width='stretch',
                     )
                 with dl2:
                     st.download_button(
@@ -638,7 +644,7 @@ def render_satellite_imagery_tab():
                         file_name=f"{fname}.jpg",
                         mime="image/jpeg",
                         key="satimg_dl_jpg",
-                        use_container_width=True,
+                        width='stretch',
                     )
             else:
                 st.error(
@@ -700,4 +706,4 @@ def render_satellite_imagery_tab():
             height=250,
             margin=dict(t=40, b=10, l=30, r=30),
         )
-        st.plotly_chart(fig, use_container_width=True, key="satimg_ndvi_gauge")
+        st.plotly_chart(fig, width='stretch', key="satimg_ndvi_gauge")

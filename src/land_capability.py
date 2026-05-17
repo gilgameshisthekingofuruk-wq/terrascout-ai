@@ -5,7 +5,6 @@ erosion risk, drainage, and climate limitations.
 Uses: SoilGrids, Open Topo Data, Open-Meteo, Overpass.
 """
 
-import math
 import logging
 
 try:
@@ -140,7 +139,7 @@ def classify_land_capability(lat: float, lon: float) -> dict:
         subclass_codes.append("w")
     elif wetlands > 0:
         drainage_limit = 2
-        limitations.append(f"Wetland areas present: drainage considerations")
+        limitations.append("Wetland areas present: drainage considerations")
         subclass_codes.append("w")
 
     if clay > 45:
@@ -231,6 +230,9 @@ def classify_land_capability(lat: float, lon: float) -> dict:
 
 def render_land_capability_tab():
     """Render the Land Capability Classification AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Land Capability Classification AI")
     st.caption("USDA-inspired 8-class land capability assessment")
 
@@ -249,7 +251,7 @@ def render_land_capability_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="lc_lon", format="%.4f")
 
-    if st.button("Classify Land", type="primary", use_container_width=True):
+    if st.button("Classify Land", type="primary", width='stretch'):
         with st.spinner("Classifying land capability..."):
             result = classify_land_capability(lat, lon)
 
@@ -303,7 +305,7 @@ def render_land_capability_tab():
             margin=dict(t=10, b=20, l=120),
             xaxis=dict(range=[0, 6], title="Limitation Level (0=none, 5=severe)"),
         )
-        st.plotly_chart(fig, use_container_width=True, key="lancap_pchart1")
+        st.plotly_chart(fig, width='stretch', key="lancap_pchart1")
 
         # ── Class scale ──
         st.markdown("### Capability Scale")

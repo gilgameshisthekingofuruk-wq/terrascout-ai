@@ -11,12 +11,14 @@ Entry point: render_unified_intelligence_tab()
 import logging
 import math
 import html as html_module
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import streamlit as st
+
 try:
     import plotly.graph_objects as go
+
     HAS_PLOTLY = True
 except ImportError:
     HAS_PLOTLY = False
@@ -24,6 +26,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # ADVANCED MATH HELPERS
 # ---------------------------------------------------------------------------
+
 
 def _sigmoid(x, midpoint=50, steepness=0.1):
     """Sigmoid normalization: smooth S-curve mapping to [0,1]."""
@@ -81,17 +84,36 @@ def _morans_i_proxy(center_val, neighbor_vals):
 def compute_data_confidence(data):
     """Compute confidence score [0-1] based on data completeness."""
     sources = [
-        "elevation", "soil", "weather", "inat", "water",
-        "quakes", "geology", "infra", "air_quality", "protected",
-        "gdacs", "population", "openaq",
-        "nasa_power", "firms_fires", "who_health", "hdi", "noaa_alerts",
-        "marine", "flood", "streamflow", "reliefweb", "geonames",
-        "climate_projections", "volcanoes", "climate_normals", "soil_moisture", "uv_pollen",
+        "elevation",
+        "soil",
+        "weather",
+        "inat",
+        "water",
+        "quakes",
+        "geology",
+        "infra",
+        "air_quality",
+        "protected",
+        "gdacs",
+        "population",
+        "openaq",
+        "nasa_power",
+        "firms_fires",
+        "who_health",
+        "hdi",
+        "noaa_alerts",
+        "marine",
+        "flood",
+        "streamflow",
+        "reliefweb",
+        "geonames",
+        "climate_projections",
+        "volcanoes",
+        "climate_normals",
+        "soil_moisture",
+        "uv_pollen",
     ]
-    available = sum(
-        1 for s in sources
-        if data.get(s) not in (None, {}, [], 0)
-    )
+    available = sum(1 for s in sources if data.get(s) not in (None, {}, [], 0))
     completeness = available / len(sources)
     return round(completeness, 2)
 
@@ -100,6 +122,7 @@ def compute_data_confidence(data):
 # ADVANCED MATH ENGINE — Tier 2+3 Functions
 # Real mathematical analysis on real API data
 # ---------------------------------------------------------------------------
+
 
 def _pielous_evenness(counts):
     """Pielou's Evenness J' = H'/H'max = H'/ln(S).
@@ -191,7 +214,9 @@ def _slope_variability(elevations, grid_spacing_m=500):
         return 0.0
     slopes = []
     for i in range(1, len(elevations)):
-        slope_deg = math.degrees(math.atan(abs(elevations[i] - elevations[i - 1]) / grid_spacing_m))
+        slope_deg = math.degrees(
+            math.atan(abs(elevations[i] - elevations[i - 1]) / grid_spacing_m)
+        )
         slopes.append(slope_deg)
     if not slopes:
         return 0.0
@@ -257,6 +282,7 @@ def _monte_carlo_score_confidence(base_scores, details, n_simulations=500):
     - AQI: +/- 10%
     """
     import random
+
     random.seed(42)  # Reproducible
 
     results = {d: [] for d in base_scores}
@@ -298,8 +324,12 @@ def _monte_carlo_score_confidence(base_scores, details, n_simulations=500):
             results[d].append(perturbed[d])
 
         # Overall weighted score
-        weights = {d: INTELLIGENCE_DOMAINS.get(d, {}).get("weight", 0.1) for d in base_scores}
-        overall = sum(perturbed[d] * weights[d] for d in perturbed) / max(sum(weights.values()), 0.01)
+        weights = {
+            d: INTELLIGENCE_DOMAINS.get(d, {}).get("weight", 0.1) for d in base_scores
+        }
+        overall = sum(perturbed[d] * weights[d] for d in perturbed) / max(
+            sum(weights.values()), 0.01
+        )
         overall_samples.append(overall)
 
     mc_results = {}
@@ -307,14 +337,23 @@ def _monte_carlo_score_confidence(base_scores, details, n_simulations=500):
         samples.sort()
         mc_results[d] = {
             "mean": sum(samples) / len(samples),
-            "std": math.sqrt(sum((s - sum(samples) / len(samples)) ** 2 for s in samples) / len(samples)),
+            "std": math.sqrt(
+                sum((s - sum(samples) / len(samples)) ** 2 for s in samples)
+                / len(samples)
+            ),
             "ci_5": samples[int(0.05 * len(samples))],
             "ci_95": samples[int(0.95 * len(samples))],
         }
     overall_samples.sort()
     mc_results["overall"] = {
         "mean": sum(overall_samples) / len(overall_samples),
-        "std": math.sqrt(sum((s - sum(overall_samples) / len(overall_samples)) ** 2 for s in overall_samples) / len(overall_samples)),
+        "std": math.sqrt(
+            sum(
+                (s - sum(overall_samples) / len(overall_samples)) ** 2
+                for s in overall_samples
+            )
+            / len(overall_samples)
+        ),
         "ci_5": overall_samples[int(0.05 * len(overall_samples))],
         "ci_95": overall_samples[int(0.95 * len(overall_samples))],
     }
@@ -335,7 +374,12 @@ def _seismic_gutenberg_richter(magnitudes):
     # Aki's b-value estimator (maximum likelihood): b = log10(e) / (M_mean - M_min)
     denom = mean_m - m_min
     if denom <= 0:
-        return {"a": 0, "b": 1.0, "interpretation": "uniform_magnitudes", "m_max_est": max(sorted_mags)}
+        return {
+            "a": 0,
+            "b": 1.0,
+            "interpretation": "uniform_magnitudes",
+            "m_max_est": max(sorted_mags),
+        }
     b_val = math.log10(math.e) / denom
     # a-value: log10(N) at M=0
     a_val = math.log10(len(sorted_mags)) + b_val * m_min
@@ -348,8 +392,12 @@ def _seismic_gutenberg_richter(magnitudes):
         interp = "normal_tectonic"
     # Estimated maximum expected magnitude (Kijko-Sellevoll)
     m_max_est = max(sorted_mags) + 1.0 / (b_val * math.log(10) * len(sorted_mags))
-    return {"a": round(a_val, 2), "b": round(b_val, 2), "interpretation": interp,
-            "m_max_est": round(m_max_est, 1)}
+    return {
+        "a": round(a_val, 2),
+        "b": round(b_val, 2),
+        "interpretation": interp,
+        "m_max_est": round(m_max_est, 1),
+    }
 
 
 def _precipitation_seasonality_index(daily_precip_values):
@@ -359,7 +407,12 @@ def _precipitation_seasonality_index(daily_precip_values):
     0.40-0.59: rather seasonal; 0.60-0.79: seasonal;
     0.80-0.99: markedly seasonal; >= 1.0: extreme seasonality."""
     if not daily_precip_values or len(daily_precip_values) < 90:
-        return {"si": 0, "interpretation": "insufficient_data", "wettest_month": 0, "driest_month": 0}
+        return {
+            "si": 0,
+            "interpretation": "insufficient_data",
+            "wettest_month": 0,
+            "driest_month": 0,
+        }
     # Group into ~12 monthly buckets
     days = len(daily_precip_values)
     bucket_size = max(1, days // 12)
@@ -371,7 +424,12 @@ def _precipitation_seasonality_index(daily_precip_values):
         monthly.append(sum(bucket) if bucket else 0)
     annual = sum(monthly)
     if annual <= 0:
-        return {"si": 0, "interpretation": "no_precipitation", "wettest_month": 0, "driest_month": 0}
+        return {
+            "si": 0,
+            "interpretation": "no_precipitation",
+            "wettest_month": 0,
+            "driest_month": 0,
+        }
     si = sum(abs(m - annual / 12) for m in monthly) / annual
     if si < 0.20:
         interp = "very_equable"
@@ -387,9 +445,13 @@ def _precipitation_seasonality_index(daily_precip_values):
         interp = "extreme_seasonality"
     wettest = max(range(12), key=lambda i: monthly[i]) + 1
     driest = min(range(12), key=lambda i: monthly[i]) + 1
-    return {"si": round(si, 3), "interpretation": interp,
-            "wettest_month": wettest, "driest_month": driest,
-            "monthly_totals": [round(m, 1) for m in monthly]}
+    return {
+        "si": round(si, 3),
+        "interpretation": interp,
+        "wettest_month": wettest,
+        "driest_month": driest,
+        "monthly_totals": [round(m, 1) for m in monthly],
+    }
 
 
 def _local_spatial_autocorrelation(center_val, neighbor_vals):
@@ -416,7 +478,11 @@ def _local_spatial_autocorrelation(center_val, neighbor_vals):
         cluster = "HL"  # High-Low outlier (e.g., isolated peak)
     else:
         cluster = "LH"  # Low-High outlier (e.g., valley in mountains)
-    return {"local_i": round(local_i, 4), "cluster": cluster, "z_score": round(z_center, 2)}
+    return {
+        "local_i": round(local_i, 4),
+        "cluster": cluster,
+        "z_score": round(z_center, 2),
+    }
 
 
 def _information_gain(feature_vals, target_vals, threshold):
@@ -436,6 +502,7 @@ def _information_gain(feature_vals, target_vals, threshold):
     # Split on threshold
     above = [t for f, t in zip(feature_vals, target_binary) if f >= threshold]
     below = [t for f, t in zip(feature_vals, target_binary) if f < threshold]
+
     def _h(binary_list):
         if not binary_list:
             return 0.0
@@ -443,6 +510,7 @@ def _information_gain(feature_vals, target_vals, threshold):
         if p == 0 or p == 1:
             return 0.0
         return -p * math.log2(p) - (1 - p) * math.log2(1 - p)
+
     h_split = (len(above) / total) * _h(above) + (len(below) / total) * _h(below)
     return max(0, h_total - h_split)
 
@@ -457,7 +525,7 @@ def _multivariate_anomaly_score(values, baselines):
     for key in values:
         if key in baselines and baselines[key].get("std", 0) > 0:
             z = (values[key] - baselines[key]["mean"]) / baselines[key]["std"]
-            sq_devs.append(z ** 2)
+            sq_devs.append(z**2)
     if not sq_devs:
         return 0.0
     return math.sqrt(sum(sq_devs) / len(sq_devs))
@@ -473,7 +541,11 @@ def _domain_covariance_matrix(scores):
     for i, d1 in enumerate(domains):
         for j, d2 in enumerate(domains):
             if i <= j:
-                cov = (scores[d1] - mean_s) * (scores[d2] - mean_s) / (mean_s ** 2 if mean_s > 0 else 1)
+                cov = (
+                    (scores[d1] - mean_s)
+                    * (scores[d2] - mean_s)
+                    / (mean_s**2 if mean_s > 0 else 1)
+                )
                 matrix[(d1, d2)] = round(cov, 4)
                 matrix[(d2, d1)] = round(cov, 4)
     return matrix
@@ -485,13 +557,27 @@ def _carrying_capacity_estimate(details):
     Uses Liebig's Law of the Minimum: weakest factor determines capacity."""
     factors = {}
     # Water availability: springs + wells + rivers
-    water_score = min((details.get("spring_count", 0) * 3 + details.get("well_count", 0) * 2 +
-                       details.get("river_count", 0) * 4 + details.get("lake_count", 0) * 5), 30) / 30
+    water_score = (
+        min(
+            (
+                details.get("spring_count", 0) * 3
+                + details.get("well_count", 0) * 2
+                + details.get("river_count", 0) * 4
+                + details.get("lake_count", 0) * 5
+            ),
+            30,
+        )
+        / 30
+    )
     factors["water"] = water_score
     # Soil fertility (geometric mean via soil_quality_composite)
     sq = _soil_quality_composite(
-        details.get("soc_val"), details.get("nitrogen_val"), details.get("ph_val"),
-        details.get("cec_val"), details.get("clay_val"))
+        details.get("soc_val"),
+        details.get("nitrogen_val"),
+        details.get("ph_val"),
+        details.get("cec_val"),
+        details.get("clay_val"),
+    )
     factors["soil"] = sq
     # Climate suitability
     t = details.get("avg_temp", 15)
@@ -508,14 +594,18 @@ def _carrying_capacity_estimate(details):
     if factors:
         limiting = min(factors, key=factors.get)
         capacity = min(factors.values())
-        return {"capacity": round(capacity, 3), "limiting_factor": limiting,
-                "factors": {k: round(v, 3) for k, v in factors.items()}}
+        return {
+            "capacity": round(capacity, 3),
+            "limiting_factor": limiting,
+            "factors": {k: round(v, 3) for k, v in factors.items()},
+        }
     return {"capacity": 0, "limiting_factor": "unknown", "factors": {}}
 
 
 # ---------------------------------------------------------------------------
 # TIER 3: SPECTRAL, FRACTAL & WAVELET ANALYSIS
 # ---------------------------------------------------------------------------
+
 
 def _discrete_fourier_magnitudes(signal):
     """Discrete Fourier Transform magnitude spectrum (no numpy).
@@ -589,7 +679,7 @@ def _fractal_dimension_boxcount(values, n_boxes_list=None):
         step = max(1, n // nb)
         occupied = set()
         for i in range(0, n, step):
-            segment = normed[i:i + step]
+            segment = normed[i : i + step]
             if segment:
                 y_min_box = int(min(segment) / eps)
                 y_max_box = int(max(segment) / eps)
@@ -637,8 +727,8 @@ def _haar_wavelet_decomposition(signal, max_levels=4):
         detail_energy = sum(d * d for d in detail)
         energies.append(detail_energy / max(total_energy, 1e-10))
         approx = new_approx
-    fine_energy = sum(energies[:len(energies) // 2 + 1]) if energies else 0
-    coarse_energy = sum(energies[len(energies) // 2 + 1:]) if energies else 0
+    fine_energy = sum(energies[: len(energies) // 2 + 1]) if energies else 0
+    coarse_energy = sum(energies[len(energies) // 2 + 1 :]) if energies else 0
     detail_ratio = fine_energy / max(fine_energy + coarse_energy, 1e-10)
     return {
         "levels": len(energies),
@@ -681,14 +771,19 @@ def _semivariogram(values, positions=None, n_lags=5):
         if g >= 0.95 * sill and sill > 0:
             range_est = lags[i]
             break
-    return {"lags": lags, "gamma": gammas,
-            "nugget": round(nugget, 4), "sill": round(sill, 4),
-            "range_est": round(range_est, 2)}
+    return {
+        "lags": lags,
+        "gamma": gammas,
+        "nugget": round(nugget, 4),
+        "sill": round(sill, 4),
+        "range_est": round(range_est, 2),
+    }
 
 
 # ---------------------------------------------------------------------------
 # TIER 4: STOCHASTIC & PROBABILISTIC MODELS
 # ---------------------------------------------------------------------------
+
 
 def _markov_transition_matrix(states, n_states=3):
     """Estimate Markov chain transition matrix from a sequence of states.
@@ -751,11 +846,23 @@ def _weibull_fit(values):
     Applied to: earthquake magnitudes, wind speeds, precipitation amounts."""
     positive = [v for v in values if v > 0]
     if len(positive) < 3:
-        return {"k": 1.0, "lam": 1.0, "mean": 0, "median": 0, "interpretation": "insufficient_data"}
+        return {
+            "k": 1.0,
+            "lam": 1.0,
+            "mean": 0,
+            "median": 0,
+            "interpretation": "insufficient_data",
+        }
     mean_v = sum(positive) / len(positive)
     var_v = sum((v - mean_v) ** 2 for v in positive) / len(positive)
     if var_v <= 0 or mean_v <= 0:
-        return {"k": 1.0, "lam": mean_v, "mean": mean_v, "median": mean_v, "interpretation": "degenerate"}
+        return {
+            "k": 1.0,
+            "lam": mean_v,
+            "mean": mean_v,
+            "median": mean_v,
+            "interpretation": "degenerate",
+        }
     cv = math.sqrt(var_v) / mean_v
     # Approximate k from CV: CV ~ Gamma(1+1/k)^{-1/2} * sqrt(Gamma(1+2/k)/Gamma(1+1/k)^2 - 1)
     # Use Newton's approximation: k ~ (1.2 / cv)^1.05
@@ -773,8 +880,13 @@ def _weibull_fit(values):
         interp = "increasing_hazard"
     else:
         interp = "strongly_increasing_hazard"
-    return {"k": round(k, 3), "lam": round(lam, 3), "mean": round(mean_v, 3),
-            "median": round(median_v, 3), "interpretation": interp}
+    return {
+        "k": round(k, 3),
+        "lam": round(lam, 3),
+        "mean": round(mean_v, 3),
+        "median": round(median_v, 3),
+        "interpretation": interp,
+    }
 
 
 def _beta_distribution_params(values, lo=0, hi=100):
@@ -794,7 +906,13 @@ def _beta_distribution_params(values, lo=0, hi=100):
     mean_x = sum(normed) / len(normed)
     var_x = sum((x - mean_x) ** 2 for x in normed) / len(normed)
     if var_x <= 0 or mean_x <= 0 or mean_x >= 1:
-        return {"alpha": 1, "beta": 1, "mode": mean_x, "skewness": 0, "concentration": 2}
+        return {
+            "alpha": 1,
+            "beta": 1,
+            "mode": mean_x,
+            "skewness": 0,
+            "concentration": 2,
+        }
     # Method of moments
     common = mean_x * (1 - mean_x) / max(var_x, 1e-10) - 1
     alpha = max(0.01, mean_x * common)
@@ -805,12 +923,22 @@ def _beta_distribution_params(values, lo=0, hi=100):
     else:
         mode = mean_x
     # Skewness
-    denom = (alpha + beta + 2)
-    skew = 2 * (beta - alpha) * math.sqrt(alpha + beta + 1) / ((alpha + beta + 2) * math.sqrt(alpha * beta)) if alpha * beta > 0 and denom > 0 else 0
-    return {"alpha": round(alpha, 3), "beta": round(beta, 3),
-            "mode": round(mode * span + lo, 2),
-            "skewness": round(skew, 4),
-            "concentration": round(alpha + beta, 2)}
+    denom = alpha + beta + 2
+    skew = (
+        2
+        * (beta - alpha)
+        * math.sqrt(alpha + beta + 1)
+        / ((alpha + beta + 2) * math.sqrt(alpha * beta))
+        if alpha * beta > 0 and denom > 0
+        else 0
+    )
+    return {
+        "alpha": round(alpha, 3),
+        "beta": round(beta, 3),
+        "mode": round(mode * span + lo, 2),
+        "skewness": round(skew, 4),
+        "concentration": round(alpha + beta, 2),
+    }
 
 
 def _fuzzy_membership(value, params):
@@ -860,37 +988,52 @@ def _fuzzy_inference_system(details):
     elev = details.get("center_elev", 200)
     precip = details.get("annual_precip_est", 500)
     # Temperature fuzzy sets
-    temp_m = _fuzzy_membership(temp, {
-        "cold": {"type": "trapezoidal", "a": -40, "b": -20, "c": 0, "d": 10},
-        "cool": {"type": "gaussian", "center": 12, "sigma": 5},
-        "comfortable": {"type": "gaussian", "center": 22, "sigma": 4},
-        "hot": {"type": "trapezoidal", "a": 28, "b": 35, "c": 45, "d": 55},
-    })
+    temp_m = _fuzzy_membership(
+        temp,
+        {
+            "cold": {"type": "trapezoidal", "a": -40, "b": -20, "c": 0, "d": 10},
+            "cool": {"type": "gaussian", "center": 12, "sigma": 5},
+            "comfortable": {"type": "gaussian", "center": 22, "sigma": 4},
+            "hot": {"type": "trapezoidal", "a": 28, "b": 35, "c": 45, "d": 55},
+        },
+    )
     # AQI fuzzy sets
-    aqi_m = _fuzzy_membership(aqi, {
-        "good": {"type": "trapezoidal", "a": 0, "b": 0, "c": 25, "d": 50},
-        "moderate": {"type": "gaussian", "center": 75, "sigma": 25},
-        "unhealthy": {"type": "sigmoid", "a": 0.03, "c": 150},
-    })
+    aqi_m = _fuzzy_membership(
+        aqi,
+        {
+            "good": {"type": "trapezoidal", "a": 0, "b": 0, "c": 25, "d": 50},
+            "moderate": {"type": "gaussian", "center": 75, "sigma": 25},
+            "unhealthy": {"type": "sigmoid", "a": 0.03, "c": 150},
+        },
+    )
     # Elevation fuzzy sets
-    elev_m = _fuzzy_membership(elev, {
-        "lowland": {"type": "trapezoidal", "a": -100, "b": 0, "c": 200, "d": 500},
-        "midland": {"type": "gaussian", "center": 800, "sigma": 400},
-        "highland": {"type": "sigmoid", "a": 0.003, "c": 2000},
-    })
+    elev_m = _fuzzy_membership(
+        elev,
+        {
+            "lowland": {"type": "trapezoidal", "a": -100, "b": 0, "c": 200, "d": 500},
+            "midland": {"type": "gaussian", "center": 800, "sigma": 400},
+            "highland": {"type": "sigmoid", "a": 0.003, "c": 2000},
+        },
+    )
     # Precipitation fuzzy sets
-    precip_m = _fuzzy_membership(precip, {
-        "arid": {"type": "trapezoidal", "a": 0, "b": 0, "c": 100, "d": 250},
-        "moderate": {"type": "gaussian", "center": 700, "sigma": 300},
-        "wet": {"type": "sigmoid", "a": 0.003, "c": 1500},
-    })
+    precip_m = _fuzzy_membership(
+        precip,
+        {
+            "arid": {"type": "trapezoidal", "a": 0, "b": 0, "c": 100, "d": 250},
+            "moderate": {"type": "gaussian", "center": 700, "sigma": 300},
+            "wet": {"type": "sigmoid", "a": 0.003, "c": 1500},
+        },
+    )
     # Fuzzy rules -> defuzzify via weighted centroid
     # Rule: comfortable temp AND good AQI -> high quality (score=90)
     r1 = min(temp_m.get("comfortable", 0), aqi_m.get("good", 0)) * 90
     # Rule: comfortable AND moderate AQI -> good (70)
     r2 = min(temp_m.get("comfortable", 0), aqi_m.get("moderate", 0)) * 70
     # Rule: cold OR hot AND unhealthy -> poor (20)
-    r3 = min(max(temp_m.get("cold", 0), temp_m.get("hot", 0)), aqi_m.get("unhealthy", 0)) * 20
+    r3 = (
+        min(max(temp_m.get("cold", 0), temp_m.get("hot", 0)), aqi_m.get("unhealthy", 0))
+        * 20
+    )
     # Rule: moderate precip AND midland -> good (75)
     r4 = min(precip_m.get("moderate", 0), elev_m.get("midland", 0)) * 75
     # Rule: arid AND highland -> harsh (25)
@@ -899,14 +1042,19 @@ def _fuzzy_inference_system(details):
     r6 = min(temp_m.get("cool", 0), precip_m.get("moderate", 0)) * 60
     # Centroid defuzzification
     weighted_sum = r1 + r2 + r3 + r4 + r5 + r6
-    weight_total = sum([
-        min(temp_m.get("comfortable", 0), aqi_m.get("good", 0)),
-        min(temp_m.get("comfortable", 0), aqi_m.get("moderate", 0)),
-        min(max(temp_m.get("cold", 0), temp_m.get("hot", 0)), aqi_m.get("unhealthy", 0)),
-        min(precip_m.get("moderate", 0), elev_m.get("midland", 0)),
-        min(precip_m.get("arid", 0), elev_m.get("highland", 0)),
-        min(temp_m.get("cool", 0), precip_m.get("moderate", 0)),
-    ])
+    weight_total = sum(
+        [
+            min(temp_m.get("comfortable", 0), aqi_m.get("good", 0)),
+            min(temp_m.get("comfortable", 0), aqi_m.get("moderate", 0)),
+            min(
+                max(temp_m.get("cold", 0), temp_m.get("hot", 0)),
+                aqi_m.get("unhealthy", 0),
+            ),
+            min(precip_m.get("moderate", 0), elev_m.get("midland", 0)),
+            min(precip_m.get("arid", 0), elev_m.get("highland", 0)),
+            min(temp_m.get("cool", 0), precip_m.get("moderate", 0)),
+        ]
+    )
     fuzzy_score = weighted_sum / max(weight_total, 0.001)
     return {
         "fuzzy_score": round(fuzzy_score, 2),
@@ -953,7 +1101,7 @@ def _graph_centrality_metrics(scores, cov_matrix):
         triangles = 0
         possible = len(neighbors) * (len(neighbors) - 1) / 2
         for i_n, n1 in enumerate(neighbors):
-            for n2 in neighbors[i_n + 1:]:
+            for n2 in neighbors[i_n + 1 :]:
                 if n2 in adj[n1]:
                     triangles += 1
         clustering[d] = triangles / max(possible, 1)
@@ -982,7 +1130,12 @@ def _copula_dependency(x_values, y_values):
     Applied to: elevation vs soil quality, biodiversity vs water, etc."""
     n = min(len(x_values), len(y_values))
     if n < 3:
-        return {"tau": 0, "strength": "insufficient_data", "concordant": 0, "discordant": 0}
+        return {
+            "tau": 0,
+            "strength": "insufficient_data",
+            "concordant": 0,
+            "discordant": 0,
+        }
     concordant = 0
     discordant = 0
     for i in range(n):
@@ -1005,8 +1158,12 @@ def _copula_dependency(x_values, y_values):
         strength = "weak"
     else:
         strength = "negligible"
-    return {"tau": round(tau, 4), "strength": strength,
-            "concordant": concordant, "discordant": discordant}
+    return {
+        "tau": round(tau, 4),
+        "strength": strength,
+        "concordant": concordant,
+        "discordant": discordant,
+    }
 
 
 def _logistic_growth_capacity(current_value, rate_estimate, carrying_cap):
@@ -1015,24 +1172,49 @@ def _logistic_growth_capacity(current_value, rate_estimate, carrying_cap):
     N(t) = K / (1 + ((K-N0)/N0) * e^(-r*t)).
     Applied to: urbanization prediction, species population dynamics."""
     if carrying_cap <= 0 or current_value <= 0:
-        return {"t10": 0, "t50": 0, "t90": 0, "inflection_point": 0, "growth_phase": "unknown"}
+        return {
+            "t10": 0,
+            "t50": 0,
+            "t90": 0,
+            "inflection_point": 0,
+            "growth_phase": "unknown",
+        }
     ratio = current_value / carrying_cap
     if ratio >= 0.99:
-        return {"t10": 0, "t50": 0, "t90": 0, "inflection_point": 0, "growth_phase": "saturated"}
+        return {
+            "t10": 0,
+            "t50": 0,
+            "t90": 0,
+            "inflection_point": 0,
+            "growth_phase": "saturated",
+        }
     if rate_estimate <= 0:
-        return {"t10": 0, "t50": 0, "t90": 0, "inflection_point": 0, "growth_phase": "stagnant"}
+        return {
+            "t10": 0,
+            "t50": 0,
+            "t90": 0,
+            "inflection_point": 0,
+            "growth_phase": "stagnant",
+        }
+
     # Time to reach X% of carrying capacity
     def _time_to(target_ratio):
         if target_ratio <= ratio:
             return 0
         if target_ratio >= 1:
-            return float('inf')
-        num = math.log((target_ratio / (1 - target_ratio)) * ((1 - ratio) / max(ratio, 0.001)))
+            return float("inf")
+        num = math.log(
+            (target_ratio / (1 - target_ratio)) * ((1 - ratio) / max(ratio, 0.001))
+        )
         return num / rate_estimate
+
     t10 = _time_to(0.10) if ratio < 0.10 else 0
     t50 = _time_to(0.50)
     t90 = _time_to(0.90)
-    inflection = math.log((carrying_cap - current_value) / max(current_value, 0.001)) / rate_estimate
+    inflection = (
+        math.log((carrying_cap - current_value) / max(current_value, 0.001))
+        / rate_estimate
+    )
     if ratio < 0.25:
         phase = "early_growth"
     elif ratio < 0.50:
@@ -1041,10 +1223,13 @@ def _logistic_growth_capacity(current_value, rate_estimate, carrying_cap):
         phase = "deceleration"
     else:
         phase = "approaching_saturation"
-    return {"t10": round(max(t10, 0), 2), "t50": round(max(t50, 0), 2),
-            "t90": round(max(t90, 0), 2),
-            "inflection_point": round(max(inflection, 0), 2),
-            "growth_phase": phase}
+    return {
+        "t10": round(max(t10, 0), 2),
+        "t50": round(max(t50, 0), 2),
+        "t90": round(max(t90, 0), 2),
+        "inflection_point": round(max(inflection, 0), 2),
+        "growth_phase": phase,
+    }
 
 
 def _renyi_entropy(counts, alpha=2):
@@ -1058,7 +1243,7 @@ def _renyi_entropy(counts, alpha=2):
     proportions = [c / total for c in counts if c > 0]
     if abs(alpha - 1) < 1e-10:
         return _shannon_diversity(counts)
-    power_sum = sum(p ** alpha for p in proportions)
+    power_sum = sum(p**alpha for p in proportions)
     if power_sum <= 0:
         return 0.0
     return math.log(power_sum) / (1 - alpha)
@@ -1073,7 +1258,7 @@ def _tsallis_entropy(counts, q=2):
     if total == 0 or abs(q - 1) < 1e-10:
         return _shannon_diversity(counts)
     proportions = [c / total for c in counts if c > 0]
-    power_sum = sum(p ** q for p in proportions)
+    power_sum = sum(p**q for p in proportions)
     return (1 - power_sum) / (q - 1)
 
 
@@ -1095,8 +1280,11 @@ def _kolmogorov_smirnov_test(values, cdf_func):
     # P(D > d) ~ 2 * exp(-2 * n * d^2) for large n
     p_value = 2 * math.exp(-2 * n * d_max * d_max) if n * d_max * d_max < 700 else 0
     p_value = min(1.0, max(0.0, p_value))
-    return {"d_stat": round(d_max, 4), "p_value": round(p_value, 4),
-            "reject_h0": p_value < 0.05}
+    return {
+        "d_stat": round(d_max, 4),
+        "p_value": round(p_value, 4),
+        "reject_h0": p_value < 0.05,
+    }
 
 
 def _rank_size_zipf(counts):
@@ -1117,9 +1305,12 @@ def _rank_size_zipf(counts):
     den_y = sum((log_vals[i] - mean_y) ** 2 for i in range(n))
     slope = num / max(den_x, 1e-10)
     alpha = -slope
-    r_sq = (num ** 2) / max(den_x * den_y, 1e-10)
-    return {"alpha": round(alpha, 3), "r_squared": round(r_sq, 4),
-            "is_zipfian": abs(alpha - 1.0) < 0.3 and r_sq > 0.8}
+    r_sq = (num**2) / max(den_x * den_y, 1e-10)
+    return {
+        "alpha": round(alpha, 3),
+        "r_squared": round(r_sq, 4),
+        "is_zipfian": abs(alpha - 1.0) < 0.3 and r_sq > 0.8,
+    }
 
 
 def _conditional_entropy(x_counts, y_given_x_counts):
@@ -1184,6 +1375,7 @@ def _mutual_information_approx(scores, details):
 # MASTER ADVANCED ANALYTICS FUNCTION
 # ---------------------------------------------------------------------------
 
+
 def compute_advanced_analytics(scores, details, data):
     """Run ALL advanced mathematical analyses on real API data.
     Returns a dict with results from every Tier 2/3/4 function."""
@@ -1194,7 +1386,9 @@ def compute_advanced_analytics(scores, details, data):
     center_e = details.get("center_elev", 0)
     if grid_e and len(grid_e) >= 3:
         analytics["terrain_roughness"] = round(_terrain_roughness_index(grid_e[:9]), 2)
-        analytics["topographic_position"] = round(_topographic_position_index(center_e, grid_e[:8]), 2)
+        analytics["topographic_position"] = round(
+            _topographic_position_index(center_e, grid_e[:8]), 2
+        )
         analytics["slope_variability"] = round(_slope_variability(grid_e, 500), 3)
         lisa = _local_spatial_autocorrelation(center_e, grid_e[:8])
         analytics["terrain_lisa"] = lisa
@@ -1209,11 +1403,21 @@ def compute_advanced_analytics(scores, details, data):
     # --- BIODIVERSITY ANALYSIS ---
     kc = details.get("kingdom_counts", {})
     counts_list = list(kc.values()) if kc else []
-    analytics["shannon_h"] = round(_shannon_diversity(counts_list), 4) if counts_list else 0
-    analytics["pielou_evenness"] = round(_pielous_evenness(counts_list), 4) if counts_list else 0
-    analytics["simpson_diversity"] = round(_simpson_diversity(counts_list), 4) if counts_list else 0
-    analytics["berger_parker"] = round(_berger_parker_dominance(counts_list), 4) if counts_list else 0
-    analytics["species_hhi"] = round(_herfindahl_hirschman_index(counts_list), 4) if counts_list else 0
+    analytics["shannon_h"] = (
+        round(_shannon_diversity(counts_list), 4) if counts_list else 0
+    )
+    analytics["pielou_evenness"] = (
+        round(_pielous_evenness(counts_list), 4) if counts_list else 0
+    )
+    analytics["simpson_diversity"] = (
+        round(_simpson_diversity(counts_list), 4) if counts_list else 0
+    )
+    analytics["berger_parker"] = (
+        round(_berger_parker_dominance(counts_list), 4) if counts_list else 0
+    )
+    analytics["species_hhi"] = (
+        round(_herfindahl_hirschman_index(counts_list), 4) if counts_list else 0
+    )
 
     # KL divergence from a global biodiversity baseline (temperate forest average)
     if counts_list and sum(counts_list) > 0:
@@ -1221,14 +1425,23 @@ def compute_advanced_analytics(scores, details, data):
         local_dist = {k: v / total_obs for k, v in kc.items()}
         # Global baseline: roughly equal kingdoms (uniform as prior)
         baseline = {k: 1.0 / max(len(kc), 1) for k in kc}
-        analytics["biodiversity_kl_divergence"] = round(_kl_divergence(local_dist, baseline), 4)
+        analytics["biodiversity_kl_divergence"] = round(
+            _kl_divergence(local_dist, baseline), 4
+        )
     else:
         analytics["biodiversity_kl_divergence"] = 0
 
     # --- SOIL ANALYSIS ---
-    analytics["soil_quality_index"] = round(_soil_quality_composite(
-        details.get("soc_val"), details.get("nitrogen_val"), details.get("ph_val"),
-        details.get("cec_val"), details.get("clay_val")), 4)
+    analytics["soil_quality_index"] = round(
+        _soil_quality_composite(
+            details.get("soc_val"),
+            details.get("nitrogen_val"),
+            details.get("ph_val"),
+            details.get("cec_val"),
+            details.get("clay_val"),
+        ),
+        4,
+    )
 
     # --- SEISMIC ANALYSIS ---
     eq_features = (data.get("quakes") or {}).get("features", [])
@@ -1249,10 +1462,25 @@ def compute_advanced_analytics(scores, details, data):
     # --- SCORE DISTRIBUTION ANALYSIS ---
     score_vals = list(scores.values())
     analytics["score_gini"] = round(_gini_coefficient(score_vals), 4)
-    analytics["score_spread"] = round(max(score_vals) - min(score_vals), 1) if score_vals else 0
+    analytics["score_spread"] = (
+        round(max(score_vals) - min(score_vals), 1) if score_vals else 0
+    )
     analytics["score_cv"] = round(
-        (math.sqrt(sum((s - sum(score_vals) / len(score_vals)) ** 2 for s in score_vals) / len(score_vals))
-         / (sum(score_vals) / len(score_vals))) if score_vals and sum(score_vals) > 0 else 0, 4)
+        (
+            (
+                math.sqrt(
+                    sum(
+                        (s - sum(score_vals) / len(score_vals)) ** 2 for s in score_vals
+                    )
+                    / len(score_vals)
+                )
+                / (sum(score_vals) / len(score_vals))
+            )
+            if score_vals and sum(score_vals) > 0
+            else 0
+        ),
+        4,
+    )
 
     # --- LAND USE ANALYSIS ---
     infra_elements = (data.get("infra") or {}).get("elements", [])
@@ -1268,7 +1496,9 @@ def compute_advanced_analytics(scores, details, data):
             landuse_counts["road"] = landuse_counts.get("road", 0) + 1
     lu_vals = list(landuse_counts.values()) if landuse_counts else []
     analytics["landuse_entropy"] = round(_shannon_diversity(lu_vals), 4)
-    analytics["landuse_hhi"] = round(_herfindahl_hirschman_index(lu_vals), 4) if lu_vals else 0
+    analytics["landuse_hhi"] = (
+        round(_herfindahl_hirschman_index(lu_vals), 4) if lu_vals else 0
+    )
     analytics["landuse_categories"] = len(landuse_counts)
 
     # --- DOMAIN COVARIANCE ---
@@ -1278,7 +1508,9 @@ def compute_advanced_analytics(scores, details, data):
     analytics["carrying_capacity"] = _carrying_capacity_estimate(details)
 
     # --- MONTE CARLO CONFIDENCE ---
-    analytics["monte_carlo"] = _monte_carlo_score_confidence(scores, details, n_simulations=500)
+    analytics["monte_carlo"] = _monte_carlo_score_confidence(
+        scores, details, n_simulations=500
+    )
 
     # --- MULTIVARIATE ANOMALY ---
     # Baselines derived from typical temperate locations
@@ -1293,7 +1525,9 @@ def compute_advanced_analytics(scores, details, data):
         "total_species_obs": {"mean": 100, "std": 150},
     }
     obs_values = {k: details.get(k, 0) for k in baselines}
-    analytics["anomaly_score"] = round(_multivariate_anomaly_score(obs_values, baselines), 3)
+    analytics["anomaly_score"] = round(
+        _multivariate_anomaly_score(obs_values, baselines), 3
+    )
 
     # --- SPECTRAL & FRACTAL ANALYSIS (on elevation grid) ---
     if grid_e and len(grid_e) >= 8:
@@ -1309,10 +1543,18 @@ def compute_advanced_analytics(scores, details, data):
         analytics["dominant_period"] = 0
         analytics["fractal_dimension"] = 1.0
         analytics["wavelet"] = {"levels": 0, "energies": [], "detail_ratio": 0}
-        analytics["semivariogram"] = {"lags": [], "gamma": [], "nugget": 0, "sill": 0, "range_est": 0}
+        analytics["semivariogram"] = {
+            "lags": [],
+            "gamma": [],
+            "nugget": 0,
+            "sill": 0,
+            "range_est": 0,
+        }
 
     # --- MARKOV CHAIN (on precipitation states) ---
-    daily_precip = (data.get("weather") or {}).get("daily", {}).get("precipitation_sum", [])
+    daily_precip = (
+        (data.get("weather") or {}).get("daily", {}).get("precipitation_sum", [])
+    )
     if daily_precip and len(daily_precip) >= 5:
         # Discretize: 0=dry (<1mm), 1=light (1-5mm), 2=heavy (>5mm)
         precip_states = []
@@ -1325,9 +1567,16 @@ def compute_advanced_analytics(scores, details, data):
                 precip_states.append(1)
             else:
                 precip_states.append(2)
-        analytics["precip_markov"] = _markov_transition_matrix(precip_states, n_states=3)
+        analytics["precip_markov"] = _markov_transition_matrix(
+            precip_states, n_states=3
+        )
     else:
-        analytics["precip_markov"] = {"matrix": [], "stationary": [], "mixing_time": 0, "entropy_rate": 0}
+        analytics["precip_markov"] = {
+            "matrix": [],
+            "stationary": [],
+            "mixing_time": 0,
+            "entropy_rate": 0,
+        }
 
     # --- WEIBULL FIT (on earthquake magnitudes) ---
     analytics["seismic_weibull"] = _weibull_fit(eq_mags)
@@ -1360,7 +1609,9 @@ def compute_advanced_analytics(scores, details, data):
     if grid_e and len(grid_e) >= 3:
         # Elevation profile vs positional index as proxy
         positions = list(range(len(grid_e)))
-        analytics["elev_spatial_kendall"] = _copula_dependency(positions, grid_e[:len(positions)])
+        analytics["elev_spatial_kendall"] = _copula_dependency(
+            positions, grid_e[: len(positions)]
+        )
     else:
         analytics["elev_spatial_kendall"] = {"tau": 0, "strength": "no_data"}
 
@@ -1368,8 +1619,10 @@ def compute_advanced_analytics(scores, details, data):
     if eq_mags and len(eq_mags) >= 5:
         mean_mag = sum(eq_mags) / len(eq_mags)
         lam_exp = 1.0 / max(mean_mag, 0.01)
+
         def _exp_cdf(x):
             return 1 - math.exp(-lam_exp * max(x, 0))
+
         analytics["seismic_ks_test"] = _kolmogorov_smirnov_test(eq_mags, _exp_cdf)
     else:
         analytics["seismic_ks_test"] = {"d_stat": 0, "p_value": 1.0, "reject_h0": False}
@@ -1381,7 +1634,8 @@ def compute_advanced_analytics(scores, details, data):
     # Assume growth rate based on infrastructure density
     growth_rate = 0.05 if building_c > 10 else 0.02
     analytics["urbanization_logistic"] = _logistic_growth_capacity(
-        max(building_c, 1), growth_rate, max(building_c * 3, 100))
+        max(building_c, 1), growth_rate, max(building_c * 3, 100)
+    )
 
     # --- MUTUAL INFORMATION ---
     analytics["mutual_info"] = _mutual_information_approx(scores, details)
@@ -1485,6 +1739,7 @@ SCORE_CLASSIFICATIONS = [
 # ADDITIONAL API FETCHERS (air quality, geology, elevation)
 # ---------------------------------------------------------------------------
 
+
 @st.cache_data(ttl=1800)
 def fetch_air_quality_unified(lat, lon):
     """Fetch air quality data from Open-Meteo Air Quality API."""
@@ -1548,7 +1803,8 @@ def _fetch_annual_precip(lat, lon):
     """Get actual annual precipitation from 365 days of historical data."""
     try:
         from datetime import datetime, timedelta
-        end = datetime.utcnow() - timedelta(days=5)  # API lag
+
+        end = datetime.now(timezone.utc) - timedelta(days=5)  # API lag
         start = end - timedelta(days=365)
         resp = requests.get(
             "https://archive-api.open-meteo.com/v1/archive",
@@ -1577,6 +1833,7 @@ def _fetch_annual_precip(lat, lon):
 # ---------------------------------------------------------------------------
 # STEP 1: COLLECT ALL INTELLIGENCE
 # ---------------------------------------------------------------------------
+
 
 @st.cache_data(ttl=1800)
 def collect_all_intelligence(lat, lon):
@@ -1615,6 +1872,7 @@ def collect_all_intelligence(lat, lon):
 # SOILGRIDS PARSER
 # ---------------------------------------------------------------------------
 
+
 def _parse_soil_value(soil, name, div=10):
     """Safely extract a top-layer mean value from the SoilGrids response."""
     raw_props = (soil if isinstance(soil, dict) else {}).get("properties", {})
@@ -1635,6 +1893,7 @@ def _parse_soil_value(soil, name, div=10):
 # ---------------------------------------------------------------------------
 # STEP 2: COMPUTE 10 DOMAIN SCORES (each 0-100)
 # ---------------------------------------------------------------------------
+
 
 @st.cache_data(ttl=1800)
 def compute_domain_scores(lat, lon, data):
@@ -1678,7 +1937,8 @@ def compute_domain_scores(lat, lon, data):
     safe_daily_precip = [v for v in daily_precip_list if v is not None]
 
     avg_temp = (
-        sum(safe_daily_max + safe_daily_min) / max(len(safe_daily_max + safe_daily_min), 1)
+        sum(safe_daily_max + safe_daily_min)
+        / max(len(safe_daily_max + safe_daily_min), 1)
         if (safe_daily_max or safe_daily_min)
         else temp_now
     )
@@ -1686,7 +1946,9 @@ def compute_domain_scores(lat, lon, data):
     if annual_precip_hist is not None and annual_precip_hist > 0:
         annual_precip_est = annual_precip_hist
     elif safe_daily_precip:
-        annual_precip_est = sum(safe_daily_precip) * (365 / max(len(safe_daily_precip), 1))
+        annual_precip_est = sum(safe_daily_precip) * (
+            365 / max(len(safe_daily_precip), 1)
+        )
     else:
         annual_precip_est = 500
 
@@ -1720,7 +1982,9 @@ def compute_domain_scores(lat, lon, data):
             if lu:
                 landuse_cats[lu] = landuse_cats.get(lu, 0) + 1
 
-    industrial_count = landuse_cats.get("industrial", 0) + landuse_cats.get("construction", 0)
+    industrial_count = landuse_cats.get("industrial", 0) + landuse_cats.get(
+        "construction", 0
+    )
     forest_count = landuse_cats.get("forest", 0)
     farmland_count = landuse_cats.get("farmland", 0)
 
@@ -1752,8 +2016,8 @@ def compute_domain_scores(lat, lon, data):
 
     # Biodiversity
     species = compute_species_breakdown(inat, gbif)
-    inat_total = (species.get("inat_total") or 0)
-    gbif_unique = (species.get("gbif_unique_species") or 0)
+    inat_total = species.get("inat_total") or 0
+    gbif_unique = species.get("gbif_unique_species") or 0
     kingdom_counts = species.get("kingdom_counts", {})
     kingdom_diversity = len(kingdom_counts)
     total_species_obs = inat_total + (species.get("gbif_total") or 0)
@@ -1773,10 +2037,10 @@ def compute_domain_scores(lat, lon, data):
 
     # Air quality
     aq_current = air_quality.get("current", {})
-    aqi = (aq_current.get("european_aqi") or 0)
-    pm25 = (aq_current.get("pm2_5") or 0)
-    pm10 = (aq_current.get("pm10") or 0)
-    no2 = (aq_current.get("nitrogen_dioxide") or 0)
+    aqi = aq_current.get("european_aqi") or 0
+    pm25 = aq_current.get("pm2_5") or 0
+    pm10 = aq_current.get("pm10") or 0
+    no2 = aq_current.get("nitrogen_dioxide") or 0
 
     # Geology
     geo_data_list = geology.get("success", {}).get("data", [])
@@ -1976,6 +2240,7 @@ def compute_domain_scores(lat, lon, data):
     gdacs_events = data.get("gdacs", [])
     if gdacs_events and isinstance(gdacs_events, list):
         from src.enhanced_data_sources import gdacs_hazard_penalty
+
         hazard_pen = gdacs_hazard_penalty(gdacs_events)
         scores["hazard_safety"] = max(0, min(100, scores["hazard_safety"] - hazard_pen))
         details["active_disasters"] = len(gdacs_events)
@@ -1988,6 +2253,7 @@ def compute_domain_scores(lat, lon, data):
     openaq_stations = data.get("openaq", [])
     if openaq_stations and isinstance(openaq_stations, list):
         from src.enhanced_data_sources import openaq_air_quality_score
+
         aq_adj = openaq_air_quality_score(openaq_stations)
         scores["air_environment"] = max(0, min(100, scores["air_environment"] + aq_adj))
         details["nearest_aq_stations"] = openaq_stations[:5]
@@ -1998,13 +2264,21 @@ def compute_domain_scores(lat, lon, data):
     pop_data = data.get("population", {})
     if pop_data and isinstance(pop_data, dict) and pop_data.get("density_per_km2"):
         from src.enhanced_data_sources import population_density_factor
+
         pop_factors = population_density_factor(pop_data)
-        scores["infrastructure"] = max(0, min(100,
-            scores["infrastructure"] + pop_factors.get("infra_boost", 0)))
-        scores["economic_potential"] = max(0, min(100,
-            scores["economic_potential"] + pop_factors.get("economic_boost", 0)))
+        scores["infrastructure"] = max(
+            0, min(100, scores["infrastructure"] + pop_factors.get("infra_boost", 0))
+        )
+        scores["economic_potential"] = max(
+            0,
+            min(
+                100, scores["economic_potential"] + pop_factors.get("economic_boost", 0)
+            ),
+        )
         details["population_density"] = pop_data.get("density_per_km2", 0)
-        details["carrying_capacity_warning"] = pop_factors.get("carrying_capacity_warning", False)
+        details["carrying_capacity_warning"] = pop_factors.get(
+            "carrying_capacity_warning", False
+        )
     else:
         details["population_density"] = 0
         details["carrying_capacity_warning"] = False
@@ -2016,6 +2290,7 @@ def compute_domain_scores(lat, lon, data):
 # STEP 3: CROSS-CORRELATION INTELLIGENCE
 # ---------------------------------------------------------------------------
 
+
 def compute_cross_correlations(scores, details):
     """Find meaningful cross-domain insights with Z-score confidence."""
     insights = []
@@ -2023,7 +2298,9 @@ def compute_cross_correlations(scores, details):
     # Z-score based confidence helper
     score_vals = list(scores.values())
     mean_score = sum(score_vals) / max(len(score_vals), 1)
-    std_score = (sum((v - mean_score) ** 2 for v in score_vals) / max(len(score_vals), 1)) ** 0.5
+    std_score = (
+        sum((v - mean_score) ** 2 for v in score_vals) / max(len(score_vals), 1)
+    ) ** 0.5
 
     def _zconf(*relevant_scores):
         """Compute confidence from Z-score of relevant domain scores."""
@@ -2033,43 +2310,57 @@ def compute_cross_correlations(scores, details):
         return _zscore_norm(avg_rel, mean_score, std_score, scale=100) / 100
 
     # 1. Agriculture + Water + Climate = farming potential
-    if scores["agriculture"] > 60 and scores["water_resources"] > 50 and scores["climate_comfort"] > 50:
-        insights.append({
-            "type": "opportunity",
-            "title": "High Agricultural Potential",
-            "text": (
-                "Strong soil fertility combined with adequate water and favorable "
-                "climate creates excellent farming conditions."
-            ),
-            "domains": ["agriculture", "water_resources", "climate_comfort"],
-            "confidence": _zconf(scores["agriculture"], scores["water_resources"], scores["climate_comfort"]),
-        })
+    if (
+        scores["agriculture"] > 60
+        and scores["water_resources"] > 50
+        and scores["climate_comfort"] > 50
+    ):
+        insights.append(
+            {
+                "type": "opportunity",
+                "title": "High Agricultural Potential",
+                "text": (
+                    "Strong soil fertility combined with adequate water and favorable "
+                    "climate creates excellent farming conditions."
+                ),
+                "domains": ["agriculture", "water_resources", "climate_comfort"],
+                "confidence": _zconf(
+                    scores["agriculture"],
+                    scores["water_resources"],
+                    scores["climate_comfort"],
+                ),
+            }
+        )
 
     # 2. Low hazards + Good infrastructure = development opportunity
     if scores["hazard_safety"] > 70 and scores["infrastructure"] > 50:
-        insights.append({
-            "type": "opportunity",
-            "title": "Development-Ready Zone",
-            "text": (
-                "Low natural hazard risk combined with existing infrastructure "
-                "makes this area suitable for residential or commercial development."
-            ),
-            "domains": ["hazard_safety", "infrastructure"],
-            "confidence": _zconf(scores["hazard_safety"], scores["infrastructure"]),
-        })
+        insights.append(
+            {
+                "type": "opportunity",
+                "title": "Development-Ready Zone",
+                "text": (
+                    "Low natural hazard risk combined with existing infrastructure "
+                    "makes this area suitable for residential or commercial development."
+                ),
+                "domains": ["hazard_safety", "infrastructure"],
+                "confidence": _zconf(scores["hazard_safety"], scores["infrastructure"]),
+            }
+        )
 
     # 3. High ecology + Protected areas = conservation priority
     if scores["ecology"] > 60 and details.get("protected_count", 0) > 0:
-        insights.append({
-            "type": "synergy",
-            "title": "Conservation Priority Area",
-            "text": (
-                "High biodiversity value reinforced by existing protected area "
-                "designations. This area warrants conservation focus."
-            ),
-            "domains": ["ecology"],
-            "confidence": _zconf(scores["ecology"]),
-        })
+        insights.append(
+            {
+                "type": "synergy",
+                "title": "Conservation Priority Area",
+                "text": (
+                    "High biodiversity value reinforced by existing protected area "
+                    "designations. This area warrants conservation focus."
+                ),
+                "domains": ["ecology"],
+                "confidence": _zconf(scores["ecology"]),
+            }
+        )
 
     # 4. Hazard warning
     if scores["hazard_safety"] < 30:
@@ -2080,187 +2371,227 @@ def compute_cross_correlations(scores, details):
             reasons.append("industrial proximity")
         if details.get("slope_proxy", 0) > 200:
             reasons.append("steep terrain")
-        insights.append({
-            "type": "threat",
-            "title": "Significant Natural Hazard Risk",
-            "text": (
-                "Multiple hazard factors detected"
-                + (": " + ", ".join(reasons) if reasons else "")
-                + ". Exercise caution for any development or habitation."
-            ),
-            "domains": ["hazard_safety"],
-            "confidence": _zconf(100 - scores["hazard_safety"]),
-        })
+        insights.append(
+            {
+                "type": "threat",
+                "title": "Significant Natural Hazard Risk",
+                "text": (
+                    "Multiple hazard factors detected"
+                    + (": " + ", ".join(reasons) if reasons else "")
+                    + ". Exercise caution for any development or habitation."
+                ),
+                "domains": ["hazard_safety"],
+                "confidence": _zconf(100 - scores["hazard_safety"]),
+            }
+        )
 
     # 5. Water scarcity
     if scores["water_resources"] < 30:
-        insights.append({
-            "type": "threat",
-            "title": "Water Scarcity Risk",
-            "text": (
-                "Limited water resources detected. Agriculture and habitation may "
-                "require external water infrastructure or supply."
-            ),
-            "domains": ["water_resources", "agriculture"],
-            "confidence": _zconf(100 - scores["water_resources"]),
-        })
+        insights.append(
+            {
+                "type": "threat",
+                "title": "Water Scarcity Risk",
+                "text": (
+                    "Limited water resources detected. Agriculture and habitation may "
+                    "require external water infrastructure or supply."
+                ),
+                "domains": ["water_resources", "agriculture"],
+                "confidence": _zconf(100 - scores["water_resources"]),
+            }
+        )
 
     # 6. Good air + ecology = ecotourism
     if scores["air_environment"] > 65 and scores["ecology"] > 60:
-        insights.append({
-            "type": "opportunity",
-            "title": "Ecotourism Potential",
-            "text": (
-                "Clean air and high ecological value create an attractive "
-                "environment for ecotourism and nature-based activities."
-            ),
-            "domains": ["air_environment", "ecology"],
-            "confidence": _zconf(scores["air_environment"], scores["ecology"]),
-        })
+        insights.append(
+            {
+                "type": "opportunity",
+                "title": "Ecotourism Potential",
+                "text": (
+                    "Clean air and high ecological value create an attractive "
+                    "environment for ecotourism and nature-based activities."
+                ),
+                "domains": ["air_environment", "ecology"],
+                "confidence": _zconf(scores["air_environment"], scores["ecology"]),
+            }
+        )
 
     # 7. Infrastructure deficit
     if scores["infrastructure"] < 25 and scores["habitability"] > 40:
-        insights.append({
-            "type": "warning",
-            "title": "Infrastructure Gap",
-            "text": (
-                "The area has reasonable habitability potential but lacks "
-                "infrastructure. Investment in roads and buildings could unlock value."
-            ),
-            "domains": ["infrastructure", "habitability"],
-            "confidence": 0.6,
-        })
+        insights.append(
+            {
+                "type": "warning",
+                "title": "Infrastructure Gap",
+                "text": (
+                    "The area has reasonable habitability potential but lacks "
+                    "infrastructure. Investment in roads and buildings could unlock value."
+                ),
+                "domains": ["infrastructure", "habitability"],
+                "confidence": 0.6,
+            }
+        )
 
     # 8. Climate stress
     if scores["climate_comfort"] < 25:
-        insights.append({
-            "type": "threat",
-            "title": "Extreme Climate Conditions",
-            "text": (
-                "Climate conditions deviate significantly from comfortable ranges. "
-                "Habitation and agriculture may face climate-related challenges."
-            ),
-            "domains": ["climate_comfort"],
-            "confidence": _zconf(100 - scores["climate_comfort"]),
-        })
+        insights.append(
+            {
+                "type": "threat",
+                "title": "Extreme Climate Conditions",
+                "text": (
+                    "Climate conditions deviate significantly from comfortable ranges. "
+                    "Habitation and agriculture may face climate-related challenges."
+                ),
+                "domains": ["climate_comfort"],
+                "confidence": _zconf(100 - scores["climate_comfort"]),
+            }
+        )
 
     # 9. Geological instability + poor safety
     if scores["geological_stability"] < 35 and scores["hazard_safety"] < 50:
-        insights.append({
-            "type": "threat",
-            "title": "Compound Geological & Hazard Risk",
-            "text": (
-                "Both geological instability and elevated hazard levels detected. "
-                "Structural engineering must account for seismic and terrain risks."
-            ),
-            "domains": ["geological_stability", "hazard_safety"],
-            "confidence": _zconf(100 - scores["geological_stability"], 100 - scores["hazard_safety"]),
-        })
+        insights.append(
+            {
+                "type": "threat",
+                "title": "Compound Geological & Hazard Risk",
+                "text": (
+                    "Both geological instability and elevated hazard levels detected. "
+                    "Structural engineering must account for seismic and terrain risks."
+                ),
+                "domains": ["geological_stability", "hazard_safety"],
+                "confidence": _zconf(
+                    100 - scores["geological_stability"], 100 - scores["hazard_safety"]
+                ),
+            }
+        )
 
     # 10. Agricultural + economic synergy
     if scores["agriculture"] > 55 and scores["economic_potential"] > 50:
-        insights.append({
-            "type": "synergy",
-            "title": "Agri-Business Corridor",
-            "text": (
-                "Good agricultural conditions coupled with economic infrastructure "
-                "suggest potential for agri-business development and food processing."
-            ),
-            "domains": ["agriculture", "economic_potential"],
-            "confidence": _zconf(scores["agriculture"], scores["economic_potential"]),
-        })
+        insights.append(
+            {
+                "type": "synergy",
+                "title": "Agri-Business Corridor",
+                "text": (
+                    "Good agricultural conditions coupled with economic infrastructure "
+                    "suggest potential for agri-business development and food processing."
+                ),
+                "domains": ["agriculture", "economic_potential"],
+                "confidence": _zconf(
+                    scores["agriculture"], scores["economic_potential"]
+                ),
+            }
+        )
 
     # 11. Biodiversity + Water = ecological corridor
     if scores["ecology"] > 50 and scores["water_resources"] > 50:
-        insights.append({
-            "type": "synergy",
-            "title": "Ecological Corridor Potential",
-            "text": (
-                "Water resources support rich biodiversity. This area may function "
-                "as an important ecological corridor for wildlife movement."
-            ),
-            "domains": ["ecology", "water_resources"],
-            "confidence": _zconf(scores["ecology"], scores["water_resources"]),
-        })
+        insights.append(
+            {
+                "type": "synergy",
+                "title": "Ecological Corridor Potential",
+                "text": (
+                    "Water resources support rich biodiversity. This area may function "
+                    "as an important ecological corridor for wildlife movement."
+                ),
+                "domains": ["ecology", "water_resources"],
+                "confidence": _zconf(scores["ecology"], scores["water_resources"]),
+            }
+        )
 
     # 12. Air pollution concern
     if scores["air_environment"] < 35:
-        insights.append({
-            "type": "threat",
-            "title": "Air Quality Concern",
-            "text": (
-                f"Elevated air pollutant levels detected "
-                f"(AQI: {details.get('aqi', 0)}, PM2.5: {details.get('pm25', 0):.1f}). "
-                "Long-term exposure may pose health risks."
-            ),
-            "domains": ["air_environment"],
-            "confidence": _zconf(100 - scores["air_environment"]),
-        })
+        insights.append(
+            {
+                "type": "threat",
+                "title": "Air Quality Concern",
+                "text": (
+                    "Elevated air pollutant levels detected "
+                    f"(AQI: {details.get('aqi', 0)}, PM2.5: {details.get('pm25', 0):.1f}). "
+                    "Long-term exposure may pose health risks."
+                ),
+                "domains": ["air_environment"],
+                "confidence": _zconf(100 - scores["air_environment"]),
+            }
+        )
 
     # 13. Renewable energy potential
     if scores["climate_comfort"] < 40 and details.get("wind_speed", 0) > 15:
-        insights.append({
-            "type": "opportunity",
-            "title": "Wind Energy Potential",
-            "text": (
-                "High wind speeds may make this location suitable for wind energy "
-                "generation despite uncomfortable climate for habitation."
-            ),
-            "domains": ["climate_comfort", "economic_potential"],
-            "confidence": 0.55,
-        })
+        insights.append(
+            {
+                "type": "opportunity",
+                "title": "Wind Energy Potential",
+                "text": (
+                    "High wind speeds may make this location suitable for wind energy "
+                    "generation despite uncomfortable climate for habitation."
+                ),
+                "domains": ["climate_comfort", "economic_potential"],
+                "confidence": 0.55,
+            }
+        )
 
     # 14. High habitability + safety = residential ideal
-    if scores["habitability"] > 70 and scores["hazard_safety"] > 70 and scores["air_environment"] > 60:
-        insights.append({
-            "type": "opportunity",
-            "title": "Ideal Residential Location",
-            "text": (
-                "Excellent habitability, low hazard risk, and good air quality "
-                "make this an ideal location for residential development."
-            ),
-            "domains": ["habitability", "hazard_safety", "air_environment"],
-            "confidence": _zconf(scores["habitability"], scores["hazard_safety"], scores["air_environment"]),
-        })
+    if (
+        scores["habitability"] > 70
+        and scores["hazard_safety"] > 70
+        and scores["air_environment"] > 60
+    ):
+        insights.append(
+            {
+                "type": "opportunity",
+                "title": "Ideal Residential Location",
+                "text": (
+                    "Excellent habitability, low hazard risk, and good air quality "
+                    "make this an ideal location for residential development."
+                ),
+                "domains": ["habitability", "hazard_safety", "air_environment"],
+                "confidence": _zconf(
+                    scores["habitability"],
+                    scores["hazard_safety"],
+                    scores["air_environment"],
+                ),
+            }
+        )
 
     # 15. Geological interest
     if details.get("geo_units", 0) > 3 and scores["ecology"] > 40:
-        insights.append({
-            "type": "synergy",
-            "title": "Geo-Ecological Interest",
-            "text": (
-                "Multiple geological formations combined with ecological diversity "
-                "suggest scientific and educational research value."
-            ),
-            "domains": ["geological_stability", "ecology"],
-            "confidence": 0.5,
-        })
+        insights.append(
+            {
+                "type": "synergy",
+                "title": "Geo-Ecological Interest",
+                "text": (
+                    "Multiple geological formations combined with ecological diversity "
+                    "suggest scientific and educational research value."
+                ),
+                "domains": ["geological_stability", "ecology"],
+                "confidence": 0.5,
+            }
+        )
 
     # 16. Water + agriculture mismatch
     if scores["agriculture"] > 50 and scores["water_resources"] < 30:
-        insights.append({
-            "type": "warning",
-            "title": "Irrigation Dependency Risk",
-            "text": (
-                "Soil conditions support agriculture, but water resources are limited. "
-                "Farming here would depend heavily on irrigation infrastructure."
-            ),
-            "domains": ["agriculture", "water_resources"],
-            "confidence": 0.65,
-        })
+        insights.append(
+            {
+                "type": "warning",
+                "title": "Irrigation Dependency Risk",
+                "text": (
+                    "Soil conditions support agriculture, but water resources are limited. "
+                    "Farming here would depend heavily on irrigation infrastructure."
+                ),
+                "domains": ["agriculture", "water_resources"],
+                "confidence": 0.65,
+            }
+        )
 
     # 17. Urban-ecology conflict
     if scores["infrastructure"] > 60 and scores["ecology"] > 60:
-        insights.append({
-            "type": "warning",
-            "title": "Urban-Ecology Interface",
-            "text": (
-                "Both infrastructure density and ecological value are high. "
-                "Careful planning is needed to balance development with conservation."
-            ),
-            "domains": ["infrastructure", "ecology"],
-            "confidence": 0.6,
-        })
+        insights.append(
+            {
+                "type": "warning",
+                "title": "Urban-Ecology Interface",
+                "text": (
+                    "Both infrastructure density and ecological value are high. "
+                    "Careful planning is needed to balance development with conservation."
+                ),
+                "domains": ["infrastructure", "ecology"],
+                "confidence": 0.6,
+            }
+        )
 
     return insights
 
@@ -2269,18 +2600,11 @@ def compute_cross_correlations(scores, details):
 # STEP 4: SWOT ANALYSIS
 # ---------------------------------------------------------------------------
 
+
 def generate_swot(scores, details, insights):
     """Generate Strengths / Weaknesses / Opportunities / Threats analysis."""
-    strengths = [
-        INTELLIGENCE_DOMAINS[d]["name"]
-        for d, s in scores.items()
-        if s >= 70
-    ]
-    weaknesses = [
-        INTELLIGENCE_DOMAINS[d]["name"]
-        for d, s in scores.items()
-        if s <= 30
-    ]
+    strengths = [INTELLIGENCE_DOMAINS[d]["name"] for d, s in scores.items() if s >= 70]
+    weaknesses = [INTELLIGENCE_DOMAINS[d]["name"] for d, s in scores.items() if s <= 30]
     opportunities = [i for i in insights if i["type"] in ("opportunity", "synergy")]
     threats = [i for i in insights if i["type"] in ("threat", "warning")]
     return {
@@ -2295,129 +2619,156 @@ def generate_swot(scores, details, insights):
 # STEP 5: DECISION RECOMMENDATIONS
 # ---------------------------------------------------------------------------
 
+
 def generate_recommendations(scores, swot, insights):
     """Generate actionable recommendations based on all data."""
     recs = []
 
     if scores["habitability"] > 65 and scores["hazard_safety"] > 60:
-        recs.append({
-            "action": "Residential Development",
-            "confidence": "High",
-            "rationale": (
-                "Good habitability conditions and acceptable hazard safety "
-                "support residential construction."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Residential Development",
+                "confidence": "High",
+                "rationale": (
+                    "Good habitability conditions and acceptable hazard safety "
+                    "support residential construction."
+                ),
+            }
+        )
 
     if scores["agriculture"] > 70:
-        recs.append({
-            "action": "Agricultural Investment",
-            "confidence": "High",
-            "rationale": (
-                "Excellent soil and climate conditions make this area highly "
-                "suitable for crop cultivation or livestock farming."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Agricultural Investment",
+                "confidence": "High",
+                "rationale": (
+                    "Excellent soil and climate conditions make this area highly "
+                    "suitable for crop cultivation or livestock farming."
+                ),
+            }
+        )
 
     if scores["ecology"] > 75:
-        recs.append({
-            "action": "Conservation Area Designation",
-            "confidence": "High",
-            "rationale": (
-                "Outstanding ecological value warrants formal protection "
-                "and conservation management."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Conservation Area Designation",
+                "confidence": "High",
+                "rationale": (
+                    "Outstanding ecological value warrants formal protection "
+                    "and conservation management."
+                ),
+            }
+        )
 
     if scores["economic_potential"] > 65 and scores["infrastructure"] > 55:
-        recs.append({
-            "action": "Commercial Development",
-            "confidence": "High",
-            "rationale": (
-                "Strong economic fundamentals and existing infrastructure "
-                "support commercial or industrial investment."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Commercial Development",
+                "confidence": "High",
+                "rationale": (
+                    "Strong economic fundamentals and existing infrastructure "
+                    "support commercial or industrial investment."
+                ),
+            }
+        )
 
     if scores["water_resources"] > 70 and scores["ecology"] > 50:
-        recs.append({
-            "action": "Watershed Protection",
-            "confidence": "Medium",
-            "rationale": (
-                "Rich water resources combined with ecological value suggest "
-                "watershed management and protection programs."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Watershed Protection",
+                "confidence": "Medium",
+                "rationale": (
+                    "Rich water resources combined with ecological value suggest "
+                    "watershed management and protection programs."
+                ),
+            }
+        )
 
     if scores["hazard_safety"] < 35:
-        recs.append({
-            "action": "Hazard Avoidance",
-            "confidence": "High",
-            "rationale": (
-                "Elevated natural hazard risk makes this area unsuitable for "
-                "major development without significant mitigation measures."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Hazard Avoidance",
+                "confidence": "High",
+                "rationale": (
+                    "Elevated natural hazard risk makes this area unsuitable for "
+                    "major development without significant mitigation measures."
+                ),
+            }
+        )
 
     if scores["air_environment"] > 70 and scores["ecology"] > 55:
-        recs.append({
-            "action": "Ecotourism Development",
-            "confidence": "Medium",
-            "rationale": (
-                "Clean environment and biodiversity create opportunities "
-                "for sustainable ecotourism and nature recreation."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Ecotourism Development",
+                "confidence": "Medium",
+                "rationale": (
+                    "Clean environment and biodiversity create opportunities "
+                    "for sustainable ecotourism and nature recreation."
+                ),
+            }
+        )
 
     if scores["climate_comfort"] > 65 and scores["habitability"] > 55:
-        recs.append({
-            "action": "Retirement / Lifestyle Community",
-            "confidence": "Medium",
-            "rationale": (
-                "Comfortable climate and good habitability make this area "
-                "attractive for retirement or lifestyle-oriented communities."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Retirement / Lifestyle Community",
+                "confidence": "Medium",
+                "rationale": (
+                    "Comfortable climate and good habitability make this area "
+                    "attractive for retirement or lifestyle-oriented communities."
+                ),
+            }
+        )
 
     if scores["agriculture"] > 50 and scores["water_resources"] < 35:
-        recs.append({
-            "action": "Irrigation Infrastructure Investment",
-            "confidence": "Medium",
-            "rationale": (
-                "Agricultural potential exists but is limited by water scarcity. "
-                "Irrigation systems would unlock farming capability."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Irrigation Infrastructure Investment",
+                "confidence": "Medium",
+                "rationale": (
+                    "Agricultural potential exists but is limited by water scarcity. "
+                    "Irrigation systems would unlock farming capability."
+                ),
+            }
+        )
 
     if scores["infrastructure"] < 30 and scores["economic_potential"] > 45:
-        recs.append({
-            "action": "Infrastructure Development Priority",
-            "confidence": "Medium",
-            "rationale": (
-                "Economic potential is undermined by lack of infrastructure. "
-                "Road and utility development would catalyse growth."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Infrastructure Development Priority",
+                "confidence": "Medium",
+                "rationale": (
+                    "Economic potential is undermined by lack of infrastructure. "
+                    "Road and utility development would catalyse growth."
+                ),
+            }
+        )
 
     if scores["geological_stability"] > 70 and scores["hazard_safety"] > 65:
-        recs.append({
-            "action": "Industrial / Heavy Construction",
-            "confidence": "Medium",
-            "rationale": (
-                "Stable geology and low hazard risk support heavy construction "
-                "and industrial facilities."
-            ),
-        })
+        recs.append(
+            {
+                "action": "Industrial / Heavy Construction",
+                "confidence": "Medium",
+                "rationale": (
+                    "Stable geology and low hazard risk support heavy construction "
+                    "and industrial facilities."
+                ),
+            }
+        )
 
-    if all(scores[d] < 35 for d in ["habitability", "infrastructure", "economic_potential"]):
-        recs.append({
-            "action": "Avoid Major Development",
-            "confidence": "High",
-            "rationale": (
-                "Multiple critical deficiencies across habitability, infrastructure, "
-                "and economic potential suggest this area is unsuitable for development."
-            ),
-        })
+    if all(
+        scores[d] < 35 for d in ["habitability", "infrastructure", "economic_potential"]
+    ):
+        recs.append(
+            {
+                "action": "Avoid Major Development",
+                "confidence": "High",
+                "rationale": (
+                    "Multiple critical deficiencies across habitability, infrastructure, "
+                    "and economic potential suggest this area is unsuitable for development."
+                ),
+            }
+        )
 
     conf_order = {"High": 3, "Medium": 2, "Low": 1}
     return sorted(recs, key=lambda r: conf_order.get(r["confidence"], 0), reverse=True)
@@ -2426,6 +2777,7 @@ def generate_recommendations(scores, swot, insights):
 # ---------------------------------------------------------------------------
 # PLOTLY RADAR CHART
 # ---------------------------------------------------------------------------
+
 
 def _build_radar_chart(scores):
     """Build a Plotly radar (Scatterpolar) chart for the 10 domain scores."""
@@ -2443,15 +2795,17 @@ def _build_radar_chart(scores):
     values_closed = values + [values[0]]
 
     fig = go.Figure()
-    fig.add_trace(go.Scatterpolar(
-        r=values_closed,
-        theta=labels_closed,
-        fill="toself",
-        fillcolor="rgba(6, 182, 212, 0.15)",
-        line=dict(color="#06b6d4", width=2),
-        marker=dict(size=6, color="#06b6d4"),
-        name="Domain Scores",
-    ))
+    fig.add_trace(
+        go.Scatterpolar(
+            r=values_closed,
+            theta=labels_closed,
+            fill="toself",
+            fillcolor="rgba(6, 182, 212, 0.15)",
+            line=dict(color="#06b6d4", width=2),
+            marker=dict(size=6, color="#06b6d4"),
+            name="Domain Scores",
+        )
+    )
     fig.update_layout(
         polar=dict(
             bgcolor="#1a1a2e",
@@ -2480,6 +2834,7 @@ def _build_radar_chart(scores):
 # PLOTLY HORIZONTAL BAR CHART
 # ---------------------------------------------------------------------------
 
+
 def _build_domain_bar_chart(scores):
     """Build a horizontal bar chart of all domain scores sorted by value."""
     sorted_domains = sorted(scores.items(), key=lambda x: x[1])
@@ -2488,15 +2843,17 @@ def _build_domain_bar_chart(scores):
     bar_colors = [INTELLIGENCE_DOMAINS[k]["color"] for k, _ in sorted_domains]
 
     fig = go.Figure()
-    fig.add_trace(go.Bar(
-        y=names,
-        x=vals,
-        orientation="h",
-        marker=dict(color=bar_colors),
-        text=[f"{v:.0f}" for v in vals],
-        textposition="outside",
-        textfont=dict(color="#e8ecf4", size=12),
-    ))
+    fig.add_trace(
+        go.Bar(
+            y=names,
+            x=vals,
+            orientation="h",
+            marker=dict(color=bar_colors),
+            text=[f"{v:.0f}" for v in vals],
+            textposition="outside",
+            textfont=dict(color="#e8ecf4", size=12),
+        )
+    )
     fig.update_layout(
         paper_bgcolor="#1a1a2e",
         plot_bgcolor="#1a1a2e",
@@ -2517,6 +2874,7 @@ def _build_domain_bar_chart(scores):
 # ---------------------------------------------------------------------------
 # HELPER: classification & overall score
 # ---------------------------------------------------------------------------
+
 
 def _classify_score(score):
     """Return (label, color) for a numeric score."""
@@ -2541,12 +2899,16 @@ def _compute_overall_score(scores):
 # MAIN TAB RENDERER
 # ---------------------------------------------------------------------------
 
+
 def render_unified_intelligence_tab():
     """Render the Unified Intelligence tab UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         '<div class="tab-header" style="border-left:4px solid #06b6d4;'
-        'background:rgba(6,182,212,0.08);padding:18px 24px;border-radius:12px;'
+        "background:rgba(6,182,212,0.08);padding:18px 24px;border-radius:12px;"
         'margin-bottom:18px;">'
         "<h4 style='color:#e8ecf4;margin:0;'>Unified Location Intelligence</h4>"
         "<p style='color:#8b97b0;margin:6px 0 0 0;'>Master Intelligence Aggregator "
@@ -2569,20 +2931,28 @@ def render_unified_intelligence_tab():
     default_lon = p.get("lon", 12.50) if p else 12.50
     with c2:
         lat = st.number_input(
-            "Latitude", value=default_lat, format="%.5f",
-            min_value=-90.0, max_value=90.0, key="ui_lat",
+            "Latitude",
+            value=default_lat,
+            format="%.5f",
+            min_value=-90.0,
+            max_value=90.0,
+            key="ui_lat",
         )
     with c3:
         lon = st.number_input(
-            "Longitude", value=default_lon, format="%.5f",
-            min_value=-180.0, max_value=180.0, key="ui_lon",
+            "Longitude",
+            value=default_lon,
+            format="%.5f",
+            min_value=-180.0,
+            max_value=180.0,
+            key="ui_lon",
         )
 
     run = st.button(
         "Run Unified Intelligence Analysis",
         type="primary",
         key="ui_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run:
@@ -2613,20 +2983,20 @@ def render_unified_intelligence_tab():
     # SECTION 1: HEADER CARD
     # ==================================================================
     st.markdown(
-        f'<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
-        f'border:1px solid {label_color};border-radius:16px;padding:28px 32px;'
-        f'margin:16px 0;text-align:center;">'
-        f'<h2 style="color:#e8ecf4;margin:0 0 8px 0;">Unified Location Intelligence</h2>'
-        f'<p style="color:#8b97b0;margin:0 0 16px 0;">'
-        f'{lat:.5f}, {lon:.5f}</p>'
-        f'<div style="display:inline-block;background:rgba(0,0,0,0.3);'
-        f'border-radius:12px;padding:16px 40px;">'
+        '<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);'
+        f"border:1px solid {label_color};border-radius:16px;padding:28px 32px;"
+        'margin:16px 0;text-align:center;">'
+        '<h2 style="color:#e8ecf4;margin:0 0 8px 0;">Unified Location Intelligence</h2>'
+        '<p style="color:#8b97b0;margin:0 0 16px 0;">'
+        f"{lat:.5f}, {lon:.5f}</p>"
+        '<div style="display:inline-block;background:rgba(0,0,0,0.3);'
+        'border-radius:12px;padding:16px 40px;">'
         f'<span style="font-size:52px;font-weight:bold;color:{label_color};">'
-        f'{overall:.0f}</span>'
-        f'<span style="font-size:18px;color:#8b97b0;">/100</span><br/>'
+        f"{overall:.0f}</span>"
+        '<span style="font-size:18px;color:#8b97b0;">/100</span><br/>'
         f'<span style="font-size:18px;color:{label_color};font-weight:600;">'
-        f'{html_module.escape(label)}</span>'
-        f'</div></div>',
+        f"{html_module.escape(label)}</span>"
+        "</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -2647,20 +3017,20 @@ def render_unified_intelligence_tab():
         pct = max(0, min(100, sc))
         with cols_r1[idx]:
             st.markdown(
-                f'<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
-                f'border-radius:12px;padding:14px;text-align:center;'
-                f'backdrop-filter:blur(16px);">'
+                '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
+                "border-radius:12px;padding:14px;text-align:center;"
+                'backdrop-filter:blur(16px);">'
                 f'<div style="font-size:24px;">{meta["icon"]}</div>'
-                f'<div style="color:#e8ecf4;font-size:13px;font-weight:600;'
+                '<div style="color:#e8ecf4;font-size:13px;font-weight:600;'
                 f'margin:4px 0;">{html_module.escape(meta["name"])}</div>'
                 f'<div style="font-size:26px;font-weight:bold;color:{sc_color};">'
-                f'{sc:.0f}</div>'
-                f'<div style="background:#1a2235;border-radius:6px;height:8px;'
-                f'margin:6px 0;overflow:hidden;">'
+                f"{sc:.0f}</div>"
+                '<div style="background:#1a2235;border-radius:6px;height:8px;'
+                'margin:6px 0;overflow:hidden;">'
                 f'<div style="width:{pct:.0f}%;background:{meta["color"]};'
-                f'height:100%;border-radius:6px;"></div></div>'
+                'height:100%;border-radius:6px;"></div></div>'
                 f'<div style="color:#5a6580;font-size:10px;">{sc_label}</div>'
-                f'</div>',
+                "</div>",
                 unsafe_allow_html=True,
             )
 
@@ -2672,20 +3042,20 @@ def render_unified_intelligence_tab():
         pct = max(0, min(100, sc))
         with cols_r2[idx]:
             st.markdown(
-                f'<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
-                f'border-radius:12px;padding:14px;text-align:center;'
-                f'backdrop-filter:blur(16px);">'
+                '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
+                "border-radius:12px;padding:14px;text-align:center;"
+                'backdrop-filter:blur(16px);">'
                 f'<div style="font-size:24px;">{meta["icon"]}</div>'
-                f'<div style="color:#e8ecf4;font-size:13px;font-weight:600;'
+                '<div style="color:#e8ecf4;font-size:13px;font-weight:600;'
                 f'margin:4px 0;">{html_module.escape(meta["name"])}</div>'
                 f'<div style="font-size:26px;font-weight:bold;color:{sc_color};">'
-                f'{sc:.0f}</div>'
-                f'<div style="background:#1a2235;border-radius:6px;height:8px;'
-                f'margin:6px 0;overflow:hidden;">'
+                f"{sc:.0f}</div>"
+                '<div style="background:#1a2235;border-radius:6px;height:8px;'
+                'margin:6px 0;overflow:hidden;">'
                 f'<div style="width:{pct:.0f}%;background:{meta["color"]};'
-                f'height:100%;border-radius:6px;"></div></div>'
+                'height:100%;border-radius:6px;"></div></div>'
                 f'<div style="color:#5a6580;font-size:10px;">{sc_label}</div>'
-                f'</div>',
+                "</div>",
                 unsafe_allow_html=True,
             )
 
@@ -2693,7 +3063,9 @@ def render_unified_intelligence_tab():
     # SECTION 3: RADAR CHART
     # ==================================================================
     st.markdown("### Intelligence Radar")
-    st.plotly_chart(_build_radar_chart(scores, key="uniint_pchart1"), width="stretch")
+    st.plotly_chart(
+        _build_radar_chart(scores), width='stretch', key="uniint_pchart1"
+    )
 
     # ==================================================================
     # SECTION 4: CROSS-CORRELATION INSIGHTS
@@ -2716,21 +3088,21 @@ def render_unified_intelligence_tab():
             )
             st.markdown(
                 f'<div style="background:rgba(15,23,42,0.65);border-left:4px solid {color};'
-                f'border-radius:0 12px 12px 0;padding:14px 18px;margin:8px 0;'
-                f'backdrop-filter:blur(16px);">'
-                f'<div style="display:flex;justify-content:space-between;'
-                f'align-items:center;margin-bottom:6px;">'
+                "border-radius:0 12px 12px 0;padding:14px 18px;margin:8px 0;"
+                'backdrop-filter:blur(16px);">'
+                '<div style="display:flex;justify-content:space-between;'
+                'align-items:center;margin-bottom:6px;">'
                 f'<span style="color:{color};font-weight:bold;font-size:14px;">'
-                f'{html_module.escape(type_label)}: '
+                f"{html_module.escape(type_label)}: "
                 f'{html_module.escape(insight.get("title", ""))}</span>'
-                f'<span style="color:#5a6580;font-size:11px;background:rgba(0,0,0,0.2);'
-                f'padding:2px 8px;border-radius:10px;">'
-                f'Confidence: {conf:.0%}</span></div>'
-                f'<p style="color:#c4c9d4;margin:0 0 6px 0;font-size:13px;">'
+                '<span style="color:#5a6580;font-size:11px;background:rgba(0,0,0,0.2);'
+                'padding:2px 8px;border-radius:10px;">'
+                f"Confidence: {conf:.0%}</span></div>"
+                '<p style="color:#c4c9d4;margin:0 0 6px 0;font-size:13px;">'
                 f'{html_module.escape(insight.get("text", ""))}</p>'
-                f'<span style="color:#5a6580;font-size:11px;">'
-                f'Domains: {html_module.escape(domains_str)}</span>'
-                f'</div>',
+                '<span style="color:#5a6580;font-size:11px;">'
+                f"Domains: {html_module.escape(domains_str)}</span>"
+                "</div>",
                 unsafe_allow_html=True,
             )
     else:
@@ -2744,30 +3116,38 @@ def render_unified_intelligence_tab():
     with swot_c1:
         # Strengths
         s_items = swot.get("S", [])
-        s_html = "".join(
-            f'<li style="color:#d4edda;font-size:13px;margin:3px 0;">'
-            f'{html_module.escape(s)}</li>'
-            for s in s_items
-        ) if s_items else '<li style="color:#5a6580;font-size:13px;">None identified</li>'
+        s_html = (
+            "".join(
+                '<li style="color:#d4edda;font-size:13px;margin:3px 0;">'
+                f"{html_module.escape(s)}</li>"
+                for s in s_items
+            )
+            if s_items
+            else '<li style="color:#5a6580;font-size:13px;">None identified</li>'
+        )
         st.markdown(
-            f'<div style="background:rgba(34,197,94,0.08);border:1px solid #22c55e;'
-            f'border-radius:12px;padding:16px;min-height:140px;">'
-            f'<h5 style="color:#22c55e;margin:0 0 10px 0;">Strengths</h5>'
+            '<div style="background:rgba(34,197,94,0.08);border:1px solid #22c55e;'
+            'border-radius:12px;padding:16px;min-height:140px;">'
+            '<h5 style="color:#22c55e;margin:0 0 10px 0;">Strengths</h5>'
             f'<ul style="margin:0;padding-left:20px;">{s_html}</ul></div>',
             unsafe_allow_html=True,
         )
 
         # Opportunities
         o_items = swot.get("O", [])
-        o_html = "".join(
-            f'<li style="color:#bfdbfe;font-size:13px;margin:3px 0;">'
-            f'{html_module.escape(o.get("title", ""))}</li>'
-            for o in o_items
-        ) if o_items else '<li style="color:#5a6580;font-size:13px;">None identified</li>'
+        o_html = (
+            "".join(
+                '<li style="color:#bfdbfe;font-size:13px;margin:3px 0;">'
+                f'{html_module.escape(o.get("title", ""))}</li>'
+                for o in o_items
+            )
+            if o_items
+            else '<li style="color:#5a6580;font-size:13px;">None identified</li>'
+        )
         st.markdown(
-            f'<div style="background:rgba(59,130,246,0.08);border:1px solid #3b82f6;'
-            f'border-radius:12px;padding:16px;min-height:140px;margin-top:12px;">'
-            f'<h5 style="color:#3b82f6;margin:0 0 10px 0;">Opportunities</h5>'
+            '<div style="background:rgba(59,130,246,0.08);border:1px solid #3b82f6;'
+            'border-radius:12px;padding:16px;min-height:140px;margin-top:12px;">'
+            '<h5 style="color:#3b82f6;margin:0 0 10px 0;">Opportunities</h5>'
             f'<ul style="margin:0;padding-left:20px;">{o_html}</ul></div>',
             unsafe_allow_html=True,
         )
@@ -2775,30 +3155,38 @@ def render_unified_intelligence_tab():
     with swot_c2:
         # Weaknesses
         w_items = swot.get("W", [])
-        w_html = "".join(
-            f'<li style="color:#fecdd3;font-size:13px;margin:3px 0;">'
-            f'{html_module.escape(w)}</li>'
-            for w in w_items
-        ) if w_items else '<li style="color:#5a6580;font-size:13px;">None identified</li>'
+        w_html = (
+            "".join(
+                '<li style="color:#fecdd3;font-size:13px;margin:3px 0;">'
+                f"{html_module.escape(w)}</li>"
+                for w in w_items
+            )
+            if w_items
+            else '<li style="color:#5a6580;font-size:13px;">None identified</li>'
+        )
         st.markdown(
-            f'<div style="background:rgba(239,68,68,0.08);border:1px solid #ef4444;'
-            f'border-radius:12px;padding:16px;min-height:140px;">'
-            f'<h5 style="color:#ef4444;margin:0 0 10px 0;">Weaknesses</h5>'
+            '<div style="background:rgba(239,68,68,0.08);border:1px solid #ef4444;'
+            'border-radius:12px;padding:16px;min-height:140px;">'
+            '<h5 style="color:#ef4444;margin:0 0 10px 0;">Weaknesses</h5>'
             f'<ul style="margin:0;padding-left:20px;">{w_html}</ul></div>',
             unsafe_allow_html=True,
         )
 
         # Threats
         t_items = swot.get("T", [])
-        t_html = "".join(
-            f'<li style="color:#fef3c7;font-size:13px;margin:3px 0;">'
-            f'{html_module.escape(t.get("title", ""))}</li>'
-            for t in t_items
-        ) if t_items else '<li style="color:#5a6580;font-size:13px;">None identified</li>'
+        t_html = (
+            "".join(
+                '<li style="color:#fef3c7;font-size:13px;margin:3px 0;">'
+                f'{html_module.escape(t.get("title", ""))}</li>'
+                for t in t_items
+            )
+            if t_items
+            else '<li style="color:#5a6580;font-size:13px;">None identified</li>'
+        )
         st.markdown(
-            f'<div style="background:rgba(245,158,11,0.08);border:1px solid #f59e0b;'
-            f'border-radius:12px;padding:16px;min-height:140px;margin-top:12px;">'
-            f'<h5 style="color:#f59e0b;margin:0 0 10px 0;">Threats</h5>'
+            '<div style="background:rgba(245,158,11,0.08);border:1px solid #f59e0b;'
+            'border-radius:12px;padding:16px;min-height:140px;margin-top:12px;">'
+            '<h5 style="color:#f59e0b;margin:0 0 10px 0;">Threats</h5>'
             f'<ul style="margin:0;padding-left:20px;">{t_html}</ul></div>',
             unsafe_allow_html=True,
         )
@@ -2813,20 +3201,20 @@ def render_unified_intelligence_tab():
             conf_colors = {"High": "#22c55e", "Medium": "#f59e0b", "Low": "#8b97b0"}
             cc = conf_colors.get(conf, "#8b97b0")
             st.markdown(
-                f'<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
-                f'border-radius:12px;padding:14px 18px;margin:8px 0;'
-                f'backdrop-filter:blur(16px);">'
-                f'<div style="display:flex;justify-content:space-between;'
-                f'align-items:center;">'
-                f'<div>'
-                f'<span style="color:#5a6580;font-size:12px;margin-right:8px;">'
-                f'#{rank}</span>'
-                f'<span style="color:#e8ecf4;font-weight:bold;font-size:15px;">'
+                '<div style="background:rgba(15,23,42,0.65);border:1px solid #2a3550;'
+                "border-radius:12px;padding:14px 18px;margin:8px 0;"
+                'backdrop-filter:blur(16px);">'
+                '<div style="display:flex;justify-content:space-between;'
+                'align-items:center;">'
+                "<div>"
+                '<span style="color:#5a6580;font-size:12px;margin-right:8px;">'
+                f"#{rank}</span>"
+                '<span style="color:#e8ecf4;font-weight:bold;font-size:15px;">'
                 f'{html_module.escape(rec.get("action", ""))}</span></div>'
                 f'<span style="color:{cc};font-size:12px;font-weight:600;'
-                f'background:rgba(0,0,0,0.2);padding:3px 10px;border-radius:10px;">'
-                f'{html_module.escape(conf)} Confidence</span></div>'
-                f'<p style="color:#8b97b0;margin:8px 0 0 0;font-size:13px;">'
+                'background:rgba(0,0,0,0.2);padding:3px 10px;border-radius:10px;">'
+                f"{html_module.escape(conf)} Confidence</span></div>"
+                '<p style="color:#8b97b0;margin:8px 0 0 0;font-size:13px;">'
                 f'{html_module.escape(rec.get("rationale", ""))}</p></div>',
                 unsafe_allow_html=True,
             )
@@ -2856,7 +3244,9 @@ def render_unified_intelligence_tab():
         wc1.metric("Temperature", f"{details.get('temp_now', 0):.1f} C")
         wc2.metric("Humidity", f"{details.get('humidity', 0):.0f}%")
         wc3.metric("Wind Speed", f"{details.get('wind_speed', 0):.1f} km/h")
-        wc4.metric("Est. Annual Precip.", f"{details.get('annual_precip_est', 0):.0f} mm")
+        wc4.metric(
+            "Est. Annual Precip.", f"{details.get('annual_precip_est', 0):.0f} mm"
+        )
 
     with st.expander("Biodiversity"):
         bc1, bc2, bc3, bc4 = st.columns(4)
@@ -2902,13 +3292,15 @@ def render_unified_intelligence_tab():
     # SECTION 8: DOMAIN SCORE BREAKDOWN BAR CHART
     # ==================================================================
     st.markdown("### Domain Score Breakdown")
-    st.plotly_chart(_build_domain_bar_chart(scores, key="uniint_pchart2"), width="stretch")
+    st.plotly_chart(
+        _build_domain_bar_chart(scores), width='stretch', key="uniint_pchart2"
+    )
 
     # ---- Timestamp ----
     st.markdown(
-        f'<div style="text-align:center;color:#5a6580;font-size:11px;margin-top:20px;">'
-        f'Unified Intelligence Report generated at '
-        f'{datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")} UTC '
-        f'for ({lat:.5f}, {lon:.5f})</div>',
+        '<div style="text-align:center;color:#5a6580;font-size:11px;margin-top:20px;">'
+        "Unified Intelligence Report generated at "
+        f'{datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")} UTC '
+        f"for ({lat:.5f}, {lon:.5f})</div>",
         unsafe_allow_html=True,
     )

@@ -6,7 +6,6 @@ identification, risk alerts, and data-driven recommendations.
 """
 
 import logging
-import math
 import pandas as pd
 import streamlit as st
 try:
@@ -29,7 +28,6 @@ from src.deep_zone_analysis import (
     compute_species_breakdown,
     compute_landuse_breakdown,
     fetch_gbif_occurrences,
-    haversine_distance,
     classify_koppen,
     ANALYSIS_PRESETS,
 )
@@ -129,7 +127,7 @@ def _gather_all_data(lat, lon):
                     elif name == "soc":
                         result["soil"]["organic_c"] = round(val / 10, 1)
                     elif name == "nitrogen":
-                        result["soil"]["nitrogen"] = round(val / 10, 1)
+                        result["soil"]["nitrogen"] = round(val / 100, 1)
     except Exception:
         logger.warning("Smart Insights: soil fetch failed")
         result["soil"] = {}
@@ -273,8 +271,8 @@ def _generate_insights(data):
             "category": "warning",
             "title": "Extreme Heat Detected",
             "body": f"Current temperature is {temp}C — above comfort threshold. "
-                    f"Heat stress risk for outdoor activities, crops, and livestock. "
-                    f"Consider shade structures, irrigation scheduling, and heat-tolerant species.",
+                    "Heat stress risk for outdoor activities, crops, and livestock. "
+                    "Consider shade structures, irrigation scheduling, and heat-tolerant species.",
             "confidence": 95,
             "tags": ["climate", "health"],
         })
@@ -283,7 +281,7 @@ def _generate_insights(data):
             "category": "warning",
             "title": "Sub-Zero Temperature",
             "body": f"Current temperature is {temp}C — frost conditions active. "
-                    f"Risk to exposed crops and infrastructure. Cold-hardy species recommended.",
+                    "Risk to exposed crops and infrastructure. Cold-hardy species recommended.",
             "confidence": 95,
             "tags": ["climate"],
         })
@@ -293,7 +291,7 @@ def _generate_insights(data):
             "category": "warning",
             "title": "Extremely Dry Conditions",
             "body": f"Humidity at {humidity}% — very dry air. Elevated fire risk, "
-                    f"increased evapotranspiration, and drought stress likely.",
+                    "increased evapotranspiration, and drought stress likely.",
             "confidence": 85,
             "tags": ["climate", "fire"],
         })
@@ -309,7 +307,7 @@ def _generate_insights(data):
                 "category": "opportunity",
                 "title": "Excellent Soil pH for Agriculture",
                 "body": f"Soil pH is {ph} — within the ideal range for most crops (5.5-7.5). "
-                        f"Wide variety of crops can be grown without pH amendment.",
+                        "Wide variety of crops can be grown without pH amendment.",
                 "confidence": 85,
                 "tags": ["agriculture", "soil"],
             })
@@ -318,7 +316,7 @@ def _generate_insights(data):
                 "category": "recommendation",
                 "title": "Acidic Soil — Lime Application Recommended",
                 "body": f"Soil pH is {ph} — quite acidic. Consider lime application to raise pH. "
-                        f"Suitable as-is for acid-loving crops: blueberries, potatoes, tea.",
+                        "Suitable as-is for acid-loving crops: blueberries, potatoes, tea.",
                 "confidence": 80,
                 "tags": ["agriculture", "soil"],
             })
@@ -327,7 +325,7 @@ def _generate_insights(data):
                 "category": "recommendation",
                 "title": "Alkaline Soil — Limited Crop Range",
                 "body": f"Soil pH is {ph} — alkaline. Consider sulfur amendment to lower pH. "
-                        f"Currently suitable for: asparagus, beets, cabbage, date palms.",
+                        "Currently suitable for: asparagus, beets, cabbage, date palms.",
                 "confidence": 80,
                 "tags": ["agriculture", "soil"],
             })
@@ -337,7 +335,7 @@ def _generate_insights(data):
             "category": "opportunity",
             "title": "High Organic Carbon — Fertile Soil",
             "body": f"Soil organic carbon is {organic_c} g/kg — significantly above average. "
-                    f"Indicates high soil fertility, good water retention, and healthy microbiome.",
+                    "Indicates high soil fertility, good water retention, and healthy microbiome.",
             "confidence": 85,
             "tags": ["agriculture", "soil"],
         })
@@ -346,8 +344,28 @@ def _generate_insights(data):
             "category": "warning",
             "title": "Low Soil Fertility",
             "body": f"Soil organic carbon is only {organic_c} g/kg — below healthy threshold. "
-                    f"Recommend composting, cover cropping, or biochar amendment.",
+                    "Recommend composting, cover cropping, or biochar amendment.",
             "confidence": 80,
+            "tags": ["agriculture", "soil"],
+        })
+
+    # ── Soil texture (clay) insight ──
+    if clay > 40:
+        insights.append({
+            "category": "warning",
+            "title": "Heavy Clay Soil — Drainage Concerns",
+            "body": f"Soil clay content is {clay}% — heavy clay drains poorly and cracks "
+                    "when dry. Foundations need engineering for shrink-swell behaviour.",
+            "confidence": 80,
+            "tags": ["agriculture", "construction", "soil"],
+        })
+    elif 0 < clay < 10:
+        insights.append({
+            "category": "warning",
+            "title": "Sandy Soil — Low Water Retention",
+            "body": f"Soil clay content is only {clay}% — sandy soils drain rapidly and lose "
+                    "nutrients quickly. Crops require frequent irrigation and fertilisation.",
+            "confidence": 75,
             "tags": ["agriculture", "soil"],
         })
 
@@ -357,7 +375,7 @@ def _generate_insights(data):
             "category": "opportunity",
             "title": "Strong Wind Energy Potential",
             "body": f"Wind speed is {wind} km/h — above the viability threshold for wind turbines. "
-                    f"Consider wind resource assessment for renewable energy generation.",
+                    "Consider wind resource assessment for renewable energy generation.",
             "confidence": 75,
             "tags": ["energy", "wind"],
         })
@@ -369,7 +387,7 @@ def _generate_insights(data):
             "category": "opportunity",
             "title": "Good Solar Energy Potential",
             "body": f"Low latitude ({abs_lat:.1f}) with moderate humidity ({humidity}%) suggests "
-                    f"above-average solar irradiance. Solar panel installation recommended.",
+                    "above-average solar irradiance. Solar panel installation recommended.",
             "confidence": 70,
             "tags": ["energy", "solar"],
         })
@@ -380,7 +398,7 @@ def _generate_insights(data):
             "category": "opportunity",
             "title": "Biodiversity Hotspot Detected",
             "body": f"{species} species recorded in this area — well above average. "
-                    f"This area has high conservation value. Consider protected area designation.",
+                    "This area has high conservation value. Consider protected area designation.",
             "confidence": 85,
             "tags": ["biodiversity", "conservation"],
         })
@@ -389,7 +407,7 @@ def _generate_insights(data):
             "category": "info",
             "title": "Moderate Biodiversity",
             "body": f"{species} species recorded — healthy biodiversity level. "
-                    f"Habitat connectivity and corridors should be maintained.",
+                    "Habitat connectivity and corridors should be maintained.",
             "confidence": 80,
             "tags": ["biodiversity"],
         })
@@ -398,7 +416,7 @@ def _generate_insights(data):
             "category": "warning",
             "title": "Low Biodiversity",
             "body": f"Only {species} species recorded — below expected levels. "
-                    f"Could indicate habitat degradation, pollution, or data scarcity.",
+                    "Could indicate habitat degradation, pollution, or data scarcity.",
             "confidence": 65,
             "tags": ["biodiversity"],
         })
@@ -412,7 +430,7 @@ def _generate_insights(data):
                 "category": "risk",
                 "title": f"High {risk_type} Risk",
                 "body": f"{risk_type} risk score is {score}/10 — significantly elevated. "
-                        f"Mitigation measures and emergency planning strongly recommended.",
+                        "Mitigation measures and emergency planning strongly recommended.",
                 "confidence": 90,
                 "tags": ["risk", risk_type.lower()],
             })
@@ -421,7 +439,7 @@ def _generate_insights(data):
                 "category": "warning",
                 "title": f"Moderate {risk_type} Risk",
                 "body": f"{risk_type} risk score is {score}/10 — moderate level. "
-                        f"Standard precautions advised.",
+                        "Standard precautions advised.",
                 "confidence": 80,
                 "tags": ["risk", risk_type.lower()],
             })
@@ -432,7 +450,7 @@ def _generate_insights(data):
             "category": "opportunity",
             "title": "Water-Rich Area",
             "body": f"{water_count} water features within 5km — excellent water availability. "
-                    f"Suitable for agriculture, aquaculture, and recreational development.",
+                    "Suitable for agriculture, aquaculture, and recreational development.",
             "confidence": 80,
             "tags": ["water", "agriculture"],
         })
@@ -453,8 +471,8 @@ def _generate_insights(data):
             "category": "info",
             "title": "Highly Variable Terrain",
             "body": f"Elevation varies by {terrain_range}m within the analysis area. "
-                    f"Steep terrain — consider erosion control, terracing for agriculture, "
-                    f"and slope stability for construction.",
+                    "Steep terrain — consider erosion control, terracing for agriculture, "
+                    "and slope stability for construction.",
             "confidence": 85,
             "tags": ["terrain"],
         })
@@ -464,7 +482,7 @@ def _generate_insights(data):
             "category": "warning",
             "title": "High Altitude Location",
             "body": f"Elevation is {elev}m — high altitude effects: lower air pressure, "
-                    f"reduced oxygen, UV exposure, shorter growing season.",
+                    "reduced oxygen, UV exposure, shorter growing season.",
             "confidence": 90,
             "tags": ["terrain", "health"],
         })
@@ -475,7 +493,7 @@ def _generate_insights(data):
             "category": "info",
             "title": "Near Protected Area",
             "body": f"{data['protected_count']} protected areas within 10km. "
-                    f"Development may be restricted. Environmental impact assessment may be required.",
+                    "Development may be restricted. Environmental impact assessment may be required.",
             "confidence": 85,
             "tags": ["conservation", "regulation"],
         })
@@ -489,7 +507,7 @@ def _generate_insights(data):
             "category": "info",
             "title": f"Geological Foundation: {rock}",
             "body": f"Bedrock type: {rock} (age: {age}). "
-                    f"This affects groundwater, soil development, and construction foundation requirements.",
+                    "This affects groundwater, soil development, and construction foundation requirements.",
             "confidence": 75,
             "tags": ["geology"],
         })
@@ -628,6 +646,9 @@ def _make_confidence_chart(insights):
 
 def render_smart_insights_tab():
     """Main render function for Smart Insights AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("""
     <div class="tab-header cyan">
         <h4>Smart Insights AI</h4>
@@ -661,7 +682,7 @@ def render_smart_insights_tab():
             key="si_tags",
         )
 
-    if st.button("Generate Insights", type="primary", use_container_width=True):
+    if st.button("Generate Insights", type="primary", width='stretch'):
         with st.spinner("Gathering environmental data (9 data sources)..."):
             all_data = _gather_all_data(lat, lon)
 
@@ -709,11 +730,11 @@ def render_smart_insights_tab():
     ch1, ch2 = st.columns(2)
     with ch1:
         radar_fig, scores, score_labels = _make_insight_radar(all_data)
-        st.plotly_chart(radar_fig, use_container_width=True, key="smains_pchart1")
+        st.plotly_chart(radar_fig, width='stretch', key="smains_pchart1")
     with ch2:
         conf_fig = _make_confidence_chart(insights)
         if conf_fig:
-            st.plotly_chart(conf_fig, use_container_width=True, key="smains_pchart2")
+            st.plotly_chart(conf_fig, width='stretch', key="smains_pchart2")
         else:
             st.info("No insights generated for this location.")
 
@@ -742,7 +763,7 @@ def render_smart_insights_tab():
         for i, insight in enumerate(insights):
             cat_info = INSIGHT_CATEGORIES[insight["category"]]
             tags_html = " ".join(
-                f'<span style="background:rgba(255,255,255,0.1); padding:2px 8px; '
+                '<span style="background:rgba(255,255,255,0.1); padding:2px 8px; '
                 f'border-radius:10px; font-size:0.75em; margin-right:4px;">{t}</span>'
                 for t in insight["tags"]
             )
@@ -794,7 +815,7 @@ def render_smart_insights_tab():
             summary_data["Parameter"].append(name)
             summary_data["Value"].append(str(val))
 
-        st.dataframe(pd.DataFrame(summary_data), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(summary_data), width='stretch', hide_index=True)
 
     # Export
     st.markdown("---")

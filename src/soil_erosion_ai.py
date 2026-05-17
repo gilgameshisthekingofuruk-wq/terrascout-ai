@@ -751,6 +751,9 @@ def _build_erosion_gauge(overall: float, risk_label: str, risk_color: str) -> st
 def render_soil_erosion_ai_tab():
     """Render the Soil Erosion Risk AI tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header card -----------------------------------------------------------
     st.markdown(
         f"""
@@ -797,7 +800,7 @@ def render_soil_erosion_ai_tab():
         "Analyze Erosion Risk",
         type="primary",
         key="seai_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -831,7 +834,7 @@ def render_soil_erosion_ai_tab():
 
     # -- Radar chart (5 dimensions) --------------------------------------------
     radar_fig = _build_radar_chart(dim_scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="seai_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="seai_radar")
 
     # -- 5 metric cards --------------------------------------------------------
     st.markdown(
@@ -893,7 +896,7 @@ def render_soil_erosion_ai_tab():
     # -- RUSLE factor breakdown bar chart --------------------------------------
     st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
     rusle_fig = _build_rusle_bar_chart(rusle)
-    st.plotly_chart(rusle_fig, use_container_width=True, key="seai_rusle")
+    st.plotly_chart(rusle_fig, width='stretch', key="seai_rusle")
 
     # RUSLE product display
     product = rusle.get("product", 0)
@@ -1004,7 +1007,7 @@ def render_soil_erosion_ai_tab():
             yaxis={"gridcolor": "#2a3550", "tickfont": {"color": CLR_TEXT_SEC}},
             xaxis={"tickfont": {"color": CLR_TEXT, "size": 12}},
         )
-        st.plotly_chart(cover_fig, use_container_width=True, key="seai_cover")
+        st.plotly_chart(cover_fig, width='stretch', key="seai_cover")
     else:
         st.info("No land cover features mapped in the analysis area.")
 

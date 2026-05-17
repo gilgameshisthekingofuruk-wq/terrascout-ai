@@ -9,7 +9,6 @@ Entry point: render_location_comparator()
 
 import html as html_module
 import logging
-import time
 
 import streamlit as st
 try:
@@ -207,21 +206,21 @@ def _render_ranking(locations):
         st.markdown(
             f'<div style="background:{OPS_PANEL};border:{border};border-radius:8px;'
             f'padding:1rem 1.2rem;margin-bottom:0.5rem;{glow}'
-            f'display:flex;align-items:center;gap:1rem;">'
+            'display:flex;align-items:center;gap:1rem;">'
             f'<div style="background:{medal_color};color:#000;font-weight:900;'
-            f'border-radius:50%;width:38px;height:38px;display:flex;align-items:center;'
+            'border-radius:50%;width:38px;height:38px;display:flex;align-items:center;'
             f'justify-content:center;font-size:0.7rem;flex-shrink:0;">{medal_label}</div>'
-            f'<div style="flex:1;">'
+            '<div style="flex:1;">'
             f'<div style="color:{OPS_TEXT};font-size:1.1rem;font-weight:700;">{name_esc}</div>'
             f'<div style="color:{OPS_TEXT_DIM};font-size:0.75rem;">'
             f'{loc["lat"]:.4f}, {loc["lon"]:.4f}</div>'
-            f'</div>'
-            f'<div style="text-align:right;">'
+            '</div>'
+            '<div style="text-align:right;">'
             f'<div style="color:{loc["color"]};font-size:1.6rem;font-weight:900;'
             f'font-family:JetBrains Mono,monospace;">{score:.0f}</div>'
             f'<div style="color:{OPS_TEXT_DIM};font-size:0.7rem;">{label} &bull; '
             f'{int((float(conf.get("overall", 0)) if isinstance(conf, dict) else float(conf or 0)) * 100)}% conf</div>'
-            f'</div></div>',
+            '</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -282,7 +281,7 @@ def _render_radar(locations):
         margin=dict(l=70, r=70, t=40, b=40),
         height=500,
     )
-    st.plotly_chart(fig, use_container_width=True, key="comp_radar_chart")
+    st.plotly_chart(fig, width='stretch', key="comp_radar_chart")
 
 
 # ---------------------------------------------------------------------------
@@ -340,7 +339,7 @@ def _render_domain_bars(locations):
         margin=dict(l=50, r=20, t=30, b=110),
         height=460,
     )
-    st.plotly_chart(fig, use_container_width=True, key="comp_domain_bars")
+    st.plotly_chart(fig, width='stretch', key="comp_domain_bars")
 
 
 # ---------------------------------------------------------------------------
@@ -369,32 +368,32 @@ def _render_strengths_weaknesses(locations):
         with cols[idx]:
             st.markdown(
                 f'<div style="background:{OPS_PANEL};border:1px solid {color}40;'
-                f'border-radius:8px;padding:1rem;min-height:320px;">'
+                'border-radius:8px;padding:1rem;min-height:320px;">'
                 f'<div style="color:{color};font-weight:700;font-size:1rem;'
                 f'margin-bottom:0.8rem;text-align:center;">{name_esc}</div>'
                 f'<div style="color:{OPS_GREEN};font-size:0.7rem;'
-                f'letter-spacing:2px;margin-bottom:0.4rem;">STRENGTHS</div>',
+                'letter-spacing:2px;margin-bottom:0.4rem;">STRENGTHS</div>',
                 unsafe_allow_html=True,
             )
             for domain_key, score in strengths:
                 dname = INTELLIGENCE_DOMAINS.get(domain_key, {}).get("name", domain_key)
                 st.markdown(
                     f'<div style="color:{OPS_TEXT};font-size:0.85rem;'
-                    f'padding:0.15rem 0;">'
+                    'padding:0.15rem 0;">'
                     f'<span style="color:{OPS_GREEN};font-family:JetBrains Mono,'
                     f'monospace;font-weight:700;">{score:.0f}</span> {dname}</div>',
                     unsafe_allow_html=True,
                 )
             st.markdown(
                 f'<div style="color:{OPS_RED};font-size:0.7rem;'
-                f'letter-spacing:2px;margin:0.8rem 0 0.4rem 0;">WEAKNESSES</div>',
+                'letter-spacing:2px;margin:0.8rem 0 0.4rem 0;">WEAKNESSES</div>',
                 unsafe_allow_html=True,
             )
             for domain_key, score in weaknesses:
                 dname = INTELLIGENCE_DOMAINS.get(domain_key, {}).get("name", domain_key)
                 st.markdown(
                     f'<div style="color:{OPS_TEXT};font-size:0.85rem;'
-                    f'padding:0.15rem 0;">'
+                    'padding:0.15rem 0;">'
                     f'<span style="color:{OPS_RED};font-family:JetBrains Mono,'
                     f'monospace;font-weight:700;">{score:.0f}</span> {dname}</div>',
                     unsafe_allow_html=True,
@@ -496,7 +495,7 @@ def _render_head_to_head(locations):
         margin=dict(l=140, r=40, t=50, b=30),
         height=440,
     )
-    st.plotly_chart(fig, use_container_width=True, key="comp_head2head_chart")
+    st.plotly_chart(fig, width='stretch', key="comp_head2head_chart")
 
     # Verdict text
     name_a = html_module.escape(loc_a["name"])
@@ -521,16 +520,16 @@ def _render_head_to_head(locations):
 
     st.markdown(
         f'<div style="background:{OPS_PANEL};border:1px solid {OPS_CYAN}30;'
-        f'border-radius:8px;padding:1rem;margin-top:0.5rem;">'
+        'border-radius:8px;padding:1rem;margin-top:0.5rem;">'
         f'<div style="color:{OPS_CYAN};font-size:0.7rem;letter-spacing:2px;'
-        f'margin-bottom:0.4rem;">VERDICT</div>'
+        'margin-bottom:0.4rem;">VERDICT</div>'
         f'<div style="color:{OPS_TEXT};font-size:0.9rem;">'
         f'<b>{overall_winner}</b> leads overall by a <b>{margin_word}</b> margin '
         f'({overall_diff:.0f} pts).</div>'
         f'<div style="color:{OPS_TEXT_DIM};font-size:0.8rem;margin-top:0.3rem;">'
         f'<span style="color:{LOC_COLORS[0]};">{name_a}</span> excels in: {a_str}<br>'
         f'<span style="color:{LOC_COLORS[1]};">{name_b}</span> excels in: {b_str}'
-        f'</div></div>',
+        '</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -629,7 +628,7 @@ def _render_bestfit(locations):
         margin=dict(l=110, r=40, t=60, b=30),
         height=380,
     )
-    st.plotly_chart(fig, use_container_width=True, key="comp_bestfit_heatmap")
+    st.plotly_chart(fig, width='stretch', key="comp_bestfit_heatmap")
 
     # Best-fit summary cards
     st.markdown(
@@ -648,7 +647,7 @@ def _render_bestfit(locations):
         with col:
             st.markdown(
                 f'<div style="background:{OPS_PANEL};border:1px solid {loc_color}30;'
-                f'border-radius:6px;padding:0.6rem;margin-bottom:0.4rem;text-align:center;">'
+                'border-radius:6px;padding:0.6rem;margin-bottom:0.4rem;text-align:center;">'
                 f'<div style="color:{OPS_TEXT_DIM};font-size:0.65rem;'
                 f'letter-spacing:1px;">{scenario.upper()}</div>'
                 f'<div style="color:{loc_color};font-size:1rem;font-weight:700;'
@@ -692,7 +691,7 @@ def _render_summary_table(locations):
     for loc in locations:
         cells += (
             f'<td style="padding:0.4rem 0.5rem;color:{loc["color"]};'
-            f'font-family:JetBrains Mono,monospace;font-weight:700;">'
+            'font-family:JetBrains Mono,monospace;font-weight:700;">'
             f'{loc["overall"]:.0f} ({loc["label"]})</td>'
         )
     rows_html += f'<tr style="background:{OPS_PANEL};">{cells}</tr>'
@@ -754,7 +753,7 @@ def _render_summary_table(locations):
 
     st.markdown(
         f'<div style="overflow-x:auto;border:1px solid {OPS_TEXT_DIM}30;border-radius:8px;">'
-        f'<table style="width:100%;border-collapse:collapse;font-size:0.85rem;">'
+        '<table style="width:100%;border-collapse:collapse;font-size:0.85rem;">'
         f'<thead><tr>{header_cells}</tr></thead>'
         f'<tbody>{rows_html}</tbody></table></div>',
         unsafe_allow_html=True,
@@ -931,7 +930,7 @@ def _render_comparator_impl():
     analyze_clicked = st.button(
         "COMPARE LOCATIONS",
         key="comp_analyze_btn",
-        use_container_width=True,
+        width='stretch',
     )
 
     # Style the analyze button
@@ -950,10 +949,10 @@ def _render_comparator_impl():
     if not analyze_clicked:
         st.markdown(
             f'<div style="background:{OPS_PANEL};border:1px solid {OPS_TEXT_DIM}30;'
-            f'border-radius:8px;padding:2rem;text-align:center;margin-top:1rem;">'
+            'border-radius:8px;padding:2rem;text-align:center;margin-top:1rem;">'
             f'<div style="color:{OPS_TEXT_DIM};font-size:1rem;">Enter coordinates '
             f'for 2-5 locations and click <span style="color:{OPS_CYAN};">'
-            f'COMPARE LOCATIONS</span> to begin analysis.</div></div>',
+            'COMPARE LOCATIONS</span> to begin analysis.</div></div>',
             unsafe_allow_html=True,
         )
         return
@@ -1072,7 +1071,7 @@ def _render_comparator_impl():
     st.markdown(
         f'<div style="text-align:center;color:{OPS_TEXT_DIM};font-size:0.7rem;'
         f'margin-top:2rem;padding:1rem;border-top:1px solid {OPS_TEXT_DIM}20;">'
-        f'TERRASCOUT AI &bull; MULTI-LOCATION COMPARATOR &bull; '
+        'TERRASCOUT AI &bull; MULTI-LOCATION COMPARATOR &bull; '
         f'{len(locations)} LOCATIONS ANALYZED</div>',
         unsafe_allow_html=True,
     )

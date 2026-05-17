@@ -507,7 +507,7 @@ def _render_mode(title: str, data: list, color: str, center: list, zoom: int,
         rows.append(row)
 
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
 
     # CSV download
     csv_buf = io.StringIO()
@@ -526,6 +526,9 @@ def _render_mode(title: str, data: list, color: str, center: list, zoom: int,
 # ═══════════════════════════════════════════
 def render_pasta_maps_tab():
     """Main render function for the Pasta & Noodle World Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Header
     st.markdown("""

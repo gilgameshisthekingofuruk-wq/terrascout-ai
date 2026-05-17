@@ -468,14 +468,14 @@ def _render_active_volcanoes():
     for v in filtered:
         c = type_colors.get(v["type"], "#06b6d4")
         popup = (
-            f"<div style='min-width:200px;'>"
+            "<div style='min-width:200px;'>"
             f"<b>{escape(v['name'])}</b><br>"
             f"<b>Country:</b> {escape(v['country'])}<br>"
             f"<b>Type:</b> {escape(v['type'])}<br>"
             f"<b>Elevation:</b> {v['elevation_m']:,} m<br>"
             f"<b>Last Eruption:</b> {escape(str(v['last_eruption']))}<br>"
             f"<b>Region:</b> {escape(v['region'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[v["lat"], v["lon"]], radius=8,
@@ -500,7 +500,7 @@ def _render_active_volcanoes():
 
     # Dataframe
     df = pd.DataFrame(filtered)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "active_volcanoes.csv", f"Download {len(df)} Active Volcanoes (CSV)", "av_dl")
 
 
@@ -526,13 +526,13 @@ def _render_ring_of_fire():
     for v in filtered:
         c = "#dc2626" if v["status"] == "Erupting" else "#f59e0b"
         popup = (
-            f"<div style='min-width:200px;'>"
+            "<div style='min-width:200px;'>"
             f"<b>{escape(v['name'])}</b><br>"
             f"<b>Country:</b> {escape(v['country'])}<br>"
             f"<b>Elevation:</b> {v['elevation_m']:,} m<br>"
             f"<b>Status:</b> {escape(v['status'])}<br>"
             f"<b>Last Eruption:</b> {escape(str(v['last_eruption']))}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[v["lat"], v["lon"]], radius=9 if v["status"] == "Erupting" else 7,
@@ -557,7 +557,7 @@ def _render_ring_of_fire():
     _fig_to_image(fig)
 
     df = pd.DataFrame(filtered)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "ring_of_fire.csv", f"Download {len(df)} Ring of Fire Volcanoes (CSV)", "rof_dl")
 
 
@@ -582,14 +582,14 @@ def _render_supervolcanoes():
                          "Dormant": "#8b97b0", "Extinct": "#5a6580"}
         c = status_colors.get(s["status"], "#06b6d4")
         popup = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(s['name'])}</b><br>"
             f"<b>Country:</b> {escape(s['country'])}<br>"
             f"<b>Last Super-eruption:</b> {escape(s['last_super'])}<br>"
             f"<b>Caldera Size:</b> {s['caldera_km']} km<br>"
             f"<b>Status:</b> {escape(s['status'])}<br>"
             f"<b>Notes:</b> {escape(s['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[s["lat"], s["lon"]], radius=max(6, s["caldera_km"] / 5),
@@ -616,7 +616,7 @@ def _render_supervolcanoes():
     _fig_to_image(fig)
 
     df = pd.DataFrame(SUPERVOLCANOES)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "supervolcanoes.csv", f"Download {len(df)} Supervolcanoes (CSV)", "sv_dl")
 
 
@@ -669,7 +669,7 @@ def _render_tectonic_plates():
 
     rows = [{"name": p["name"], "type": p["type"], "points": len(p["coords"])} for p in filtered]
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "tectonic_boundaries.csv", f"Download {len(df)} Boundaries (CSV)", "tp_dl")
 
 
@@ -711,13 +711,13 @@ def _render_historic_eruptions():
         r = 5 + e["vei"] * 1.5
         yr_str = f"{e['year']} AD" if e["year"] > 0 else f"{abs(e['year'])} BC"
         popup = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(e['name'])}</b><br>"
             f"<b>Year:</b> {yr_str}<br>"
             f"<b>VEI:</b> {e['vei']}<br>"
             f"<b>Deaths:</b> {e['deaths']:,}<br>"
             f"<b>Notes:</b> {escape(e['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[e["lat"], e["lon"]], radius=r,
@@ -749,7 +749,7 @@ def _render_historic_eruptions():
                      "deaths": e["deaths"], "lat": e["lat"], "lon": e["lon"],
                      "notes": e["notes"]})
     df = pd.DataFrame(rows)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "historic_eruptions.csv", f"Download {len(df)} Eruptions (CSV)", "he_dl")
 
 
@@ -773,12 +773,12 @@ def _render_volcanic_hotspots():
     for h in filtered:
         c = "#ef4444" if h["status"] == "Active" else "#8b97b0"
         popup = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(h['name'])}</b><br>"
             f"<b>Status:</b> {escape(h['status'])}<br>"
             f"<b>Chain:</b> {escape(h['chain'])}<br>"
             f"<b>Notes:</b> {escape(h['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[h["lat"], h["lon"]], radius=10,
@@ -800,7 +800,7 @@ def _render_volcanic_hotspots():
     _fig_to_image(fig)
 
     df = pd.DataFrame(filtered)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "volcanic_hotspots.csv", f"Download {len(df)} Hotspots (CSV)", "vh_dl")
 
 
@@ -820,7 +820,7 @@ def _render_lava_flow_types():
     m = _make_base_map()
     for lv in LAVA_TYPES:
         popup = (
-            f"<div style='min-width:240px;'>"
+            "<div style='min-width:240px;'>"
             f"<b>{escape(lv['type'])}</b><br>"
             f"<b>Temperature:</b> {escape(lv['temp_c'])} C<br>"
             f"<b>Viscosity:</b> {escape(lv['viscosity'])}<br>"
@@ -828,7 +828,7 @@ def _render_lava_flow_types():
             f"<b>SiO2:</b> {escape(lv['sio2_pct'])}%<br>"
             f"<b>Example:</b> {escape(lv['example_loc'])}<br>"
             f"<b>Description:</b> {escape(lv['description'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[lv["lat"], lv["lon"]], radius=10,
@@ -860,7 +860,7 @@ def _render_lava_flow_types():
     df = pd.DataFrame(LAVA_TYPES)
     col_order = ["type", "temp_c", "viscosity", "speed_kmh", "sio2_pct", "example_loc", "description"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "lava_types.csv", f"Download {len(df)} Lava Types (CSV)", "lv_dl")
 
 
@@ -892,14 +892,14 @@ def _render_volcanic_islands():
     for v in filtered:
         c = "#ef4444" if v["active"] else "#8b97b0"
         popup = (
-            f"<div style='min-width:220px;'>"
+            "<div style='min-width:220px;'>"
             f"<b>{escape(v['name'])}</b><br>"
             f"<b>Country:</b> {escape(v['country'])}<br>"
             f"<b>Area:</b> {v['area_km2']:,} km2<br>"
             f"<b>Highest Point:</b> {v['highest_m']:,} m<br>"
             f"<b>Active:</b> {'Yes' if v['active'] else 'No'}<br>"
             f"<b>Notes:</b> {escape(v['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[v["lat"], v["lon"]], radius=8,
@@ -925,7 +925,7 @@ def _render_volcanic_islands():
     _fig_to_image(fig)
 
     df = pd.DataFrame(filtered)
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "volcanic_islands.csv", f"Download {len(df)} Islands (CSV)", "vi_dl")
 
 
@@ -992,7 +992,7 @@ def _render_geothermal_areas():
             c = "#06b6d4" if feat_type == "geyser" else "#f59e0b"
             icon = "tint" if feat_type == "geyser" else "fire"
             popup = (
-                f"<div style='min-width:180px;'>"
+                "<div style='min-width:180px;'>"
                 f"<b>{escape(name)}</b><br>"
                 f"<b>Type:</b> {escape(feat_type)}<br>"
             )
@@ -1023,7 +1023,7 @@ def _render_geothermal_areas():
         _fig_to_image(fig)
 
         df = pd.DataFrame(rows)
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
         _csv_download(df, "geothermal_features.csv", f"Download {len(df)} Features (CSV)", "geo_dl")
     else:
         st.info("Select a region and click Search to find geothermal features.")
@@ -1056,14 +1056,14 @@ def _render_hazard_zones():
         c = risk_colors.get(h["risk"], "#06b6d4")
         # City marker
         popup = (
-            f"<div style='min-width:240px;'>"
+            "<div style='min-width:240px;'>"
             f"<b>{escape(h['city'])}, {escape(h['country'])}</b><br>"
             f"<b>Population:</b> {h['population']:,}<br>"
             f"<b>Nearest Volcano:</b> {escape(h['volcano'])}<br>"
             f"<b>Distance:</b> {h['distance_km']} km<br>"
             f"<b>Risk Level:</b> {escape(h['risk'])}<br>"
             f"<b>Notes:</b> {escape(h['notes'])}"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[h["lat"], h["lon"]], radius=max(5, h["population"] / 1e6),
@@ -1101,7 +1101,7 @@ def _render_hazard_zones():
     df = pd.DataFrame(filtered)
     col_order = ["city", "country", "population", "volcano", "distance_km", "risk", "notes"]
     df = df[[c for c in col_order if c in df.columns]]
-    st.dataframe(df, width="stretch", hide_index=True)
+    st.dataframe(df, width='stretch', hide_index=True)
     _csv_download(df, "volcanic_hazard_zones.csv", f"Download {len(df)} Hazard Zones (CSV)", "hz_dl")
 
 
@@ -1111,6 +1111,9 @@ def _render_hazard_zones():
 
 def render_volcano_maps_tab():
     """Main entry point for the Volcanology Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header red">'
         '<h4>\U0001f30b Volcanology Explorer</h4>'

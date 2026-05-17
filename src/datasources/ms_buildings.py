@@ -11,13 +11,36 @@ URL: https://github.com/microsoft/GlobalMLBuildingFootprints
 
 import streamlit as st
 import pandas as pd
-import geopandas as gpd
-from shapely.geometry import shape, box
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None
+try:
+    from shapely.geometry import shape, box
+except ImportError:
+    shape = None
+    box = None
 from typing import Optional, Tuple, List, Dict, Any
 import requests
-import json
 from ..error_handler import with_retry
 from ..async_client import AsyncAPIClient
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _fetch_dataset_links_cached(url: str) -> pd.DataFrame:
+    """
+    Module-level cached fetcher for the MS Buildings dataset-links CSV.
+
+    Why module-level: stacking @st.cache_data on top of @staticmethod silently
+    breaks Streamlit's cache key computation. Pulling this out makes the cache
+    actually take effect (the multi-MB CSV downloads once per day, not per
+    click).
+    """
+    try:
+        return pd.read_csv(url)
+    except Exception as e:
+        st.error(f"❌ Failed to fetch MS Buildings dataset links: {e}")
+        return pd.DataFrame()
 
 
 class MSBuildingsClient:
@@ -43,7 +66,6 @@ class MSBuildingsClient:
         self.session = requests.Session()
         self._region_tiles = {}  # Cache for region tile URLs
 
-    @st.cache_data(ttl=86400, show_spinner=False)
     @staticmethod
     def _fetch_dataset_links() -> pd.DataFrame:
         """
@@ -52,12 +74,7 @@ class MSBuildingsClient:
         Returns:
             DataFrame with columns: Location, QuadKey, Url, Size
         """
-        try:
-            df = pd.read_csv(MSBuildingsClient.DATASET_LINKS_URL)
-            return df
-        except Exception as e:
-            st.error(f"❌ Failed to fetch MS Buildings dataset links: {e}")
-            return pd.DataFrame()
+        return _fetch_dataset_links_cached(MSBuildingsClient.DATASET_LINKS_URL)
 
     def get_tiles_for_region(self, region: str) -> pd.DataFrame:
         """
@@ -243,7 +260,7 @@ class MSBuildingsClient:
         if len(quadkeys) > max_tiles:
             st.warning(
                 f"⚠️ Bbox covers {len(quadkeys)} tiles (limit: {max_tiles}). "
-                f"Reduce area or lower quadkey_level."
+                "Reduce area or lower quadkey_level."
             )
             quadkeys = quadkeys[:max_tiles]
 

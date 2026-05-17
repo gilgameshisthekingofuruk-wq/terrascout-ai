@@ -20,7 +20,6 @@ import logging
 import streamlit as st
 import requests
 import pandas as pd
-import numpy as np
 try:
     import folium
     HAS_FOLIUM = True
@@ -31,6 +30,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 matplotlib.use("Agg")
 logger = logging.getLogger(__name__)
@@ -659,7 +659,7 @@ def _build_gdp_map() -> tuple:
     vmax = merged["gdp_per_capita"].max()
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in merged.iterrows():
+    for _, row in safe_iterrows(merged):
         gdp = row["gdp_per_capita"]
         color = _value_to_hex(gdp, vmin, vmax, "RdYlGn")
         radius = _marker_radius(gdp, vmin, vmax, 4, 18)
@@ -739,7 +739,7 @@ def _build_stock_exchanges_map() -> tuple:
     vmax = df["market_cap_T"].max()
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         mc = row["market_cap_T"]
         radius = _marker_radius(mc, vmin, vmax, 5, 25)
         color = _value_to_hex(mc, vmin, vmax, "plasma")
@@ -774,7 +774,7 @@ def _build_crypto_adoption_map() -> tuple:
     vmax = df["adoption_pct"].max()
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         pct = row["adoption_pct"]
         color = _value_to_hex(pct, vmin, vmax, "YlOrRd")
         radius = _marker_radius(pct, vmin, vmax, 6, 20)
@@ -809,7 +809,7 @@ def _build_tax_havens_map() -> tuple:
     vmax = max(df["corp_tax_pct"].max(), 1.0)
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         tax = row["corp_tax_pct"]
         # Lower tax = more red; higher = more green
         color = _value_to_hex(tax, vmin, vmax, "RdYlGn")
@@ -842,7 +842,7 @@ def _build_swf_map() -> tuple:
     vmax = df["aum_B"].max()
 
     m = folium.Map(location=[20, 0], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         aum = row["aum_B"]
         radius = _marker_radius(aum, vmin, vmax, 5, 28)
         color = _value_to_hex(aum, vmin, vmax, "YlGnBu")
@@ -877,7 +877,7 @@ def _build_container_ports_map() -> tuple:
     vmax = df["teu_M"].max()
 
     m = folium.Map(location=[20, 30], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         teu = row["teu_M"]
         radius = _marker_radius(teu, vmin, vmax, 4, 22)
         color = _value_to_hex(teu, vmin, vmax, "viridis")
@@ -910,7 +910,7 @@ def _build_oil_gas_map() -> tuple:
     vmax = df["reserves_Bbbl"].max()
 
     m = folium.Map(location=[30, 40], zoom_start=2, tiles="CartoDB dark_matter")
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         res = row["reserves_Bbbl"]
         radius = _marker_radius(res, vmin, vmax, 5, 22)
         # Oil = orange/red, Gas = blue
@@ -977,7 +977,7 @@ def _build_corridors_map() -> tuple:
             location=mid,
             icon=folium.DivIcon(html=(
                 f'<div style="font-size:9px;color:{color};'
-                f'text-shadow:1px 1px 2px #000;white-space:nowrap;">'
+                'text-shadow:1px 1px 2px #000;white-space:nowrap;">'
                 f'{escape(name.split("(")[0].strip())}</div>'
             )),
         ).add_to(m)
@@ -1099,6 +1099,9 @@ MAP_OPTIONS = {
 
 def render_economics_maps_tab():
     """Main entry point - renders the Economics & Trade Maps tab content."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header amber">'
         "<h4>Economics &amp; Trade Maps</h4>"
@@ -1216,7 +1219,7 @@ def render_economics_maps_tab():
     # --- data table ---
     st.markdown("---")
     st.subheader("Data Table")
-    st.dataframe(data_df, width="stretch", height=400)
+    st.dataframe(data_df, width='stretch', height=400)
 
     # --- download CSV ---
     if not data_df.empty:

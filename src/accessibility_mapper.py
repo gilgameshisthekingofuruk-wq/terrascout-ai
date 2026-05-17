@@ -30,10 +30,8 @@ from src.deep_zone_analysis import (
     ANALYSIS_PRESETS,
     fetch_landuse_infrastructure,
     fetch_water_features,
-    fetch_weather_data,
     fetch_elevation_grid,
 )
-from src.map_factory import MapFactory
 
 logger = logging.getLogger(__name__)
 
@@ -523,6 +521,12 @@ def _build_infrastructure_map(lat, lon, result):
 
 def render_accessibility_mapper_tab():
     """Main render function for the Accessibility & Reachability AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         """<div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
@@ -570,7 +574,7 @@ def render_accessibility_mapper_tab():
         "Analyze Accessibility",
         type="primary",
         key="acc_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_analysis:
@@ -612,7 +616,7 @@ def render_accessibility_mapper_tab():
         unsafe_allow_html=True,
     )
     radar_fig = _build_radar_chart(scores)
-    st.plotly_chart(radar_fig, use_container_width=True, key="accmap_pchart1")
+    st.plotly_chart(radar_fig, width='stretch', key="accmap_pchart1")
 
     # ---- Component cards (6 dimensions, 3 columns) ----
     st.markdown(
@@ -641,11 +645,11 @@ def render_accessibility_mapper_tab():
             for k, v in d.items():
                 label = k.replace("_", " ").title()
                 detail_lines += (
-                    f'<div style="display: flex; justify-content: space-between; '
-                    f'padding: 3px 0; border-bottom: 1px solid #2a2a4a;">'
+                    '<div style="display: flex; justify-content: space-between; '
+                    'padding: 3px 0; border-bottom: 1px solid #2a2a4a;">'
                     f'<span style="color: #8b97b0;">{label}</span>'
                     f'<span style="color: #e2e8f0; font-weight: bold;">{v}</span>'
-                    f'</div>'
+                    '</div>'
                 )
 
             with col:
@@ -695,7 +699,7 @@ def render_accessibility_mapper_tab():
         unsafe_allow_html=True,
     )
     bar_fig = _build_bar_chart(scores)
-    st.plotly_chart(bar_fig, use_container_width=True, key="accmap_pchart2")
+    st.plotly_chart(bar_fig, width='stretch', key="accmap_pchart2")
 
     # ---- Summary footer ----
     strong_dims = [d for d, s in scores.items() if s >= 70]

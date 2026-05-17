@@ -5,11 +5,9 @@ Generates AI insight narratives with confidence scores.
 Uses: Open Topo Data, Overpass, ISRIC SoilGrids, Open-Meteo, USGS, Macrostrat.
 """
 
-import math
 import logging
 from collections import Counter
 
-import numpy as np
 try:
     import plotly.graph_objects as go
     HAS_PLOTLY = True
@@ -21,13 +19,11 @@ from src.deep_zone_analysis import (
     ANALYSIS_PRESETS,
     fetch_elevation_grid,
     fetch_soil_data,
-    fetch_weather_data,
     fetch_water_features,
     fetch_landuse_infrastructure,
     fetch_earthquakes,
     fetch_geology,
 )
-from src.overpass_client import query_overpass
 
 logger = logging.getLogger(__name__)
 
@@ -88,7 +84,7 @@ def _detect_terrain_patterns(lat: float, lon: float) -> list:
             "pattern": "Rolling Hills",
             "confidence": 80,
             "detail": f"Moderate elevation variation of {elev_range:.0f}m. "
-                      f"Typical of hilly terrain or dissected plateau.",
+                      "Typical of hilly terrain or dissected plateau.",
             "significance": "medium",
         })
 
@@ -99,7 +95,7 @@ def _detect_terrain_patterns(lat: float, lon: float) -> list:
             "pattern": "High Slope Variability",
             "confidence": min(90, 50 + elev_std / 2),
             "detail": f"Standard deviation of {elev_std:.1f}m indicates significant "
-                      f"slope variation. Watch for erosion and instability.",
+                      "slope variation. Watch for erosion and instability.",
             "significance": "medium",
         })
 
@@ -114,7 +110,7 @@ def _detect_terrain_patterns(lat: float, lon: float) -> list:
                 "pattern": "Topographic Depression",
                 "confidence": 75,
                 "detail": f"Center elevation ({center_elev:.0f}m) is {edge_avg - center_elev:.0f}m below "
-                          f"surrounding terrain. Possible valley, basin, or crater.",
+                          "surrounding terrain. Possible valley, basin, or crater.",
                 "significance": "high",
             })
 
@@ -169,7 +165,7 @@ def _detect_hydro_patterns(lat: float, lon: float) -> list:
             "pattern": "Wetland Ecosystem",
             "confidence": 85,
             "detail": f"{wetlands} wetland areas detected. Indicates high water table, "
-                      f"flood plain, or marshy terrain.",
+                      "flood plain, or marshy terrain.",
             "significance": "high",
         })
 
@@ -179,7 +175,7 @@ def _detect_hydro_patterns(lat: float, lon: float) -> list:
             "pattern": "Spring-Fed System",
             "confidence": 80,
             "detail": f"{springs} natural springs detected. Indicates active groundwater "
-                      f"discharge zone with reliable water supply.",
+                      "discharge zone with reliable water supply.",
             "significance": "high",
         })
 
@@ -219,7 +215,7 @@ def _detect_urban_patterns(lat: float, lon: float) -> list:
             "pattern": "Dense Urban Area",
             "confidence": 90,
             "detail": f"{buildings} buildings, {roads} road segments, {amenities} amenities. "
-                      f"Indicates developed urban or suburban zone.",
+                      "Indicates developed urban or suburban zone.",
             "significance": "high",
         })
     elif buildings > 10:
@@ -238,7 +234,7 @@ def _detect_urban_patterns(lat: float, lon: float) -> list:
             "pattern": "Industrial Zone",
             "confidence": 85,
             "detail": f"{industrial} industrial features detected. Area has significant "
-                      f"industrial activity.",
+                      "industrial activity.",
             "significance": "high",
         })
 
@@ -309,7 +305,7 @@ def _detect_geological_patterns(lat: float, lon: float) -> list:
             "pattern": "Seismically Active Zone",
             "confidence": 90,
             "detail": f"{len(features)} earthquakes in 1 year, max magnitude {max(mags):.1f}. "
-                      f"Active tectonic region.",
+                      "Active tectonic region.",
             "significance": "high",
         })
     elif len(features) > 5:
@@ -328,16 +324,15 @@ def _detect_geological_patterns(lat: float, lon: float) -> list:
 def _detect_soil_patterns(lat: float, lon: float) -> list:
     """Analyze soil composition patterns."""
     soil = fetch_soil_data(lat, lon) or {}
-    props = soil.get("properties", {}) if isinstance(soil, dict) else {}
+    raw_props = (soil if isinstance(soil, dict) else {}).get("properties", {})
+    layers = (raw_props if isinstance(raw_props, dict) else {}).get("layers", [])
+    _layer_map = {l.get("name", ""): l for l in layers if isinstance(l, dict) and l.get("name")}
     patterns = []
 
-    def _get_surface(prop_name):
-        prop = props.get(prop_name, {})
-        if isinstance(prop, dict):
-            depths = prop.get("depths", [])
-            if depths:
-                return (depths[0].get("values", {}).get("mean") or 0) / 10
-        return None
+    def _get_surface(prop_name, div=10):
+        p = _layer_map.get(prop_name, {})
+        depths = p.get("depths", []) if isinstance(p, dict) else []
+        return (depths[0].get("values", {}).get("mean") or 0) / div if depths else None
 
     clay = _get_surface("clay")
     sand = _get_surface("sand")
@@ -351,7 +346,7 @@ def _detect_soil_patterns(lat: float, lon: float) -> list:
                 "pattern": "Clay-Dominant Soil",
                 "confidence": 85,
                 "detail": f"Clay content {clay:.0f}%. Heavy, water-retentive soil. "
-                          f"Risk of waterlogging and slow drainage.",
+                          "Risk of waterlogging and slow drainage.",
                 "significance": "medium",
             })
         elif sand > 60:
@@ -360,7 +355,7 @@ def _detect_soil_patterns(lat: float, lon: float) -> list:
                 "pattern": "Sandy Soil",
                 "confidence": 85,
                 "detail": f"Sand content {sand:.0f}%. Well-drained but low water retention. "
-                          f"Poor nutrient holding capacity.",
+                          "Poor nutrient holding capacity.",
                 "significance": "medium",
             })
         elif 20 <= clay <= 35 and 30 <= sand <= 50:
@@ -369,7 +364,7 @@ def _detect_soil_patterns(lat: float, lon: float) -> list:
                 "pattern": "Loamy Soil (Ideal)",
                 "confidence": 80,
                 "detail": f"Balanced composition: {clay:.0f}% clay, {sand:.0f}% sand. "
-                          f"Excellent for agriculture.",
+                          "Excellent for agriculture.",
                 "significance": "high",
             })
 
@@ -380,7 +375,7 @@ def _detect_soil_patterns(lat: float, lon: float) -> list:
                 "pattern": "High Organic Carbon",
                 "confidence": 85,
                 "detail": f"SOC {soc:.1f} g/kg. Rich organic matter indicating fertile soil "
-                          f"or peat/wetland environment.",
+                          "or peat/wetland environment.",
                 "significance": "high",
             })
         elif soc < 5:
@@ -389,7 +384,7 @@ def _detect_soil_patterns(lat: float, lon: float) -> list:
                 "pattern": "Low Organic Carbon",
                 "confidence": 80,
                 "detail": f"SOC only {soc:.1f} g/kg. Nutrient-poor soil. "
-                          f"Possible desert, eroded, or degraded land.",
+                          "Possible desert, eroded, or degraded land.",
                 "significance": "high",
             })
 
@@ -433,6 +428,9 @@ def detect_all_patterns(lat: float, lon: float) -> list:
 
 def render_pattern_recognizer_tab():
     """Render the Pattern Recognizer AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Geospatial Pattern Recognizer AI")
     st.caption("Multi-dimensional pattern detection with confidence scoring")
 
@@ -451,7 +449,7 @@ def render_pattern_recognizer_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="pr2_lon", format="%.4f")
 
-    if st.button("Detect Patterns", type="primary", use_container_width=True):
+    if st.button("Detect Patterns", type="primary", width='stretch'):
         with st.spinner("Scanning 6 pattern dimensions..."):
             patterns = detect_all_patterns(lat, lon)
 
@@ -497,7 +495,7 @@ def render_pattern_recognizer_tab():
                 xaxis_title="",
                 yaxis_title="Patterns Detected",
             )
-            st.plotly_chart(fig, use_container_width=True, key="patrec_pchart1")
+            st.plotly_chart(fig, width='stretch', key="patrec_pchart1")
 
         # ── Confidence radar ──
         st.markdown("### Confidence by Domain")
@@ -530,7 +528,7 @@ def render_pattern_recognizer_tab():
                 height=350,
                 margin=dict(t=30, b=30),
             )
-            st.plotly_chart(fig2, use_container_width=True, key="patrec_pchart2")
+            st.plotly_chart(fig2, width='stretch', key="patrec_pchart2")
 
         # ── Pattern cards ──
         st.markdown("### Detected Patterns")

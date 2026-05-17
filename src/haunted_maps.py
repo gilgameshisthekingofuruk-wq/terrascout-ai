@@ -18,6 +18,7 @@ from streamlit.components.v1 import html as st_html
 import pandas as pd
 import requests
 import html as html_module
+from src._safe_row import safe_iterrows  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -380,12 +381,12 @@ OVERPASS_API = "https://overpass-api.de/api/interpreter"
 def fetch_overpass_haunted(lat: float, lon: float, radius_m: int = 5000) -> list:
     """Query Overpass API for nearby historic/abandoned features."""
     query = (
-        f"[out:json][timeout:15];"
+        "[out:json][timeout:15];"
         f"(node[\"historic\"](around:{radius_m},{lat},{lon});"
         f"node[\"abandoned\"](around:{radius_m},{lat},{lon});"
         f"node[\"ruins\"=\"yes\"](around:{radius_m},{lat},{lon});"
         f"node[\"tourism\"=\"attraction\"][\"historic\"](around:{radius_m},{lat},{lon}););"
-        f"out center 50;"
+        "out center 50;"
     )
     try:
         resp = requests.post(OVERPASS_API, data={"data": query}, timeout=20)
@@ -411,11 +412,11 @@ def fetch_overpass_haunted(lat: float, lon: float, radius_m: int = 5000) -> list
 def fetch_overpass_cemeteries(lat: float, lon: float, radius_m: int = 10000) -> list:
     """Query Overpass API for cemeteries and graveyards near a point."""
     query = (
-        f"[out:json][timeout:15];"
+        "[out:json][timeout:15];"
         f"(node[\"landuse\"=\"cemetery\"](around:{radius_m},{lat},{lon});"
         f"node[\"amenity\"=\"grave_yard\"](around:{radius_m},{lat},{lon});"
         f"way[\"landuse\"=\"cemetery\"](around:{radius_m},{lat},{lon}););"
-        f"out center 30;"
+        "out center 30;"
     )
     try:
         resp = requests.post(OVERPASS_API, data={"data": query}, timeout=20)
@@ -462,18 +463,18 @@ def _build_haunted_map(df: pd.DataFrame, mode: str,
     icon_name, icon_color = MODE_ICONS.get(mode, ("info-sign", "gray"))
     circle_color = MODE_CIRCLE_COLORS.get(mode, "#ef4444")
 
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         safe_name = html_module.escape(str(row.get("name", "Unknown")))
         safe_desc = html_module.escape(str(row.get("description", "")))
         safe_country = html_module.escape(str(row.get("country", "")))
         safe_city = html_module.escape(str(row.get("city", "")))
 
         popup_html = (
-            f'<div style="min-width:220px;max-width:320px;font-family:Arial,sans-serif;">'
+            '<div style="min-width:220px;max-width:320px;font-family:Arial,sans-serif;">'
             f'<h4 style="margin:0 0 6px 0;color:#e8ecf4;background:#1a1a2e;padding:6px 8px;border-radius:4px;">{safe_name}</h4>'
             f'<p style="margin:2px 0;font-size:12px;color:#8b97b0;"><b>{safe_city}, {safe_country}</b></p>'
             f'<p style="margin:6px 0;font-size:11px;color:#c9d1d9;line-height:1.4;">{safe_desc}</p>'
-            f'</div>'
+            '</div>'
         )
 
         folium.Marker(
@@ -498,13 +499,13 @@ def _build_haunted_map(df: pd.DataFrame, mode: str,
             feat_type = html_module.escape(str(feat.get("type", "")))
             feat_desc = html_module.escape(str(feat.get("description", "")))
             popup_nearby = (
-                f'<div style="min-width:160px;font-family:Arial,sans-serif;">'
+                '<div style="min-width:160px;font-family:Arial,sans-serif;">'
                 f'<h4 style="margin:0 0 4px 0;color:#06b6d4;font-size:13px;">{feat_name}</h4>'
                 f'<p style="margin:2px 0;font-size:11px;color:#8b97b0;">Type: {feat_type}</p>'
-                f'<p style="margin:4px 0;font-size:11px;color:#c9d1d9;">'
+                '<p style="margin:4px 0;font-size:11px;color:#c9d1d9;">'
                 f'{feat_desc if feat_desc else "No description available."}</p>'
-                f'<p style="font-size:10px;color:#5a6580;margin-top:4px;">Source: OpenStreetMap</p>'
-                f'</div>'
+                '<p style="font-size:10px;color:#5a6580;margin-top:4px;">Source: OpenStreetMap</p>'
+                '</div>'
             )
             folium.CircleMarker(
                 location=[feat["lat"], feat["lon"]],
@@ -621,6 +622,9 @@ def _show_mode_comparison() -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 def render_haunted_maps_tab():
     """Render the Haunted Places & Ghost Maps tab for TerraScout AI."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown(
         '<div class="tab-header pink">'
@@ -803,7 +807,7 @@ def render_haunted_maps_tab():
         else "#22c55e"
     )
     st.markdown(
-        f'<div style="background:#1a2235;border-radius:6px;height:24px;overflow:hidden;margin:8px 0 16px 0;">'
+        '<div style="background:#1a2235;border-radius:6px;height:24px;overflow:hidden;margin:8px 0 16px 0;">'
         f'<div style="width:{bar_pct}%;height:100%;background:{bar_color};border-radius:6px;transition:width 0.5s;"></div></div>',
         unsafe_allow_html=True,
     )

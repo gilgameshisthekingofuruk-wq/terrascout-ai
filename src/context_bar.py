@@ -29,7 +29,7 @@ def render_context_bar():
                 unsafe_allow_html=True,
             )
         with cb2:
-            if st.button("Set Location", key="ctx_bar_set", use_container_width=True):
+            if st.button("Set Location", key="ctx_bar_set", width='stretch'):
                 st.session_state.current_page = "command_center"
                 st.rerun()
         return
@@ -71,27 +71,27 @@ def render_context_bar():
             conf_color = "#ff3344"
 
         metrics_html = (
-            f'<span class="ops-strip-item">'
-            f'<span class="ops-strip-label">ELEV</span>'
+            '<span class="ops-strip-item">'
+            '<span class="ops-strip-label">ELEV</span>'
             f'<span class="ops-strip-value">{elev:.0f}m</span>'
-            f'</span>'
-            f'<span class="ops-strip-item">'
-            f'<span class="ops-strip-label">TEMP</span>'
+            '</span>'
+            '<span class="ops-strip-item">'
+            '<span class="ops-strip-label">TEMP</span>'
             f'<span class="ops-strip-value">{temp:.1f}\u00b0C</span>'
-            f'</span>'
-            f'<span class="ops-strip-item">'
-            f'<span class="ops-strip-label">AQI</span>'
+            '</span>'
+            '<span class="ops-strip-item">'
+            '<span class="ops-strip-label">AQI</span>'
             f'<span class="ops-strip-value">{aqi}</span>'
-            f'</span>'
-            f'<span class="ops-strip-item">'
-            f'<span class="ops-strip-label">SCORE</span>'
+            '</span>'
+            '<span class="ops-strip-item">'
+            '<span class="ops-strip-label">SCORE</span>'
             f'<span style="color:{color};font-weight:700;">{overall:.0f}</span>'
             f'<span style="color:#5a7090;font-size:0.65rem;">/{html_module.escape(label)}</span>'
-            f'</span>'
-            f'<span class="ops-strip-item" style="border-right:none;">'
-            f'<span class="ops-strip-label">CONF</span>'
+            '</span>'
+            '<span class="ops-strip-item" style="border-right:none;">'
+            '<span class="ops-strip-label">CONF</span>'
             f'<span style="color:{conf_color};font-weight:700;">{conf_pct}%</span>'
-            f'</span>'
+            '</span>'
         )
     else:
         led_class = "ops-led-cyan"
@@ -105,15 +105,15 @@ def render_context_bar():
     coord_str = f"{abs(lat):.4f}{lat_dir} {abs(lon):.4f}{lon_dir}"
 
     st.markdown(
-        f'<div class="ops-data-strip">'
-        f'<span class="ops-strip-item">'
+        '<div class="ops-data-strip">'
+        '<span class="ops-strip-item">'
         f'<span class="{led_class} ops-led"></span>'
         f'<span style="color:#e0e8f0;font-weight:600;font-size:0.82rem;">{safe_name}</span>'
-        f'</span>'
-        f'<span class="ops-strip-item">'
+        '</span>'
+        '<span class="ops-strip-item">'
         f'<span style="color:#00f0ff;font-size:0.75rem;">{coord_str}</span>'
-        f'</span>'
+        '</span>'
         f'{metrics_html}'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )

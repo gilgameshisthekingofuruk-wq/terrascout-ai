@@ -14,8 +14,12 @@ try:
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
+try:
+    import pydeck as pdk
+    HAS_PYDECK = True
+except ImportError:
+    HAS_PYDECK = False
 import streamlit.components.v1 as components
-from datetime import datetime, timedelta
 
 import matplotlib
 matplotlib.use("Agg")
@@ -63,6 +67,99 @@ def _frp_radius(frp: float) -> float:
     elif frp < 200:
         return 8
     return 12
+
+
+# Fire palette for pydeck HexagonLayer color_range (low -> extreme)
+# RGB tuples ordered yellow -> orange -> red -> dark red
+FIRE_COLOR_RANGE = [
+    [255, 237, 160],   # pale yellow
+    [254, 217, 118],
+    [254, 178, 76],
+    [253, 141, 60],    # orange
+    [252, 78, 42],
+    [227, 26, 28],     # red
+    [189, 0, 38],
+    [128, 0, 38],      # dark red / extreme
+]
+
+
+def build_pydeck_fire_hex(df, center_lat, center_lon):
+    """
+    Build a pydeck Deck containing an extruded HexagonLayer of fire detections.
+
+    Aggregates points into hex bins; column height is weighted by Fire Radiative
+    Power (FRP) so intense fires create taller columns. Returns None if pydeck
+    is unavailable or input is empty.
+    """
+    if not HAS_PYDECK:
+        return None
+    if df is None or len(df) == 0:
+        return None
+
+    # Resolve column names defensively (FIRMS column casing varies)
+    cols_lower = {c.lower(): c for c in df.columns}
+    lat_col = next((cols_lower[c] for c in cols_lower if "lat" in c), None)
+    lon_col = next((cols_lower[c] for c in cols_lower if "lon" in c), None)
+    frp_col = next(
+        (cols_lower[c] for c in cols_lower if "frp" in c or "bright" in c),
+        None,
+    )
+    if not lat_col or not lon_col:
+        return None
+
+    # Build a clean frame for pydeck (drop NaN coords, coerce frp to float)
+    work = df[[c for c in [lat_col, lon_col, frp_col] if c]].copy()
+    work = work.rename(columns={lat_col: "lat", lon_col: "lon"})
+    if frp_col:
+        work = work.rename(columns={frp_col: "frp"})
+        work["frp"] = pd.to_numeric(work["frp"], errors="coerce").fillna(5.0)
+    else:
+        work["frp"] = 5.0
+    work = work.dropna(subset=["lat", "lon"])
+    if len(work) == 0:
+        return None
+
+    layer = pdk.Layer(
+        "HexagonLayer",
+        data=work,
+        get_position="[lon, lat]",
+        get_elevation_weight="frp",
+        elevation_aggregation="SUM",
+        radius=8000,           # ~8km hex bins; tune per region
+        elevation_scale=300,
+        elevation_range=[0, 3000],
+        extruded=True,
+        coverage=0.9,
+        pickable=True,
+        auto_highlight=True,
+        color_range=FIRE_COLOR_RANGE,
+        opacity=0.85,
+    )
+
+    view_state = pdk.ViewState(
+        latitude=float(center_lat),
+        longitude=float(center_lon),
+        zoom=4,
+        min_zoom=2,
+        max_zoom=12,
+        pitch=45,
+        bearing=15,
+    )
+
+    deck = pdk.Deck(
+        layers=[layer],
+        initial_view_state=view_state,
+        map_style="dark",
+        tooltip={
+            "html": "<b>Fires:</b> {elevationValue}<br/><b>Hex count:</b> {colorValue}",
+            "style": {
+                "backgroundColor": "#0a0e1a",
+                "color": "#f97316",
+                "fontSize": "0.8rem",
+            },
+        },
+    )
+    return deck
 
 
 # Predefined regions with known fire activity data
@@ -170,6 +267,9 @@ def get_fire_stats_by_country(df: pd.DataFrame) -> pd.DataFrame:
 
 def render_fire_tracker_tab():
     """Main render function for the Wildfire Tracker tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""
@@ -216,7 +316,7 @@ def render_fire_tracker_tab():
             bb_north = st.number_input("North", value=90.0, format="%.2f", key="fire_north")
         use_custom_bbox = st.checkbox("Use custom bbox", key="fire_use_bbox")
 
-    if st.button("Track Wildfires", key="fire_search", width="stretch"):
+    if st.button("Track Wildfires", key="fire_search", width='stretch'):
         bbox = None
         if use_custom_bbox:
             bbox = (bb_west, bb_south, bb_east, bb_north)
@@ -309,65 +409,94 @@ def render_fire_tracker_tab():
     center_lat = df[lat_col].mean()
     center_lon = df[lon_col].mean()
 
-    m = folium.Map(location=[center_lat, center_lon], zoom_start=4, tiles=None)
-    folium.TileLayer(
-        tiles="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        attr="CartoDB Dark",
-        name="Dark Base",
-    ).add_to(m)
+    # Renderer toggle: folium (per-point markers, capped) vs pydeck (3D hex bins, full set)
+    renderer_options = ["folium"]
+    if HAS_PYDECK:
+        renderer_options.append("pydeck (3D)")
+    renderer = st.radio(
+        "Renderer",
+        renderer_options,
+        index=0,
+        horizontal=True,
+        key="fire_tracker_renderer",
+        help="folium plots up to 2,000 individual detections; pydeck aggregates ALL detections into 3D hex bins.",
+    )
 
-    # Add satellite imagery layer
-    folium.TileLayer(
-        tiles="https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
-        attr="Google",
-        name="Satellite",
-        overlay=False,
-    ).add_to(m)
+    if renderer == "pydeck (3D)" and HAS_PYDECK:
+        deck = build_pydeck_fire_hex(df, center_lat, center_lon)
+        if deck is not None:
+            st.pydeck_chart(deck, width='stretch')
+            st.caption(
+                f"Rendering all {total_fires:,} fire detections as extruded hex bins "
+                "(column height ∝ summed FRP)."
+            )
+        else:
+            st.warning("Could not build pydeck view — falling back to folium.")
+            renderer = "folium"
 
-    folium.LayerControl().add_to(m)
+    if renderer == "folium":
+        if not HAS_FOLIUM:
+            st.error("folium is not installed; cannot render the fire map.")
+        else:
+            m = folium.Map(location=[center_lat, center_lon], zoom_start=4, tiles=None)
+            folium.TileLayer(
+                tiles="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+                attr="CartoDB Dark",
+                name="Dark Base",
+            ).add_to(m)
 
-    # Add fire markers (limit to 2000 for performance)
-    display_df = df.head(2000)
-    for _, row in display_df.iterrows():
-        lat = row[lat_col]
-        lon = row[lon_col]
-        frp = row.get(frp_col, 5) if frp_col else 5
-        try:
-            if pd.isna(frp):
-                frp = 5.0
-            else:
-                frp = float(frp)
-        except (TypeError, ValueError):
-            frp = 5.0
+            # Add satellite imagery layer
+            folium.TileLayer(
+                tiles="https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
+                attr="Google",
+                name="Satellite",
+                overlay=False,
+            ).add_to(m)
 
-        conf = row.get(conf_col, "—") if conf_col else "—"
-        acq_date = row.get(date_col, "—") if date_col else "—"
+            folium.LayerControl().add_to(m)
 
-        popup_html = f"""
-        <div style="max-width:180px;">
-            <strong>Fire Detection</strong><br/>
-            <span style="font-size:0.85rem;">FRP: {frp:.1f} MW</span><br/>
-            <span style="font-size:0.8rem;">Confidence: {conf}</span><br/>
-            <span style="font-size:0.8rem;">Date: {acq_date}</span><br/>
-            <span style="font-size:0.75rem;">{lat:.4f}, {lon:.4f}</span>
-        </div>
-        """
+            # Add fire markers (limit to 2000 for performance)
+            display_df = df.head(2000)
+            for _, row in display_df.iterrows():
+                lat = row[lat_col]
+                lon = row[lon_col]
+                frp = row.get(frp_col, 5) if frp_col else 5
+                try:
+                    if pd.isna(frp):
+                        frp = 5.0
+                    else:
+                        frp = float(frp)
+                except (TypeError, ValueError):
+                    frp = 5.0
 
-        folium.CircleMarker(
-            location=[lat, lon],
-            radius=_frp_radius(frp),
-            color=_frp_color(frp),
-            fill=True,
-            fill_color=_frp_color(frp),
-            fill_opacity=0.5,
-            weight=1,
-            popup=folium.Popup(popup_html, max_width=200),
-        ).add_to(m)
+                conf = row.get(conf_col, "—") if conf_col else "—"
+                acq_date = row.get(date_col, "—") if date_col else "—"
 
-    components.html(m._repr_html_(), height=500)
+                popup_html = f"""
+                <div style="max-width:180px;">
+                    <strong>Fire Detection</strong><br/>
+                    <span style="font-size:0.85rem;">FRP: {frp:.1f} MW</span><br/>
+                    <span style="font-size:0.8rem;">Confidence: {conf}</span><br/>
+                    <span style="font-size:0.8rem;">Date: {acq_date}</span><br/>
+                    <span style="font-size:0.75rem;">{lat:.4f}, {lon:.4f}</span>
+                </div>
+                """
 
-    if total_fires > 2000:
-        st.caption(f"Showing 2,000 of {total_fires:,} fire detections on map.")
+                folium.CircleMarker(
+                    location=[lat, lon],
+                    radius=_frp_radius(frp),
+                    color=_frp_color(frp),
+                    fill=True,
+                    fill_color=_frp_color(frp),
+                    fill_opacity=0.5,
+                    weight=1,
+                    popup=folium.Popup(popup_html, max_width=200),
+                ).add_to(m)
+
+            components.html(m._repr_html_(), height=500)
+
+            if total_fires > 2000:
+                st.caption(f"Showing 2,000 of {total_fires:,} fire detections on map.")
 
     # ══════════════════════════════════════════
     # SECTION 4: Charts & Analysis
@@ -432,7 +561,7 @@ def render_fire_tracker_tab():
         display_cols = list(df.columns[:6])
 
     with st.expander(f"Fire Data Table ({total_fires} detections)", expanded=False):
-        st.dataframe(df[display_cols].head(500), width="stretch", hide_index=True)
+        st.dataframe(df[display_cols].head(500), width='stretch', hide_index=True)
 
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)

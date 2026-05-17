@@ -221,7 +221,7 @@ def _build_map(data: list, color: str, center: tuple = None,
     ).add_to(m)
     for item in data:
         popup_html = (
-            f'<div style="max-width:240px;font-size:0.85rem;">'
+            '<div style="max-width:240px;font-size:0.85rem;">'
             f'<strong>{esc(str(item.get("name", "")))}</strong><br/>'
         )
         if item.get("country"):
@@ -242,7 +242,7 @@ def _build_map(data: list, color: str, center: tuple = None,
 
 def _download_section(df: pd.DataFrame, filename: str, label: str, key: str):
     with st.expander(f"Full Data Table ({len(df)} entries)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
     csv_buf = io.StringIO()
     df.to_csv(csv_buf, index=False)
     st.download_button(label, data=csv_buf.getvalue(),
@@ -313,6 +313,9 @@ def _render_mode(mode: str):
 
 def render_glass_maps_tab():
     """Main render function for the World Glass & Crystal Heritage Explorer tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # Header
     header_html = (
@@ -334,9 +337,9 @@ def render_glass_maps_tab():
     color = MODE_COLORS.get(mode, "#06b6d4")
     st.markdown(
         f'<div style="border-left:3px solid {color};padding:0.5rem 0.75rem;'
-        f'margin:0.5rem 0 1rem;background:rgba(15,23,42,0.4);border-radius:0 6px 6px 0;">'
+        'margin:0.5rem 0 1rem;background:rgba(15,23,42,0.4);border-radius:0 6px 6px 0;">'
         f'<span style="color:{color};font-weight:600;">{html_module.escape(mode)}</span>'
-        f'</div>',
+        '</div>',
         unsafe_allow_html=True,
     )
 

@@ -7,13 +7,11 @@ Uses Open-Meteo, Open Topo Data, and Overpass (OSM) APIs -- all free, no keys.
 
 import math
 import logging
-from datetime import datetime, timedelta
 
 import streamlit as st
 import requests
 try:
     import folium
-    from streamlit_folium import st_folium
     HAS_FOLIUM = True
 except ImportError:
     HAS_FOLIUM = False
@@ -24,7 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 try:
-    from src.rate_limiter import rate_limiter, get_rate_limit_config
+    from src.rate_limiter import rate_limiter
     from src.app_logger import log_api_call
 except ImportError:
     rate_limiter = None
@@ -58,7 +56,7 @@ def _danger(score):
 
 def _badge(label, value, color="#38bdf8"):
     return (f'<span style="display:inline-block;background:{color}22;border:1px solid {color};'
-            f'border-radius:6px;padding:3px 10px;margin:2px 4px;font-size:.88rem;">'
+            'border-radius:6px;padding:3px 10px;margin:2px 4px;font-size:.88rem;">'
             f'<b style="color:{color};">{value}</b> '
             f'<span style="color:{C_MU};">{label}</span></span>')
 
@@ -66,7 +64,7 @@ def _badge(label, value, color="#38bdf8"):
 def _card(title, body, bc=C_BD):
     st.markdown(
         f'<div style="background:{C_CARD};border:1px solid {bc};border-radius:10px;'
-        f'padding:16px 20px;margin-bottom:14px;">'
+        'padding:16px 20px;margin-bottom:14px;">'
         f'<div style="font-weight:700;font-size:1.05rem;color:{C_TX};margin-bottom:8px;">'
         f'{title}</div><div style="color:{C_MU};font-size:.92rem;line-height:1.5;">'
         f'{body}</div></div>', unsafe_allow_html=True)
@@ -131,9 +129,9 @@ def _fetch_drought(lat: float, lon: float) -> dict:
 @st.cache_data(ttl=900)
 def _fetch_vegetation(lat: float, lon: float) -> dict:
     """Fetch vegetation / fuel load features from Overpass API (5 km radius)."""
-    q = (f'[out:json][timeout:10];(way["natural"~"wood|scrub|heath|grassland"]'
+    q = ('[out:json][timeout:10];(way["natural"~"wood|scrub|heath|grassland"]'
          f'(around:5000,{lat},{lon});way["landuse"="forest"](around:5000,{lat},{lon}););'
-         f'out count;out body qt 200;')
+         'out count;out body qt 200;')
     try:
         r = requests.post(OVERPASS, data={"data": q}, timeout=10)
         r.raise_for_status()
@@ -162,7 +160,7 @@ def _fetch_terrain(lat: float, lon: float) -> dict:
 @st.cache_data(ttl=900)
 def _fetch_suppression(lat: float, lon: float) -> dict:
     """Fetch fire stations, water sources, road access near location."""
-    q = (f'[out:json][timeout:10];('
+    q = ('[out:json][timeout:10];('
          f'node["amenity"="fire_station"](around:15000,{lat},{lon});'
          f'way["amenity"="fire_station"](around:15000,{lat},{lon});'
          f'node["natural"="water"](around:5000,{lat},{lon});'
@@ -171,7 +169,7 @@ def _fetch_suppression(lat: float, lon: float) -> dict:
          f'way["water"~"lake|pond|reservoir"](around:5000,{lat},{lon});'
          f'way["waterway"~"river|stream|canal"](around:3000,{lat},{lon});'
          f'way["highway"~"primary|secondary|tertiary|track"](around:2000,{lat},{lon});'
-         f');out center qt 300;')
+         ');out center qt 300;')
     try:
         r = requests.post(OVERPASS, data={"data": q}, timeout=10)
         r.raise_for_status()
@@ -308,20 +306,20 @@ def _render_gauge(score):
     pct = score / 10 * 100
     st.markdown(
         f'<div style="background:{C_CARD};border:1px solid {C_BD};border-radius:12px;'
-        f'padding:18px 22px;margin-bottom:16px;">'
-        f'<div style="display:flex;justify-content:space-between;align-items:center;'
+        'padding:18px 22px;margin-bottom:16px;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;'
         f'margin-bottom:10px;"><span style="font-size:1.1rem;font-weight:700;color:{C_TX};">'
         f'Overall Fire Danger</span><span style="font-size:1.4rem;font-weight:800;color:{clr};'
         f'text-shadow:0 0 8px {clr}66;">{lbl}</span></div>'
-        f'<div style="position:relative;height:22px;border-radius:11px;'
-        f'background:linear-gradient(to right,#22c55e,#eab308,#f97316,#ef4444,#991b1b);'
+        '<div style="position:relative;height:22px;border-radius:11px;'
+        'background:linear-gradient(to right,#22c55e,#eab308,#f97316,#ef4444,#991b1b);'
         f'overflow:hidden;"><div style="position:absolute;left:{pct}%;top:-2px;width:4px;'
-        f'height:26px;background:white;border-radius:2px;'
-        f'box-shadow:0 0 6px rgba(255,255,255,.8);"></div></div>'
-        f'<div style="display:flex;justify-content:space-between;margin-top:4px;'
+        'height:26px;background:white;border-radius:2px;'
+        'box-shadow:0 0 6px rgba(255,255,255,.8);"></div></div>'
+        '<div style="display:flex;justify-content:space-between;margin-top:4px;'
         f'font-size:.75rem;color:{C_MU};"><span>LOW</span><span>MODERATE</span>'
-        f'<span>HIGH</span><span>VERY HIGH</span><span>EXTREME</span></div>'
-        f'<div style="text-align:center;margin-top:6px;font-size:1.6rem;'
+        '<span>HIGH</span><span>VERY HIGH</span><span>EXTREME</span></div>'
+        '<div style="text-align:center;margin-top:6px;font-size:1.6rem;'
         f'font-weight:800;color:{clr};">{score:.1f} / 10</div></div>',
         unsafe_allow_html=True)
 
@@ -377,13 +375,13 @@ def _render_drought(dr):
               + _badge("Avg Temp", f'{dr["avg_temp"]} C', "#f97316"))
     st.markdown(
         f'<div style="background:{C_CARD};border:1px solid {C_BD};border-radius:10px;'
-        f'padding:16px 20px;margin-bottom:14px;">'
+        'padding:16px 20px;margin-bottom:14px;">'
         f'<div style="font-weight:700;color:{C_TX};margin-bottom:8px;">'
         f'Drought Severity: <span style="color:{clr};">{sc}/10</span></div>'
-        f'<div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden;">'
+        '<div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden;">'
         f'<div style="width:{sc / 10 * 100}%;height:100%;'
-        f'background:linear-gradient(to right,#eab308,#ef4444,#991b1b);'
-        f'border-radius:7px;"></div></div>'
+        'background:linear-gradient(to right,#eab308,#ef4444,#991b1b);'
+        'border-radius:7px;"></div></div>'
         f'<div style="margin-top:10px;">{badges}</div></div>', unsafe_allow_html=True)
 
 
@@ -394,13 +392,13 @@ def _render_fuel(veg):
     for lbl, cnt, c in [("Forest/Wood", veg["forest"], "#22c55e"),
                          ("Scrub/Heath", veg["scrub"], "#f97316"),
                          ("Grassland", veg["grass"], "#eab308")]:
-        segs += (f'<div style="display:flex;justify-content:space-between;margin:3px 0;'
+        segs += ('<div style="display:flex;justify-content:space-between;margin:3px 0;'
                  f'font-size:.88rem;"><span style="color:{c};">{lbl}</span>'
                  f'<span style="color:{C_TX};font-weight:600;">{cnt} features</span></div>')
     _card(f"Vegetation Fuel Load: <span style='color:{clr};'>{sc}/10</span>",
           f"{_badge('Total (5 km)', str(veg['total']), clr)}<div style='margin-top:8px;'>"
           f"{segs}</div><div style='margin-top:6px;font-size:.82rem;color:{C_MU};'>"
-          f"Dense scrub = highest ignition risk. Forest canopy = sustained crown fire.</div>", bc=clr)
+          "Dense scrub = highest ignition risk. Forest canopy = sustained crown fire.</div>", bc=clr)
 
 
 def _render_terrain(tr):
@@ -408,10 +406,10 @@ def _render_terrain(tr):
     _, clr = _danger(sc)
     warn = ""
     if tr["slope_deg"] > 15 and tr["aspect"] in ("S", "SE", "SW"):
-        warn = (f'<div style="margin-top:6px;padding:6px 10px;background:#991b1b22;'
-                f'border:1px solid #991b1b;border-radius:6px;font-size:.85rem;color:#ef4444;">'
-                f'Steep south-facing slope -- extreme fire spread risk. '
-                f'Fire doubles speed every 10 deg of slope.</div>')
+        warn = ('<div style="margin-top:6px;padding:6px 10px;background:#991b1b22;'
+                'border:1px solid #991b1b;border-radius:6px;font-size:.85rem;color:#ef4444;">'
+                'Steep south-facing slope -- extreme fire spread risk. '
+                'Fire doubles speed every 10 deg of slope.</div>')
     _card(f"Terrain Fire Spread Risk: <span style='color:{clr};'>{sc}/10</span>",
           _badge("Slope", f'{tr["slope_deg"]} deg', "#38bdf8")
           + _badge("Aspect", tr["aspect"], "#8b5cf6")
@@ -428,7 +426,7 @@ def _render_suppression(supp, lat, lon):
           + _badge("Water (5 km)", str(supp["water_sources"]), "#38bdf8")
           + _badge("Roads (2 km)", str(supp["roads"]), "#8b97b0")
           + f'<div style="margin-top:6px;font-size:.82rem;color:{C_MU};">'
-          f'Higher score = harder suppression. Factors: station distance, water, roads.</div>',
+          'Higher score = harder suppression. Factors: station distance, water, roads.</div>',
           bc=clr)
     # Folium map with stations and water sources
     if supp["stn_coords"] or supp["wat_coords"]:
@@ -448,6 +446,9 @@ def _render_suppression(supp, lat, lon):
 
 def render_fire_weather_tab():
     """Render the Fire Weather Index tab -- single entry point."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("## Fire Weather Index")
     st.caption("Real-time & forecast fire danger with fuel, terrain & suppression analysis")
 
@@ -462,7 +463,7 @@ def render_fire_weather_tab():
     with c3:
         st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
         run = st.button("Analyze Fire Danger", key="fwi_run",
-                        type="primary", use_container_width=True)
+                        type="primary", width='stretch')
     if not run:
         st.info("Enter coordinates and click **Analyze Fire Danger** to start.")
         return
@@ -567,7 +568,7 @@ def render_fire_weather_tab():
         _, cl = _danger(sc)
         rows += (f'<tr style="border-bottom:1px solid {C_BD};">'
                  f'<td style="padding:8px 12px;color:{C_TX};">{name}</td>'
-                 f'<td style="padding:8px 12px;text-align:center;">'
+                 '<td style="padding:8px 12px;text-align:center;">'
                  f'<span style="color:{cl};font-weight:700;">{sc:.1f}</span></td>'
                  f'<td style="padding:8px 12px;text-align:center;color:{C_MU};">{wt:.0%}</td>'
                  f'<td style="padding:8px 12px;text-align:center;color:{cl};'
@@ -575,7 +576,7 @@ def render_fire_weather_tab():
     _, oc = _danger(overall)
     st.markdown(
         f'<div style="background:{C_CARD};border:1px solid {C_BD};border-radius:10px;'
-        f'overflow:hidden;margin-bottom:16px;"><table style="width:100%;border-collapse:collapse;">'
+        'overflow:hidden;margin-bottom:16px;"><table style="width:100%;border-collapse:collapse;">'
         f'<thead><tr style="background:{C_BG};">'
         f'<th style="padding:10px 12px;text-align:left;color:{C_MU};font-size:.85rem;">Component</th>'
         f'<th style="padding:10px 12px;text-align:center;color:{C_MU};font-size:.85rem;">Score</th>'
@@ -583,10 +584,10 @@ def render_fire_weather_tab():
         f'<th style="padding:10px 12px;text-align:center;color:{C_MU};font-size:.85rem;">Weighted</th>'
         f'</tr></thead><tbody>{rows}'
         f'<tr style="background:{C_BG};"><td style="padding:10px 12px;color:{C_TX};'
-        f'font-weight:700;" colspan="3">OVERALL FIRE DANGER</td>'
-        f'<td style="padding:10px 12px;text-align:center;font-size:1.2rem;'
+        'font-weight:700;" colspan="3">OVERALL FIRE DANGER</td>'
+        '<td style="padding:10px 12px;text-align:center;font-size:1.2rem;'
         f'font-weight:800;color:{oc};">{overall:.1f}</td></tr>'
-        f'</tbody></table></div>', unsafe_allow_html=True)
+        '</tbody></table></div>', unsafe_allow_html=True)
 
     # Final advisory
     lbl, clr = _danger(overall)
@@ -603,7 +604,7 @@ def render_fire_weather_tab():
     adv = next(v for k, v in sorted(advisories.items(), reverse=True) if overall >= k)
     st.markdown(
         f'<div style="background:{clr}15;border:2px solid {clr};border-radius:10px;'
-        f'padding:16px 20px;margin-top:8px;">'
+        'padding:16px 20px;margin-top:8px;">'
         f'<div style="font-weight:700;font-size:1.1rem;color:{clr};margin-bottom:6px;">'
         f'Advisory: {lbl}</div>'
         f'<div style="color:{C_TX};font-size:.95rem;">{adv}</div></div>',

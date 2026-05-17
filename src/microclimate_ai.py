@@ -6,7 +6,6 @@ indices and classifies the site into a microclimate archetype.
 Uses Open-Meteo, Open-Elevation, and Overpass API (free, no key required).
 """
 
-import math
 import logging
 from html import escape
 
@@ -500,6 +499,9 @@ def _build_aspect_chart(aspect_info: dict) -> go.Figure:
 def render_microclimate_tab():
     """Render the Microclimate Intelligence tab in the Streamlit UI."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     # -- Header ---------------------------------------------------------------
     st.markdown(
         f"""
@@ -544,7 +546,7 @@ def render_microclimate_tab():
         "Analyze Microclimate",
         type="primary",
         key="mc_run",
-        use_container_width=True,
+        width='stretch',
     )
 
     if not run_btn:
@@ -612,7 +614,7 @@ def render_microclimate_tab():
         unsafe_allow_html=True,
     )
     radar_fig = _build_radar_chart(indices)
-    st.plotly_chart(radar_fig, use_container_width=True, key="mc_radar")
+    st.plotly_chart(radar_fig, width='stretch', key="mc_radar")
 
     # -- Index cards (3 columns x 2 rows) -------------------------------------
     st.markdown(
@@ -677,7 +679,7 @@ def render_microclimate_tab():
         unsafe_allow_html=True,
     )
     aspect_fig = _build_aspect_chart(aspect_info)
-    st.plotly_chart(aspect_fig, use_container_width=True, key="mc_aspect")
+    st.plotly_chart(aspect_fig, width='stretch', key="mc_aspect")
 
     # -- Weather summary metrics row ------------------------------------------
     st.markdown(

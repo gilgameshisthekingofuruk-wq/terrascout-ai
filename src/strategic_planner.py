@@ -148,8 +148,8 @@ def _render_situation(scores, overall_score, overall_label, loc_name):
         f"(composite score: {overall_score:.0f}/100). "
         f"Primary strengths lie in {strengths}. "
         f"Critical attention required for {weaknesses}. "
-        f"This strategic plan prioritises resource allocation toward the weakest domains "
-        f"while preserving existing advantages."
+        "This strategic plan prioritises resource allocation toward the weakest domains "
+        "while preserving existing advantages."
     )
     st.markdown(f'''<div class="exec-summary-panel" style="border-left:3px solid {_CYAN}">
         <div style="font-size:0.75rem;color:{_DIM};margin-bottom:6px;letter-spacing:2px">
@@ -176,7 +176,7 @@ def _render_priority_matrix(scores):
         </div>'''
 
     st.markdown(f'<div style="font-size:0.75rem;color:{_DIM};letter-spacing:2px;margin:24px 0 10px">'
-                f'PRIORITY MATRIX &mdash; IMPACT vs EFFORT</div>', unsafe_allow_html=True)
+                'PRIORITY MATRIX &mdash; IMPACT vs EFFORT</div>', unsafe_allow_html=True)
     r1c1, r1c2 = st.columns(2)
     with r1c1:
         st.markdown(_quad_html("HIGH IMPACT / LOW EFFORT — QUICK WINS", quick_wins, _GREEN, "&#9889;"),
@@ -229,13 +229,13 @@ def _render_timeline(scores):
 
     # Phase 4: system-wide
     below_60 = sum(1 for d in _DOMAINS if _safe_score(scores, d) < 60)
-    p4 = (f"&#9656; Target: all domains &gt;60<br>"
+    p4 = ("&#9656; Target: all domains &gt;60<br>"
           f"&#9656; Currently {below_60} domain(s) below threshold<br>"
-          f"&#9656; Continuous monitoring &amp; adaptive management<br>"
-          f"&#9656; Annual strategic review cycle<br>")
+          "&#9656; Continuous monitoring &amp; adaptive management<br>"
+          "&#9656; Annual strategic review cycle<br>")
 
     st.markdown(f'<div style="font-size:0.75rem;color:{_DIM};letter-spacing:2px;margin:24px 0 10px">'
-                f'FOUR-PHASE STRATEGIC TIMELINE</div>', unsafe_allow_html=True)
+                'FOUR-PHASE STRATEGIC TIMELINE</div>', unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         st.markdown(_phase_html(1, "IMMEDIATE", "0 — 30 DAYS", _RED, p1), unsafe_allow_html=True)
@@ -249,7 +249,7 @@ def _render_timeline(scores):
 
 def _render_resource_allocation(scores):
     st.markdown(f'<div style="font-size:0.75rem;color:{_DIM};letter-spacing:2px;margin:24px 0 10px">'
-                f'RECOMMENDED RESOURCE ALLOCATION</div>', unsafe_allow_html=True)
+                'RECOMMENDED RESOURCE ALLOCATION</div>', unsafe_allow_html=True)
 
     weights = {}
     for d in _DOMAINS:
@@ -281,7 +281,7 @@ def _render_resource_allocation(scores):
                     margin=dict(l=10, r=10, t=10, b=10),
                     showlegend=False,
                 )
-                st.plotly_chart(fig, use_container_width=True, key="sp_alloc_pie")
+                st.plotly_chart(fig, width='stretch', key="sp_alloc_pie")
             except Exception as exc:
                 logger.warning("Allocation pie failed: %s", exc)
 
@@ -291,13 +291,13 @@ def _render_resource_allocation(scores):
             s = _safe_score(scores, d)
             target = min(100, s + 20)
             gap = target - s
-            rows += (f'<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">'
+            rows += ('<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">'
                      f'<td style="padding:5px 8px;color:{_TEXT};font-size:0.78rem">{_dl(d)}</td>'
                      f'<td style="padding:5px 8px;text-align:center;color:{_TEXT}">{s:.0f}</td>'
                      f'<td style="padding:5px 8px;text-align:center;color:{_CYAN}">{target:.0f}</td>'
                      f'<td style="padding:5px 8px;text-align:center;color:{_AMBER}">{gap:.0f}</td>'
                      f'<td style="padding:5px 8px;text-align:center;color:{_GREEN}">{alloc[d]:.1f}%</td>'
-                     f'</tr>')
+                     '</tr>')
         st.markdown(f'''<table style="width:100%;border-collapse:collapse">
             <thead><tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
                 <th style="text-align:left;padding:6px 8px;color:{_DIM};font-size:0.72rem">Domain</th>
@@ -312,12 +312,12 @@ def _render_risk_roadmap(scores):
     at_risk = [(d, _safe_score(scores, d)) for d in _DOMAINS if _safe_score(scores, d) < 60]
     if not at_risk:
         st.markdown(f'<div style="color:{_GREEN};font-size:0.85rem;padding:12px">'
-                    f'&#10003; All domains above 60 &mdash; no critical risks identified.</div>',
+                    '&#10003; All domains above 60 &mdash; no critical risks identified.</div>',
                     unsafe_allow_html=True)
         return
 
     st.markdown(f'<div style="font-size:0.75rem;color:{_DIM};letter-spacing:2px;margin:24px 0 10px">'
-                f'RISK MITIGATION ROADMAP</div>', unsafe_allow_html=True)
+                'RISK MITIGATION ROADMAP</div>', unsafe_allow_html=True)
 
     for d, s in sorted(at_risk, key=lambda x: x[1]):
         risk_title, mitigation = _RISK_MITIGATIONS.get(d, ("Unclassified risk", "Conduct further investigation"))
@@ -334,7 +334,7 @@ def _render_risk_roadmap(scores):
 
 def _render_kpi_framework(scores):
     st.markdown(f'<div style="font-size:0.75rem;color:{_DIM};letter-spacing:2px;margin:24px 0 10px">'
-                f'KPI MONITORING FRAMEWORK</div>', unsafe_allow_html=True)
+                'KPI MONITORING FRAMEWORK</div>', unsafe_allow_html=True)
 
     rows = ""
     for d in _DOMAINS:
@@ -343,14 +343,14 @@ def _render_kpi_framework(scores):
         t365 = min(100, s + 25)
         kpi = _KPI_INDICATORS.get(d, "Composite Index")
         dot = _status_dot(s)
-        rows += (f'<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">'
+        rows += ('<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">'
                  f'<td style="padding:5px 8px;color:{_TEXT};font-size:0.78rem">{_dl(d)}</td>'
                  f'<td style="padding:5px 8px;text-align:center">{s:.0f}</td>'
                  f'<td style="padding:5px 8px;text-align:center;color:{_AMBER}">{t90:.0f}</td>'
                  f'<td style="padding:5px 8px;text-align:center;color:{_GREEN}">{t365:.0f}</td>'
                  f'<td style="padding:5px 8px;color:{_DIM};font-size:0.75rem">{kpi}</td>'
                  f'<td style="padding:5px 8px;text-align:center">{dot}</td>'
-                 f'</tr>')
+                 '</tr>')
 
     st.markdown(f'''<table style="width:100%;border-collapse:collapse">
         <thead><tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
@@ -365,7 +365,7 @@ def _render_kpi_framework(scores):
 
 def _render_monitoring():
     st.markdown(f'<div style="font-size:0.75rem;color:{_DIM};letter-spacing:2px;margin:24px 0 10px">'
-                f'MONITORING &amp; REVIEW PROTOCOL</div>', unsafe_allow_html=True)
+                'MONITORING &amp; REVIEW PROTOCOL</div>', unsafe_allow_html=True)
     st.markdown(f'''<div class="exec-summary-panel" style="border-left:3px solid {_PURPLE}">
         <div style="color:{_TEXT};font-size:0.82rem;line-height:1.8">
             <strong>Review Cycle:</strong> Monthly reassessment of all KPI indicators<br>

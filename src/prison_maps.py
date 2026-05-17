@@ -495,7 +495,7 @@ def _render_famous_prisons():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "years", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "years", "notes"]], width='stretch')
     _csv_download(df, "famous_prisons.csv")
 
 
@@ -548,7 +548,7 @@ def _render_holocaust():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "type", "est_deaths", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "type", "est_deaths", "notes"]], width='stretch')
     _csv_download(df, "holocaust_sites.csv")
 
 
@@ -584,7 +584,7 @@ def _render_gulag():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "years", "est_prisoners", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "years", "est_prisoners", "notes"]], width='stretch')
     _csv_download(df, "gulag_camps.csv")
 
 
@@ -646,7 +646,7 @@ def _render_incarceration():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["country", "rate", "total", "notes"]], width="stretch")
+    st.dataframe(df[["country", "rate", "total", "notes"]], width='stretch')
     _csv_download(df, "incarceration_rates.csv")
 
 
@@ -677,7 +677,7 @@ def _render_dungeons():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "years", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "years", "notes"]], width='stretch')
     _csv_download(df, "historic_dungeons.csv")
 
 
@@ -719,7 +719,7 @@ def _render_tribunals():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "years", "type", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "years", "type", "notes"]], width='stretch')
     _csv_download(df, "war_crimes_tribunals.csv")
 
 
@@ -764,7 +764,7 @@ def _render_escapes():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "year", "prison", "notes"]], width="stretch")
+    st.dataframe(df[["name", "year", "prison", "notes"]], width='stretch')
     _csv_download(df, "great_escapes.csv")
 
 
@@ -825,7 +825,7 @@ def _render_death_penalty():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["country", "status", "method", "notes"]], width="stretch")
+    st.dataframe(df[["country", "status", "method", "notes"]], width='stretch')
     _csv_download(df, "death_penalty.csv")
 
 
@@ -860,7 +860,7 @@ def _render_political_prisoners():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "years", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "years", "notes"]], width='stretch')
     _csv_download(df, "political_prisoners.csv")
 
 
@@ -922,7 +922,7 @@ def _render_justice_courts():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["name", "country", "tradition", "notes"]], width="stretch")
+    st.dataframe(df[["name", "country", "tradition", "notes"]], width='stretch')
     _csv_download(df, "justice_courts.csv")
 
 
@@ -948,6 +948,9 @@ _RENDERERS = {
 # ═══════════════════════════════════════════════════════════════════════
 def render_prison_maps_tab():
     """Main entry point -- called from app.py inside a tab context."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header red"><h4>\U0001f512 Prisons, Justice & Incarceration Maps</h4>'
         "<p>Famous prisons, concentration camps, justice systems & 10 maps</p></div>",

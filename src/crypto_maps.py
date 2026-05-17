@@ -701,13 +701,13 @@ def _build_folium_map(data: list, center: list = None, zoom: int = 3,
         country_safe = escape(str(item.get("country", "")))
 
         popup_parts = [
-            f"<div style='min-width:220px;max-width:320px;font-family:sans-serif;"
-            f"background:#1a2235;color:#e8ecf4;padding:10px;border-radius:8px;"
-            f"border:1px solid #2a3550;'>",
+            "<div style='min-width:220px;max-width:320px;font-family:sans-serif;"
+            "background:#1a2235;color:#e8ecf4;padding:10px;border-radius:8px;"
+            "border:1px solid #2a3550;'>",
             f"<b style='color:#06b6d4;font-size:13px;'>{name_safe}</b><br>",
             f"<span style='color:#f59e0b;font-size:11px;'>{type_safe}</span><br>",
             f"<span style='color:#8b97b0;font-size:11px;'>{country_safe}</span><br>",
-            f"<hr style='border-color:#2a3550;margin:4px 0;'>",
+            "<hr style='border-color:#2a3550;margin:4px 0;'>",
             f"<span style='color:#e8ecf4;font-size:11px;'>{desc_safe}</span>",
         ]
 
@@ -718,7 +718,7 @@ def _build_folium_map(data: list, center: list = None, zoom: int = 3,
                     val_safe = escape(str(item[field]))
                     label = field.replace("_", " ").title()
                     popup_parts.append(
-                        f"<br><span style='color:#5a6580;font-size:10px;'>"
+                        "<br><span style='color:#5a6580;font-size:10px;'>"
                         f"{label}: </span><span style='color:#8b97b0;font-size:10px;'>"
                         f"{val_safe}</span>"
                     )
@@ -850,7 +850,7 @@ def _render_enigma():
 
     # Table
     df = _data_to_df(ENIGMA_DATA, ["name", "country", "type", "year", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     # Download
     _csv_download(df, "enigma_ww2_codebreaking.csv",
@@ -892,7 +892,7 @@ def _render_cold_war():
     )
 
     df = _data_to_df(COLD_WAR_DATA, ["name", "country", "type", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "cold_war_espionage.csv", "Download Cold War Data CSV")
 
 
@@ -933,7 +933,7 @@ def _render_ancient_codes():
     )
 
     df = _data_to_df(ANCIENT_CODES_DATA, ["name", "country", "type", "year", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "ancient_codes_ciphers.csv", "Download Ancient Codes CSV")
 
 
@@ -975,7 +975,7 @@ def _render_intel_hqs():
 
     df = _data_to_df(INTEL_HQ_DATA,
                      ["name", "country", "type", "alliance", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "intelligence_headquarters.csv",
                   "Download Intelligence HQs CSV")
 
@@ -1016,7 +1016,7 @@ def _render_unsolved_codes():
 
     df = _data_to_df(UNSOLVED_CODES_DATA,
                      ["name", "country", "type", "year", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "unsolved_codes.csv", "Download Unsolved Codes CSV")
 
 
@@ -1070,7 +1070,7 @@ def _render_cable_tapping():
 
     df = _data_to_df(CABLE_TAP_DATA,
                      ["name", "country", "type", "year", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "submarine_cable_tapping.csv",
                   "Download Cable Tapping Data CSV")
 
@@ -1115,7 +1115,7 @@ def _render_number_stations():
 
     df = _data_to_df(NUMBER_STATIONS_DATA,
                      ["name", "country", "type", "freq", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "number_stations.csv", "Download Number Stations CSV")
 
 
@@ -1158,7 +1158,7 @@ def _render_treasure():
 
     df = _data_to_df(TREASURE_DATA,
                      ["name", "country", "type", "estimated_value", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "treasure_maps_hidden_codes.csv",
                   "Download Treasure Data CSV")
 
@@ -1199,7 +1199,7 @@ def _render_spy_museums():
     )
 
     df = _data_to_df(SPY_MUSEUMS_DATA, ["name", "country", "type", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "spy_museums_monuments.csv",
                   "Download Spy Museums CSV")
 
@@ -1249,7 +1249,7 @@ def _render_crypto_mining():
 
     df = _data_to_df(CRYPTO_MINING_DATA,
                      ["name", "country", "type", "energy", "desc"])
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
     _csv_download(df, "crypto_mining_hubs.csv",
                   "Download Crypto Mining CSV")
 
@@ -1259,6 +1259,9 @@ def _render_crypto_mining():
 # =====================================================================
 def render_crypto_maps_tab():
     """Main render function for the Cryptography, Codes & Mysteries tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Tab Header ──
     st.markdown(

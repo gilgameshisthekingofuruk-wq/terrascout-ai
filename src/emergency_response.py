@@ -6,7 +6,6 @@ from free APIs via deep_zone_analysis helpers.
 No API keys required.
 """
 
-import math
 import logging
 
 import streamlit as st
@@ -492,6 +491,9 @@ def _readiness_bar(score, height=16):
 def render_emergency_response_tab():
     """Render the Emergency Response Intelligence tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         f"""<div style="background:{CLR_BG};padding:18px 20px 10px;border-radius:12px;
         border:1px solid {CLR_BORDER};margin-bottom:18px;">
@@ -526,7 +528,7 @@ def render_emergency_response_tab():
 
     run = st.button(
         "Assess Emergency Readiness", type="primary",
-        key="er_run", use_container_width=True,
+        key="er_run", width='stretch',
     )
 
     if not run:
@@ -644,7 +646,7 @@ def render_emergency_response_tab():
         height=400,
         margin=dict(t=40, b=40, l=80, r=80),
     )
-    st.plotly_chart(radar, use_container_width=True, key="emeres_pchart1")
+    st.plotly_chart(radar, width='stretch', key="emeres_pchart1")
 
     # ==========================================================================
     # Emergency services inventory table
@@ -664,7 +666,7 @@ def render_emergency_response_tab():
             f'<td style="padding:8px 12px;color:{CLR_TEXT};font-size:0.9rem;">{svc_name}</td>'
             f'<td style="padding:8px 12px;color:{count_color};font-weight:700;'
             f'font-size:0.95rem;text-align:center;">{svc_count}</td>'
-            f'<td style="padding:8px 12px;text-align:center;">'
+            '<td style="padding:8px 12px;text-align:center;">'
             f'<span style="color:{status_color};font-size:0.82rem;font-weight:600;">'
             f'{status}</span></td></tr>'
         )
@@ -712,14 +714,14 @@ def render_emergency_response_tab():
                    else CLR_ORANGE if t["level"] == "Medium"
                    else CLR_GREEN)
         threat_items_html += (
-            f'<div style="display:flex;align-items:center;padding:8px 0;'
+            '<div style="display:flex;align-items:center;padding:8px 0;'
             f'border-bottom:1px solid {CLR_BORDER};">'
             f'<span style="min-width:120px;color:{CLR_TEXT};font-weight:600;'
             f'font-size:0.9rem;">{t["type"]}</span>'
             f'<span style="min-width:80px;color:{t_color};font-weight:700;'
             f'font-size:0.85rem;">{t["level"]}</span>'
             f'<span style="color:{CLR_TEXT_SEC};font-size:0.84rem;">{t["detail"]}</span>'
-            f'</div>'
+            '</div>'
         )
 
     st.markdown(
@@ -743,12 +745,12 @@ def render_emergency_response_tab():
         g_color = PRIORITY_COLORS.get(g["priority"], CLR_YELLOW)
         gap_html += (
             f'<div style="background:rgba(0,0,0,0.2);border-left:4px solid {g_color};'
-            f'border-radius:0 8px 8px 0;padding:10px 16px;margin-bottom:8px;">'
-            f'<div style="display:flex;justify-content:space-between;align-items:center;">'
+            'border-radius:0 8px 8px 0;padding:10px 16px;margin-bottom:8px;">'
+            '<div style="display:flex;justify-content:space-between;align-items:center;">'
             f'<span style="color:{CLR_TEXT};font-weight:600;font-size:0.9rem;">'
             f'{g["gap"]}</span>'
             f'<span style="background:{g_color};color:#fff;padding:2px 10px;'
-            f'border-radius:12px;font-size:0.75rem;font-weight:700;">'
+            'border-radius:12px;font-size:0.75rem;font-weight:700;">'
             f'{g["priority"]}</span></div>'
             f'<p style="color:{CLR_TEXT_SEC};margin:4px 0 0;font-size:0.84rem;">'
             f'{g["recommendation"]}</p></div>'
@@ -774,13 +776,13 @@ def render_emergency_response_tab():
     for rec in recommendations:
         r_color = PRIORITY_COLORS.get(rec["priority"], CLR_YELLOW)
         recs_html += (
-            f'<div style="display:flex;align-items:flex-start;padding:8px 0;'
+            '<div style="display:flex;align-items:flex-start;padding:8px 0;'
             f'border-bottom:1px solid {CLR_BORDER};">'
             f'<span style="background:{r_color};color:#fff;padding:2px 10px;'
-            f'border-radius:12px;font-size:0.72rem;font-weight:700;margin-right:12px;'
+            'border-radius:12px;font-size:0.72rem;font-weight:700;margin-right:12px;'
             f'white-space:nowrap;margin-top:2px;">{rec["priority"]}</span>'
             f'<span style="color:{CLR_TEXT};font-size:0.9rem;">{rec["text"]}</span>'
-            f'</div>'
+            '</div>'
         )
 
     st.markdown(

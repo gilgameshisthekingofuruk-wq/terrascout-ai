@@ -8,7 +8,6 @@ a unified resource potential assessment.
 """
 
 import logging
-import math
 
 try:
     import plotly.graph_objects as go
@@ -121,7 +120,7 @@ def compute_resource_potential(lat: float, lon: float) -> dict:
     water_total = len(w_elements)
 
     # ── Extract elevation data ──
-    center_elev = elevation.get("center", 0) or 0
+    center_elev = elevation.get("center_elevation", 0) or 0
     max_elev = elevation.get("max_elevation", 0) or 0
     min_elev = elevation.get("min_elevation", 0) or 0
     relief = max_elev - min_elev if isinstance(max_elev, (int, float)) and isinstance(min_elev, (int, float)) else 0
@@ -544,6 +543,9 @@ def compute_resource_potential(lat: float, lon: float) -> dict:
 
 def render_resource_potential_tab():
     """Render the Natural Resource Potential AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown("## Natural Resource Potential AI")
     st.caption("Evaluate natural resource potential across 8 categories")
 
@@ -563,7 +565,7 @@ def render_resource_potential_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="rp_lon", format="%.4f")
 
-    if not st.button("Assess Resource Potential", type="primary", use_container_width=True):
+    if not st.button("Assess Resource Potential", type="primary", width='stretch'):
         return
 
     with st.spinner("Evaluating resource potential across 8 dimensions..."):
@@ -643,7 +645,7 @@ def render_resource_potential_tab():
         height=450,
         margin=dict(t=40, b=40, l=80, r=80),
     )
-    st.plotly_chart(fig_radar, use_container_width=True, key="respot_pchart1")
+    st.plotly_chart(fig_radar, width='stretch', key="respot_pchart1")
 
     # ── Resource cards (2 rows x 4 columns) ──
     st.markdown("### Resource Scores")
@@ -738,7 +740,7 @@ def render_resource_potential_tab():
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
     )
-    st.plotly_chart(fig_bar, use_container_width=True, key="respot_pchart2")
+    st.plotly_chart(fig_bar, width='stretch', key="respot_pchart2")
 
     # ── Top 3 resources highlighted ──
     st.markdown("### Top Resources")

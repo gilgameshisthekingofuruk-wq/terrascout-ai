@@ -303,7 +303,7 @@ def _render_co2_levels():
             df[["date", "cycle", "trend"]].rename(columns={
                 "date": "Date", "cycle": "CO2 Seasonal (ppm)", "trend": "CO2 Trend (ppm)",
             }),
-            width="stretch", hide_index=True,
+            width='stretch', hide_index=True,
         )
 
     csv_buf = io.StringIO()
@@ -375,9 +375,10 @@ def _render_temperature_anomaly():
     ax.fill_between(df["date"], 0, negative, color=CLR_TEMP_NEG, alpha=0.25, label="Cooling")
     ax.plot(df["date"], df["station"], color=CLR_TEMP_POS, linewidth=0.6, alpha=0.5)
 
-    # Linear trend
-    x_num = (df["date"] - df["date"].iloc[0]).dt.days.values.astype(float)
-    if len(x_num) > 2:
+    # Linear trend (guard against empty df so iloc[0] cannot IndexError when
+    # Open-Meteo Archive returns no rows for a degenerate date range / location)
+    if not df.empty and len(df) > 2:
+        x_num = (df["date"] - df["date"].iloc[0]).dt.days.values.astype(float)
         coeffs = np.polyfit(x_num, df["station"].values, 1)
         trend_line = np.polyval(coeffs, x_num)
         ax.plot(df["date"], trend_line, color=CLR_TREND, linewidth=2, linestyle="--", label="Linear trend")
@@ -417,7 +418,7 @@ def _render_temperature_anomaly():
             df[["date", "station", "land"]].rename(columns={
                 "date": "Date", "station": "Station Anomaly (degC)", "land": "Land Anomaly (degC)",
             }),
-            width="stretch", hide_index=True,
+            width='stretch', hide_index=True,
         )
 
     csv_buf = io.StringIO()
@@ -471,7 +472,7 @@ def _render_climate_history():
         st.warning("Start date must be before end date.")
         return
 
-    if st.button("Fetch Climate History", key="clim_hist_btn", width="stretch"):
+    if st.button("Fetch Climate History", key="clim_hist_btn", width='stretch'):
         st.session_state.clim_hist_params = {
             "name": preset_name, "lat": lat, "lon": lon,
             "start": start_dt.isoformat(), "end": end_dt.isoformat(),
@@ -545,9 +546,9 @@ def _render_climate_history():
         rolling_mean = df["temp_mean"].rolling(window=window, center=True).mean()
         ax.plot(df["date"], rolling_mean, color=CLR_ACCENT, linewidth=2.0, label=f"{window}-day rolling avg")
 
-    # Overall trend
-    x_num = (df["date"] - df["date"].iloc[0]).dt.days.values.astype(float)
-    if len(x_num) > 30:
+    # Overall trend (guard against empty df — same rationale as the station-trend block above)
+    if not df.empty and len(df) > 30:
+        x_num = (df["date"] - df["date"].iloc[0]).dt.days.values.astype(float)
         coeffs = np.polyfit(x_num, df["temp_mean"].values, 1)
         trend_line = np.polyval(coeffs, x_num)
         ax.plot(df["date"], trend_line, color=CLR_TREND, linewidth=1.5, linestyle="--", label="Trend")
@@ -630,7 +631,7 @@ def _render_climate_history():
                 "temp_min": "Min Temp (degC)", "temp_mean": "Mean Temp (degC)",
                 "precip": "Precipitation (mm)",
             }),
-            width="stretch", hide_index=True,
+            width='stretch', hide_index=True,
         )
 
     csv_buf = io.StringIO()
@@ -657,11 +658,11 @@ def _render_preset_map(highlight: str = None):
         is_highlight = (highlight == name)
 
         popup_html = (
-            f'<div style="min-width:180px;font-family:sans-serif;">'
+            '<div style="min-width:180px;font-family:sans-serif;">'
             f'<b style="color:#06b6d4;font-size:13px;">{escape(name)}</b><br>'
             f'<span style="font-size:11px;color:#555;">{escape(desc)}</span><br>'
             f'<span style="font-size:10px;color:#888;">Lat: {lat:.1f}, Lon: {lon:.1f}</span>'
-            f'</div>'
+            '</div>'
         )
 
         folium.Marker(
@@ -695,6 +696,9 @@ def _render_preset_map(highlight: str = None):
 # ═══════════════════════════════════════════
 def render_climate_monitor_tab():
     """Main render function for the Climate Change Monitor tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     st.markdown("""

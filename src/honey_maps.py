@@ -128,6 +128,9 @@ def _extract(data: dict, color: str) -> list:
 
 def render_honey_maps_tab():
     """Main render function for the Honey & Beekeeping Heritage tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     # ── Header ──
     header_html = (
@@ -215,7 +218,7 @@ def render_honey_maps_tab():
             safe_url = html_module.escape(f["website"])
             web_link = f'<br/><a href="{safe_url}" target="_blank">Website</a>'
         popup = (
-            f'<div style="max-width:200px;">'
+            '<div style="max-width:200px;">'
             f'<strong>{safe_name}</strong><br/>'
             f'<span style="font-size:0.8rem;color:#666;">{html_module.escape(f["type"])}</span><br/>'
             f'<span style="font-size:0.75rem;">{safe_desc}</span>'
@@ -241,7 +244,7 @@ def render_honey_maps_tab():
     df = pd.DataFrame(rows)
 
     with st.expander(f"Data Table ({len(df)} features)", expanded=False):
-        st.dataframe(df, width="stretch", hide_index=True)
+        st.dataframe(df, width='stretch', hide_index=True)
 
     # ── Download ──
     csv_buf = io.StringIO()

@@ -964,7 +964,7 @@ def _render_crop_regions():
     df = pd.DataFrame(filtered)
     df = df[["crop", "region", "production_mt", "area_mha", "countries", "notes"]]
     df.columns = ["Crop", "Region", "Production (Mt)", "Area (Mha)", "Countries", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     # Download
     csv_buf = io.BytesIO()
@@ -1030,7 +1030,7 @@ def _render_wine_regions():
     df = pd.DataFrame(filtered)
     df = df[["name", "country", "grapes", "climate", "area_ha", "notes"]]
     df.columns = ["Region", "Country", "Key Grapes", "Climate", "Area (ha)", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1117,7 +1117,7 @@ def _render_fishing_zones():
     df = pd.DataFrame(FAO_FISHING_ZONES)
     df = df[["name", "code", "catch_mt", "species", "notes"]]
     df.columns = ["Zone", "FAO Code", "Catch (Mt/yr)", "Key Species", "Notes"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1189,7 +1189,7 @@ def _render_livestock():
     df = pd.DataFrame(LIVESTOCK_DATA)
     df = df[["country", "cattle", "sheep", "goat", "pig", "poultry"]]
     df.columns = ["Country", "Cattle (M)", "Sheep (M)", "Goat (M)", "Pig (M)", "Poultry (M)"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1278,7 +1278,7 @@ def _render_coffee_tea():
             "Notes": item["notes"],
         })
     df = pd.DataFrame(df_data)
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1339,7 +1339,7 @@ def _render_organic_farming():
         df = pd.DataFrame(sorted_org)
         df = df[["country", "pct", "area_ha"]]
         df.columns = ["Country", "Organic %", "Organic Area (ha)"]
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv_buf = io.BytesIO()
         df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1407,7 +1407,7 @@ def _render_organic_farming():
 
             df_data = [{"Name": f["name"], "Type": f["type"], "Lat": f["lat"], "Lon": f["lon"]} for f in features]
             df = pd.DataFrame(df_data)
-            st.dataframe(df, width="stretch")
+            st.dataframe(df, width='stretch')
 
             csv_buf = io.BytesIO()
             df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1503,7 +1503,7 @@ def _render_irrigation():
         df_data = [{"Name": f["name"], "Type": f["type"], "Lat": round(f["lat"], 5), "Lon": round(f["lon"], 5)}
                    for f in features]
         df = pd.DataFrame(df_data)
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv_buf = io.BytesIO()
         df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1585,7 +1585,7 @@ def _render_food_production():
     df = pd.DataFrame(sorted_data)
     df = df[["country", "production_mt", "index", "top_products"]]
     df.columns = ["Country", "Production (Mt)", "Food Index", "Top Products"]
-    st.dataframe(df, width="stretch")
+    st.dataframe(df, width='stretch')
 
     csv_buf = io.BytesIO()
     df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1669,7 +1669,7 @@ def _render_spice_routes():
         df = pd.DataFrame(SPICE_GROWING_REGIONS)
         df = df[["name", "region", "notes"]]
         df.columns = ["Spice", "Region", "Notes"]
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv_buf = io.BytesIO()
         df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1818,7 +1818,7 @@ def _render_agri_landuse():
             "Lon": round(f["lon"], 5),
         } for f in features]
         df = pd.DataFrame(df_data)
-        st.dataframe(df, width="stretch")
+        st.dataframe(df, width='stretch')
 
         csv_buf = io.BytesIO()
         df.to_csv(csv_buf, index=False, encoding="utf-8")
@@ -1832,6 +1832,9 @@ def _render_agri_landuse():
 
 def render_agriculture_maps_tab():
     """Main entry point for the Agriculture & Food Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
 
     st.markdown("""
     <div class="tab-header emerald">

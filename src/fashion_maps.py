@@ -18,6 +18,7 @@ except ImportError:
     HAS_FOLIUM = False
 import streamlit.components.v1 as components
 from html import escape
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -150,7 +151,7 @@ def _render_fashion_capitals():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['city'])}</b><br>"
             f"Country: {escape(row['country'])}<br>"
@@ -170,7 +171,7 @@ def _render_fashion_capitals():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["city", "country", "score", "specialty", "notable_brands"]], width="stretch")
+    st.dataframe(df[["city", "country", "score", "specialty", "notable_brands"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "fashion_capitals.csv", "text/csv",
                        key="dl_fashion_capitals")
 
@@ -245,7 +246,7 @@ def _render_luxury_brands():
 
     m = _base_map(center=[46, 8], zoom=4)
     cluster = MarkerCluster().add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['brand'])}</b><br>"
             f"Parent: {escape(row['parent'])}<br>"
@@ -265,7 +266,7 @@ def _render_luxury_brands():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["brand", "parent", "city", "country", "founded", "category"]], width="stretch")
+    st.dataframe(df[["brand", "parent", "city", "country", "founded", "category"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "luxury_brands.csv", "text/csv",
                        key="dl_luxury_brands")
 
@@ -334,7 +335,7 @@ def _render_textile_production():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[20, 80], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['region'])}</b><br>"
             f"Country: {escape(row['country'])}<br>"
@@ -354,7 +355,7 @@ def _render_textile_production():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["region", "country", "specialty", "workers_millions", "export_rank"]], width="stretch")
+    st.dataframe(df[["region", "country", "specialty", "workers_millions", "export_rank"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "textile_production.csv", "text/csv",
                        key="dl_textile_production")
 
@@ -413,7 +414,7 @@ def _render_fashion_weeks():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['event'])}</b><br>"
             f"City: {escape(row['city'])}, {escape(row['country'])}<br>"
@@ -433,7 +434,7 @@ def _render_fashion_weeks():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["city", "country", "event", "founded", "season", "prestige"]], width="stretch")
+    st.dataframe(df[["city", "country", "event", "founded", "season", "prestige"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "fashion_weeks.csv", "text/csv",
                        key="dl_fashion_weeks")
 
@@ -498,7 +499,7 @@ def _render_design_schools():
 
     m = _base_map(center=[45, 5], zoom=3)
     cluster = MarkerCluster().add_to(m)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['school'])}</b><br>"
             f"City: {escape(row['city'])}, {escape(row['country'])}<br>"
@@ -518,7 +519,7 @@ def _render_design_schools():
         ).add_to(cluster)
     _show_map(m)
 
-    st.dataframe(df[["school", "city", "country", "founded", "specialty", "alumni"]], width="stretch")
+    st.dataframe(df[["school", "city", "country", "founded", "specialty", "alumni"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "design_schools.csv", "text/csv",
                        key="dl_design_schools")
 
@@ -587,7 +588,7 @@ def _render_jewelry_gemstones():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['location'])}</b><br>"
             f"Country: {escape(row['country'])}<br>"
@@ -608,7 +609,7 @@ def _render_jewelry_gemstones():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["location", "country", "gemstone", "role", "annual_value_billions"]], width="stretch")
+    st.dataframe(df[["location", "country", "gemstone", "role", "annual_value_billions"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "jewelry_gemstones.csv", "text/csv",
                        key="dl_jewelry_gemstones")
 
@@ -683,7 +684,7 @@ def _render_traditional_clothing():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['garment'])}</b><br>"
             f"Country: {escape(row['country'])}<br>"
@@ -704,7 +705,7 @@ def _render_traditional_clothing():
     _show_map(m)
 
     display_cols = ["garment", "country", "region", "description", "era"]
-    st.dataframe(df[display_cols], width="stretch")
+    st.dataframe(df[display_cols], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df[display_cols]), "traditional_clothing.csv", "text/csv",
                        key="dl_traditional_clothing")
 
@@ -777,7 +778,7 @@ def _render_silk_road():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[38, 65], zoom=4)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['location'])}</b><br>"
             f"Country: {escape(row['country'])}<br>"
@@ -814,7 +815,7 @@ def _render_silk_road():
     ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["location", "country", "role", "goods", "era"]], width="stretch")
+    st.dataframe(df[["location", "country", "role", "goods", "era"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "silk_road_textile.csv", "text/csv",
                        key="dl_silk_road")
 
@@ -874,7 +875,7 @@ def _render_horology():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[47, 7], zoom=5)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['center'])}</b><br>"
             f"Country: {escape(row['country'])}<br>"
@@ -895,7 +896,7 @@ def _render_horology():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["center", "country", "specialty", "brands", "heritage"]], width="stretch")
+    st.dataframe(df[["center", "country", "specialty", "brands", "heritage"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "horology_centers.csv", "text/csv",
                        key="dl_horology")
 
@@ -958,7 +959,7 @@ def _render_perfume():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[35, 20], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
             f"<b>{escape(row['location'])}</b><br>"
             f"Country: {escape(row['country'])}<br>"
@@ -978,7 +979,7 @@ def _render_perfume():
         ).add_to(m)
     _show_map(m)
 
-    st.dataframe(df[["location", "country", "role", "specialty", "brands"]], width="stretch")
+    st.dataframe(df[["location", "country", "role", "specialty", "brands"]], width='stretch')
     st.download_button("Download CSV", _df_to_csv(df), "perfume_fragrance.csv", "text/csv",
                        key="dl_perfume")
 
@@ -1005,6 +1006,9 @@ MAP_OPTIONS = {
 # =====================================================================
 def render_fashion_maps_tab():
     """Main entry point for the Fashion & Design Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink">'
         "<h4>Fashion &amp; Design Maps</h4>"

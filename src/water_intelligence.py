@@ -5,10 +5,9 @@ and watershed characterization.
 Uses: Overpass, Open Topo Data, Open-Meteo, ISRIC SoilGrids.
 """
 
-import math
+from html import escape as _esc
 import logging
 
-import numpy as np
 try:
     import plotly.graph_objects as go
     HAS_PLOTLY = True
@@ -30,7 +29,6 @@ from src.deep_zone_analysis import (
     fetch_water_features,
 )
 from src.map_factory import MapFactory
-from src.overpass_client import query_overpass
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +114,7 @@ def analyze_water(lat: float, lon: float) -> dict:
         gw_indicators.append(f"Clay-rich soil ({clay:.0f}%): poor permeability")
     else:
         gw_score += 1.5
-        gw_indicators.append(f"Mixed soil: moderate permeability")
+        gw_indicators.append("Mixed soil: moderate permeability")
 
     if spring_count > 0:
         gw_score += min(4, spring_count * 2)
@@ -208,6 +206,12 @@ def analyze_water(lat: float, lon: float) -> dict:
 
 def render_water_intelligence_tab():
     """Render the Water Intelligence AI tab."""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown("## Water Intelligence AI")
     st.caption("Comprehensive water resource analysis with groundwater assessment")
 
@@ -226,7 +230,7 @@ def render_water_intelligence_tab():
                                   p.get("lon", 12.50) if p else 12.50,
                                   step=0.01, key="wi_lon", format="%.4f")
 
-    if st.button("Analyze Water Resources", type="primary", use_container_width=True):
+    if st.button("Analyze Water Resources", type="primary", width='stretch'):
         with st.spinner("Scanning water resources..."):
             result = analyze_water(lat, lon)
 
@@ -287,7 +291,7 @@ def render_water_intelligence_tab():
                 textposition="auto",
             )])
             fig.update_layout(height=300, margin=dict(t=20, b=40))
-            st.plotly_chart(fig, use_container_width=True, key="watint_pchart1")
+            st.plotly_chart(fig, width='stretch', key="watint_pchart1")
         else:
             st.info("No water features detected in the analysis area.")
 
@@ -304,7 +308,7 @@ def render_water_intelligence_tab():
             <div style="background:#3b82f622; border-left:3px solid #3b82f6;
                         border-radius:6px; padding:8px 12px; margin:4px 0;
                         color:#60a5fa; font-size:13px;">
-                {ind}
+                {_esc(str(ind))}
             </div>
             """, unsafe_allow_html=True)
 
@@ -323,9 +327,9 @@ def render_water_intelligence_tab():
                 st.markdown(f"""
                 <div style="background:#1a1a2e; border-left:3px solid {qc};
                             border-radius:6px; padding:10px 12px; margin:4px 0;">
-                    <span style="color:{qc}; font-weight:bold;">{qi['factor']}</span>
-                    <span style="color:#888; font-size:11px; margin-left:8px;">[{s.upper()}]</span>
-                    <div style="color:#aaa; font-size:13px; margin-top:2px;">{qi['detail']}</div>
+                    <span style="color:{qc}; font-weight:bold;">{_esc(str(qi['factor']))}</span>
+                    <span style="color:#888; font-size:11px; margin-left:8px;">[{_esc(str(s.upper()))}]</span>
+                    <div style="color:#aaa; font-size:13px; margin-top:2px;">{_esc(str(qi['detail']))}</div>
                 </div>
                 """, unsafe_allow_html=True)
 
@@ -345,7 +349,7 @@ def render_water_intelligence_tab():
                         fill=True,
                         fill_color=info.get("color", "#3b82f6"),
                         fill_opacity=0.7,
-                        popup=f"<b>{item.get('name', wt_id)}</b><br/>{info.get('name', '')}",
+                        popup=f"<b>{_esc(str(item.get('name', wt_id)))}</b><br/>{_esc(str(info.get('name', '')))}",
                     ).add_to(m)
 
         st_html(m._repr_html_(), height=450)

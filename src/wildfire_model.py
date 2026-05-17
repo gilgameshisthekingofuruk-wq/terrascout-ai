@@ -5,7 +5,6 @@ vegetation, and soil data from free APIs via deep_zone_analysis helpers.
 No API keys required.
 """
 
-import math
 import logging
 
 import streamlit as st
@@ -319,6 +318,9 @@ def _risk_gradient_bar(score, height=18):
 def render_wildfire_model_tab():
     """Render the Wildfire Risk Intelligence tab."""
 
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
     st.markdown(
         f"""<div style="background:{CLR_BG};padding:18px 20px 10px;border-radius:12px;
         border:1px solid {CLR_BORDER};margin-bottom:18px;">
@@ -353,7 +355,7 @@ def render_wildfire_model_tab():
 
     run = st.button(
         "Assess Wildfire Risk", type="primary",
-        key="wf_run", use_container_width=True,
+        key="wf_run", width='stretch',
     )
 
     if not run:
@@ -422,7 +424,7 @@ def render_wildfire_model_tab():
         height=280,
         margin=dict(t=50, b=20, l=40, r=40),
     )
-    st.plotly_chart(gauge, use_container_width=True, key="wilmod_pchart1")
+    st.plotly_chart(gauge, width='stretch', key="wilmod_pchart1")
 
     # ── Component cards (3 cols x 2 rows) ─────────────────────────────────
     st.markdown(
@@ -507,7 +509,7 @@ def render_wildfire_model_tab():
         height=370,
         margin=dict(t=40, b=40, l=60, r=60),
     )
-    st.plotly_chart(radar, use_container_width=True, key="wilmod_pchart2")
+    st.plotly_chart(radar, width='stretch', key="wilmod_pchart2")
 
     # ── Fire spread potential (horizontal bars) ───────────────────────────
     st.markdown(
@@ -553,7 +555,7 @@ def render_wildfire_model_tab():
         margin=dict(t=20, b=40, l=160, r=30),
         bargap=0.3,
     )
-    st.plotly_chart(bar_fig, use_container_width=True, key="wilmod_pchart3")
+    st.plotly_chart(bar_fig, width='stretch', key="wilmod_pchart3")
 
     # ── Recommendations & evacuation ──────────────────────────────────────
     evac_colors = {

@@ -18,6 +18,7 @@ except ImportError:
     HAS_FOLIUM = False
 from streamlit.components.v1 import html as st_html
 import html as html_module
+from src._safe_row import safe_iterrows  # noqa: E402
 
 import matplotlib
 matplotlib.use("Agg")
@@ -447,15 +448,15 @@ def _render_piano():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[35, 10], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:180px'>"
+            "<div style='min-width:180px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['maker'])}</b><br>"
             f"<b>City:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Founded:</b> {_esc(row['founded'])}<br>"
             f"<b>Type:</b> {_esc(row['type'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -471,7 +472,7 @@ def _render_piano():
 
     st.dataframe(
         df[["maker", "city", "country", "founded", "type", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "piano_heritage.csv", "text/csv",
                        key="dl_piano")
@@ -496,15 +497,15 @@ def _render_guitar():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[30, -20], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:180px'>"
+            "<div style='min-width:180px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['maker'])}</b><br>"
             f"<b>City:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Founded:</b> {_esc(row['founded'])}<br>"
             f"<b>Type:</b> {_esc(row['type'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -520,7 +521,7 @@ def _render_guitar():
 
     st.dataframe(
         df[["maker", "city", "country", "founded", "type", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "guitar_traditions.csv", "text/csv",
                        key="dl_guitar")
@@ -544,15 +545,15 @@ def _render_violin():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[40, 20], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:180px'>"
+            "<div style='min-width:180px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['maker'])}</b><br>"
             f"<b>City:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Period:</b> {_esc(row['period'])}<br>"
             f"<b>Type:</b> {_esc(row['type'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -568,7 +569,7 @@ def _render_violin():
 
     st.dataframe(
         df[["maker", "city", "country", "period", "type", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "violin_strings.csv", "text/csv",
                        key="dl_violin")
@@ -592,15 +593,15 @@ def _render_drums():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[10, 20], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:180px'>"
+            "<div style='min-width:180px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['instrument'])}</b><br>"
             f"<b>Origin:</b> {_esc(row['origin'])}, {_esc(row['country'])}<br>"
             f"<b>Period:</b> {_esc(row['period'])}<br>"
             f"<b>Type:</b> {_esc(row['type'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -616,7 +617,7 @@ def _render_drums():
 
     st.dataframe(
         df[["instrument", "origin", "country", "period", "type", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "drums_percussion.csv", "text/csv",
                        key="dl_drums")
@@ -641,16 +642,16 @@ def _render_wind():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[30, 20], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:180px'>"
+            "<div style='min-width:180px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['instrument'])}</b><br>"
             f"<b>Location:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Year:</b> {_esc(row['year'])}<br>"
             f"<b>Type:</b> {_esc(row['type'])}<br>"
             f"<b>Maker:</b> {_esc(row['maker'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -666,7 +667,7 @@ def _render_wind():
 
     st.dataframe(
         df[["instrument", "city", "country", "year", "type", "maker", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "wind_instruments.csv", "text/csv",
                        key="dl_wind")
@@ -691,15 +692,15 @@ def _render_traditional():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[20, 40], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:180px'>"
+            "<div style='min-width:180px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['instrument'])}</b><br>"
             f"<b>Origin:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Region:</b> {_esc(row['region'])}<br>"
             f"<b>Type:</b> {_esc(row['type'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -715,7 +716,7 @@ def _render_traditional():
 
     st.dataframe(
         df[["instrument", "city", "country", "region", "type", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "traditional_world_instruments.csv",
                        "text/csv", key="dl_traditional")
@@ -740,16 +741,16 @@ def _render_organ():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[45, 5], zoom=3)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['organ'])}</b><br>"
             f"<b>City:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Builder:</b> {_esc(row['builder'])}<br>"
             f"<b>Pipes:</b> {row['pipes']:,}<br>"
             f"<b>Year:</b> {_esc(row['year'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -765,7 +766,7 @@ def _render_organ():
 
     st.dataframe(
         df[["organ", "city", "country", "builder", "pipes", "year", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "organ_church.csv", "text/csv",
                        key="dl_organ")
@@ -789,15 +790,15 @@ def _render_brass():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[40, -20], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:180px'>"
+            "<div style='min-width:180px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['maker'])}</b><br>"
             f"<b>City:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Founded:</b> {_esc(row['founded'])}<br>"
             f"<b>Type:</b> {_esc(row['type'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -813,7 +814,7 @@ def _render_brass():
 
     st.dataframe(
         df[["maker", "city", "country", "founded", "type", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "brass_instruments.csv", "text/csv",
                        key="dl_brass")
@@ -838,16 +839,16 @@ def _render_electronic():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[35, -30], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['instrument'])}</b><br>"
             f"<b>Location:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Year:</b> {_esc(row['year'])}<br>"
             f"<b>Inventor:</b> {_esc(row['inventor'])}<br>"
             f"<b>Type:</b> {_esc(row['type'])}<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -863,7 +864,7 @@ def _render_electronic():
 
     st.dataframe(
         df[["instrument", "city", "country", "year", "inventor", "type", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "electronic_instruments.csv", "text/csv",
                        key="dl_electronic")
@@ -888,15 +889,15 @@ def _render_museums():
     st.image(_fig_to_bytes(fig), width=800)
 
     m = _base_map(center=[30, 0], zoom=2)
-    for _, row in df.iterrows():
+    for _, row in safe_iterrows(df):
         popup_html = (
-            f"<div style='min-width:200px'>"
+            "<div style='min-width:200px'>"
             f"<b style='color:{_esc(row['color'])}'>{_esc(row['museum'])}</b><br>"
             f"<b>City:</b> {_esc(row['city'])}, {_esc(row['country'])}<br>"
             f"<b>Founded:</b> {_esc(row['founded'])}<br>"
             f"<b>Collection:</b> {row['collection']:,} items<br>"
             f"<i>{_esc(row['note'])}</i>"
-            f"</div>"
+            "</div>"
         )
         folium.CircleMarker(
             location=[row["lat"], row["lon"]],
@@ -912,7 +913,7 @@ def _render_museums():
 
     st.dataframe(
         df[["museum", "city", "country", "founded", "collection", "note"]],
-        width="stretch",
+        width='stretch',
     )
     st.download_button("Download CSV", _df_to_csv(df), "instrument_museums.csv", "text/csv",
                        key="instm_dl_museums")
@@ -940,6 +941,9 @@ MAP_OPTIONS = {
 # =====================================================================
 def render_instrument_maps_tab():
     """Main entry point for the Musical Instruments Maps tab."""
+    if not HAS_FOLIUM:
+        st.warning("Folium library is required for map display. Install with: pip install folium")
+        return
     st.markdown(
         '<div class="tab-header pink">'
         '<h4>\U0001f3b8 Musical Instruments Maps</h4>'

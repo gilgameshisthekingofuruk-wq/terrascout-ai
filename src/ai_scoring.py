@@ -12,11 +12,12 @@ water, geology, seismic, and land use data from 9+ free APIs.
 """
 
 import logging
-import math
 import pandas as pd
 import streamlit as st
+
 try:
     import plotly.graph_objects as go
+
     HAS_PLOTLY = True
 except ImportError:
     HAS_PLOTLY = False
@@ -35,7 +36,6 @@ from src.deep_zone_analysis import (
     compute_species_breakdown,
     compute_landuse_breakdown,
     fetch_gbif_occurrences,
-    haversine_distance,
     classify_koppen,
     ANALYSIS_PRESETS,
 )
@@ -46,6 +46,7 @@ logger = logging.getLogger(__name__)
 # SCORING ALGORITHMS
 # ═══════════════════════════════════════════════════════════════
 
+
 def _clamp(val, lo=0, hi=100):
     return max(lo, min(hi, val))
 
@@ -54,9 +55,13 @@ def _parse_water(water):
     """Parse water features from Overpass elements into typed counts."""
     elements = water.get("elements", []) if isinstance(water, dict) else []
     springs = sum(1 for e in elements if e.get("tags", {}).get("natural") == "spring")
-    wells = sum(1 for e in elements if e.get("tags", {}).get("man_made") == "water_well")
+    wells = sum(
+        1 for e in elements if e.get("tags", {}).get("man_made") == "water_well"
+    )
     waterways = sum(1 for e in elements if e.get("tags", {}).get("waterway"))
-    water_bodies = sum(1 for e in elements if e.get("tags", {}).get("natural") == "water")
+    water_bodies = sum(
+        1 for e in elements if e.get("tags", {}).get("natural") == "water"
+    )
     return springs, wells, waterways, water_bodies
 
 
@@ -211,7 +216,9 @@ def _score_agriculture(weather, elevation, soil, water, climate_class):
         temps = daily.get("temperature_2m_max", [])
         precip = daily.get("precipitation_sum", [])
         if temps:
-            avg_temp = sum(t for t in temps if t is not None) / len([t for t in temps if t is not None])
+            avg_temp = sum(t for t in temps if t is not None) / len(
+                [t for t in temps if t is not None]
+            )
             if 15 <= avg_temp <= 30:
                 score += 8
             elif 5 <= avg_temp <= 35:
@@ -243,7 +250,9 @@ def _score_agriculture(weather, elevation, soil, water, climate_class):
 
     # Terrain (flat = better)
     try:
-        elev_range = elevation.get("max_elevation", 0) - elevation.get("min_elevation", 0)
+        elev_range = elevation.get("max_elevation", 0) - elevation.get(
+            "min_elevation", 0
+        )
         if isinstance(elev_range, (int, float)):
             if elev_range < 50:
                 score += 5
@@ -261,7 +270,9 @@ def _score_tourism(weather, elevation, biodiversity, geology, protected, water):
 
     # Biodiversity (more species = more interesting)
     try:
-        total = biodiversity.get("gbif_unique_species", 0) + len(biodiversity.get("top_species", []))
+        total = biodiversity.get("gbif_unique_species", 0) + len(
+            biodiversity.get("top_species", [])
+        )
         if total > 200:
             score += 20
         elif total > 100:
@@ -275,7 +286,9 @@ def _score_tourism(weather, elevation, biodiversity, geology, protected, water):
 
     # Dramatic terrain
     try:
-        elev_range = elevation.get("max_elevation", 0) - elevation.get("min_elevation", 0)
+        elev_range = elevation.get("max_elevation", 0) - elevation.get(
+            "min_elevation", 0
+        )
         center_elev = elevation.get("center_elevation", 0)
         if isinstance(elev_range, (int, float)):
             if elev_range > 1000:
@@ -341,7 +354,9 @@ def _score_ecology(biodiversity, protected, water, landuse, elevation):
 
     # Species richness
     try:
-        total = biodiversity.get("gbif_unique_species", 0) + len(biodiversity.get("top_species", []))
+        total = biodiversity.get("gbif_unique_species", 0) + len(
+            biodiversity.get("top_species", [])
+        )
         obs = biodiversity.get("inat_total", 0) + biodiversity.get("gbif_total", 0)
         if total > 500:
             score += 25
@@ -398,7 +413,9 @@ def _score_ecology(biodiversity, protected, water, landuse, elevation):
 
     # Elevation diversity (habitat variety)
     try:
-        elev_range = elevation.get("max_elevation", 0) - elevation.get("min_elevation", 0)
+        elev_range = elevation.get("max_elevation", 0) - elevation.get(
+            "min_elevation", 0
+        )
         if isinstance(elev_range, (int, float)):
             if elev_range > 500:
                 score += 5
@@ -414,7 +431,9 @@ def _score_construction(elevation, soil, weather, risk, water, landuse):
 
     # Flat terrain
     try:
-        elev_range = elevation.get("max_elevation", 0) - elevation.get("min_elevation", 0)
+        elev_range = elevation.get("max_elevation", 0) - elevation.get(
+            "min_elevation", 0
+        )
         if isinstance(elev_range, (int, float)):
             if elev_range < 20:
                 score += 15
@@ -486,7 +505,11 @@ def _score_construction(elevation, soil, weather, risk, water, landuse):
         daily = weather.get("daily", {})
         winds = daily.get("wind_speed_10m_max", [])
         if winds:
-            max_wind = max(w for w in winds if w is not None) if any(w is not None for w in winds) else 0
+            max_wind = (
+                max(w for w in winds if w is not None)
+                if any(w is not None for w in winds)
+                else 0
+            )
             if max_wind > 80:
                 score -= 10
             elif max_wind > 50:
@@ -501,6 +524,7 @@ def _score_construction(elevation, soil, weather, risk, water, landuse):
 # AI INSIGHT GENERATOR
 # ═══════════════════════════════════════════════════════════════
 
+
 def _generate_insights(scores, raw_data):
     """Generate AI insights based on scores and raw data."""
     insights = []
@@ -508,40 +532,131 @@ def _generate_insights(scores, raw_data):
     # Overall assessment
     avg = sum(scores.values()) / len(scores)
     if avg > 75:
-        insights.append(("star", "Exceptional Location", "This location scores above average across all dimensions. It's a rare combination of favorable conditions.", "#10b981"))
+        insights.append(
+            (
+                "star",
+                "Exceptional Location",
+                "This location scores above average across all dimensions. It's a rare combination of favorable conditions.",
+                "#10b981",
+            )
+        )
     elif avg > 50:
-        insights.append(("check", "Good Location", "Solid overall profile with strengths in specific areas.", "#06b6d4"))
+        insights.append(
+            (
+                "check",
+                "Good Location",
+                "Solid overall profile with strengths in specific areas.",
+                "#06b6d4",
+            )
+        )
     elif avg > 30:
-        insights.append(("info", "Mixed Profile", "This location has significant trade-offs. Check individual scores for details.", "#f59e0b"))
+        insights.append(
+            (
+                "info",
+                "Mixed Profile",
+                "This location has significant trade-offs. Check individual scores for details.",
+                "#f59e0b",
+            )
+        )
     else:
-        insights.append(("warning", "Challenging Location", "Multiple limiting factors detected. Careful evaluation recommended.", "#ef4444"))
+        insights.append(
+            (
+                "warning",
+                "Challenging Location",
+                "Multiple limiting factors detected. Careful evaluation recommended.",
+                "#ef4444",
+            )
+        )
 
     # Specific insights
     if scores.get("habitability", 0) > 70:
-        insights.append(("home", "Highly Livable", "Climate, water access, and infrastructure make this area comfortable for living.", "#10b981"))
+        insights.append(
+            (
+                "home",
+                "Highly Livable",
+                "Climate, water access, and infrastructure make this area comfortable for living.",
+                "#10b981",
+            )
+        )
     elif scores.get("habitability", 0) < 30:
-        insights.append(("warning", "Low Habitability", "Extreme conditions, lack of infrastructure, or high risk factors limit livability.", "#ef4444"))
+        insights.append(
+            (
+                "warning",
+                "Low Habitability",
+                "Extreme conditions, lack of infrastructure, or high risk factors limit livability.",
+                "#ef4444",
+            )
+        )
 
     if scores.get("agriculture", 0) > 70:
-        insights.append(("seedling", "Excellent Farmland", "Soil composition, rainfall, and temperature are ideal for agriculture.", "#10b981"))
+        insights.append(
+            (
+                "seedling",
+                "Excellent Farmland",
+                "Soil composition, rainfall, and temperature are ideal for agriculture.",
+                "#10b981",
+            )
+        )
     elif scores.get("agriculture", 0) < 30:
-        insights.append(("alert", "Poor Agriculture", "Soil quality, water scarcity, or extreme terrain limit farming potential.", "#ef4444"))
+        insights.append(
+            (
+                "alert",
+                "Poor Agriculture",
+                "Soil quality, water scarcity, or extreme terrain limit farming potential.",
+                "#ef4444",
+            )
+        )
 
     if scores.get("tourism", 0) > 70:
-        insights.append(("camera", "Tourism Hotspot", "Rich biodiversity, dramatic landscapes, and pleasant weather attract visitors.", "#8b5cf6"))
+        insights.append(
+            (
+                "camera",
+                "Tourism Hotspot",
+                "Rich biodiversity, dramatic landscapes, and pleasant weather attract visitors.",
+                "#8b5cf6",
+            )
+        )
 
     if scores.get("ecology", 0) > 70:
-        insights.append(("leaf", "Ecological Treasure", "High biodiversity and protected area density make this ecologically valuable.", "#10b981"))
+        insights.append(
+            (
+                "leaf",
+                "Ecological Treasure",
+                "High biodiversity and protected area density make this ecologically valuable.",
+                "#10b981",
+            )
+        )
 
     if scores.get("construction", 0) < 30:
-        insights.append(("alert", "Construction Warning", "Unstable soil, steep terrain, or high natural hazard risk. Engineering challenges expected.", "#ef4444"))
+        insights.append(
+            (
+                "alert",
+                "Construction Warning",
+                "Unstable soil, steep terrain, or high natural hazard risk. Engineering challenges expected.",
+                "#ef4444",
+            )
+        )
 
     # Cross-dimension insights
     if scores.get("ecology", 0) > 70 and scores.get("construction", 0) > 60:
-        insights.append(("balance", "Conflict Zone", "High ecological value AND construction suitability. Development would require careful environmental assessment.", "#f59e0b"))
+        insights.append(
+            (
+                "balance",
+                "Conflict Zone",
+                "High ecological value AND construction suitability. Development would require careful environmental assessment.",
+                "#f59e0b",
+            )
+        )
 
     if scores.get("agriculture", 0) > 60 and scores.get("habitability", 0) > 60:
-        insights.append(("star", "Settlement Potential", "Good for both living and farming. Historically, these conditions lead to thriving communities.", "#06b6d4"))
+        insights.append(
+            (
+                "star",
+                "Settlement Potential",
+                "Good for both living and farming. Historically, these conditions lead to thriving communities.",
+                "#06b6d4",
+            )
+        )
 
     return insights
 
@@ -578,29 +693,48 @@ def _score_label(score):
 # MAIN RENDER
 # ═══════════════════════════════════════════════════════════════
 
+
 def render_ai_scoring_tab():
     """Main render function for AI Scoring Engine tab."""
-    st.markdown("""
+    if not HAS_PLOTLY:
+        st.warning("Plotly library required. Install with: pip install plotly")
+        return
+    st.markdown(
+        """
     <div class="tab-header cyan">
         <h4>🧠 AI Location Intelligence</h4>
         <p>Multi-dimensional AI scoring engine — evaluates any location across 5 axes using 9+ data sources</p>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     col1, col2 = st.columns(2)
     with col1:
-        preset = st.selectbox("Location Preset", list(ANALYSIS_PRESETS.keys()), key="ais_preset")
+        preset = st.selectbox(
+            "Location Preset", list(ANALYSIS_PRESETS.keys()), key="ais_preset"
+        )
     preset_data = ANALYSIS_PRESETS.get(preset)
     d_lat = preset_data["lat"] if preset_data else 41.90
     d_lon = preset_data["lon"] if preset_data else 12.50
     with col2:
         c1, c2 = st.columns(2)
         with c1:
-            lat = st.number_input("Latitude", -90.0, 90.0, d_lat, step=0.01, key="ais_lat", format="%.4f")
+            lat = st.number_input(
+                "Latitude", -90.0, 90.0, d_lat, step=0.01, key="ais_lat", format="%.4f"
+            )
         with c2:
-            lon = st.number_input("Longitude", -180.0, 180.0, d_lon, step=0.01, key="ais_lon", format="%.4f")
+            lon = st.number_input(
+                "Longitude",
+                -180.0,
+                180.0,
+                d_lon,
+                step=0.01,
+                key="ais_lon",
+                format="%.4f",
+            )
 
-    if st.button("🧠 Run AI Analysis", type="primary", use_container_width=True):
+    if st.button("🧠 Run AI Analysis", type="primary", width='stretch'):
         progress = st.progress(0, text="Initializing AI analysis...")
 
         # Fetch ALL data sources
@@ -671,7 +805,9 @@ def render_ai_scoring_tab():
 
         progress.progress(80, text="Computing risk assessment...")
         try:
-            risk = compute_risk_assessment(earthquakes, water, landuse, elevation, lat, lon)
+            risk = compute_risk_assessment(
+                earthquakes, water, landuse, elevation, lat, lon
+            )
         except Exception as e:
             logger.warning(f"Risk error: {e}")
             risk = {}
@@ -691,33 +827,66 @@ def render_ai_scoring_tab():
                 climate_class = classify_koppen(
                     temp or 15,
                     sum(p for p in precip_days if p is not None) * 52,
-                    max(t for t in temps_max if t is not None) if any(t is not None for t in temps_max) else 25,
-                    min(t for t in temps_min if t is not None) if any(t is not None for t in temps_min) else 5,
-                    min(p for p in precip_days if p is not None) if any(p is not None for p in precip_days) else 0,
+                    (
+                        max(t for t in temps_max if t is not None)
+                        if any(t is not None for t in temps_max)
+                        else 25
+                    ),
+                    (
+                        min(t for t in temps_min if t is not None)
+                        if any(t is not None for t in temps_min)
+                        else 5
+                    ),
+                    (
+                        min(p for p in precip_days if p is not None)
+                        if any(p is not None for p in precip_days)
+                        else 0
+                    ),
                 )
         except Exception:
             pass
 
         # Calculate scores
         scores = {
-            "habitability": _score_habitability(weather, elevation, water, landuse, risk, soil),
-            "agriculture": _score_agriculture(weather, elevation, soil, water, climate_class),
-            "tourism": _score_tourism(weather, elevation, bio_breakdown, geology, protected, water),
-            "ecology": _score_ecology(bio_breakdown, protected, water, landuse, elevation),
-            "construction": _score_construction(elevation, soil, weather, risk, water, landuse),
+            "habitability": _score_habitability(
+                weather, elevation, water, landuse, risk, soil
+            ),
+            "agriculture": _score_agriculture(
+                weather, elevation, soil, water, climate_class
+            ),
+            "tourism": _score_tourism(
+                weather, elevation, bio_breakdown, geology, protected, water
+            ),
+            "ecology": _score_ecology(
+                bio_breakdown, protected, water, landuse, elevation
+            ),
+            "construction": _score_construction(
+                elevation, soil, weather, risk, water, landuse
+            ),
         }
 
         # Generate insights
-        insights = _generate_insights(scores, {
-            "weather": weather, "elevation": elevation, "soil": soil,
-            "biodiversity": bio_breakdown, "water": water, "risk": risk,
-        })
+        insights = _generate_insights(
+            scores,
+            {
+                "weather": weather,
+                "elevation": elevation,
+                "soil": soil,
+                "biodiversity": bio_breakdown,
+                "water": water,
+                "risk": risk,
+            },
+        )
 
         progress.progress(100, text="AI analysis complete!")
 
         st.session_state["ais_results"] = {
-            "scores": scores, "insights": insights, "lat": lat, "lon": lon,
-            "risk": risk, "climate_class": climate_class,
+            "scores": scores,
+            "insights": insights,
+            "lat": lat,
+            "lon": lon,
+            "risk": risk,
+            "climate_class": climate_class,
         }
 
     # Display results
@@ -733,15 +902,16 @@ def render_ai_scoring_tab():
 
     # Overall score (weighted average)
     overall = round(
-        scores["habitability"] * 0.25 +
-        scores["agriculture"] * 0.15 +
-        scores["tourism"] * 0.15 +
-        scores["ecology"] * 0.20 +
-        scores["construction"] * 0.25
+        scores["habitability"] * 0.25
+        + scores["agriculture"] * 0.15
+        + scores["tourism"] * 0.15
+        + scores["ecology"] * 0.20
+        + scores["construction"] * 0.25
     )
     overall_color = _score_color(overall)
 
-    st.markdown(f"""
+    st.markdown(
+        f"""
     <div style="text-align:center; padding:1.5rem; background:linear-gradient(135deg, #1e293b, #0f172a);
                 border-radius:16px; border:2px solid {overall_color}; margin-bottom:1.5rem;">
         <div style="font-size:3.5rem; font-weight:900; color:{overall_color};">{overall}</div>
@@ -749,15 +919,29 @@ def render_ai_scoring_tab():
         <div style="color:#94a3b8; margin-top:0.5rem;">Overall Location Intelligence Score</div>
         <div style="color:#64748b; font-size:0.85rem;">({lat_r:.4f}, {lon_r:.4f}) | Climate: {r.get('climate_class', 'N/A')}</div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # 5 score cards
     score_meta = {
-        "habitability": {"icon": "🏠", "label": "Habitability", "desc": "Living comfort"},
-        "agriculture": {"icon": "🌾", "label": "Agriculture", "desc": "Farming potential"},
+        "habitability": {
+            "icon": "🏠",
+            "label": "Habitability",
+            "desc": "Living comfort",
+        },
+        "agriculture": {
+            "icon": "🌾",
+            "label": "Agriculture",
+            "desc": "Farming potential",
+        },
         "tourism": {"icon": "📸", "label": "Tourism", "desc": "Scenic & visitor value"},
         "ecology": {"icon": "🌿", "label": "Ecology", "desc": "Biodiversity value"},
-        "construction": {"icon": "🏗️", "label": "Construction", "desc": "Building suitability"},
+        "construction": {
+            "icon": "🏗️",
+            "label": "Construction",
+            "desc": "Building suitability",
+        },
     }
 
     cols = st.columns(5)
@@ -765,7 +949,8 @@ def render_ai_scoring_tab():
         with cols[i]:
             s = scores[key]
             c = _score_color(s)
-            st.markdown(f"""
+            st.markdown(
+                f"""
             <div style="background:#1e293b; border-radius:12px; padding:1rem; text-align:center;
                         border-top:3px solid {c}; height:180px;">
                 <div style="font-size:1.8rem;">{meta['icon']}</div>
@@ -773,7 +958,9 @@ def render_ai_scoring_tab():
                 <div style="font-weight:600; color:#e2e8f0; font-size:0.9rem;">{meta['label']}</div>
                 <div style="color:#64748b; font-size:0.75rem;">{_score_label(s)}</div>
             </div>
-            """, unsafe_allow_html=True)
+            """,
+                unsafe_allow_html=True,
+            )
 
     # Radar chart
     st.markdown("### Score Profile")
@@ -783,48 +970,61 @@ def render_ai_scoring_tab():
     values_closed = values + [values[0]]
     labels_closed = labels + [labels[0]]
 
-    fig = go.Figure(data=go.Scatterpolar(
-        r=values_closed,
-        theta=labels_closed,
-        fill="toself",
-        line_color="#06b6d4",
-        fillcolor="rgba(6, 182, 212, 0.15)",
-    ))
+    fig = go.Figure(
+        data=go.Scatterpolar(
+            r=values_closed,
+            theta=labels_closed,
+            fill="toself",
+            line_color="#06b6d4",
+            fillcolor="rgba(6, 182, 212, 0.15)",
+        )
+    )
     fig.update_layout(
         polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
         height=400,
         margin=dict(t=30, b=30, l=60, r=60),
     )
-    st.plotly_chart(fig, use_container_width=True, key="aisco_pchart1")
+    st.plotly_chart(fig, width='stretch', key="aisco_pchart1")
 
     # AI Insights
     st.markdown("### AI Insights")
     for icon, title, desc, color in insights:
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div style="background:#1e293b; border-left:4px solid {color}; padding:1rem; margin:0.5rem 0;
                     border-radius:0 8px 8px 0;">
             <div style="color:{color}; font-weight:700; font-size:1rem;">{title}</div>
             <div style="color:#94a3b8; font-size:0.9rem; margin-top:0.3rem;">{desc}</div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
     # Risk summary from computed data
     risk = r.get("risk", {})
     if risk:
         st.markdown("### Risk Factors")
         risk_cols = st.columns(len(risk))
-        risk_colors = {"Seismic": "#ef4444", "Flood": "#3b82f6", "Fire": "#f97316",
-                       "Landslide": "#a855f7", "Pollution": "#64748b"}
+        risk_colors = {
+            "Seismic": "#ef4444",
+            "Flood": "#3b82f6",
+            "Fire": "#f97316",
+            "Landslide": "#a855f7",
+            "Pollution": "#64748b",
+        }
         for i, (rname, rinfo) in enumerate(risk.items()):
             with risk_cols[i]:
                 rs = rinfo if isinstance(rinfo, (int, float)) else 0
                 rc = risk_colors.get(rname, "#64748b")
-                st.markdown(f"""
+                st.markdown(
+                    f"""
                 <div style="text-align:center; padding:0.8rem; background:#1e293b; border-radius:8px;">
                     <div style="color:{rc}; font-size:1.5rem; font-weight:800;">{rs}/10</div>
                     <div style="color:#94a3b8; font-size:0.8rem;">{rname}</div>
                 </div>
-                """, unsafe_allow_html=True)
+                """,
+                    unsafe_allow_html=True,
+                )
 
     # Export
     st.markdown("---")
@@ -835,5 +1035,9 @@ def render_ai_scoring_tab():
         export_data["Label"].append(_score_label(scores[key]))
     df = pd.DataFrame(export_data)
     csv = df.to_csv(index=False)
-    st.download_button("📥 Download AI Scores (CSV)", data=csv,
-                       file_name=f"ai_scores_{lat_r:.2f}_{lon_r:.2f}.csv", mime="text/csv")
+    st.download_button(
+        "📥 Download AI Scores (CSV)",
+        data=csv,
+        file_name=f"ai_scores_{lat_r:.2f}_{lon_r:.2f}.csv",
+        mime="text/csv",
+    )
